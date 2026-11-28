@@ -110,8 +110,8 @@ setup.start,対戦開始
 setup.start_new,新しい対戦
 setup.who.you,あなた
 setup.who_side,{who}・{turn}
-setup.deck.default,既定の編成　コスト {cost} / {budget}
-setup.deck.cpu,CPU の編成　コスト {cost} / {budget}
+setup.deck.default,既定の部隊　コスト {cost} / {budget}
+setup.deck.cpu,CPU の部隊　コスト {cost} / {budget}
 setup.deck.random,ランダム編成
 setup.deck.random_note,対戦開始で決まる
 setup.deck.saved,{name}　コスト {cost} / {budget}
