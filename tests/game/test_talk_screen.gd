@@ -212,7 +212,8 @@ func test_long_board_cutscene_alternates_moves_and_lines() -> void:
 	screen.talk = run.data()
 	await settle(screen)
 	assert_true(screen.is_board_cut() and screen.figures().is_empty(), "盤のカットシーンは、話し手の姿を立たせない")
-	assert_eq(screen.cut_stage().views().size(), 3, "台本の兵が立つ")
+	var cut: RefCounted = run.data().cut_board
+	assert_eq(screen.cut_stage().views().size(), cut.start_units.size(), "台本の始めの兵が、みな立つ")
 	assert_false(screen.is_beat_playing(), "最初の文の前に動きが無ければ、すぐ文")
 	assert_eq(screen.cut_stage().speaker, "", "地の文では、話し手の印を出さない")
 	var scale := Engine.time_scale
@@ -239,10 +240,38 @@ func test_long_board_cutscene_alternates_moves_and_lines() -> void:
 	Engine.time_scale = scale
 	assert_eq(ended[0], 1, "スキップで終える")
 	var replay: RefCounted = screen.cut_stage().replay()
-	var names: Dictionary = run.data().cut_board.names
+	var names: Dictionary = cut.names
 	assert_true(replay.piece(names["骸骨"]) == null and replay.piece(names["新兵"]).cell == Vector2i(9, 17), "スキップで、終わりの盤まで済ませる")
-	assert_eq(screen.cut_stage().views().size(), 2, "見た目も、終わりの盤")
+	assert_eq(screen.cut_stage().views().keys().size(), cut.start_units.size() - 1, "見た目も、終わりの盤（倒れた骸骨の分だけ減る）")
+	assert_eq(_sorted(screen.cut_stage().views().keys()), _sorted(replay.pieces), "見た目の兵が、終わりの盤の兵と同じ")
 	screen.free()
+
+
+## 見本の盤のカットシーン（game/story/_template/scenes.txt）は、始めに台本の兵をみな立たせる。PR ごとの検査で回す軽い形
+## （上の長いテストは、見本の台本を書き換えると数が食い違って落ちたが、PR ごとの検査では回らず、main に入ってから気付いた）。
+func test_the_template_board_cutscene_stands_its_script_units() -> void:
+	var episode: Episode = Campaign.load_file("res://game/story/_template/story.txt").episodes[1]
+	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
+	while not (run.data() is TalkScene and run.data().shape == TalkScene.Shape.BOARD_CUT):
+		run.advance()
+	var cut: RefCounted = run.data().cut_board
+	assert_true(cut.problems.is_empty(), "見本の台本に書き損じ: %s" % [cut.problems])
+	var screen := TalkScreen.new()
+	screen.talk = run.data()
+	await settle(screen)
+	var views: Dictionary = screen.cut_stage().views()
+	assert_eq(views.size(), cut.start_units.size(), "台本の始めの兵が、みな立つ")
+	assert_eq(_sorted(views.keys()), _sorted(screen.cut_stage().replay().pieces), "見た目の兵が、始めの盤の兵と同じ")
+	assert_true(cut.names.has("骸骨") and cut.names.has("新兵"), "長いテストが動かす骸骨と新兵が、見本の台本にいる")
+	screen.free()
+
+
+func _sorted(ids: Variant) -> Array:
+	var list: Array = []
+	for id: Variant in ids:
+		list.append(id)
+	list.sort()
+	return list
 
 
 ## 次の文へ（文が出きる前なら、出しきってから）。
