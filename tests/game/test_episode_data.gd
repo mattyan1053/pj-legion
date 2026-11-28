@@ -115,7 +115,8 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	var board: RefCounted = talks[2]
 	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 4)
 	assert_eq(board.beats.map(func(beat: Array) -> int: return beat.size()), [0, 3, 0, 2, 2], "文の前ごとの、出来事の数（攻撃は当たる・倒れる）")
-	assert_eq(board.board_cut.start.pieces.size(), 3)
+	assert_eq(board.board_cut.start.pieces.size(), 4)
+	assert_eq(board.board_cut.looks.size(), 1, "形を書いた兵（骸骨将の将の姿）")
 	talks.remove_at(2)
 	# カットシーン: 地の文だけの場面（会話の場面の型の 1 つ）。色の幕か、場所の景色。
 	var cut: RefCounted = talks[1]
