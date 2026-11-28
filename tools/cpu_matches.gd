@@ -62,6 +62,11 @@ const Tally := preload("res://tools/cpu_tally.gd")
 
 
 func _initialize() -> void:
+	var argument_problems := _argument_problems(OS.get_cmdline_user_args())
+	if not argument_problems.is_empty():
+		printerr("\n".join(argument_problems))
+		quit(1)
+		return
 	var args := _arguments()
 	var games: int = args.get("games", "60").to_int()
 	var first_seed: int = args.get("seed", "1").to_int()
@@ -170,6 +175,7 @@ func _initialize() -> void:
 	# --squads=one の、[部隊を変えた側の勝ち, CPU の編成の勝ち, 決着なし]。軍の並び（変えた側 対 CPU の編成）ごとにも。
 	var one_versus: Dictionary[String, Array] = {}
 	var started := Time.get_ticks_msec()
+	print(_settings_line(args, games, first_seed))
 
 	for game in games:
 		var stage := CpuMatch.STAGES[game % CpuMatch.STAGES.size()]
