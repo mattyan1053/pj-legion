@@ -74,6 +74,7 @@ music = talk_calm
 unit レオ ally king 8,19
 unit 新兵 ally sniper 10,19
 unit 骸骨 enemy skeleton 7,12
+unit 骸骨将 enemy king 7,9 skeleton_mage
 camera 8,17
 > 霧の向こうで、何かが動いた。
 move 骸骨 7,16
