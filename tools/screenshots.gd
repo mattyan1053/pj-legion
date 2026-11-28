@@ -1,4 +1,4 @@
-extends "res://tools/shots/story_cut_scenes.gd"
+extends "res://tools/shots/story_after_scenes.gd"
 ## ゲームの決まった場面を画像に撮る（PR に貼るため）。`-- --shots <場面,…|all> --out <ディレクトリ>` を付けて起動すると、
 ## アプリ（app.gd）が、タイトル → 対戦設定 → 対戦 と人と同じ道で対戦に入ったところで、このノードを足す。
 ## 撮り終えたら終わる。使い方は docs/screenshots.md。
@@ -177,7 +177,7 @@ const SCENES := {
 	"story_board_line": "ストーリー: 盤のカットシーン（尾根の待ち伏せ）。ピップが戻って、最初の台詞（盤は止まっている）",
 	"story_board_reply": "ストーリー: 盤のカットシーン（尾根の待ち伏せ）。イェルダの台詞",
 	"story_after_board": "ストーリー: 連邦の第 1 話の、戦闘のあとの 1 つ目の場面（盤の前の会話。生き残った兵が立つ）",
-	"story_after_place": "ストーリー: 連邦の第 1 話の、戦闘のあとの 2 つ目の場面（別の場所の会話。峠の駐屯地の夕暮れ。頭の地の文）",
+	"story_after_place": "ストーリー: 連邦の第 1 話の、戦闘のあとの 2 つ目の場面（別の場所の会話。稽古のあとの峠の駐屯地。頭の地の文）",
 	"story_place_talk": "ストーリー: 連邦の第 1 話の、別の場所の会話（峠の駐屯地の景色。兵は立たない。主人公が話している）",
 	"story_choice": "ストーリー: 連邦の第 1 話の選択肢（問いの行を出したまま、舞台の真ん中に答えの枠。枠は答え 3 つぶんの大きさ）",
 	"story_long_name_talk": "ストーリー: 主人公にいちばん長い名前（全角 5 字）を付けたときの会話（名前の札に収まる。文の中の名前も替わる）",
@@ -257,6 +257,7 @@ const SCENES := {
 	"story_monster_king": "ストーリー: 将のいる魔物の群れの話（墓守）で、敵の将（骸骨の将の姿。ルールの上では将）にマウスを乗せた駒の情報と、敵の将の途中の台詞（骸骨の将のアイコン）",
 	"story_monster_info": "ストーリー: 魔物の群れの話で、骸骨重兵にマウスを乗せた駒の情報（所属は「魔物」。スキル・持ち物の欄は無い）",
 	"story_patrol_bats": "ストーリー: 番外の話「岩山の蝙蝠」の対戦の始め（大蝙蝠の群れに寄って、大蝙蝠にマウスを乗せた駒の情報。特性の札）",
+	"story_patrol_talk_signs": "ストーリー: 番外の話「ほつれた野」の始めの台詞（左上に勝ち方の札と縫い目の様子の札。途中の台詞の帯と重ならない）",
 	"story_patrol_knot": "ストーリー: 番外の話「ほつれた野」で、倒れたほつれが結び目を残したあとの人の番（結び目のマスにマウスを乗せたマスの説明）",
 	"story_patrol_needles": "ストーリー: 番外の話「針の峠」の対戦の始め（番人のそばの糸針に寄って、糸針にマウスを乗せた駒の情報）",
 	"story_patrol_eaters": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸喰いに寄って、糸喰いにマウスを乗せた駒の情報。特性の札）",
@@ -294,6 +295,10 @@ func _ready() -> void:
 			if not _talk_shot_known(name):
 				_quit("screenshots: 知らない会話の場面: %s（%s）" % [name, TALK_SHOT_USAGE], 1)
 				return
+		elif name.begins_with(AFTER_SHOT):
+			if not _after_shot_known(name):
+				_quit("screenshots: 知らない対戦のあとの場面: %s（%s）" % [name, AFTER_SHOT_USAGE], 1)
+				return
 		elif not SCENES.has(name):
 			_quit("screenshots: 知らない場面: %s（場面: %s）" % [name, ", ".join(SCENES.keys())], 1)
 			return
@@ -313,6 +318,8 @@ func _run() -> void:
 				ok = _scape(name)
 			elif name.begins_with(TALK_SHOT):
 				ok = await _talk_shot(name)
+			elif name.begins_with(AFTER_SHOT):
+				ok = await _after_shot(name)
 			else:
 				ok = await call("_scene_" + name)
 			if ok:
@@ -378,6 +385,11 @@ func _reset(seed: int) -> void:
 		_app.context.run = null  # 流れ（ストーリーの話）の中の対戦の場面は使わない
 		_app.context.match_choice.cpu_opponent = false
 		await _app.go(SceneFlow.BATTLE)
+		while _app.current_id() != SceneFlow.BATTLE:
+			# 前の場面が、まだ切り替えの途中だった（go は切り替えの間は何もしない）。切り替えが済むのを待って、もう一度。
+			await _app.scene_changed
+			_app.context.run = null
+			await _app.go(SceneFlow.BATTLE)
 	_scene = _app.current_scene()
 	_scene.log_panel().close()
 	_scene.unit_detail().close_detail()

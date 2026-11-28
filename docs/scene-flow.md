@@ -61,7 +61,7 @@
 
 ## 場面の足し方
 
-場面の種類と並びは `scene_flow.gd` の `SCENES` の表だけにある。**場面を 1 つ足すのは、`SCENES` に 1 行（スクリプトと、終わり方ごとの次の場面）足すだけ**。
+場面の種類と並びは `scene_flow.gd` の `SCENES` の表だけにある。**場面を 1 つ足すのは、`scene_flow.gd` に名前の定数と `SCENES` の 1 行（スクリプト・終わり方ごとの次の場面・曲 `music`）**。場面のスクリプトには `resume_label()` を書く（タイトルのほかは要る。`tests/game/test_scene_flow.gd` が見る）。
 場面の名前は `SceneFlow.TITLE`・`SceneFlow.BATTLE` などの定数で指す（ほかのスクリプトに文字で書かない。`tests/game/test_scene_flow.gd` が確かめる）。
 アプリ（`app.gd`）は表のとおりに進め、場面の名前を決め打ちしない（検査の道を除く）。どの場面からでも行ける行き先（タイトル）は `COMMON` に置く。
 
@@ -95,7 +95,8 @@
 
 - `extends Node`（3D の場面も 2D の場面もよい）。アプリが作り、木に入れる前に `context`（`app_context.gd`）を入れる。
 - `signal finished(outcome: StringName)` を持ち、終わるときに出す。outcome は、その場面の `next` か `COMMON` にある名前か、流れの中なら `Run.NEXT`。表に無い終わり方は進まない（エラーを出す）。
-- あれば使うもの: `resume_label()`（システムメニューの「戻る」の文字）、`menu_items()` と `on_menu_item(id)`（システムメニューに足す項目）、
+- `resume_label()`（システムメニューの「戻る」の文字）。タイトルのほかは要る。
+- あれば使うもの: `menu_items()` と `on_menu_item(id)`（システムメニューに足す項目）、
   `in_progress()`（抜けると失われるものがあるか。あれば、タイトルへ戻る・ゲームを終える前に確かめる）。`losing_note()`（確かめの文に書く、失われるもの。無ければ対戦の文）。
 - 場面からアプリへの頼みごと（システムメニューを開く、オプションの画面を開く）は `context.open_menu()` と `context.open_settings()`。場面はアプリを知らない。
   音は `context.play_sound(名前)`、決着の曲は `context.play_jingle(名前)`・`context.resume_scene_music()`、アプリを終えるのは `context.quit()`（音を止めてから終える）。
@@ -110,7 +111,7 @@
 | `sound` | 音を鳴らすところ（`game/sound.gd`。場面をまたいで 1 つ。`docs/sound.md`）。アプリを通さずに置いた場面では無い |
 | `match_choice` | 対戦設定の場面で選んだもの。次に対戦設定を開いたときも、これを出す。流れの外から置かれた対戦の場面は、これで始める |
 | `run` | いま進めている流れ（`run.gd`）。流れの外の場面にいるときは null |
-| `story` | ストーリーの進み具合（`game/story.gd`。クリアした話。`docs/story.md`）。検査とスクリーンショットでは、ファイルを読み書きしない |
+| `story` | ストーリーの進み具合（`game/story.gd`。記録は `game/story_parts/story_record.gd`。クリアした話。`docs/story.md`）。検査とスクリーンショットでは、ファイルを読み書きしない |
 | `decks` | 取っておいた部隊（`game/deck_library.gd`。`docs/deck-screen.md`）。検査とスクリーンショットでは、ファイルを読み書きしない |
 | `overlays` | 開いている重なる画面（システムメニュー、ログ、対戦設定のパネル）の積み上げ（`game/overlay_stack.gd`）。Esc と右クリックは、いちばん上だけが受ける |
 | `checking` | 検査（`autoplay`）か、スクリーンショットの道具（`shots`）として動いているか |

@@ -115,7 +115,8 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	var board: RefCounted = talks[2]
 	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 4)
 	assert_eq(board.beats.map(func(beat: Array) -> int: return beat.size()), [0, 3, 0, 2, 2], "文の前ごとの、出来事の数（攻撃は当たる・倒れる）")
-	assert_eq(board.board_cut.start.pieces.size(), 3)
+	assert_eq(board.board_cut.start.pieces.size(), 4)
+	assert_eq(board.board_cut.looks.size(), 1, "形を書いた兵（骸骨将の将の姿）")
 	talks.remove_at(2)
 	# カットシーン: 地の文だけの場面（会話の場面の型の 1 つ）。色の幕か、場所の景色。
 	var cut: RefCounted = talks[1]
@@ -568,7 +569,7 @@ unit = skeleton
 
 ## 人の側（決まった部隊、解放）に魔物は書けない（物語の軍の駒だけ。campaign.gd が確かめる）。
 func test_monsters_are_not_for_the_player() -> void:
-	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\nridge_path\n"
+	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\ndrill_capture\nridge_path\n"
 	var campaign: Campaign = Campaign.parse(good.replace("unit = shield_trooper", "unit = skeleton"), PROBE_STORY)
 	assert_false(campaign.problems.is_empty(), "最初から雇える駒に魔物")
 
@@ -702,9 +703,9 @@ func test_broken_episodes_are_caught_on_their_line() -> void:
 
 ## わざと壊した物語を弾くこと。
 func test_broken_campaigns_are_caught() -> void:
-	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\nridge_path\n"
+	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\ndrill_capture\nridge_path\n"
 	assert_eq(Campaign.parse(good, PROBE_STORY).problems, PackedStringArray(), "見本そのものは正しい")
-	assert_eq(Campaign.parse(good, PROBE_STORY).episodes.size(), 1)
+	assert_eq(Campaign.parse(good, PROBE_STORY).episodes.size(), 2)
 	var cases := {
 		"ほかの軍の駒から始める": ["unit = shield_trooper", "unit = paladin"],
 		"知らない軍": ["army = military", "army = elves"],
@@ -731,7 +732,7 @@ func test_broken_campaigns_are_caught() -> void:
 
 ## 物語の紹介の 1 行（intro）と主な人物（[cast]）は無くてよい。書けば、そのまま読む（姿の書き方は話の [cast] と同じ）。
 func test_campaign_intro_and_cast_read() -> void:
-	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\nridge_path\n"
+	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\ndrill_capture\nridge_path\n"
 	var plain: Campaign = Campaign.parse(good, PROBE_STORY)
 	assert_eq(plain.intro, "")
 	assert_true(plain.cast.is_empty())

@@ -141,12 +141,13 @@
    名前と 1 行の説明は、画面の文の表（`game/text/names.csv`）に `skill.<id>` と `skill.<id>.summary` の 2 行を足す（調整値は `summary_args` で `{名前}` に差し込む）。
 3. `Skills.ALL` に 1 つ並べる。
 4. 行動を終えないなら `ends_action` を、回数に上限があるなら `max_uses` を書く（面倒は `Skills` が見る）。
-5. 効果に新しいイベントが要れば `rules/events/` に足し、画面の再生（`battle_playback/playback_base.gd` の `event_players()`）とログ（`battle_log.gd` の `readers()`）に載せる。
+5. 効果に新しいイベントが要れば、`docs/battle.md` の「出来事を 1 つ足すとき」をたどる（再生・ログ・読む所）。
    駒へのダメージは `Skills.deal_damage` を呼べば足り、イベントを足さなくてよい。
 6. CPU の見積もりを `rules/cpu/<スキル>_cpu.gd` に書き、`CpuSkillEstimate.ESTIMATES` に 1 行足す（`targets` は必ず。
    イベントだけで価値が決まらなければ `value` も）。
    ダメージを届けるか、使ったあとに移った先から攻撃できるなら、`threat_damage` / `threat_origins` を書く
    （脅威範囲と CPU の危険の見積もりが読む。`docs/threat-range.md`）。
-7. `docs/skills/` に文書、`tests/rules/skills/` にテストを置く。
+7. 使った駒の足元の輪と効果の色を、`game/battle_effects.gd` の `SKILL_COLORS` に 1 つ（無いと `tests/game/test_battle_effects.gd` が落ちる）。
+8. `docs/skills/` に文書、`tests/rules/skills/` にテストを置く。
 
 画面の操作（駒のそばのメニューのスキルの項目、対象を選ぶ、見込み）と、選べること、複製、クールダウンは、足したスキルにそのまま効く。
