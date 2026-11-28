@@ -38,7 +38,7 @@
 `rules/events/` に新しい出来事（`BattleEvent` の子）を足したら、次の所を触る。**どれも、触り忘れるとテストか自動の対戦が落ちる。**
 
 1. 出来事のスクリプト（`rules/events/`）と、それを返すルール。返す順を、その機能の文書に書く。
-2. 再生: `game/battle_playback.gd` の `event_players()` に載せ、再生するメソッドを書く（`docs/battle-view.md`）。
+2. 再生: `game/battle_playback/playback_base.gd` の `event_players()` に載せ、再生するメソッドを `game/battle_playback/` の役割の合うファイルに書く（`docs/battle-view.md`）。
    表に無いと `tests/game/test_event_playback.gd` が、自動の対戦で 1 度も再生されないと `game/autoplay.gd` が落ちる。
    1 度も起きない出来事なら、起きる場面を自動の対戦（`game/autoplay/`）に足す。
 3. ログ: `game/battle_log.gd` の `readers()` に載せる。行にしないなら `_skip` に理由を添えて載せる（`docs/battle-log.md`）。

@@ -1,7 +1,7 @@
 # 駒の種類
 
-コード: `rules/unit_kind.gd`（種類と基本の能力値）、`rules/unit.gd`（盤上の駒）。
-テスト: `tests/rules/test_unit_kind.gd`。
+コード: `rules/unit_kind.gd`（種類と基本の能力値）、`rules/unit.gd`（盤上の駒）、`rules/armies.gd`（軍の表）、`game/army_look.gd`（軍の見た目）。
+テスト: `tests/rules/test_unit_kind.gd`、`tests/game/test_armies.gd`・`tests/game/test_army_watch.gd`（軍の表）、`tests/docs/test_doc_values.gd`（この文書の表）。
 
 駒の種類は「役割」と「軍」の組。将と中立の駒は役割と軍を持たない。魔物（骸骨兵・骸骨射手・骸骨重兵・骸骨術師・骸骨鼓手・骸骨旗手・大蝙蝠・ほつれ・糸針・糸蜘蛛・糸喰い・殻蟹・糸茸）は役割を持ち、軍を持たない（下の「魔物」）。
 
@@ -82,7 +82,7 @@
   同じ役割の MILITARY の駒より HP が高く、攻撃力も同じか高い（プリーストは、衛生兵より射程が長いかわりに、回復量が少し低い）。
   後衛のソーサラーは、スナイパーより射程が短いかわりに、1 発が重い。
   スペルブレードは、移動力と射程の和がスナイパーと同じで、スナイパーの届く距離から先に斬り込める。
-  スペルブレードの HP は 21（22 から下げた。22 では、スペルブレード 3 体以上の部隊が 3 分の 2 勝った。`docs/cpu-ai.md` の「いまの集計」）。
+  スペルブレードの HP は 21（スペルブレードの多い部隊が勝ちすぎない値。`docs/cpu-ai.md` の「いまの集計」）。
 
 CPU どうしの対戦（`docs/cpu-ai.md` の「集計の道具」）で見る、釣り合いの決まり方。いまの勝率は `docs/cpu-ai.md` の「いまの集計」。
 

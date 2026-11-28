@@ -73,7 +73,7 @@ CPU どうしの集計の道具（`tools/cpu_matches.gd`）が同じ入口を通
 | `seam`（`OptionalRules.SEAM`） | 縫い目の様子のランダム。対戦ごとに、マップに付く効果が 0〜2 つめくられ、対戦のあいだずっと効く（`docs/seam-signs.md`） | 戦いの定義が様子を決めていなければ（`Scenario.signs`）、盤と種で札を引き（`Seam.draw`。対戦を作る前に `signs()` でも引ける）、対戦に入れる（`Seam.arm`。仮縫いのずれなら、拠点を置いたあとにポータルを組み直す） |
 | `stronghold`（`OptionalRules.STRONGHOLD`） | 拠点。盤ごとに決めたマス（両方の本陣から同じくらいの道のり）で、乗ったまま番を終えると確保が進み、決まった数で勝つ（`docs/map-objects.md` の「拠点」、`docs/win-conditions.md` の「拠点を確保し続ける」） | 盤ごとに決めたマスに拠点を置き（`Stronghold.arm`）、両方の勝ちの条件に拠点の確保を足す |
 
-決まりを足すとき: `OptionalRules` に名前、`create_battle()` に準備、対戦設定のパネルに行、ここの表に 1 行。
+決まりを足すとき: `OptionalRules` に名前（`ALL`。既定で入なら `DEFAULTS` にも）、`MatchSetup.create_battle()` に準備、`game/match_setup_panel/setup_panel_base.gd` の `RULE_ROWS` に行（入のボタンの文が「あり」でなければ `RULE_ON_KEYS` にも）、`game/text/menus.csv` に `setup.rule.<名前>.note`、ここの表に 1 行。
 
 ## 画面の入口
 
