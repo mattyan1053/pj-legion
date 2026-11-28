@@ -449,9 +449,11 @@ func test_cpu_picks_a_trait_that_fits_the_squad() -> void:
 	deck.add(K.MEDIC)
 	assert_eq(CpuDeck.choose_trait(deck), T.SUPPLY, "回復役が 2 体")
 	var knights := Deck.new(UnitKind.Army.FANTASY)
-	for kind: UnitKind.Id in [K.PALADIN, K.SPELLBLADE, K.SPELLBLADE, K.SPELLBLADE]:
+	for kind: UnitKind.Id in [K.PALADIN, K.SPELLBLADE, K.SPELLBLADE, K.PRIEST]:
 		knights.add(kind)
-	assert_eq(CpuDeck.choose_trait(knights), T.VENGEANCE, "奇襲が多くても、選ぶ軍略は無い")
+	assert_eq(CpuDeck.choose_trait(knights), T.VENGEANCE, "攻撃する駒が 3 体")
+	knights.add(K.SPELLBLADE)
+	assert_eq(CpuDeck.choose_trait(knights), T.OATH, "攻撃する駒が 4 体")
 	knights.add(K.PALADIN)
 	assert_eq(CpuDeck.choose_trait(knights), T.GUARD, "パラディンが 2 体")
 	var ranks := Deck.new(UnitKind.Army.MILITARY)
@@ -460,6 +462,8 @@ func test_cpu_picks_a_trait_that_fits_the_squad() -> void:
 	assert_eq(CpuDeck.choose_trait(ranks), T.FOCUS, "同じ兵種の組が 1 つ")
 	ranks.add(K.SNIPER)
 	assert_eq(CpuDeck.choose_trait(ranks), T.RANKS, "同じ兵種の組が 2 つ")
+	ranks.add(K.MEDIC)
+	assert_eq(CpuDeck.choose_trait(ranks), T.FOCUS, "回復役のいる部隊は、組が 2 つでも集中砲火")
 	var built := CpuDeck.build(UnitKind.Army.FANTASY)
 	assert_eq(built.trait_id, CpuDeck.choose_trait(built))
 	assert_eq(built.oaths.is_empty(), built.trait_id != T.OATH, "誓いのときだけ結ぶ")

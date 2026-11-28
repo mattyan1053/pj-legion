@@ -52,8 +52,9 @@ static func pick_trait(deck: Deck) -> void:
 
 ## 部隊の中身に合う軍略（docs/cpu-ai.md の「軍略」）。軍でなければ Traits.NONE。
 ## 軍の表の cpu_traits の順に、部隊の中身に合うかを見て、最初に合ったもの（_fits）。どれも合わなければ、その軍の既定。
-## 連邦: 回復役が SUPPLY_MEDICS 体以上なら補給線、同じ兵種（回復役を除く）の 2 体の組が RANKS_PAIRS 以上なら隊列、ほかは集中砲火。
+## 連邦: 回復役が SUPPLY_MEDICS 体以上なら補給線、同じ兵種（回復役を除く）の 2 体の組が RANKS_PAIRS 以上で、回復役が RANKS_MEDICS 体以下なら隊列、ほかは集中砲火。
 ## 騎士領: 守護の兵（Traits.GUARDIAN）が GUARD_PALADINS 体以上なら守護、攻撃する駒（回復役を除く）が OATH_FIGHTERS 体以上なら誓い、ほかは仇討ち。
+## 数は、顔ぶれの型ごとに 3 つの軍略を持たせて測った勝率から（docs/cpu-ai.md の「いまの集計」の「CPU の軍略の選び方」）。
 static func choose_trait(deck: Deck) -> int:
 	for each in Armies.cpu_traits(deck.army):
 		if Traits.of_army(deck.army).has(each) and _fits(each, deck):
@@ -78,7 +79,7 @@ static func _fits(trait_id: int, deck: Deck) -> bool:
 				if UnitKind.role(kind) != UnitKind.Role.HEALER:
 					@warning_ignore("integer_division")
 					pairs += counts[kind] / 2
-			return pairs >= RANKS_PAIRS
+			return pairs >= RANKS_PAIRS and healers <= RANKS_MEDICS
 		Traits.Id.GUARD:
 			return counts.get(Traits.GUARDIAN, 0) >= GUARD_PALADINS
 		Traits.Id.OATH:
@@ -89,8 +90,9 @@ static func _fits(trait_id: int, deck: Deck) -> bool:
 ## choose_trait の数（部隊の中身の目安）。
 const SUPPLY_MEDICS := 2
 const RANKS_PAIRS := 2
+const RANKS_MEDICS := 0  ## 回復役のいる部隊は、並べる組があっても集中砲火のほうが勝つ
 const GUARD_PALADINS := 2
-const OATH_FIGHTERS := 5
+const OATH_FIGHTERS := 4
 
 
 ## 誓いを持てる軍（騎士領）の編成に、CPU の決め方で誓いを結ぶ（もう結んである誓いはほどく）。持てない軍なら何もしない。
