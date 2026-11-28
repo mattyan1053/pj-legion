@@ -88,7 +88,7 @@
    - 段の順は `tests/rules/test_damage_order.gd` が固定し、予測 = 実際 は `tests/game/test_forecast_matches.gd` が重ねた場面で比べる。新しい段は、両方に場面を足す。
    - 内訳を予測とログに出すなら: `Hit` の欄、`rules/events/unit_damaged_event.gd` の欄と `_fill`、`rules/forecast.gd` の `UnitOutcome` の欄と写す所、
      `game/forecast_text.gd` の注、`game/battle_log/log_base.gd` の `_damage_text` と `battle.csv` の `battle.log.note.<x>`。
-5. 回復の量を変える状態なら、HP を増やす 5 か所（泉・再生・回復役・聖域・補給線）をどれも直す（共通の道が無い。`docs/code-health.md` の表の 9）。
+5. 回復の量を変える状態なら、`rules/mend.gd` の `Mend.amount` に段として足す（原因が何でも、ここを通る。`docs/battle.md` の「回復を 1 つ足すとき」）。
 
 期限、複製、移動の取り消し、駒の情報の札は、足した状態にそのまま効く。
 付いたときの再生は状態の名前を出す（スキルで付いたものは、反動のほかは出さない。`docs/battle-view.md` の出来事の表）。
