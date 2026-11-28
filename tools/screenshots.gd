@@ -385,6 +385,11 @@ func _reset(seed: int) -> void:
 		_app.context.run = null  # 流れ（ストーリーの話）の中の対戦の場面は使わない
 		_app.context.match_choice.cpu_opponent = false
 		await _app.go(SceneFlow.BATTLE)
+		while _app.current_id() != SceneFlow.BATTLE:
+			# 前の場面が、まだ切り替えの途中だった（go は切り替えの間は何もしない）。切り替えが済むのを待って、もう一度。
+			await _app.scene_changed
+			_app.context.run = null
+			await _app.go(SceneFlow.BATTLE)
 	_scene = _app.current_scene()
 	_scene.log_panel().close()
 	_scene.unit_detail().close_detail()
