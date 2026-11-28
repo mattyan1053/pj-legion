@@ -10,10 +10,19 @@
 | `rules/` | ルール。ノードに依存しないクラス。行動を受けて、起きたこと（出来事）の列を返す。調整値は、そのクラスの先頭の定数 | 文（列挙と、差し込む値だけ）、`game/` への参照、ノード |
 | `game/` | 画面。ルールに聞いて塗り、行動をルールに渡し、返った出来事を再生する。話・マップを読む所、セーブ、音 | ルールの計算（動けるマス・ダメージは `rules/` に聞く）、直書きの文 |
 | `game/story/`・`game/maps/`・`game/text/` | データ。物語と話のファイル、手で作ったマップ、画面の文の表 | コード |
-| `tests/` | `rules/` の下は ルール、`game/` の下は 画面のノードに依存しない所、`docs/` の下は 文書の数とコードの突き合わせ、`tools/` の下は 道具 | 画面の見た目（自動の対戦とスクリーンショットが見る） |
-| `tools/` | 検査（`check.sh`）、CPU どうしの実測（`cpu_matches.gd`）、台本・声・折り返しの点検、スクリーンショット、兵のアイコン | 遊ぶときに使うもの |
+| `tests/` | `rules/` の下は ルール、`game/` の下は 画面のノードに依存しない所、`docs/` の下は 文書の数とコードの突き合わせ、`tools/` の下は 道具、`support/` の下は テストの道具（控えた CPU どうしの 1 局 `cpu_game.gd`、文書の表を読む `doc_tables.gd` など） | 画面の見た目（自動の対戦とスクリーンショットが見る） |
+| `tools/` | 検査（`check.sh`）、通しの点検の長い道（`sweep.sh`）、CPU どうしの実測（`cpu_matches.gd`。別の版と比べる `cpu_match.gd` と `rivals/`）、台本・声・折り返しの点検、スクリーンショット（`screenshots.sh`、置き場所へ上げる `publish_screenshots.sh`）、兵のアイコン | 遊ぶときに使うもの |
 
 `game/app.gd` が場面を切り替える（場面の表は `game/scene_flow.gd`。`docs/scene-flow.md`）。画面をまたぐものは `game/app_context.gd` の 1 つ。autoload は無い。
+
+大きな画面・ルール・道具は、同じ名前のディレクトリに役割ごとのファイルを置き、`*_base.gd` から継いで積む（継ぐ順はもとのファイルの頭。`docs/README.md` の「コードの分け方」）。
+いま分けてあるもの: `game/` の `battle_screen/`・`battle_hud/`・`battle_playback/`・`battle_log/`・`board_view/`・`deck_screen/`・`match_setup_panel/`・`result_screen/`・`sortie_screen/`・`talk_screen/`・`episode/`・`story_parts/`・`autoplay/`、`rules/cpu/`、`tools/shots/`。
+
+## 画面の部品
+
+- 重なる窓（確かめ・クレジット・兵の詳細・名前を聞く窓など）は `game/window_base.gd` を継ぐ（`docs/ui-theme.md` の「窓」）。開いている重なる画面の積み上げは `game/overlay_stack.gd`。
+- カードを並べて選ぶ一覧（物語・話・マップ・セーブデータの選択）は `game/card_picker.gd`（`docs/ui-theme.md` の「一覧の画面」）。
+- 兵の詳細の窓は `game/unit_detail.gd`（中身は `game/unit_sheet.gd`）。クレジットの窓は `game/credits_panel.gd`（表は `game/credits.csv`。`docs/credits.md`）。
 
 ## 対戦の 1 手
 
@@ -77,7 +86,10 @@
 | 話の分かれ（次の話が替わる） | まだ入っていない。前提の 5 か所は `docs/story.md` の「話の一本道」 |
 | マップ | `docs/hand-map.md` の「マップを足すとき」 |
 | 画面の文 | `docs/text.md` の「文を足すとき」（言葉は `docs/wording.md`、枠は `docs/ui-theme.md` の「枠の大きさ」） |
-| 対戦モードの場面・画面 | `docs/scene-flow.md`、`docs/battle-source.md` の「モードを足すとき」 |
+| 対戦モードの場面・画面 | `docs/scene-flow.md` の「場面の足し方」、`docs/battle-source.md` の「モードを足すとき」 |
+| 窓（重なる画面）・一覧の画面 | `docs/ui-theme.md` の「窓（重なる画面）」「一覧の画面」 |
+| 選べる決まり（対戦設定） | `docs/match-setup.md` の「決まりを足すとき」 |
+| 自動の対戦の場面 | `docs/battle-view.md` の自動の対戦の節（`SCENES` と `GROUPS`） |
 | 兵の見た目の組 | `docs/look-set-intake.md` |
 | 素材（絵・音・フォント） | `add-asset` のスキル |
 
