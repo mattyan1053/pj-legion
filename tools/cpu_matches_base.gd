@@ -191,7 +191,7 @@ func _map_rows(path: String) -> PackedStringArray:
 
 
 ## 話 id（ファイルのパスなら、その名前）の話。物語に並んでいなければ null。
-func _find_episode(given: String) -> RefCounted:
+static func _find_episode(given: String) -> RefCounted:
 	var id := StringName(given.get_file().get_basename())
 	for each: RefCounted in Story.all_episodes():
 		if each.id == id:
@@ -202,7 +202,8 @@ func _find_episode(given: String) -> RefCounted:
 ## --squads=random の、人の側の部隊。その話を初めて遊ぶときに雇える駒から、種で決まる順に、数の上限まで予算の中で雇う。
 ## 予算と持たせられる装備も、その話を初めて遊ぶときのもの（story.gd の unlocked_before）。
 ## 並びは役割の順（既定の編成と同じく、前衛が前に置かれる）。装備は既定の編成の決まり（Story.equip_defaults）。
-func _random_squad(episode: RefCounted, squad_seed: int) -> Deck:
+## 軍略は、その話までに教わった軍略から CPU の選び方（CpuDeck.pick_trait。まだ何も教わっていなければ持たない）。
+static func _random_squad(episode: RefCounted, squad_seed: int) -> Deck:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = squad_seed
 	var given := Story.unlocked_before(episode)
@@ -221,7 +222,38 @@ func _random_squad(episode: RefCounted, squad_seed: int) -> Deck:
 	for kind in hired:
 		deck.add(kind)
 	Story.equip_defaults(deck)
+	CpuDeck.pick_trait(deck)  # 乱数は引かない（駒と装備は、軍略を選ぶ前と同じ）
 	return deck
+
+
+## --episode の、人の側の部隊: --squads=random なら局ごとに変える部隊（_random_squad）、そうでなければ既定の編成。
+## trait_id が Traits.NONE でなければ、その軍略にする（--traits=<鍵>。測るためだけ。誓いなら CPU の決め方で結ぶ）。
+static func _episode_squad(episode: RefCounted, random: bool, squad_seed: int, trait_id: int = Traits.NONE) -> Deck:
+	var deck := _random_squad(episode, squad_seed) if random else Story.default_deck(Story.unlocked_before(episode))
+	if trait_id != Traits.NONE:
+		deck.trait_id = trait_id
+		if trait_id == Traits.Id.OATH:
+			CpuDeck.bind_oaths(deck)
+		else:
+			deck.oaths.clear()
+	return deck
+
+
+## --episode と一緒の --traits の鍵（army と空を除く）を、人の側の軍略に読む。自分で部隊を選ぶ話で、その話までに教わった軍略だけ。
+## 読めなければ、理由を problems に足して Traits.NONE。
+static func _episode_trait(episode: RefCounted, word: String, problems: Array[String]) -> int:
+	if episode.has_squad():
+		problems.append("部隊が決まっている話（%s）は、人の側の軍略を替えられない" % episode.id)
+		return Traits.NONE
+	var id := Traits.from_key(word)
+	var taught: Array[int] = Story.unlocked_before(episode).traits
+	if id < 0 or id == Traits.NONE or not taught.has(id):
+		var names: Array[String] = []
+		for each in taught:
+			names.append(Traits.key(each))
+		problems.append("--traits=%s は、この話までに教わった軍略でない（教わったのは %s）" % [word, ", ".join(names) if not names.is_empty() else "無し"])
+		return Traits.NONE
+	return id
 
 
 func _map_name(stage: int) -> String:
@@ -274,6 +306,87 @@ static func _arm_trial_stronghold(battle: Battle, value: String, battle_seed: in
 
 
 ## `--名前=値` の引数（`--` のあとに書いたもの）。
+## 道具が読む引数の名前（--名前=値）。ほかの名前は打ち間違いとして止める（_argument_problems）。
+const KNOWN_ARGUMENTS: Array[String] = [
+	"games", "seed", "max-turns", "decks", "pairings", "hit", "level", "rival", "list", "stage", "relic", "no-reward",
+	"episode", "squads", "budget", "without", "traits", "rules", "stronghold", "signs", "map",
+]
+## 値の決まっている引数の、読める値。
+const ARGUMENT_CHOICES := {
+	"decks": ["auto", "even"], "pairings": ["all", "mixed"], "squads": ["random", "one"], "list": ["0", "1"],
+	"no-reward": ["0", "1"], "relic": ["wisdom", "courage"],
+}
+const INT_ARGUMENTS: Array[String] = ["games", "seed", "max-turns", "hit", "level"]
+
+
+## 引数の打ち間違い（知らない名前、= の無い引数、読めない値）。空なら回してよい。
+## 中身を読まないと分からないもの（--episode・--stage・--map・--rival・--without・--budget）は、読むところで確かめる。
+static func _argument_problems(raw: PackedStringArray) -> Array[String]:
+	var problems: Array[String] = []
+	var args: Dictionary[String, String] = {}
+	for argument in raw:
+		if not argument.begins_with("--") or not argument.contains("="):
+			problems.append("引数は --名前=値 の形で: %s" % argument)
+			continue
+		var parts := argument.trim_prefix("--").split("=", true, 1)
+		if not KNOWN_ARGUMENTS.has(parts[0]):
+			problems.append("知らない引数: --%s（読めるのは %s）" % [parts[0], ", ".join(KNOWN_ARGUMENTS)])
+			continue
+		args[parts[0]] = parts[1]
+	for key: String in args:
+		var value := args[key]
+		if INT_ARGUMENTS.has(key) and not value.is_valid_int():
+			problems.append("--%s は整数: %s" % [key, value])
+		if ARGUMENT_CHOICES.has(key) and not (ARGUMENT_CHOICES[key] as Array).has(value):
+			problems.append("--%s=%s は読めない（%s）" % [key, value, " / ".join(ARGUMENT_CHOICES[key])])
+	var episode := args.has("episode")
+	if args.has("traits"):
+		var value := args["traits"]
+		if value == "army" or value == "none" or value == "random":
+			if value == "army" and not episode:
+				problems.append("--traits=army は --episode のときだけ")
+			if value != "army" and episode:
+				problems.append("--episode では --traits=%s を使えない（army か、人の側の軍略の鍵 1 つ）" % value)
+		else:
+			var words := value.split(",", false)
+			if episode and words.size() != 1:
+				problems.append("--episode の --traits は、人の側の軍略の鍵 1 つ: %s" % value)
+			for word in words:
+				if Traits.from_key(word) < 0:
+					problems.append("--traits の軍略が読めない: %s" % word)
+	if args.has("rules") and args["rules"] != "default" and args["rules"] != "none":
+		for word in args["rules"].split(",", false):
+			if not OptionalRules.ALL.has(StringName(word)):
+				problems.append("--rules の決まりが読めない: %s（%s か none）" % [word, ", ".join(OptionalRules.ALL)])
+	if args.has("signs") and args["signs"] != "none":
+		Seam.from_keys(args["signs"].split(",", false), problems)
+	if args.has("stronghold"):
+		var value := args["stronghold"]
+		var parts := value.trim_prefix("lean:").split(",")
+		var readable: bool = value.trim_prefix("lean:").is_valid_int() if value.begins_with("lean:") else (parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int())
+		if not readable:
+			problems.append("--stronghold は 列,行 か lean:K: %s" % value)
+	return problems
+
+
+## 出力の頭の 1 行: 実際に使う設定（盤、シード、部隊の組み方、軍略、決まり）。打ち間違いに気づけるように、既定の値も書く。
+static func _settings_line(args: Dictionary[String, String], games: int, first_seed: int) -> String:
+	var board: String = "話 " + args["episode"] if args.has("episode") else ("試しの盤 " + args["map"] if args.has("map") else ("盤 " + args["stage"] if args.has("stage") else "生成の 3 盤を順に"))
+	var squads := args.get("squads", "") as String
+	var squad_text: String = "局ごとに変える（random）" if squads == "random" else ("片方だけ変える（one）" if squads == "one" else ("既定の編成" if args.has("episode") else "編成 " + args.get("decks", "auto")))
+	var traits := args.get("traits", "") as String
+	var trait_text: String = traits if traits != "" else ("人の側は教わった軍略から CPU の選び方・敵は話のとおり" if args.has("episode") else "部隊が選ぶ（CPU の選び方）")
+	var rules := args.get("rules", "default") as String
+	var rule_text: String = rules if rules != "default" else ("切（話の様子だけ）" if args.has("episode") else "対戦の既定（%s）" % ", ".join(OptionalRules.DEFAULTS))
+	var extra: Array[String] = []
+	for key: String in ["pairings", "rival", "budget", "without", "relic", "no-reward", "stronghold", "signs", "max-turns"]:
+		if args.has(key):
+			extra.append("%s=%s" % [key, args[key]])
+	return "設定: %s ／ シード %d〜%d（%d 局）／ 部隊 %s ／ 軍略 %s ／ 決まり %s%s" % [
+		board, first_seed, first_seed + games - 1, games, squad_text, trait_text, rule_text, (" ／ " + " ".join(extra)) if not extra.is_empty() else "",
+	]
+
+
 func _arguments() -> Dictionary[String, String]:
 	var result: Dictionary[String, String] = {}
 	for argument in OS.get_cmdline_user_args():
