@@ -99,7 +99,7 @@ setup.caption.stronghold,拠点
 setup.rule.on,あり
 setup.rule.off,なし
 setup.rule.stronghold.note,拠点の上で {holds} 回番を終えると勝利。隣に敵がいる間は数えない
-setup.deck_preview,編成確認
+setup.deck_preview,部隊確認
 setup.edit_deck,部隊編成
 setup.placement,初期位置
 setup.placement_set,初期位置 ✓
@@ -110,8 +110,8 @@ setup.start,対戦開始
 setup.start_new,新しい対戦
 setup.who.you,あなた
 setup.who_side,{who}・{turn}
-setup.deck.default,既定の編成　コスト {cost} / {budget}
-setup.deck.cpu,CPU の編成　コスト {cost} / {budget}
+setup.deck.default,既定の部隊　コスト {cost} / {budget}
+setup.deck.cpu,CPU の部隊　コスト {cost} / {budget}
 setup.deck.random,ランダム編成
 setup.deck.random_note,対戦開始で決まる
 setup.deck.saved,{name}　コスト {cost} / {budget}

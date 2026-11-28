@@ -4,6 +4,7 @@
 
 魔物の糸蜘蛛の体（`game/looks/monster_body.gd` の `MODELS`）の素材。どの見た目の組でも同じ形。
 
+- 素材名: Alien Bug Animated
 - 作者: CDmir（OpenGameArt の投稿者。作者と投稿者が同じ）
 - 配布元: https://opengameart.org/content/alien-bug-animated （`alien-bug.zip`）
 - ライセンス: CC0 1.0。配布元のページの「License(s)」が CC0（作者の集め「All CC0 - Uploader: CDmir」にも入っている）。
