@@ -99,7 +99,7 @@ setup.caption.stronghold,拠点
 setup.rule.on,あり
 setup.rule.off,なし
 setup.rule.stronghold.note,拠点の上で {holds} 回番を終えると勝利。隣に敵がいる間は数えない
-setup.deck_preview,部隊確認
+setup.deck_preview,編成確認
 setup.edit_deck,部隊編成
 setup.placement,初期位置
 setup.placement_set,初期位置 ✓
