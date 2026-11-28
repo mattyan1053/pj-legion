@@ -1,6 +1,7 @@
 extends "res://tools/shots/story_cut_scenes.gd"
 ## スクリーンショットの場面: 話の対戦を勝ち切ったあとの場面（決着の画面 → 対戦のあとの場面）。名前で撮る（SCENES には並べない。`talk.` と同じ）:
 ## `after.<物語の id>.<話の id>.<場面の番号>[.<行の番号>]`。場面の番号は、-1 で決着の画面、0 から対戦のあとの会話の場面（会話・カットシーン・盤のカットシーン）。
+## 対戦のあとの場面の数より大きい番号は、知らない名前として弾く。
 ## 行の番号（0 から。書かなければ 0）まで送る。選ばせる行は 1 つ目の答え。
 ##
 ## 話の流れを出撃準備から始め（前の会話は飛ばす）、話の対戦を、出撃準備の部隊・初期位置のまま CPU どうしで進める。
@@ -19,7 +20,22 @@ func _after_shot_parts(name: String) -> Array:
 	var episode: RefCounted = campaign.find_episode(StringName(parts[1])) if campaign != null else null
 	if episode == null or not episode.has_battle():
 		return []
-	return [episode, int(parts[2]), int(parts[3]) if parts.size() == 4 else 0]
+	var seen := int(parts[2])
+	if seen < -1 or seen >= _talks_after_battle(episode):
+		return []  # 無い場面（最後の場面を送ると話が終わり、場面を作れない）
+	return [episode, seen, int(parts[3]) if parts.size() == 4 else 0]
+
+
+## 対戦のあとの会話の場面の数。
+func _talks_after_battle(episode: RefCounted) -> int:
+	var count := 0
+	var after := false
+	for scene: RefCounted in episode.scenes:
+		if scene.is_battle():
+			after = true
+		elif after and scene.is_talk():
+			count += 1
+	return count
 
 
 func _after_shot_known(name: String) -> bool:
