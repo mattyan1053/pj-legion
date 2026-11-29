@@ -237,7 +237,7 @@ func _play_joined(event: UnitJoinedEvent) -> void:
 	view.face(view.spot(path[1]) - view.position)
 	_views[event.unit_id] = view
 	if not _quiet_playback:
-		_rig.focus_on(BoardView.cell_center(event.cell))
+		_rig.focus_on(view.spot(event.cell))  # 大きい駒は、占めるマスの真ん中
 		_rig.follow(view)
 	if not _joined_groups.has(event.group):
 		# 組の最初の兵で、番の知らせと同じ帯に「〜の増援」を出す。
