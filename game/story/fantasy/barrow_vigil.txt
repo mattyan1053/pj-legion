@@ -35,7 +35,7 @@ hold_turns = 8
 place = old_battlefield
 music = talk_sad
 尾根を下りた先は、古戦場。
-20 年前、ここで両国の軍がぶつかった。その戦がどう終わったかを、{hero}の世代は聞かされていない。
+20 年前の尾根の戦の、跡だという。その戦がどう終わったかを、{hero}の世代は聞かされていない。
 
 [talk 谷への下り道]
 place = old_battlefield
