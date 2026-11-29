@@ -110,6 +110,12 @@ static func inspect_cells(battle: Battle, unit: Unit) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if unit != null:
 		result.assign(Movement.reachable(battle, unit, false).keys())  # ポータルの先へは広げない（自分の駒と同じ）
+	if unit != null and unit.size > 1:  # 大きい魔物は、止まれる左上ごとの、占めるマス全体
+		var covered: Dictionary[Vector2i, bool] = {}
+		for anchor in result:
+			for cell in unit.cells_at(anchor):
+				covered[cell] = true
+		result.assign(covered.keys())
 	return result
 
 

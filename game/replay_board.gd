@@ -18,6 +18,8 @@ class Piece:
 	var cell: Vector2i
 	var hp: int
 	var max_hp: int
+	## 占めるマスの大きさ（大きい魔物。cell は左上。docs/big-monsters.md）。
+	var size := 1
 	var level := 1
 	var evolution := Evolution.Id.NONE
 	var acted := false
@@ -67,6 +69,7 @@ func _take(battle: Battle) -> void:
 		taken.side = unit.side
 		taken.kind = unit.kind
 		taken.cell = unit.cell
+		taken.size = unit.size
 		taken.hp = unit.hp
 		taken.max_hp = unit.max_hp()
 		taken.level = unit.level
@@ -266,6 +269,7 @@ func _spawned(event: UnitSpawnedEvent) -> void:
 	var added := _add_piece(event.unit_id, event.side, event.kind, event.cell, event.hp, event.max_hp)
 	added.acted = event.acted
 	added.level = event.level
+	added.size = event.size
 
 
 ## 台本の出来事（カットシーン）: 光を出さずに置いた兵。

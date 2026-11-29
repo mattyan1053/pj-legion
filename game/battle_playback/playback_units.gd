@@ -34,7 +34,7 @@ static func walk(tween: Tween, view: Node3D, path: Array, step_time: float) -> v
 	var from := view.position
 	var heading := view.rotation.y
 	for i in range(1, path.size()):
-		var target := BoardView.cell_center(path[i])
+		var target: Vector3 = (view as UnitView).spot(path[i]) if view is UnitView else BoardView.cell_center(path[i])
 		tween.tween_property(view, "position", target, step_time)
 		var step := target - from
 		if Vector2(step.x, step.z).length() > 0.001:
@@ -50,7 +50,7 @@ static func walk(tween: Tween, view: Node3D, path: Array, step_time: float) -> v
 func _play_undone(event: MoveUndoneEvent) -> void:
 	var view := _view(event.unit_id)
 	var tween := create_tween()
-	tween.tween_property(view, "position", BoardView.cell_center(event.to), 0.15)
+	tween.tween_property(view, "position", view.spot(event.to), 0.15)
 	await tween.finished
 
 
@@ -235,10 +235,10 @@ var _joined_groups := {}
 func _play_joined(event: UnitJoinedEvent) -> void:
 	var path := WalkIn.path_from_edge(replay.board, event.cell)
 	var view: UnitView = UnitView.new()
-	view.position = BoardView.cell_center(path[0])
+	view.position = UnitView.spot_of(path[0], event.size)
 	_stage.add_child(view)
-	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""))
-	view.face(BoardView.cell_center(path[1]) - view.position)
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""), &"", event.size)
+	view.face(view.spot(path[1]) - view.position)
 	_views[event.unit_id] = view
 	if not _quiet_playback:
 		_rig.focus_on(BoardView.cell_center(event.cell))
@@ -255,7 +255,7 @@ func _play_joined(event: UnitJoinedEvent) -> void:
 	view.play_idle()
 	if not _quiet_playback:
 		_rig.follow(null)
-	_flash(BoardView.cell_center(event.cell) + Vector3(0.0, 0.4, 0.0), team_colors[event.side], 1.0)
+	_flash(view.spot(event.cell) + Vector3(0.0, 0.4, 0.0), team_colors[event.side], 1.0)
 	if event.acted:
 		view.set_acted(true)
 
@@ -263,11 +263,11 @@ func _play_joined(event: UnitJoinedEvent) -> void:
 ## 中立の駒が結晶泉に湧いた（中ボスが現れた。骨起こしで骸骨兵が起きた）。光とともに、小さい形から大きくする。
 ## 行動済みで現れた駒（骨起こし）は、行動済みの姿で置く。
 func _play_spawned(event: UnitSpawnedEvent) -> void:
-	var at := BoardView.cell_center(event.cell)
+	var at := UnitView.spot_of(event.cell, event.size)
 	var view: UnitView = UnitView.new()
 	view.position = at
 	_stage.add_child(view)
-	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""))
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""), &"", event.size)
 	view.face(BoardView.cell_center(event.cell + Vector2i.DOWN) - at)
 	if event.acted:
 		view.set_acted(true)
