@@ -1,6 +1,8 @@
 extends "res://game/autoplay/autoplay_base.gd"
 ## 自動の対戦の場面: 盤の上のこと（ポータルと泉、占拠と拠点、樽の引き分け、リザルト、盤の上の効果、スキル、状態、軍略、行動を終えないスキル）。
 
+const Text := preload("res://game/text.gd")
+
 
 ## ポータルを通る移動（ポータルへ歩く → メニューの「転移」→ 残りで続けて歩く）と、その取り消し、回復の泉の回復。
 func _queue_portal_and_spring_scene() -> void:
@@ -380,6 +382,11 @@ func _queue_field_effect_scene() -> void:
 	_scripted.append(func() -> void: _scene.click_cell(sniper.cell))
 	_scripted.append(func() -> void:
 		_expect(not Queries.attack_targets(battle, sniper).has(guard), "盾越しに撃てる")
+		# 射程の中の、盾の向こうの相手にマウスを乗せると、下の帯に「盾が遮っている」と出る（赤くならない理由）。
+		_scene.hover(guard.cell)
+		var hint: String = _scene.bottom_cell_text().replace("\n", "")
+		_expect(hint == Text.t("battle.cell.shielded"), "盾の向こうの相手に乗せても、遮っていると出ない: %s" % hint)
+		_scene.hover(Vector2i(-1, -1))
 		_expect(Queries.barricade_targets(battle, sniper) == ([wall] as Array[Vector2i]), "狙える盾が違う")
 		# 盾の上の棒は、いまの残りの耐久（置いたあとに減らした 5）。
 		var bar: int = _scene.barricade_bar_durability(battle.board.barricade_at(wall).id)

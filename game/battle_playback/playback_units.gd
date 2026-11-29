@@ -226,9 +226,38 @@ func _play_defeated(event: UnitDefeatedEvent) -> void:
 	await view.play_death()
 
 
-## 増援の兵が加わった（Reinforcement）。いまは湧いた兵と同じに見せる。
+## 知らせの帯を出した増援の組（組の番号 -> true）。
+var _joined_groups := {}
+
+
+## 増援の兵が加わった（Reinforcement）。盤の外から、置いたマスまで歩いて入る（道は walk_in.gd）。カメラは歩く兵を追う。
+## 行動済みで加わった兵は、着いてから行動済みの姿にする。
 func _play_joined(event: UnitJoinedEvent) -> void:
-	await _play_spawned(event)
+	var path := WalkIn.path_from_edge(replay.board, event.cell)
+	var view: UnitView = UnitView.new()
+	view.position = BoardView.cell_center(path[0])
+	_stage.add_child(view)
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""))
+	view.face(BoardView.cell_center(path[1]) - view.position)
+	_views[event.unit_id] = view
+	if not _quiet_playback:
+		_rig.focus_on(BoardView.cell_center(event.cell))
+		_rig.follow(view)
+	if not _joined_groups.has(event.group):
+		# 組の最初の兵で、番の知らせと同じ帯に「〜の増援」を出す。
+		_joined_groups[event.group] = true
+		_sound(&"phase")
+		_hud.show_banner(Text.t("battle.banner.joined", {"side": side_name.call(event.side)}), team_colors[event.side])
+	view.play_run()
+	var tween := create_tween()
+	walk(tween, view, path, JOIN_STEP_TIME)
+	await tween.finished
+	view.play_idle()
+	if not _quiet_playback:
+		_rig.follow(null)
+	_flash(BoardView.cell_center(event.cell) + Vector3(0.0, 0.4, 0.0), team_colors[event.side], 1.0)
+	if event.acted:
+		view.set_acted(true)
 
 
 ## 中立の駒が結晶泉に湧いた（中ボスが現れた。骨起こしで骸骨兵が起きた）。光とともに、小さい形から大きくする。

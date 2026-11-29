@@ -66,6 +66,42 @@ func _fill_faces(faces: Container, deck: Deck, side: Unit.Side, levels: Array) -
 	for i in deck.entries.size():
 		var level: int = levels[i] if i < levels.size() else 1
 		faces.add_child(_face(deck.entries[i].kind, deck.entries[i].equipment, side, deck.army, level))
+	_add_join_faces(faces, side, deck.army)
+
+
+## 戦闘の途中から加わる兵（話の [join 名前]。docs/story.md の「増援」）を、部隊の額のあとに薄く並べる。
+## 額の右上に「増援」の札、乗せると、いつ加わるか。伏せた敵の増援（hidden）は並べない。
+func _add_join_faces(faces: Container, side: Unit.Side, army: UnitKind.Army) -> void:
+	if episode == null:
+		return
+	for join: Dictionary in episode.joins:
+		if join["side"] != side or join["hidden"]:
+			continue
+		for i: int in join["rows"].size():
+			var row: Array = join["rows"][i]
+			var items: Array[Equipment.Id] = []
+			items.assign(row[1])
+			var face := _face(row[0], items, side, army, join["growth"][i][0])
+			face.modulate = Color(1.0, 1.0, 1.0, JOIN_FACE_ALPHA)
+			face.tooltip_text = join_when_text(join) + "\n" + face.tooltip_text
+			var tag := _text(12, COLOR_ACCENT)
+			tag.text = Text.t("sortie.join")
+			tag.add_theme_color_override("font_outline_color", Palette.OUTLINE)
+			tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+			tag.offset_right = -2.0
+			face.get_child(0).add_child(tag)
+			face.set_meta(&"join", true)
+			faces.add_child(face)
+
+
+## 増援の組がいつ加わるか（「ターン 9 に加わる」「味方が倒れると加わる」など）。
+static func join_when_text(join: Dictionary) -> String:
+	match join["trigger"]:
+		Reinforcement.Trigger.TURN:
+			return Text.t("sortie.join.turn", {"turn": join["value"]})
+		Reinforcement.Trigger.FALLEN:
+			return Text.t("sortie.join.fallen_ally" if join["value"] == 0 else "sortie.join.fallen_enemy")
+	return Text.t("sortie.join.king_ally" if join["value"] == 0 else "sortie.join.king_enemy")
 
 
 func _face(kind: UnitKind.Id, equipment: Array[Equipment.Id], side: Unit.Side, army: UnitKind.Army, level: int, look := &"") -> Control:

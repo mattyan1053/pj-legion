@@ -108,6 +108,10 @@ func test_mistakes_are_reported_with_the_line() -> void:
 		"appear 骨 enemy skeleton 1,1 skeleton_mage": "付けられない",
 		"appear 骨 enemy sniper 1,1 marta": "付けられない",
 		"appear 骨 enemy king 1,1 wizard": "付けられない",
+		"enter 伝令 ally medic 5,5": "盤の端",
+		"enter 伝令 ally medic 0,2 5,1 6,1 noe x": "enter 名前",
+		"exit 斥候 5,1": "盤の端",
+		"exit 斥候": "exit 名前",
 	}
 	for wrong: String in cases:
 		var cut := CutScript.read(_board(), _rows(["unit 斥候 ally commando 9,1", "隊長: よし。", wrong]))
@@ -117,6 +121,34 @@ func test_mistakes_are_reported_with_the_line() -> void:
 			assert_true(String(cut.problems[0][1]).contains(cases[wrong]), "%s: 「%s」の文 → %s" % [wrong, cases[wrong], cut.problems[0][1]])
 	var gone := CutScript.read(_board(), _rows(["unit 斥候 ally commando 9,1", "fall 斥候", "move 斥候 5,1"]))
 	assert_true(gone.problems.size() == 1 and String(gone.problems[0][1]).contains("もう盤にいない"), "倒れた兵は動かせない")
+
+
+## enter は、盤の端のマスの外（OFFSTAGE マス先）から歩いて入り、続くマスを通る。exit は、最後のマス（盤の端）から外へ歩いて去る。
+## 盤の上の兵は、入った兵は行き着いたマスに、去った兵はいなくなる。
+func test_enter_and_exit_walk_from_and_to_off_the_board() -> void:
+	var cut := CutScript.read(_board(), _rows([
+		"unit 隊長 ally king 8,2",
+		"enter 伝令 ally sniper 0,2 2,2 noe",
+		"exit 伝令 1,3 0,3",
+		"enter 本隊 ally shield_trooper 8,21 8,19",
+	]))
+	assert_eq(cut.problems, [], "書ける形なら、問題は出ない")
+	var events := cut.all_events()
+	var came := events[0] as CutPlacedEvent
+	assert_eq(came.cell, Vector2i(2, 2), "入った兵は、最後に書いたマスに立つ")
+	assert_eq(came.entrance.slice(0, CutScript.OFFSTAGE + 1),
+		[Vector2i(-6, 2), Vector2i(-5, 2), Vector2i(-4, 2), Vector2i(-3, 2), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2)], "盤の外の左から、端のマスへ")
+	assert_eq(came.entrance.back(), Vector2i(2, 2))
+	assert_eq(cut.looks[cut.names["伝令"]], &"noe", "形も書ける")
+	var gone := events[1] as CutLeftEvent
+	assert_eq(gone.path.slice(-CutScript.OFFSTAGE - 1), [Vector2i(0, 3), Vector2i(-1, 3), Vector2i(-2, 3), Vector2i(-3, 3), Vector2i(-4, 3), Vector2i(-5, 3), Vector2i(-6, 3)], "端のマスから、盤の外へ")
+	var below := events[2] as CutPlacedEvent
+	assert_eq([below.entrance[0], below.cell], [Vector2i(8, 21 + CutScript.OFFSTAGE), Vector2i(8, 19)], "下の端からは、下の外から")
+	var replay: ReplayBoard = cut.fresh_start()
+	for event in events:
+		replay.feed(event)
+	assert_false(replay.pieces.has(cut.names["伝令"]), "去った兵は、終わりの盤にいない")
+	assert_eq(replay.piece(cut.names["本隊"]).cell, Vector2i(8, 19))
 
 
 ## 兵の行の最後に書いた形（将の姿・人物の形）を覚える。書かない兵は覚えない（話し手の形か、種類の形）。

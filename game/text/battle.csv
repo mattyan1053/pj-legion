@@ -152,6 +152,7 @@ battle.cell.portal,"ポータル → ({x}, {y})"
 battle.cell.portal.note,止まって「転移」で、同じ色の対へ移る（移動力を使わない）
 battle.cell.portal.blocked_note,行き先に兵がいて、いまは移れない
 battle.cell.barricade.note,{side}。耐久 {durability} / 通行・射撃を遮断
+battle.cell.shielded,間の盾が射線を遮っている（盾を壊せば撃てる）
 battle.cell.smoke.note,{side}。残り {turns} ターン / 中の味方への、離れたところからの攻撃を無効
 battle.cell.sanctuary.note,{side}。残り {turns} ターン / 自分の番の始めに中の味方が HP {heal} 回復
 battle.cell.knot.note,{side}。残り {turns} ターンで{unit}が立ち直る / 相手の兵が乗っていると、ほどける
@@ -243,6 +244,7 @@ battle.banner.ult,{side}　必殺技: {ult}!!
 battle.banner.relic,{side}　{relic}を手に入れた（{effect}）
 battle.banner.stronghold_near,{side}　拠点の確保まで、あと 1 回
 battle.banner.phase,ターン {turn}　{side}の番
+battle.banner.joined,{side}の増援
 battle.menu_resume.setup,対戦設定へ戻る
 battle.menu_resume.battle,対戦へ戻る
 battle.system.setup,対戦設定へ

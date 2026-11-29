@@ -287,6 +287,16 @@ func _scene_settings() -> bool:
 	return _app.system_menu().is_settings_open()
 
 
+## オプションの音の区分で、BGM を消したところ（印が × で、スライダーと値が沈む）。
+func _scene_settings_muted() -> bool:
+	if not await _scene_settings():
+		return false
+	_scene.settings.set_value(&"music_muted", true)
+	await get_tree().process_frame
+	_app.system_menu().settings_panel().scroll_to_end()
+	return true
+
+
 func _scene_settings_screen() -> bool:
 	if not await _scene_settings():
 		return false

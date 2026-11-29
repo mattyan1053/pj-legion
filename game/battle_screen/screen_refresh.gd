@@ -373,12 +373,32 @@ func _update_hover() -> void:
 		_update_info()
 
 
+## 下の帯に出しているマスの説明（検査用）。
+func bottom_cell_text() -> String:
+	return _hud.cell_line_text()
+
+
 ## マウスの下の駒（いなければ見ている駒、選んでいる駒。それも無ければ、クリックしたマス）の情報を左下の枠に、
 ## マウスの下のマスの短い説明を下の帯に出す。行動の対象にマウスを乗せていれば、戦闘予測のパネルも出す（_update_forecast）。
 func _update_info() -> void:
 	_update_info_panel()
 	# 「詳細」は、マウスを離しても枠に残る駒（見ている駒・選んでいる駒）がいるときだけ出す（ボタンへ動かす間に枠が替わらないように）。
 	_hud.set_detail_button(not battle.is_over() and _detail_unit() != null)
+
+
+## 選んだ兵の射程に入っているのに、間の盾（スキルの戦術バリケード）だけに射線を遮られて撃てない相手にマウスを乗せたら、
+## 下の帯に、そう出す（赤くならない理由が分かるように。docs/combat.md）。当てはまらなければ空。
+func _shielded_hint(cell: Vector2i) -> String:
+	var unit := selected_unit()
+	var foe := battle.unit_at(cell) if cell != NO_CELL else null
+	if unit == null or foe == null or not unit.is_enemy_of(foe) or not battle.can_act(unit) or _targets.has(foe):
+		return ""
+	if Combat.distance(unit.cell, cell) > unit.attack_range() or not Combat.is_line_blocked(battle.board, unit.cell, cell):
+		return ""
+	# 盾のほかに撃てない理由があれば出さない（巡航で動いた、殻蟹を離れて狙う、番人を狙わない陣営）。盾だけが遮っているときに限る。
+	if unit.cruised or Monsters.shell_turns_away(unit.cell, foe) or battle.spares(unit.side, foe):
+		return ""
+	return Text.t("battle.cell.shielded")
 
 
 func _update_info_panel() -> void:
@@ -391,7 +411,8 @@ func _update_info_panel() -> void:
 	var hovered: Unit = null
 	if _hover_cell != NO_CELL:
 		hovered = battle.unit_at(_hover_cell)
-	_hud.show_cell(BattleTexts.cell_line(battle, _hover_cell) if _hover_cell != NO_CELL else "")
+	var shielded := _shielded_hint(_hover_cell)
+	_hud.show_cell(shielded if shielded != "" else BattleTexts.cell_line(battle, _hover_cell) if _hover_cell != NO_CELL else "")
 	_hud.viewer_side = _viewer_side()
 	_hud.side_armies = battle.armies
 	_hud.battle = battle

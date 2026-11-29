@@ -8,6 +8,7 @@ const CUT_TURN_TIME := 0.2
 const CUT_CAMERA_TIME := 0.6
 
 
+## 置く（put）。道順（enter）があれば、盤の外のはじめのマスに置いて、そこから歩いて入る（カメラは追わない）。
 func _play_cut_placed(event: CutPlacedEvent) -> void:
 	var at := BoardView.cell_center(event.cell)
 	var view: UnitView = UnitView.new()
@@ -16,6 +17,14 @@ func _play_cut_placed(event: CutPlacedEvent) -> void:
 	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""))
 	view.face(BoardView.cell_center(event.cell + Vector2i.DOWN) - at)
 	_views[event.unit_id] = view
+	if event.entrance.size() < 2:
+		return
+	view.position = BoardView.cell_center(event.entrance[0])
+	view.play_run()
+	var walking := create_tween()
+	walk(walking, view, event.entrance, cut_step_time if cut_step_time > 0.0 else STEP_TIME)
+	await walking.finished
+	view.play_idle()
 
 
 ## 道順を歩いてから（道順が 1 マスなら、その場で）、薄れて消える。
