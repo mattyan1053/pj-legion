@@ -123,7 +123,7 @@ music = talk_calm
 
 [talk 尾根の日暮れ]
 place = ridge_path
-look = crystal_night
+look = night
 music = talk_calm
 > 日が落ちた。尾根の上では、炉の代わりに、石を 1 つずつ焚いた。
 ハーデン: 曹長。騎士長は、剣を抜く前に名乗った。軍曹の言ったとおりだった。
@@ -147,7 +147,7 @@ music = talk_calm
 
 [talk 見張りの番]
 place = ridge_path
-look = crystal_night
+look = night
 music = talk_calm
 > 見張りの 1 番目は、曹長だった。曹長は、石壁の端に立っていた。
 マルタ: やっぱり、そこに立つのね。

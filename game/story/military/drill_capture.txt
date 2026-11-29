@@ -135,7 +135,7 @@ music = talk_calm
 
 [talk 東の端の夜]
 place = drill_field
-look = crystal_night
+look = night
 music = talk_calm
 ノエ: 少尉。……こんな端まで、どうされたんですか。
 ハーデン: 尾根のほうを見ていた。お前こそ、早く寝ろ。

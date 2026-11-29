@@ -217,3 +217,31 @@ func test_few_cells_are_near_the_middle_and_apart() -> void:
 	assert_eq(few[Vector2i(2, 1)].props, [StageLook.CAMPFIRE_ON_CELL])
 	assert_false(few[Vector2i(2, 1)].has("few"))
 	assert_true(BoardView.few_cells(board, {"style": StageLook.SINGLE, "props": []}).is_empty(), "few が無ければ置かない")
+
+
+func test_night_keeps_the_place_and_darkens_only_the_light() -> void:
+	# 夜（look = night）は、元の見た目のマスに置くもの・景色の素材をそのまま使い、空と光と色だけ夜にする（古戦場の墓は墓のまま）。
+	for stage: StringName in StageLook.THEMES:
+		var night_name := StageLook.night_of(stage)
+		assert_true(StageLook.has(night_name) and StageLook.base_of_night(night_name) == stage, "見た目 %s の夜の名前" % stage)
+		var look := StageLook.of(stage)
+		var night := StageLook.of(night_name)
+		for key: StringName in StageLook.KEYS:
+			assert_true(night.has(key), "見た目 %s の夜に %s が無い" % [stage, key])
+		for key: StringName in [StageLook.OBSTACLE_PROPS, StageLook.FOREST_PROPS]:
+			assert_eq(night[key].style, look[key].style, "見た目 %s の夜の %s の置き方" % [stage, key])
+			assert_eq(night[key].props, look[key].props, "見た目 %s の夜の %s の素材" % [stage, key])
+		for role: StringName in [StageLook.BIG, StageLook.SMALL, StageLook.SCATTER]:
+			assert_eq(night[StageLook.SCENERY][role], look[StageLook.SCENERY][role], "見た目 %s の夜の景色 %s" % [stage, role])
+		assert_eq(night[StageLook.SKY], StageLook.NIGHT_LIGHT[StageLook.SKY], "見た目 %s の夜の空" % stage)
+		assert_true((night[StageLook.NORMAL] as Color).get_luminance() < (look[StageLook.NORMAL] as Color).get_luminance(), "見た目 %s の夜の地面が暗くない" % stage)
+		# 夜でも、平地・森・障害物の地面の明るさの順は変わらない。
+		var order := func(colors: Dictionary) -> Array:
+			var keys: Array = [StageLook.NORMAL, StageLook.FOREST, StageLook.OBSTACLE]
+			keys.sort_custom(func(a: StringName, b: StringName) -> bool: return (colors[a] as Color).get_luminance() < (colors[b] as Color).get_luminance())
+			return keys
+		assert_eq(order.call(night), order.call(look), "見た目 %s の夜で、地面の明るさの順が変わる" % stage)
+	assert_eq(StageLook.of(&"no_such/night"), StageLook.of(StageLook.DEFAULT), "知らない見た目の夜は、既定の見た目")
+	assert_false(StageLook.has(&"no_such/night"))
+	# 元の見た目は、夜を作っても変わらない。
+	assert_eq(StageLook.of(StageLook.BARROW)[StageLook.SKY], StageLook.THEMES[StageLook.BARROW][StageLook.SKY])

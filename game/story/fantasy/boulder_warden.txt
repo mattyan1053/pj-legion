@@ -156,7 +156,7 @@ music = talk_dark
 
 [talk 森へ急ぐ夜]
 place = boulder_pass
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。峠のふもとで、隊は短い休みを取った。騎士長は、掟の書を開いていた。
 ウル: 書くのか。
