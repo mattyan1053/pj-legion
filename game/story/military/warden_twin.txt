@@ -122,7 +122,7 @@ unit = skeleton_archer
 unit = skeleton_caller
 unit = skeleton_drummer
 unit = skeleton
-unit = skeleton
+unit = skeleton_archer
 # 群れは近いほうの番人のまわりから始まる。骸骨兵の 1 体（9,18）は人の本陣に近く、狩りに出た隊の背中を突く。
 # 3x3 の骸骨重兵（亡者の大男。docs/big-monsters.md）は、近いほうの番人の東に立つ（8,15 が左上）。前は 1 マスの骸骨重兵 2 体（6,13・4,14）。
 deploy = 8,15  6,16  6,13  12,15  9,18  5,12  13,12  3,11  14,10  5,9  4,14
