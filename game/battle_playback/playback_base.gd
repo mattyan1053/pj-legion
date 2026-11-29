@@ -132,9 +132,21 @@ func take(battle: Battle) -> void:
 	replay = ReplayBoard.of(battle)
 
 
-## 新しい対戦の盤を受け取る（場面が対戦を始めるたび）。
+## 新しい対戦の盤を受け取る（場面が対戦を始めるたび）。前の対戦で知らせた増援の組は忘れる（やり直した対戦でも、帯を出す）。
 func set_board_view(board_view: BoardView) -> void:
 	_board_view = board_view
+	_joined_groups.clear()
+
+
+## 知らせの帯を出した増援の組（組の番号 -> true。playback_units.gd の _play_joined）。対戦ごとに空にする。
+var _joined_groups := {}
+
+
+## 知らせの帯を出した増援の組の番号（小さい順）。検査用。
+func announced_joins() -> Array:
+	var groups := _joined_groups.keys()
+	groups.sort()
+	return groups
 
 
 ## seconds 秒（Engine.time_scale に従う）たったら出る signal。再生と CPU の番の間を置くのに使う。

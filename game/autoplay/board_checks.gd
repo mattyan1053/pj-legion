@@ -102,7 +102,13 @@ func _queue_capture_scene() -> void:
 
 
 ## 相手の番の始めに、増援の 2 体が加わる（1 体は、置くマスに自分の兵がいて、近い空きマスへずれる）。
+## 同じ場面でやり直した対戦でも、加わったときに「〜の増援」の帯を出す（前の対戦で出した組を持ち越さない）。
 func _queue_reinforcement_scene() -> void:
+	_queue_reinforcement_battle()
+	_queue_reinforcement_battle()
+
+
+func _queue_reinforcement_battle() -> void:
 	var battle := Battle.new(_small_board(Vector2i(6, 4)))
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(5, 3))
@@ -112,9 +118,13 @@ func _queue_reinforcement_scene() -> void:
 			.add(UnitKind.Id.PALADIN, Vector2i(5, 0))
 			.add(UnitKind.Id.SORCERER, blocker.cell)
 	)
-	_scripted.append(func() -> void: _scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void:
+		_scene.start_with(battle, StageLook.GRASSLAND, 1)
+		_expect(_scene.announced_joins().is_empty(), "対戦を始めたのに、前の対戦の増援を知らせ済みにしている: %s" % [_scene.announced_joins()])
+		_scene.played[UnitJoinedEvent] = 0)  # 再生した数は場面をまたいで数えるので、対戦ごとに数え直す
 	_scripted.append(_end_turn)
 	_scripted.append(func() -> void:
+		_expect(_scene.announced_joins() == [0], "増援の帯を出さなかった: %s" % [_scene.announced_joins()])
 		var joined := battle.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING)
 		_expect(joined.size() == 2, "増援が加わらなかった: %d 体" % joined.size())
 		_expect(battle.unit_at(Vector2i(5, 0)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")

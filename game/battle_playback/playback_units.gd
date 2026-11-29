@@ -226,10 +226,6 @@ func _play_defeated(event: UnitDefeatedEvent) -> void:
 	await view.play_death()
 
 
-## 知らせの帯を出した増援の組（組の番号 -> true）。
-var _joined_groups := {}
-
-
 ## 増援の兵が加わった（Reinforcement）。盤の外から、置いたマスまで歩いて入る（道は walk_in.gd）。カメラは歩く兵を追う。
 ## 行動済みで加わった兵は、着いてから行動済みの姿にする。
 func _play_joined(event: UnitJoinedEvent) -> void:

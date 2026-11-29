@@ -608,6 +608,11 @@ func is_banner_shown() -> bool:
 	return _hud.is_banner_shown()
 
 
+## この対戦で「〜の増援」の帯を出した増援の組の番号（小さい順）。検査用。
+func announced_joins() -> Array:
+	return _playback.announced_joins()
+
+
 ## メニューの項目 id にマウスを乗せたことにする（空なら、離したことにする）。検査とスクリーンショットの道具用。
 func hover_menu_item(id: StringName) -> void:
 	_on_menu_hovered(id)
