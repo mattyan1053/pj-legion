@@ -8,8 +8,25 @@ extends RefCounted
 
 const StageLook := preload("res://game/stage_look.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
+const TalkScene := preload("res://game/talk_scene.gd")
+const Text := preload("res://game/text.gd")
 const Names := preload("res://game/names.gd")
 const SoundCatalog := preload("res://game/sound_catalog.gd")
+
+## 話の中で読んだ文の控え（story_transcript.gd。ストーリーの話の流れが入れる。対戦の途中の台詞を書き足す。無ければ null）。
+var transcript: RefCounted
+
+
+## 対戦を始めた（やり直しも）。控えのこの対戦の区切りを空にする（やり直した対戦の台詞を、前の対戦の台詞に重ねない）。
+func note_battle_start() -> void:
+	if transcript != null:
+		transcript.begin(self, Text.t("talk.log.battle"))
+
+
+## 対戦の途中の台詞 line を出した。控えに書く（あとの会話のログで遡れる）。
+func note_said(line: BattleCues.Line) -> void:
+	if transcript != null:
+		transcript.append(self, Text.t("talk.log.battle"), TalkScene.Line.new(line.side, line.name, line.text))
 
 
 ## 種 battle_seed の対戦設定。対戦の画面は、これの create_battle() で対戦を作る。

@@ -22,6 +22,41 @@ func _until_line(talk: Node) -> void:
 		await get_tree().process_frame
 
 
+## 1 つの話の中で、前の会話の場面を読み終えて次の会話の場面へ進み、ログを開いたところ（前の場面の文が、場面の見出しのあとに並ぶ）。
+## 連邦の話のうち、始めから会話の場面が 2 つ続く最初の話で撮る。
+func _scene_story_log_across() -> bool:
+	var episode: RefCounted = null
+	for each: RefCounted in Story.military().episodes:
+		if each.scenes.size() >= 2 and each.scenes[0].is_talk() and each.scenes[1].is_talk() and each.scenes[0].board_cut == null:
+			episode = each
+			break
+	if episode == null:
+		return false
+	_app.context.story.choose_campaign(Story.military())
+	_app.start_run(_app.context.story.run_now(episode))
+	await _app.scene_changed
+	var first: Node = _app.current_scene()
+	for i in 200:
+		if _app.current_scene() != first:
+			break
+		await _until_line(first)
+		if first.is_asking():
+			first.press_option(0)
+		else:
+			first.press_next()
+		await get_tree().process_frame
+	if _app.current_id() != SceneFlow.TALK or _app.current_scene() == first:
+		return false
+	var talk: Node = _app.current_scene()
+	await _until_line(talk)
+	if not talk.is_line_shown():
+		talk.press_next()
+	talk.open_log()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return talk.talk_log().is_open() and talk.talk_log().heading_texts().size() >= 2
+
+
 ## 偵察のピップが、尾根の中ほどの敵の前まで歩いた途中（文の枠は消えている）。
 func _scene_story_board_walk() -> bool:
 	if not await _ridge_ambush_board():

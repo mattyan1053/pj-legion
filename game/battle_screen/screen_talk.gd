@@ -15,6 +15,7 @@ func _say(lines: Array[BattleCues.Line]) -> void:
 		return
 	for line in lines:
 		battle_log.say(line.name, line.text, line.side)
+		source.note_said(line)  # 話の中で読んだ文の控え（あとの会話のログで遡れる）
 	if _playback.skipping and not _talk.hold:
 		return  # 検査とスクリーンショットでは、スキップの途中の台詞は、ログにだけ残す
 	_keep_talk_clear()
