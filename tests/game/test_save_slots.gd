@@ -121,6 +121,23 @@ func test_story_progress_is_written_only_at_save_points() -> void:
 	_cleanup()
 
 
+func test_a_quiet_save_writes_without_the_mark() -> void:
+	# 読み物の続き（会話の場面ごと）の保存は、書くが、保存の印は出さない（1 話で 10 回ほど出てうるさい）。
+	var context := _context()
+	context.use_slot(1)
+	var marks := [0]
+	context.slots.saved.connect(func() -> void: marks[0] += 1)
+	context.story.clear(Story.military().episodes[0].id)
+	assert_true(context.slots.flush(true))
+	context.slots.flush_if_started(true)
+	assert_eq(marks[0], 0, "静かに書いたのに、保存の印を出した")
+	assert_false(context.slots.has_unsaved())
+	assert_true(_context().story.is_cleared(Story.military().episodes[0].id), "静かに書いても、書いてはいる")
+	context.slots.flush_if_started()
+	assert_eq(marks[0], 1, "ほかの区切りでは、いままでどおり印を出す")
+	_cleanup()
+
+
 func test_choosing_the_current_slot_again_keeps_what_is_not_written_yet() -> void:
 	var context := _context()
 	context.use_slot(1)
