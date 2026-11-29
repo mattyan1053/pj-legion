@@ -29,7 +29,8 @@ func test_every_episode_has_a_unique_id_and_short_talks() -> void:
 
 
 func test_run_is_sortie_talk_battle_talk_then_the_episode_list() -> void:
-	var episode: RefCounted = Story.military().episodes[1]  # [before]・[after] で書いた話
+	var episode: RefCounted = _episode(&"gorge_rout")  # [before]・[after] で書いた話
+	var following: RefCounted = Story.military().episodes[Story.military().episodes.find(episode) + 1]
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
 	assert_eq(run.scene(), Story.SORTIE, "出撃準備から始める（会話は出撃してから）")
 	assert_eq(run.data().episode, episode)
@@ -42,7 +43,7 @@ func test_run_is_sortie_talk_battle_talk_then_the_episode_list() -> void:
 	assert_true(run.data() == battle, "出撃準備は、対戦に渡すものの部隊を選び直す")
 	assert_eq(run.advance(), &"talk")
 	assert_eq(run.data().lines.size(), episode.after.size())
-	assert_eq(run.data().next_episode, Story.military().episodes[2], "あとの会話のあとに、次の話を選べる")
+	assert_eq(run.data().next_episode, following, "あとの会話のあとに、次の話を選べる")
 	assert_eq(run.advance(), Story.EPISODE_LIST, "話を終えたら、話の一覧へ戻る")
 	for scene: StringName in [&"talk", Story.SORTIE, &"battle", Story.EPISODE_LIST, &"title"]:
 		assert_true(SceneFlow.has(scene), "場面の表に無い: %s" % scene)
@@ -65,7 +66,8 @@ func test_every_episode_is_a_list_of_scenes_built_from_its_sections() -> void:
 
 ## 話の流れ（run_of）は、場面の列を順に回すだけ。列を変えれば、流れも変わる（対戦の無い話、会話の場面がいくつもある話）。
 func test_the_run_follows_the_list_of_scenes() -> void:
-	var episode: Episode = Story.military().episodes[1]
+	var episode: Episode = _episode(&"gorge_rout")  # [before]・[after] で書いた話
+	var following: RefCounted = Story.military().episodes[Story.military().episodes.find(episode) + 1]
 	var kept := episode.scenes  # 読み込んだ話を借りるので、終わりに戻す
 	var first := Scene.talk("before", episode.before, &"talk")
 	var second := Scene.talk("after", episode.after, &"")
@@ -78,7 +80,7 @@ func test_the_run_follows_the_list_of_scenes() -> void:
 	assert_true(not run.data().closes and run.data().clears == &"", "「次の話へ」と、読み終えたときのクリアは、最後の会話だけ")
 	assert_eq(run.advance(), &"talk")
 	assert_eq(run.data().lines.size(), episode.after.size())
-	assert_eq(run.data().next_episode, Story.military().episodes[2])
+	assert_eq(run.data().next_episode, following)
 	assert_eq(run.advance(), Story.EPISODE_LIST)
 	assert_eq(StoryBattle.new(episode, null).after_result_music(), Catalog.AFTER_TALK_MUSIC, "対戦の無い話は、決着のあとの曲を会話から取らない")
 	# 対戦で終わる話（あとの会話が無い）: 「次の話へ」を選ばせる会話が無いので、そのまま話の一覧へ。
@@ -255,7 +257,7 @@ func test_the_first_military_episode_runs_its_written_scenes() -> void:
 
 
 func test_changing_the_squad_after_a_battle_skips_the_talk_before() -> void:
-	var episode: RefCounted = Story.military().episodes[1]
+	var episode: RefCounted = _episode(&"gorge_rout")  # [before]・[after] で書いた話（出撃準備 → 会話 → 対戦 → 会話）
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
 	run.advance()  # 会話（前）
 	run.advance()  # 対戦
@@ -634,6 +636,8 @@ func test_a_fixed_squad_episode_shows_only_its_squad_and_the_lesson_at_the_sorti
 	var context := preload("res://game/app_context.gd").new()
 	context.story.choose_squad("9")
 	context.run = context.story.run_now(_episode(&"drill_sniper"))
+	while context.run.scene() != Story.SORTIE:  # 出撃準備より前に、カットシーンや会話のある話
+		context.run.advance()
 	context.scene = Story.SORTIE
 	var sortie := preload("res://game/sortie_screen.gd").new()
 	sortie.context = context
