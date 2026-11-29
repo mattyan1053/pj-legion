@@ -175,6 +175,24 @@ static func vista_shade() -> Control:
 	return shade
 
 
+## 輪郭の付いた文のラベル（字の大きさ font_size、輪郭の太さ outline）。画面の小さい部品（対戦の帯・対戦設定・オプション・システムメニュー・決着の画面）の _label の土台。
+## 文の飾り（輪郭・影）をテーマで変えるときは、ここを直す。
+static func outlined_label(font_size: int, outline := 4) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_constant_override("outline_size", outline)
+	return label
+
+
+## 札の上の、真ん中にそろえた文 text のラベル（クリックは通す）。話の一覧・マップ選択・セーブのスロットの _label の土台。
+static func caption_label(text: String, font_size: int, outline := 5) -> Label:
+	var label := outlined_label(font_size, outline)
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
 ## 板の中の小見出し（LABEL_SECTION）と、その右へ伸びる細い線。欄の頭に置く。
 static func section_head(text: String, font_size := 15) -> HBoxContainer:
 	var row := HBoxContainer.new()

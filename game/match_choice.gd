@@ -10,6 +10,7 @@ extends "res://game/battle_source.gd"
 
 const Run := preload("res://game/run.gd")
 const SceneFlow := preload("res://game/scene_flow.gd")
+const DeckDetour := preload("res://game/deck_detour.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
 const RandomSquad := preload("res://game/random_squad.gd")
 
@@ -127,7 +128,7 @@ func run() -> Run:
 ## 寄り道で取っておいた部隊は、対戦設定の side の部隊に選ばれる（deck_screen.gd の leave）。back_label は編成の「戻る」の文字の鍵。
 static func deck_run(side: Unit.Side, back_to := SceneFlow.SETUP, back_label := "setup.back") -> Run:
 	var detour := Run.new()
-	detour.add(SceneFlow.DECKS, {"rules": DeckRules.VERSUS, "back_label": back_label, "side": side})
+	detour.add(SceneFlow.DECKS, DeckDetour.make(DeckRules.VERSUS, back_label, side))
 	detour.add(back_to)
 	return detour
 

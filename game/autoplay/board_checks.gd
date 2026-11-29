@@ -601,22 +601,22 @@ func _queue_traits_scene() -> void:
 func _queue_hand_scene() -> void:
 	var board := _small_board(Vector2i(7, 3))
 	var battle := Battle.new(board)
-	var king := battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 2))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 2))
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(6, 0))
 	battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 0))
 	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 1))
 	var paladin := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
 	battle.hand_on = true
-	battle.hands = [[Card.Id.CLEAR, Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN], []]
+	battle.hands = [[Card.Id.CLEAR, Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RECYCLE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN], []]
 	FieldEffects.place_barricade(battle, Unit.Side.PLAYER2, Vector2i(5, 2))
-	battle.piles = [[], [Card.Id.SNARE]]
-	battle.discards = [[Card.Id.PULL], []]
+	battle.piles = [[], []]
+	battle.discards = [[Card.Id.PULL], [Card.Id.SNARE]]
 	var played: Script = CardPlayedEvent
-	var drawn: Script = CardDrawnEvent
 	var sealed: Script = SkillSealedEvent
 	var pushed: Script = UnitPushedEvent
 	var shuffled: Script = PileShuffledEvent
-	var pile_out: Script = PileOutDamagedEvent
+	var hurt: Script = HandDamagedEvent
+	var offered: Script = PileChoiceOfferedEvent
 	var discarded: Script = CardDiscardedEvent
 	var frame := [Rect2()]
 
@@ -660,14 +660,25 @@ func _queue_hand_scene() -> void:
 		_scene.pass_confirm_guard()
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
-		_expect(_scene.played.get(shuffled, 0) == 1 and _scene.played.get(pile_out, 0) == 1, "山切れを再生しなかった")
-		_expect(king.hp == king.max_hp() - Hand.PILE_OUT_DAMAGE, "山切れで将がダメージを受けなかった")
+		_expect(_scene.played.get(shuffled, 0) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 4, "再編で、捨て札が山に戻らなかった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_scene.pass_confirm_guard()
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
 		_expect(Hand.of(battle, Unit.Side.PLAYER1).size() == 4, "補充で引いていない: %s" % [Hand.of(battle, Unit.Side.PLAYER1)])
 		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった"))
 	_scripted.append(_end_turn)
+	var waited := [0]
+	var wait_choice := func(again: Callable) -> void:
+		waited[0] += 1
+		if (battle.pile_choice != -1 or _scene.played.get(hurt, 0) == 0) and waited[0] < 300:
+			_push_front(again.bind(again))  # 選ぶのは場面が次のコマで行う
+	_scripted.append(wait_choice.bind(wait_choice))
 	_scripted.append(func() -> void:
 		_expect(_scene.played.get(discarded, 0) == 1 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
-		_expect(_scene.played.get(drawn, 0) >= 3 and Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "後手が、番の始めに札を引かなかった"))
+		_expect(_scene.played.get(offered, 0) == 1 and battle.pile_choice == -1, "後手の番の始めに山が 0 枚なのに、選ばなかった")
+		_expect(_scene.played.get(hurt, 0) >= 1, "山が 0 枚のときのペナルティを再生しなかった"))
 
 
 ## 倒れると何か起きる魔物（docs/monsters.md）。スナイパーが骸骨旗手を倒し（隣の骸骨兵が奮起）、もう 1 体がほつれを倒し（結び目が残る）、

@@ -514,13 +514,7 @@ func hero_label_text() -> String:
 
 
 func _label(text: String, font_size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_constant_override("outline_size", 5)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return UiTheme.caption_label(text, font_size)
 
 
 ## 伏せた縮図の地（まだ遊べない話）。封をした札に見せる: 暗い地、斜めの細い線、真ん中に薄い国の紋。絵は使わず、ここで描く。

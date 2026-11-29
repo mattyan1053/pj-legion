@@ -308,10 +308,7 @@ func _panel(color := COLOR_PANEL) -> PanelContainer:
 
 
 func _label(font_size: int) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_constant_override("outline_size", 4)
-	return label
+	return UiTheme.outlined_label(font_size)
 
 
 ## 文字の幅（px）。何度も測り直さないよう覚えておく（画面を作り直すたびに呼ばれる）。

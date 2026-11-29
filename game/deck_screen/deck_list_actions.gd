@@ -4,14 +4,14 @@ extends "res://game/deck_screen/deck_editor.gd"
 
 ## 一覧から抜ける: タイトルへ（流れの中なら、流れの次の場面 = 出撃準備へ。寄り道の間に取っておいた部隊を選ぶ）。
 func leave() -> void:
-	if _detour.is_empty():
+	if _detour == null:
 		finished.emit(&"back")
 		return
 	var saved := _library.find(_saved_in_detour)
-	if saved != null and saved.playable() and _detour.get("rules") == context.story.campaign.rules_id:
+	if saved != null and saved.playable() and _detour.rules == context.story.campaign.rules_id:
 		context.story.choose_squad(_saved_in_detour)
-	if saved != null and saved.playable() and _detour.get("rules") == DeckRules.VERSUS and context.match_choice != null:
-		context.match_choice.choose_deck(_detour.get("side", Unit.Side.PLAYER1), saved.id, saved.deck)
+	if saved != null and saved.playable() and _detour.rules == DeckRules.VERSUS and context.match_choice != null:
+		context.match_choice.choose_deck(_detour.side, saved.id, saved.deck)
 	finished.emit(Run.NEXT)
 
 
