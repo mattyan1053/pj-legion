@@ -41,6 +41,8 @@ var borrowed := false
 var name := ""
 var level := 1
 var experience := 0
+## 占めるマスの大きさ（大きい魔物は 2・3。docs/big-monsters.md）。名前の下の札に「3×3 マス」と出す。
+var size := 1
 ## 育つ駒か（軍に属する駒だけ。将・魔物・中立は育たない）。
 var grows := false
 var hp := 0
@@ -96,8 +98,13 @@ static func of_unit(unit: Unit, side_army := UnitKind.Army.NONE, skill_state_ :=
 	sheet.grows = Growth.can_grow(unit)
 	sheet.level = unit.level
 	sheet.experience = unit.experience
+	sheet.size = unit.size
 	for stat in STATS:
 		var plain := _kind_value(unit.kind, stat) + int(unit.growth_bonus.get(stat, 0)) + Evolution.bonus(unit.evolution, stat)
+		if unit.size > 1 and stat == Unit.Stat.MAX_HP:
+			plain += _kind_value(unit.kind, stat) * (Footprint.hp_percent(unit.size) - 100) / 100  # 大きさのぶんは素の値に入れる
+		elif unit.size > 1 and stat == Unit.Stat.POWER:
+			plain += Footprint.power_bonus(unit.size)
 		sheet._add_stat(stat, plain, unit.stat(stat))
 	sheet.hp = unit.hp
 	sheet.strike = Combat.attack_power(unit) if UnitKind.role(unit.kind) == UnitKind.Role.HEALER else 0
@@ -203,6 +210,8 @@ func tags() -> Array[String]:
 		found.append(Text.t("deck.card.king"))
 	if UnitKind.is_monster(kind):
 		found.append(Text.t("battle.hud.monster"))
+		if size > 1:
+			found.append(Text.t("battle.hud.size", {"size": size}))
 	elif army != UnitKind.Army.NONE:
 		found.append(Names.army(army))
 	return found

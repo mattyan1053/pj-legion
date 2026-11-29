@@ -622,6 +622,31 @@ func test_unit_rows_can_start_grown() -> void:
 	assert_eq(StoryBattle.scenario_of(plain).start_growth, [[], []] as Array[Array])
 
 
+## 敵の魔物は「, size 2」で大きくできる（docs/big-monsters.md）。初期位置は左上で、占めるマスの全部が置けて重ならないこと。
+func test_enemy_monsters_can_be_big() -> void:
+	var text := PROBE.replace("unit = priest", "unit = skeleton, size 2")
+	var episode: Episode = Episode.parse(text.replace("[enemy]", "[ally]\nunit = sorcerer\n\n[enemy]"))
+	assert_eq(episode.problems, PackedStringArray())
+	assert_eq(episode.sizes[1], [1, 2] as Array[int])
+	assert_eq(episode.enemy_deck().entries[1].size, 2)
+	var battle := StoryBattle.new(episode, null).make_setup(1).create_battle()
+	var big: Unit = null
+	for unit in battle.units:
+		if unit.kind == UnitKind.Id.SKELETON:
+			big = unit
+	assert_ne(big, null)
+	assert_eq(big.size, 2)
+	assert_eq(big.cell, Vector2i(5, 9), "書いたマスが左上")
+	assert_eq(battle.unit_at(Vector2i(6, 10)), big)
+	var crowded: Episode = Episode.parse(text.replace("deploy = 8,9  5,9", "deploy = 5,10  5,9"))
+	assert_eq(crowded.problems.size(), 1)
+	assert_true(crowded.problems[0].contains(":20:") and crowded.problems[0].contains("重なっている"), str(crowded.problems))
+	var walled: Episode = Episode.parse(text.replace("deploy = 8,9  5,9", "deploy = 8,9  6,9"))
+	assert_true(walled.problems.size() == 1 and walled.problems[0].contains("7,10"), "占めるマスの壁: %s" % [walled.problems])
+	var ally: Episode = Episode.parse(PROBE.replace("[enemy]", "[ally]\nunit = sniper, size 2\n\n[enemy]"))
+	assert_eq(ally.problems.size(), 1, "人の側は大きくできない（魔物でもない）")
+
+
 ## わざと壊した話を、書き間違いの行で弾くこと。[壊し方の名前] = [見本の中の文, 置き換える文, 弾く行]。
 func test_broken_episodes_are_caught_on_their_line() -> void:
 	var cases := {
@@ -639,6 +664,8 @@ func test_broken_episodes_are_caught_on_their_line() -> void:
 		"進化のレベル": ["unit = priest", "unit = priest, level %d" % Growth.MAX_LEVEL, 19],
 		"上がる経験値": ["unit = priest", "unit = priest, exp %d" % Growth.EXPERIENCE_PER_LEVEL, 19],
 		"育たない駒": ["unit = priest", "unit = elite_minion, level 2", 19],
+		"大きくできない駒": ["unit = priest", "unit = priest, size 2", 19],
+		"大きさの上限": ["unit = priest", "unit = skeleton, size 4", 19],
 		"知らない持ち物": ["paladin + iron_shield + iron_shield", "paladin + iron_shild", 18],
 		"魔物に持ち物": ["unit = priest", "unit = skeleton + iron_shield", 19],
 		"知らない軍": ["army = fantasy", "army = elves", 17],

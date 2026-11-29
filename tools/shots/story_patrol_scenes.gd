@@ -92,6 +92,35 @@ func _scene_story_patrol_needles() -> bool:
 	return true
 
 
+## 針の峠の、2x2 の骸骨の大男（大きい魔物。docs/big-monsters.md）に寄って、マウスを乗せたところ。
+func _scene_story_patrol_big() -> bool:
+	if not await _patrol_battle(2):
+		return false
+	var brute := _first_unit_of(UnitKind.Id.SKELETON_BRUTE)
+	if brute == null or brute.size < 2:
+		return false
+	_scene.hide_notice()
+	_look_at(BoardView.cell_center(brute.cell) + Vector3(0.5, 0.0, 0.5))
+	_aim(10.0, 20.0, 50.0)
+	_scene.hover(brute.cell + Vector2i.ONE)
+	return true
+
+
+## 同じ大男を見たところ（動ける範囲と、届く範囲。占めるマスを囲む白い輪）。
+func _scene_story_patrol_big_range() -> bool:
+	if not await _patrol_battle(2):
+		return false
+	var brute := _first_unit_of(UnitKind.Id.SKELETON_BRUTE)
+	if brute == null or brute.size < 2:
+		return false
+	_scene.hide_notice()
+	_look_at(BoardView.cell_center(brute.cell) + Vector3(0.5, 0.0, 0.5))
+	_aim(13.0, 20.0, 60.0)
+	_scene.click_cell(brute.cell)
+	_scene.hover(brute.cell + Vector2i.ONE)
+	return true
+
+
 func _scene_story_patrol_eaters() -> bool:
 	if not await _patrol_battle(3):
 		return false
