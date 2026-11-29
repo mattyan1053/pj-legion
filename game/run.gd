@@ -80,6 +80,25 @@ func insert(step_scene: StringName, step_data: Variant = null) -> void:
 	_steps.insert(index, {"scene": step_scene, "data": step_data, "once": false, "seen": false, "detour": true})
 
 
+## 列の at 番目の場面に渡すもの。
+func data_at(at: int) -> Variant:
+	return _steps[at]["data"] if at >= 0 and at < _steps.size() else null
+
+
+## 列の at 番目の場面から始める（それより前の場面は通ったことにする。once の場面は、前へ戻っても飛ばす）。読み物の続きから始めるとき。
+## resume_at（at より後）を書けば、at と resume_at の間の場面も通ったことにする（出撃準備から始めて、続きの場面へ進む）。
+func start_at(at: int, resume_at := -1) -> void:
+	for i in _steps.size():
+		if i < at or (i > at and i < resume_at):
+			_steps[i]["seen"] = true
+	index = clampi(at, 0, _steps.size())
+
+
+## 列の at 番目の場面の名前。
+func scene_at(at: int) -> StringName:
+	return _steps[at]["scene"] if at >= 0 and at < _steps.size() else &""
+
+
 ## 列の場面の数（検査用。寄り道を終えたら、もとの数に戻る）。
 func size() -> int:
 	return _steps.size()

@@ -328,6 +328,7 @@ func _scene_story_monster_king() -> bool:
 	_aim(KING_FRAME_DISTANCE, KING_FRAME_YAW, 38.0)
 	_scene.hover(king.cell)
 	var episode: RefCounted = Story.military().episodes[number]
+	_scene.hide_notice()  # 対戦ルールの知らせが開いていると、将と台詞に重なる（始めの台詞は、知らせを閉じてから出る）
 	_scene.clear_talk_for_check()
 	_scene.say_for_check([BattleCues.Line.new(1, episode.speakers[1], "眠れぬ者らよ、生きた者を通すな。", episode.figures[1])] as Array[BattleCues.Line])
 	return episode.king_looks[1] != &""

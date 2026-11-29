@@ -371,6 +371,7 @@ music = talk_bright
   上の端まで遡ったら古い行を足す（`talk_log.gd`。Label を作るのが重く、全部を作ると開くのが遅い）。Home で、いちばん古い行まで。
 - **スキップ**のボタンは、その場面の残りと、続く会話の場面（読み物）をまとめて飛ばす（出撃準備・対戦か、話の終わりまで）。
   選ばせる行・名前を聞く行・知らせの行・行き先の選択では止まる（`talk_screen.gd` の `press_skip_reading`。`AppContext.skipping_reading`）。
+- **続きから読める**: 話の会話の場面を始めるたびに、その場面を読み物の続きとしてオートセーブする。途中でやめてその話をまた始めると、その場面から始まる（`docs/save-slots.md` の「保存する所」）。
 - 話ごとの**読む時間のめやす**は、字数から道具で出す（`godot --headless --path . -s res://tools/reading_time.gd`。1 分 400 字で割る。`tools/reading_time.gd` の `READ_CHARS_PER_MINUTE`）。
   いまの全部の話の表は `docs/reading-time.md`。
 

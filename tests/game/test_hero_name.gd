@@ -99,7 +99,7 @@ func test_the_name_is_saved_and_shared_by_campaigns_of_the_same_hero() -> void:
 	assert_eq(story.name_hero(fantasy, ""), "イェルダ", "空で決めると既定の名前（決めたことは覚える）")
 	assert_true(story.is_hero_named(fantasy))
 	var written: Dictionary = store.read(Story.STORE_NAME)
-	assert_eq(written["version"], 4)
+	assert_eq(written["version"], Story.FORMAT_VERSION)
 	assert_eq(written["data"]["heroes"], {"ハーデン": "ノエル", "イェルダ": "イェルダ"})
 	var again := Story.new()
 	again.store = store
