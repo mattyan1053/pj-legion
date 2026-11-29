@@ -177,7 +177,7 @@ music = talk_sad
 
 [talk 谷の夜]
 place = old_battlefield
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。祈りを終えた導師は、石のひとつに腰を下ろしていた。
 イェルダ: 導師。亡者が兵だと、ご存じだったのですか。
@@ -200,7 +200,7 @@ music = talk_calm
 
 [talk 眠れない坊や]
 place = old_battlefield
-look = crystal_night
+look = night
 music = talk_calm
 > 少し離れた石の陰で、少年は膝を抱えていた。
 セリス: 眠れないのかい、坊や。
