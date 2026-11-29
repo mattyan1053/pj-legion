@@ -297,6 +297,7 @@ func _build_editor() -> Control:
 	_troop_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_troop_rows.add_theme_constant_override("separation", 4)
 	troop_scroll.add_child(_troop_rows)
+	troop.add_child(_build_pile_box())
 	# 初期位置は部隊では決めない（マップを選んだあと、出撃準備・対戦設定で決める）。部隊は駒と持ち物の組だけ。
 
 	# 右: 選んだ駒の札（上）と、その駒の持ち物の欄（下）。別々の枠に分ける。
@@ -496,6 +497,7 @@ func _refresh_editor() -> void:
 		_troop_rows.add_child(oaths)
 
 	_refresh_traits()
+	_refresh_pile()
 	_refresh_detail()
 	_save_button.disabled = not can_save()
 
@@ -741,3 +743,85 @@ func _on_roster(index: int, what: StringName) -> void:
 			_set_hover(kinds[index])
 		&"exit":
 			_set_hover(-1)
+
+
+# ---- 手札の山（対戦用の部隊だけ。docs/hand-cards.md） ----
+
+
+## 部隊の並びの下の、手札の山の欄: 見出し「山」、選んだ枚数、札の名前の並び、窓を開くボタン。大きさは決まっている。
+func _build_pile_box() -> Control:
+	_pile_box = _card()
+	_pile_box.custom_minimum_size = Vector2(TROOP_WIDTH, PILE_BOX_HEIGHT)
+	_pile_box.clip_contents = true
+	Steady.mark(_pile_box, "decks.pile", Steady.RECT)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	_pile_box.add_child(column)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	column.add_child(head)
+	var title := _text(16, COLOR_ACCENT)
+	title.add_theme_font_override("font", UiTheme.FONT_BOLD)
+	title.text = Text.t("deck.pile.title")
+	head.add_child(title)
+	_pile_count = _text(16, COLOR_TEXT)
+	_pile_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_pile_count)
+	var edit := _button(Text.t("deck.pile.edit"), 14)
+	edit.custom_minimum_size = Vector2(84.0, 28.0)
+	edit.pressed.connect(press_pile)
+	head.add_child(edit)
+	_pile_names = _text(13, COLOR_DIM)
+	_pile_names.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pile_names.max_lines_visible = 2
+	_pile_names.custom_minimum_size = Vector2(TROOP_WIDTH - 24.0, 0.0)
+	column.add_child(_pile_names)
+	return _pile_box
+
+
+## 手札の山の欄を出すか（対戦用の部隊だけ。ストーリーには手札が無い）。
+func shows_pile() -> bool:
+	return _deck != null and _deck.rules.id == DeckRules.versus().id and _deck.army != UnitKind.Army.NONE
+
+
+func _refresh_pile() -> void:
+	_pile_box.visible = shows_pile()
+	if not _pile_box.visible:
+		return
+	_pile_count.text = Text.t("deck.pile.count", {"count": _deck.cards.size(), "max": Card.DECK_SIZE})
+	var names: Array[String] = []
+	for card in _deck.cards:
+		names.append(Names.card(card))
+	_pile_names.text = Text.t("deck.pile.auto_note") if names.is_empty() else Text.join_dot(names)
+
+
+## 山を組む窓を開く。
+func press_pile() -> void:
+	if not shows_pile() or context.overlays.is_open():
+		return
+	if _pile_window == null:
+		_pile_window = CardPileWindow.new()
+		_layer.add_child(_pile_window)
+		_pile_window.setup(context.overlays)
+		_pile_window.changed.connect(func(_cards: Array[int]) -> void:
+			_dirty = true
+			_refresh_editor())
+	_pile_window.open_for(_deck)
+
+
+## 山を組む窓（検査用。開いたことが無ければ null）。
+func pile_window() -> CardPileWindow:
+	return _pile_window
+
+
+## 手札の山の欄の文（検査用）。出ていなければ空。
+func pile_texts() -> Array[String]:
+	if not _pile_box.visible:
+		return []
+	return [_pile_count.text, _pile_names.text]
+
+
+## 札の名前の並びが、欄の 2 行に収まらずに切れているか（検査用）。
+func pile_names_cut() -> bool:
+	return _pile_names.get_line_count() > _pile_names.max_lines_visible
+
