@@ -429,10 +429,3 @@ func _steps_between(unit: Unit, target: Unit) -> int:
 	if unit.size == 1 and target.size == 1:
 		return _steps_from(unit.cell)[target.cell.y * _board.size.x + target.cell.x]
 	return _steps_from(target.cell, unit.size, target.size)[unit.cell.y * _board.size.x + unit.cell.x]
-
-
-## unit からマス cell までの歩数（_steps_from の目安。占めるマスのどれかが cell に乗るまで）。
-func _steps_to_cell(unit: Unit, cell: Vector2i) -> int:
-	if unit.size == 1:
-		return _steps_from(unit.cell)[cell.y * _board.size.x + cell.x]
-	return _steps_from(cell, unit.size)[unit.cell.y * _board.size.x + unit.cell.x]
