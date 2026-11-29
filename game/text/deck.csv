@@ -99,3 +99,11 @@ deck.trait.binding,誓い: {unit}の相手を選択
 deck.trait.oath_tag,誓い
 deck.trait.oath_tag_bound,誓い {number}
 deck.trait.partner,誓いの相手: {unit}
+deck.pile.title,山
+deck.pile.count,{count} / {max}
+deck.pile.edit,変更
+deck.pile.auto,おまかせ
+deck.pile.auto_note,未選択: 対戦では CPU と同じ選び方
+deck.pile.kind.board,動かす
+deck.pile.kind.deck,手札と山
+deck.pile.kind.stroke,一手
