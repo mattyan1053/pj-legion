@@ -2,7 +2,7 @@
 
 コード: `game/save_slots.gd`（スロット。ノードに依存しない）、`game/slot_screen.gd`（セーブデータ選択の場面）、
 `game/save_mark.gd`（保存の小さな印）、`game/confirm_window.gd`（確かめの窓）、`game/save_store.gd`（ファイルの読み書き）。
-テスト: `tests/game/test_save_slots.gd`、自動の対戦（`--autoplay` の `story`。セーブデータ選択からストーリーに入り、コピー・削除と、話を終えたあとのオートセーブを通す）。
+テスト: `tests/game/test_save_slots.gd`、`tests/game/test_story_records.gd`（読み物の続き）、自動の対戦（`--autoplay` の `story`。セーブデータ選択からストーリーに入り、コピー・削除と、話を終えたあとのオートセーブを通す）。
 
 人間の言葉（11/21。Issue #46）: 「昨今のゲームだと基本オートセーブがあるのが多いけど、オートセーブのタイミングとかがある程度決まってるんじゃないかな。
 さすがに対戦中の状況をまるっと保存して次から再開できるまではいらない。セーブデータ数はいくつかある方が俺は好み。
@@ -74,7 +74,7 @@
   "saved_at": 1795000000,
   "played_seconds": 9000,
   "sections": {
-    "story": {"version": 4, "data": {"campaign": "military", "heroes": {"ハーデン": "ノエル"}, "campaigns": {"military": {"cleared": ["..."], "squad": "3", "answers": {"first_order": "faces"}}}}},
+    "story": {"version": 5, "data": {"campaign": "military", "heroes": {"ハーデン": "ノエル"}, "campaigns": {"military": {"cleared": ["..."], "squad": "3", "answers": {"first_order": "faces"}}}}},
     "decks": {"version": 1, "data": {"next_id": 5, "decks": ["..."]}}
   }
 }
@@ -108,6 +108,7 @@
 - 話の記録の版 3 で、物語ごとの記録に `answers`（会話の選択肢で選んだ答え。選択肢の名前 → 答えの鍵。`docs/story.md` の「選択肢」）を足した。版 2 の記録は、答えが無いだけで、そのまま読む。
 - 部隊の版 2 で、部隊 1 つの記録に `cards`（手札の山。札の鍵の並び。`docs/deck-screen.md` の「手札の山」）を足した。版 1 の部隊は、山が空なだけで、そのまま読む。
 - 話の記録の版 4 で、一番上に `heroes`（主人公に付けた名前。既定の名前 → 付けた名前。`docs/story.md` の「主人公の名前」）を足した。
+- 話の記録の版 5 で、物語ごとの記録に `reading`（読み物の続き。`{"episode", "scene", "part"}`。上の「保存する所」）を足した。形の悪いしおりは読み捨てる。
 - 古い版のまとまりは、新しい exe が**版の番号で**読み替える（形で見分けない）。話の記録の版 1（物語が 1 つだったころ）は、MILITARY の物語の記録として読む（`Story._migrate`）。
 - 知らないまとまり（`sections` の中の、知らない名前）も、そのまま残す。
 - テスト: `tests/game/test_save_slots.gd` の `test_a_newer_section_keeps_its_unknown_fields_and_version_when_saved_again`・`test_an_old_story_section_is_read_by_its_version`、`tests/game/test_settings.gd`。

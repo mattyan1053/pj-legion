@@ -11,12 +11,13 @@
 | `game/` | 画面。ルールに聞いて塗り、行動をルールに渡し、返った出来事を再生する。話・マップを読む所、セーブ、音 | ルールの計算（動けるマス・ダメージは `rules/` に聞く）、直書きの文 |
 | `game/story/`・`game/maps/`・`game/text/` | データ。物語と話のファイル、手で作ったマップ、画面の文の表 | コード |
 | `tests/` | `rules/` の下は ルール、`game/` の下は 画面のノードに依存しない所、`docs/` の下は 文書の数とコードの突き合わせ、`tools/` の下は 道具、`support/` の下は テストの道具（控えた CPU どうしの 1 局 `cpu_game.gd`、文書の表を読む `doc_tables.gd` など） | 画面の見た目（自動の対戦とスクリーンショットが見る） |
-| `tools/` | 検査（`check.sh`）、通しの点検の長い道（`sweep.sh`）、CPU どうしの実測（`cpu_matches.gd`。別の版と比べる `cpu_match.gd` と `rivals/`）、台本・声・折り返しの点検、スクリーンショット（`screenshots.sh`、置き場所へ上げる `publish_screenshots.sh`）、兵のアイコン | 遊ぶときに使うもの |
+| `tools/` | 検査（`check.sh`）、通しの点検の長い道（`sweep.sh`）、CPU どうしの実測（`cpu_matches.gd`。別の版と比べる `cpu_match.gd` と `rivals/`）、台本・声・折り返しの点検、話ごとの読む時間のめやす（`reading_time.gd`。`docs/reading-time.md`）、道具の引数の打ち間違いを止める `tool_args.gd`、スクリーンショット（`screenshots.sh`、置き場所へ上げる `publish_screenshots.sh`）、兵のアイコン | 遊ぶときに使うもの |
 
 `game/app.gd` が場面を切り替える（場面の表は `game/scene_flow.gd`。`docs/scene-flow.md`）。画面をまたぐものは `game/app_context.gd` の 1 つ。autoload は無い。
 
 大きな画面・ルール・道具は、同じ名前のディレクトリに役割ごとのファイルを置き、`*_base.gd` から継いで積む（継ぐ順はもとのファイルの頭。`docs/README.md` の「コードの分け方」）。
 いま分けてあるもの: `game/` の `battle_screen/`・`battle_hud/`・`battle_playback/`・`battle_log/`・`board_view/`・`deck_screen/`・`match_setup_panel/`・`result_screen/`・`sortie_screen/`・`talk_screen/`・`episode/`・`story_parts/`・`autoplay/`、`rules/cpu/`、`tools/shots/`。
+役割ごとのクラスを並べるだけのディレクトリ（継いで積まない）: `rules/actions/`・`rules/events/`・`rules/skills/`・`rules/ults/`、`game/cut_events/`（盤のカットシーンの台本の出来事）、`game/looks/`（兵の見た目の組。`docs/look-set-intake.md`）。
 
 ## 画面の部品
 
@@ -53,16 +54,19 @@
 
 1. **話のファイル** `game/story/<物語>/<話>.txt`。物語のフォルダは置くだけで並び、話は `story.txt` の `[episodes]` で並ぶ（`game/campaign.gd`、`game/episode.gd`。書き方は `docs/story.md`）。
    会話の 1 行は `game/episode/talk_line.gd`、対戦の途中の台詞は `game/episode/talk_cue.gd`（欄を名前で読む。`docs/story.md` の「会話の 1 行（コードの形）」）。
+   増援の節 `[join 名前]` は `game/episode/episode_joins.gd`（ルールは `rules/reinforcement.gd`。いつ加わるかは、途中の台詞と同じきっかけの表 `rules/moment.gd`。`docs/reinforcements.md`）。
 2. **流れを組む** 話は場面の列（`Episode.scenes`、`game/episode/story_scene.gd`。`[before]`・`[after]` の話は 出撃準備 → 会話（前）→ 対戦 → 会話（後）、場面の節 `[talk 名前]`・`[sortie]`・`[battle]` の話は書いた順。`game/episode/episode_scenes.gd`）で持つ。
    話の一覧で選ぶと、`Story.run_now` → `run_of` がその列を順に流れ（`game/run.gd`）へ並べ、`app.gd` が順に場面を出す（`docs/story.md` の「場面の列」）。
-3. **出撃準備** `game/sortie_screen.gd`: 部隊を選ぶ（部隊編成への寄り道あり）。戦いの定義は `game/story_battle.gd`（`docs/scenario.md`）。
+   読みかけの話なら、しおりの場面から始める（`Story.resume_reading`、`Run.start_at`。`docs/save-slots.md` の「読み物の続き」）。
+   流れは、その話で読んだ文の控え（`game/story_transcript.gd`）を 1 つ作って会話と対戦に渡す。会話のログ（`game/talk_log.gd`）は、これを場面をまたいで読む。
+3. **出撃準備** `game/sortie_screen.gd`: 部隊を選ぶ（部隊編成への寄り道あり。寄り道に渡すのは `game/deck_detour.gd`）。流れが渡すのは `game/sortie_scene.gd`。戦いの定義は `game/story_battle.gd`（`docs/scenario.md`）。
 4. **会話** `game/talk_screen.gd`（前と後で同じ画面）。流れが渡すのは `game/talk_scene.gd`（`TalkScene`。名前の付いた欄と、場面の型 `shape`。
    型は話のファイルの節で決まる `StoryScene.talk_shape()`。型を読む所は `tests/game/test_talk_shapes.gd` が見張る）。
    画面の部品は `game/talk_screen/` に、継ぐ順で並ぶ（順は `talk_base.gd` の頭）: 話し手の姿 `talk_figures.gd`、終わり方と行き先 `talk_choice.gd`、
    選択肢 `talk_ask.gd`、主人公の名前を聞く行 `talk_naming.gd`、盤のカットシーン `talk_board.gd`。選んだ答えと名前は記録（`game/story_parts/story_record.gd`）に覚える。
    足し方は、下の「何かを足すとき」の「話の場面の型」「会話の行の種類」「盤のカットシーンの台本の行」。
 5. **対戦** 上の「対戦の 1 手」と同じ。勝つと `StoryBattle.record_win` → `Story.clear` が記録する（対戦の無い話は、最後の会話を読み終えたとき）。
-6. **記録** `game/story_parts/story_record.gd`（`Story` が継ぐ）の記録は、流れの場面を抜けたときにまとめてスロットへ書く（`docs/save-slots.md`）。あとの会話から次の話へ進める。
+6. **記録** `game/story_parts/story_record.gd`（`Story` が継ぐ）の記録は、流れの場面を抜けたときと、会話の場面を始めたとき（読み物の続き）にスロットへ書く（`docs/save-slots.md`）。あとの会話から次の話へ進める。
 
 ## 何かを足すとき
 
@@ -72,7 +76,7 @@
 | --- | --- |
 | 軍 | `docs/unit-roster.md` の「軍を足すとき」 |
 | 兵（いまの軍に） | `docs/unit-roster.md` の「兵を足すとき」 |
-| 魔物 | `docs/monsters.md` の「魔物を足すとき」 |
+| 魔物 | `docs/monsters.md` の「魔物を足すとき」（2x2・3x3 を占める大きい駒は `docs/big-monsters.md`） |
 | 軍略 | `docs/troop-traits.md` の「軍略を足すとき」 |
 | 状態・ダメージの段 | `docs/unit-statuses.md` の「状態を足すとき」（段の順は `docs/combat.md`） |
 | 持ち物 | `docs/player-loadout.md` の「持ち物を足すとき」 |
@@ -82,6 +86,8 @@
 | 回復の原因 | `docs/battle.md` の「回復を 1 つ足すとき」（戦績で数えるかは `tests/rules/test_battle_stats.gd` の `HEAL_COUNTED`） |
 | 手札の札 | `docs/hand-cards.md` の「札を足すとき」 |
 | 話・物語 | `docs/story.md` の「話を 1 つ足す」「物語を 1 つ足す」 |
+| 増援（話の途中から加わる兵の組） | 話のファイルの `[join 名前]`（`docs/story.md` の「増援」。ルールは `docs/reinforcements.md`） |
+| きっかけ（増援と途中の台詞の「いつ」） | `rules/moment.gd` の `Kind` と `WORDS`、`is_met` に 1 つずつ（`docs/reinforcements.md` の表。どちらも同じ表を読む） |
 | 話の場面の型（カットシーンのようなもの） | `docs/story.md` の「場面の型を 1 つ足すとき」 |
 | 盤のカットシーンの台本の行 | `docs/story.md` の「台本の行を 1 つ足すとき」 |
 | 会話の行の種類（台詞・地の文のようなもの） | `docs/story.md` の「会話の行の種類を 1 つ足すとき」 |
