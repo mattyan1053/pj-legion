@@ -9,6 +9,7 @@ const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Settings := preload("res://game/settings.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
+const SpeakerIcon := preload("res://game/speaker_icon.gd")
 
 ## 「戻る」が押された。
 signal closed
@@ -28,9 +29,12 @@ const VALUE_WIDTH := 90.0
 const ROWS_MAX_HEIGHT := 524.0
 ## 縦に送るときに、送る棒のために足す幅（px）。
 const SCROLL_BAR_ROOM := 16.0
+## 音量の行の、消す・戻すのボタンの辺（px）と、消しているときの行（スライダーと値）の濃さ。
+const MUTE_SIDE := 36.0
+const MUTED_ALPHA := 0.35
 
 var settings: Settings
-## 項目の名前 -> その行の部品（"control"、"value"、"reset"）。
+## 項目の名前 -> その行の部品（"control"、"value"、"reset"。消す・戻すのボタンのある行は "mute"（Button）と "icon"（speaker_icon.gd））。
 var _rows := {}
 var _reset_all: Button
 var _scroll: ScrollContainer
@@ -62,6 +66,8 @@ func setup(target: Settings) -> void:
 	scroll.add_child(rows)
 	var section := ""
 	for entry in Settings.ITEMS:
+		if entry.get("paired", false):
+			continue  # 音量の行の、消す・戻すのボタン（その行が作る）
 		if entry["section"] != section:
 			section = entry["section"]
 			# 区分の小見出し（金の太字と、右へ伸びる細い線）。
@@ -106,17 +112,27 @@ func refresh() -> void:
 		var row: Dictionary = _rows[key]
 		var entry := Settings.item(key)
 		var shown: Variant = settings.value(key)
+		var at_default := settings.is_default(key)
 		match entry["kind"]:
 			Settings.Kind.SLIDER:
 				(row["control"] as HSlider).set_value_no_signal(shown)
+				if row.has("mute"):
+					# 消しているなら、印を × にし、スライダーと値を沈める（音量の値はそのまま）。
+					var muted: bool = settings.value(entry["mute"])
+					(row["mute"] as Button).set_pressed_no_signal(muted)
+					(row["mute"] as Button).tooltip_text = Text.t("settings.unmute" if muted else "settings.mute")
+					row["icon"].muted = muted
+					(row["control"] as Control).modulate.a = MUTED_ALPHA if muted else 1.0
+					(row["value"] as Control).modulate.a = MUTED_ALPHA if muted else 1.0
+					at_default = at_default and settings.is_default(entry["mute"])
 			Settings.Kind.TOGGLE, Settings.Kind.CHOICE:
 				var choices: Dictionary = row["control"]
 				for choice_value: Variant in choices:
 					(choices[choice_value] as Button).set_pressed_no_signal(choice_value == shown)
 		# 選ぶボタンの並ぶ項目は、押されているボタンが値なので、横に値の文字を重ねて出さない。
 		(row["value"] as Label).text = Settings.value_text(entry, shown) if entry["kind"] == Settings.Kind.SLIDER else ""
-		(row["reset"] as Button).disabled = settings.is_default(key)
-		any_changed = any_changed or not settings.is_default(key)
+		(row["reset"] as Button).disabled = at_default
+		any_changed = any_changed or not at_default
 	_reset_all.disabled = not any_changed
 
 
@@ -133,6 +149,7 @@ func _build_row(entry: Dictionary) -> Control:
 	row.add_child(label)
 
 	var control: Variant
+	var extra := {}
 	var holder := HBoxContainer.new()
 	var slider_row: bool = entry["kind"] == Settings.Kind.SLIDER
 	# 枠の大きさは中身で変えない: 選択肢の数や言葉で、行の右の「初期値に戻す」を動かさない。
@@ -152,6 +169,30 @@ func _build_row(entry: Dictionary) -> Control:
 			slider.custom_minimum_size = Vector2(0.0, 28.0)
 			slider.focus_mode = Control.FOCUS_NONE
 			slider.value_changed.connect(func(new_value: float) -> void: settings.set_value(key, new_value))
+			if entry.has("mute"):
+				# 消す・戻すのボタン（スピーカーの印）。スライダーの左に、欄の幅の中で置く（行の幅は変えない）。
+				var mute_key: StringName = entry["mute"]
+				var mute := Button.new()
+				mute.toggle_mode = true
+				mute.focus_mode = Control.FOCUS_NONE
+				mute.custom_minimum_size = Vector2(MUTE_SIDE, MUTE_SIDE)
+				mute.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				mute.toggled.connect(func(on: bool) -> void: settings.set_value(mute_key, on))
+				var icon := SpeakerIcon.new()
+				icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				icon.offset_left = 7.0
+				icon.offset_top = 7.0
+				icon.offset_right = -7.0
+				icon.offset_bottom = -7.0
+				mute.add_child(icon)
+				holder.add_child(mute)
+				extra = {"mute": mute, "icon": icon}
+			else:
+				# ボタンの無いスライダーの行も、同じ幅を空けて、スライダーの左端をそろえる。
+				var room := Control.new()
+				room.custom_minimum_size = Vector2(MUTE_SIDE, 0.0)
+				room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				holder.add_child(room)
 			holder.add_child(slider)
 			control = slider
 		Settings.Kind.TOGGLE, Settings.Kind.CHOICE:
@@ -181,7 +222,10 @@ func _build_row(entry: Dictionary) -> Control:
 	row.add_child(shown)
 	var reset := _button(Text.t("settings.reset"), 15)
 	reset.custom_minimum_size = Vector2(110.0, 34.0)
-	reset.pressed.connect(func() -> void: settings.reset(key))
+	reset.pressed.connect(func() -> void:
+		settings.reset(key)
+		if entry.has("mute"):
+			settings.reset(entry["mute"]))
 	row.add_child(reset)
 
 	var note := _label(14)
@@ -190,12 +234,23 @@ func _build_row(entry: Dictionary) -> Control:
 	box.add_child(note)
 	_set_folded(note, Text.t(entry["note"]) if entry.has("note") else "", NOTE_WIDTH)
 	_rows[key] = {"control": control, "value": shown, "reset": reset}
+	_rows[key].merge(extra)
 	return box
 
 
 ## 検査用: 項目 key の行の「初期値に戻す」ボタンと、選ぶボタン（選択肢の値 -> Button。スライダーなら空）。
 func row_reset_button(key: StringName) -> Button:
 	return _rows[key]["reset"]
+
+
+## 検査用: 項目 key（音量の行）の消す・戻すのボタン（無ければ null）。
+func row_mute_button(key: StringName) -> Button:
+	return _rows[key].get("mute")
+
+
+## 検査用: 項目 key（音量の行）のスライダー。
+func row_slider(key: StringName) -> HSlider:
+	return _rows[key]["control"] as HSlider
 
 
 func row_choice_buttons(key: StringName) -> Dictionary:
