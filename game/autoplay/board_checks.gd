@@ -1,6 +1,8 @@
 extends "res://game/autoplay/autoplay_base.gd"
 ## 自動の対戦の場面: 盤の上のこと（ポータルと泉、占拠と拠点、樽の引き分け、リザルト、盤の上の効果、スキル、状態、軍略、行動を終えないスキル）。
 
+const Text := preload("res://game/text.gd")
+
 
 ## ポータルを通る移動（ポータルへ歩く → メニューの「転移」→ 残りで続けて歩く）と、その取り消し、回復の泉の回復。
 func _queue_portal_and_spring_scene() -> void:
@@ -380,6 +382,11 @@ func _queue_field_effect_scene() -> void:
 	_scripted.append(func() -> void: _scene.click_cell(sniper.cell))
 	_scripted.append(func() -> void:
 		_expect(not Queries.attack_targets(battle, sniper).has(guard), "盾越しに撃てる")
+		# 射程の中の、盾の向こうの相手にマウスを乗せると、下の帯に「盾が遮っている」と出る（赤くならない理由）。
+		_scene.hover(guard.cell)
+		var hint: String = _scene.bottom_cell_text().replace("\n", "")
+		_expect(hint == Text.t("battle.cell.shielded"), "盾の向こうの相手に乗せても、遮っていると出ない: %s" % hint)
+		_scene.hover(Vector2i(-1, -1))
 		_expect(Queries.barricade_targets(battle, sniper) == ([wall] as Array[Vector2i]), "狙える盾が違う")
 		# 盾の上の棒は、いまの残りの耐久（置いたあとに減らした 5）。
 		var bar: int = _scene.barricade_bar_durability(battle.board.barricade_at(wall).id)
@@ -600,16 +607,16 @@ func _queue_hand_scene() -> void:
 	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 1))
 	var paladin := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
 	battle.hand_on = true
-	battle.hands = [[Card.Id.CLEAR, Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN, Card.Id.SURGE], []]
+	battle.hands = [[Card.Id.CLEAR, Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RECYCLE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN, Card.Id.SURGE], []]
 	FieldEffects.place_barricade(battle, Unit.Side.PLAYER2, Vector2i(5, 2))
-	battle.piles = [[], [Card.Id.SNARE]]
-	battle.discards = [[Card.Id.PULL], []]
+	battle.piles = [[], []]
+	battle.discards = [[Card.Id.PULL], [Card.Id.SNARE]]
 	var played: Script = CardPlayedEvent
-	var drawn: Script = CardDrawnEvent
 	var sealed: Script = SkillSealedEvent
 	var pushed: Script = UnitPushedEvent
 	var shuffled: Script = PileShuffledEvent
-	var pile_out: Script = PileOutDamagedEvent
+	var hurt: Script = HandDamagedEvent
+	var offered: Script = PileChoiceOfferedEvent
 	var discarded: Script = CardDiscardedEvent
 	var frame := [Rect2()]
 
@@ -623,7 +630,7 @@ func _queue_hand_scene() -> void:
 		_expect(_scene.hand_usable().slice(0, 2) == [true, true], "使える札が押せない: %s" % [_scene.hand_usable()])
 		_expect(_scene.hand_can_turn(), "5 枚を超える手札なのに、送れない")
 		_scene.turn_hand_page()
-		_expect(_scene.hand_texts().slice(0, 3) == [Names.card(Card.Id.TRAIN), Names.card(Card.Id.SURGE), ""], "送った先に 6 枚目からが出ない: %s" % [_scene.hand_texts()])
+		_expect(_scene.hand_texts().slice(0, 4) == [Names.card(Card.Id.KEEP), Names.card(Card.Id.TRAIN), Names.card(Card.Id.SURGE), ""], "送った先に 6 枚目からが出ない: %s" % [_scene.hand_texts()])
 		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、送ると変わった")
 		_scene.turn_hand_page()
 		_scene.hover_hand(1)
@@ -658,8 +665,12 @@ func _queue_hand_scene() -> void:
 		_scene.pass_confirm_guard()
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
-		_expect(_scene.played.get(shuffled, 0) == 1 and _scene.played.get(pile_out, 0) == 1, "山切れを再生しなかった")
-		_expect(king.hp == king.max_hp() - Hand.PILE_OUT_DAMAGE, "山切れで将がダメージを受けなかった")
+		_expect(_scene.played.get(shuffled, 0) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 4, "再編で、捨て札が山に戻らなかった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_scene.pass_confirm_guard()
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
 		_expect(Hand.of(battle, Unit.Side.PLAYER1).size() == 5, "補充で引いていない: %s" % [Hand.of(battle, Unit.Side.PLAYER1)])
 		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
 		_expect(_scene.brace_state() == ([true, false] as Array[bool]), "構えのボタンが押せない")
@@ -682,10 +693,29 @@ func _queue_hand_scene() -> void:
 		window.toggle(0)
 		window.toggle(1)
 		_expect(window.picked_cards().size() == 1, "超えたぶんより多く選べる")
+		# 次の番の始めに山が 0 枚で、選ぶ窓が開く。窓が開いている間は自動の対戦の手が進まないので、開いたら、その場で確かめて再構築を選ぶ。
+		var choice: Control = _scene.pile_window()
+		choice.visibility_changed.connect(func() -> void:
+			if not choice.visible:
+				return
+			_expect(battle.pile_choice == Unit.Side.PLAYER2 and _scene.played.get(offered, 0) == 1, "山が 0 枚の知らせを再生しなかった")
+			_expect(choice.texts().size() == 2 and choice.texts()[0] != "" and choice.texts()[1] != "", "選ぶ窓に、何が起きるかの文が無い: %s" % [choice.texts()])
+			choice.press_rebuild.call_deferred(), CONNECT_ONE_SHOT)
 		window.press_ok())
+	var waited := [0]
+	var wait_choice := func(again: Callable) -> void:
+		waited[0] += 1
+		if battle.pile_choice != -1 or _scene.played.get(hurt, 0) == 0:
+			if waited[0] < 300:
+				_push_front(again.bind(again))
+			else:
+				_fail("後手の番の始めに山が 0 枚なのに、選ぶ窓が出ない（か、選んでも進まない）")
+			return
+	_scripted.append(wait_choice.bind(wait_choice))
 	_scripted.append(func() -> void:
 		_expect(_scene.played.get(discarded, 0) == 2 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
-		_expect(_scene.played.get(drawn, 0) >= 3 and Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "後手が、番の始めに札を引かなかった"))
+		_expect(battle.pile_choice == -1 and _scene.played.get(hurt, 0) >= 1 and _scene.played.get(shuffled, 0) == 2, "再構築しなかった")
+		_expect(Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "再構築した山から引かなかった"))
 
 
 ## 倒れると何か起きる魔物（docs/monsters.md）。スナイパーが骸骨旗手を倒し（隣の骸骨兵が奮起）、もう 1 体がほつれを倒し（結び目が残る）、

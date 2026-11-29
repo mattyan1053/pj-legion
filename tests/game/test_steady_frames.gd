@@ -516,7 +516,8 @@ func test_sortie_shows_three_squads_and_scrolls_by_a_row() -> void:
 	# 中身は文で並べず額で並べる: 額の下に持ち物の印（持ち物の数だけ）、名前と持ち物は額に乗せると出る。
 	sortie.choose(heavy_saved.id)
 	await settle(sortie)
-	assert_eq(sortie.face_item_marks(Unit.Side.PLAYER1), [0, 1, 1, 1, 1, 1, 1] as Array[int], "持ち物の印")
+	# 後ろの 2 つは、この話の増援（[join 先駆け]。盾持ち + アイアンシールド、スナイパー）の薄い額。
+	assert_eq(sortie.face_item_marks(Unit.Side.PLAYER1), [0, 1, 1, 1, 1, 1, 1, 1, 0] as Array[int], "持ち物の印")
 	assert_true(sortie.face_tips(Unit.Side.PLAYER1)[1].contains(Names.item(Equipment.Id.IRON_SHIELD)), "額に乗せると、持ち物が出る: %s" % sortie.face_tips(Unit.Side.PLAYER1)[1])
 	assert_eq(sortie.frame_rects(), rects, "持ち物の多い部隊を選んでも、枠は動かない")
 	sortie.choose(SortieScreen.DEFAULT_ID)
@@ -574,3 +575,18 @@ func test_campaign_cards_hold_any_number_of_faces() -> void:
 		assert_eq(CampaignList.faces_shown(row), mini(count + 1, CampaignList.FACES_MAX))
 		row.free()
 		crowded.starting_kinds.append(UnitKind.Id.SNIPER)
+
+
+## 山が 0 枚のときの選ぶ窓（docs/hand-cards.md）: 窓の板は決まった大きさで、選択肢の文は欄の 2 行に収まる（捨て札が多くても）。
+func test_pile_choice_window_keeps_its_size() -> void:
+	var PileChoiceWindow: GDScript = load("res://game/pile_choice_window.gd")
+	UiTheme.install()
+	var window: Control = PileChoiceWindow.new()
+	window.setup(null)
+	for discards: int in [1, 7, 20]:
+		window.open_for(discards)
+		await settle(window)
+		await settle(window)
+		assert_eq(window.window_panel().size, PileChoiceWindow.SIZE, "捨て札 %d 枚" % discards)
+		assert_false(window.cut(), "選択肢の文が切れる: %s" % [window.texts()])
+	window.free()

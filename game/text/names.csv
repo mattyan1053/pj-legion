@@ -197,8 +197,6 @@ card.swap,入れ替え
 card.swap.summary,{range} マス以内の味方 2 体の場所を入れ替える
 card.retreat,退却
 card.retreat.summary,味方 1 体を本陣の隣へ戻す
-card.lure,誘導
-card.lure.summary,中立の敵 1 体を {range} マス以内へ動かす
 card.snare,足止め
 card.snare.summary,敵 1 体は相手の次の番に動けない（攻撃はできる）
 card.clear,撤去
@@ -231,3 +229,5 @@ card.sap,消沈
 card.sap.summary,相手の必殺技のゲージ -{gauge}%
 card.train,鍛錬
 card.train.summary,味方 1 体の経験値 +{experience}
+card.echo,残響
+card.echo.summary,敵 1 体に、捨て札の枚数 × {damage} のダメージ

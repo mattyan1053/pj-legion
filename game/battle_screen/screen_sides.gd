@@ -201,8 +201,15 @@ func _do_all(actions: Array[BattleAction]) -> bool:
 		action is UndoMoveAction or action is UseUltAction,
 	)
 	_refresh()
+	if battle.pile_choice != -1 and not battle.is_over() and not _is_cpu_turn() and not _replaying:
+		_open_pile_choice.call_deferred()  # 番の始めに山が 0 枚（手札。docs/hand-cards.md）: 人が選ぶ
 	_run_cpu()
 	return accepted
+
+
+## 番の始めに山が 0 枚のとき、人に再構築するかを選ばせる（窓。中身は screen_overlays.gd）。
+func _open_pile_choice() -> void:
+	pass
 
 
 ## CPU の番なら、CPU の行動を 1 つずつ、人の操作と同じ入口（_do）に流す。番が終わるか、決着するか、相手を人に切り替えるまで続ける。

@@ -25,6 +25,7 @@ hold_turns = 10
 マルタ = ally, medic marta
 ピップ = ally, commando pip
 ヴァルト = ally, sniper evolved valt
+先駆け = ally, shield_trooper
 セリス = enemy, spellblade seris
 
 # 場面の節（docs/story.md）: 出撃準備 → 盤の前の会話 → 対戦 → 盤のカットシーン（本隊が尾根に上がる）→ あとの会話。
@@ -45,11 +46,11 @@ music = battle_tense
 [battle]
 
 [cues]
-(turn 8) ノエ: 尾根の下に、土煙が見えます。……本隊です、きっと！
+(turn 6) ノエ: 尾根の下に、土煙が見えます。……本隊です、きっと！
 (turn 10) セリス: これで最後。全員で押し込みな！
 (fallen ally) ドーソン: 穴は俺が埋める。ノエ、下を向くな。撃ち続けろ。
 
-# 盤のカットシーン（docs/story.md の「盤のカットシーン」）: 少佐の本隊が、尾根の下から上がってくる。影刃の隊は退く。
+# 盤のカットシーン（docs/story.md の「盤のカットシーン」）: 少佐の本隊が、尾根の下（画面の外）から歩いて上がってくる。影刃の隊は、尾根の上（画面の外）へ退く。
 # 盤は対戦の終わりの配置とはつながらない（見せるための別の盤）。
 [board 本隊が着く]
 music = talk_bright
@@ -62,20 +63,17 @@ unit 術師 enemy sorcerer 10,12
 camera 8,15
 ノエ: ……旗です。連邦の旗が見えます！ 本隊です！
 camera 8,20
-put ヴァルト ally sniper 8,21
-put 本隊の盾 ally shield_trooper 6,21
-put 本隊の銃 ally sniper 10,21
 pace slow
-move 本隊の盾 6,19
-move 本隊の銃 10,20
-move ヴァルト 8,20
+enter 本隊の盾 ally shield_trooper 6,21 6,19
+enter 本隊の銃 ally sniper 10,21 10,20
+enter ヴァルト ally sniper 8,21 8,20
 camera 8,13
 face セリス ヴァルト
 セリス: ちぇっ、時間切れ。……仮縫いの尾根に、本隊を上げたの？ 正気かい、鉄の人。退くよ。
 pace fast
-leave 騎士 6,9
-leave 術師 10,9
-leave セリス 8,9
+exit 騎士 6,9 6,0
+exit 術師 10,9 10,0
+exit セリス 8,9 8,0
 camera 8,19
 face ハーデン ヴァルト
 ヴァルト: 遅くなったわね、{hero}少尉。尾根は本隊が預かるわ。この石壁は、今日から連邦の砦よ。
@@ -111,6 +109,25 @@ unit = spellblade
 unit = priest
 deploy = 8,4  6,4  10,4  3,4  13,4
 deploy = 8,2  6,2  10,2  8,1
+
+# 戦闘の途中から加わる兵（docs/story.md の「増援」）: 本隊の先駆けが、尾根の下（味方の本陣の脇）から上がってくる。少佐と本隊はあとの盤のカットシーンで着く。
+[join 先駆け]
+side = ally
+when = turn 7
+unit = shield_trooper + iron_shield
+unit = sniper
+cell = 2,20  14,20
+say = 先駆け: 本隊の先駆け、着きました！ 少佐もすぐに上がります！
+
+# 影刃の隊の別働隊。尾根の脇の崖を回り込み、左右の端から上がってくる。
+[join 別働隊]
+side = enemy
+when = turn 6
+unit = paladin
+unit = sorcerer
+unit = spellblade
+cell = 1,14  15,14  1,12
+say = セリス: 崖の脇からも回り込みな。尾根ごと落とすよ！
 
 [unlock]
 item = long_scope

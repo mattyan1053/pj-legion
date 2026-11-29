@@ -119,6 +119,11 @@ func _ready() -> void:
 	_discard_window.setup(context.overlays)
 	_discard_window.decided.connect(_on_discards_decided)
 	_discard_window.visibility_changed.connect(_on_unit_detail_closed)
+	_pile_window = PileChoiceWindow.new()
+	_hud.add_child(_pile_window)
+	_pile_window.setup(context.overlays)
+	_pile_window.chosen.connect(func(rebuild: bool) -> void: _do(PileChoiceAction.new(rebuild)))
+	_pile_window.visibility_changed.connect(_on_unit_detail_closed)
 
 	settings = context.settings
 	settings.changed.connect(_on_setting_changed)

@@ -364,13 +364,6 @@ func _scene_story_split_placed() -> bool:
 	return deploy.unit_cells().has(open[0])
 
 
-func _scene_story_split_talk() -> bool:
-	if not await _scene_story_split_sortie() or not await _talk_from_sortie():
-		return false
-	var talk: Node = _app.current_scene()
-	return talk.speaker() == "セリス" and talk.figures().size() >= 1
-
-
 func _scene_story_split_start() -> bool:
 	if not await _scene_story_split_sortie() or not await _sortie_to_battle():
 		return false

@@ -93,3 +93,44 @@ func test_a_new_run_starts_with_an_empty_log() -> void:
 	var first := Story.run_of(template, Story.default_deck(Story.starting()))
 	var second := Story.run_of(template, Story.default_deck(Story.starting()))
 	assert_ne(first.data().transcript, second.data().transcript, "話を抜けて入り直したら、控えは別")
+
+
+## 長い読み物のログ（何百行）: 開くときは新しいほうから CHUNK だけ作り、上の端まで遡ったら古い行を足す（見ていた行は動かない）。Home でいちばん古い行まで。
+## 窓の大きさは、行の数で変えない。
+func test_a_long_log_builds_older_rows_as_you_scroll_back() -> void:
+	const TalkLog := preload("res://game/talk_log.gd")
+	var log := TalkLog.new()
+	var holder := Node.new()
+	await settle(holder)
+	holder.add_child(log)
+	log.setup(preload("res://game/overlay_stack.gd").new())
+	var rows := []
+	for i in 300:
+		if i % 15 == 0:
+			rows.append("場面 %d" % (i / 15))
+		rows.append(Line.new(i % 2, "隊長", "行 %d。" % i))
+	log.open(rows.slice(0, 20))
+	await settle(holder)
+	var small := log.panel_rect()
+	log.close()
+	log.open(rows)
+	await settle(holder)
+	assert_eq(log.row_count(), 300, "行の数は、まだ作っていない行も数える")
+	assert_eq(log.pending_count(), rows.size() - TalkLog.CHUNK, "開くときは、新しいほうから CHUNK だけ作る")
+	assert_eq(log.row_texts()[-1], ["隊長", "行 299。"], "いちばん下は、いまの文")
+	assert_eq(log.panel_rect(), small, "行の数で、窓の大きさを変えない")
+	var first_built: Control = log._rows_box.get_child(0)
+	log.scroll_to(0)
+	await settle(holder)
+	await settle(holder)
+	assert_eq(log.pending_count(), rows.size() - TalkLog.CHUNK * 2, "上の端まで遡ると、古い行を足す")
+	assert_true(first_built.get_global_rect().intersects(log.panel_rect()), "見ていた行は、窓の中に残る")
+	var home := InputEventKey.new()
+	home.physical_keycode = KEY_HOME
+	home.pressed = true
+	log._input(home)
+	await settle(holder)
+	assert_eq(log.pending_count(), 0, "Home で、いちばん古い行まで作る")
+	assert_eq(log.heading_texts()[0], "場面 0")
+	log.close()
+	holder.free()

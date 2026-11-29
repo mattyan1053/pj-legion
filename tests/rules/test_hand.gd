@@ -66,7 +66,7 @@ func test_the_pool_has_21_cards_and_a_deck_is_seven_different_ones() -> void:
 	assert_eq(Card.pool().size(), 21, "札は 21 種")
 	for id: Card.Id in C.values():
 		assert_eq(Card.from_key(Card.key(id)), id)
-	var seven: Array[int] = [C.SHOVE, C.PULL, C.SWAP, C.RETREAT, C.LURE, C.SNARE, C.CLEAR]
+	var seven: Array[int] = [C.SHOVE, C.PULL, C.SWAP, C.RETREAT, C.ECHO, C.SNARE, C.CLEAR]
 	assert_true(Card.is_deck(seven))
 	var short := seven.slice(0, 6)
 	assert_false(Card.is_deck(short), "6 枚では山にならない")
@@ -83,9 +83,9 @@ func test_cpu_builds_a_valid_deck_and_the_setup_falls_back_to_it() -> void:
 	var setup := _setup([OptionalRules.HAND])
 	setup.decks[P1].cards = []
 	assert_eq(setup.cards_of(P1), CpuCards.choose_cards(setup.decks[P1]), "選んでいなければ CPU の決め方")
-	setup.decks[P1].cards = [C.LURE, C.KEEP]
+	setup.decks[P1].cards = [C.RECYCLE, C.KEEP]
 	var filled := setup.cards_of(P1)
-	assert_true(Card.is_deck(filled) and filled.slice(0, 2) == [C.LURE, C.KEEP], "足りないぶんを CPU の決め方で足す: %s" % [filled])
+	assert_true(Card.is_deck(filled) and filled.slice(0, 2) == [C.RECYCLE, C.KEEP], "足りないぶんを CPU の決め方で足す: %s" % [filled])
 	var mine: Array[int] = [C.SNARE, C.RESTOCK, C.FLOOD, C.SEAL, C.READY, C.SURGE, C.TRAIN]
 	setup.decks[P1].cards = mine
 	assert_eq(setup.cards_of(P1), mine, "部隊の山")
@@ -216,43 +216,112 @@ func test_brace_discards_a_card_and_softens_attacks_until_the_next_own_phase() -
 	assert_false(Statuses.has(trooper, Status.Type.BRACE), "次の自分の番の始めに外れる")
 
 
-# ---- 山切れ ----
+# ---- 山が尽きたとき ----
 
 
-func test_an_empty_pile_reshuffles_the_discards_and_hurts_the_king() -> void:
-	var battle := _battle([], [])
-	battle.discards = [[C.SNARE, C.SEAL], []]
+func test_card_draws_stop_at_an_empty_pile_without_penalty() -> void:
+	var battle := _battle([C.RESTOCK], [])
+	battle.piles = [[C.SEAL], []]
+	battle.discards = [[C.SNARE], []]
 	var king := _king(battle, P1)
-	var events := Hand.draw(battle, P1, 1)
-	assert_true(events[0] is PileShuffledEvent and (events[0] as PileShuffledEvent).pile_size == 2)
-	var hurt := _of(events, PileOutDamagedEvent)
+	var events := battle.apply(PlayCardAction.new(C.RESTOCK)).events
+	assert_eq(_of(events, CardDrawnEvent).size(), 1, "山にあるぶんだけ引く")
+	assert_true(_of(events, HandDamagedEvent).is_empty() and _of(events, PileShuffledEvent).is_empty(), "札で引くときは、山が尽きても何も起きない")
+	assert_eq(king.hp, king.max_hp())
+
+
+func test_an_empty_pile_at_the_phase_start_waits_for_a_choice() -> void:
+	var battle := _battle([], [])
+	battle.discards = [[], [C.SNARE, C.SEAL]]
+	var events := battle.apply(EndPhaseAction.new()).events
+	var offered := _of(events, PileChoiceOfferedEvent)
+	assert_eq(offered.size(), 1)
+	assert_eq([offered[0].side, offered[0].discard_size, battle.pile_choice], [P2, 2, P2])
+	assert_false(battle.can_apply(EndPhaseAction.new()), "選ぶまで、ほかの行動は待つ")
+	assert_eq(CpuPlayer.new().next_action(battle).get_script(), PileChoiceAction, "CPU も選ぶ")
+
+
+func test_rebuilding_hurts_the_king_and_draws() -> void:
+	var battle := _battle([], [C.TRAIN])
+	battle.discards = [[], [C.SNARE, C.SEAL]]
+	battle.hand_seed = 7
+	battle.apply(EndPhaseAction.new())
+	var foe_king := _king(battle, P2)
+	var rng_state := battle.rng.state
+	var events := battle.apply(PileChoiceAction.new(true)).events
+	assert_true(events[0] is PileShuffledEvent and (events[0] as PileShuffledEvent).reason == PileShuffledEvent.Reason.REBUILD)
+	var hurt := _of(events, HandDamagedEvent)
 	assert_eq(hurt.size(), 1)
-	assert_eq([hurt[0].side, hurt[0].unit_id, king.hp], [P1, king.id, king.max_hp() - Hand.PILE_OUT_DAMAGE])
-	assert_eq(Hand.of(battle, P1).size(), 1, "混ぜ直した山から引く")
-	assert_eq(Hand.discards_of(battle, P1), [] as Array[int])
-	events = Hand.draw(battle, P1, 2)
-	assert_eq(Hand.of(battle, P1).size(), 2, "山にも捨て札にも無ければ、引かない")
-	assert_eq(_of(events, PileOutDamagedEvent).size(), 1, "引けなかったぶんもダメージ")
-	assert_true(_of(events, PileShuffledEvent).is_empty())
+	assert_eq([hurt[0].unit_id, hurt[0].reason, foe_king.hp], [foe_king.id, HandDamagedEvent.Reason.REBUILD, foe_king.max_hp() - Hand.REBUILD_DAMAGE])
+	assert_eq(Hand.of(battle, P2).size(), 2, "再構築した山から引く")
+	assert_eq(Hand.of(battle, P2)[0], C.TRAIN, "手札は山に戻さない")
+	assert_eq(Hand.pile_left(battle, P2) + Hand.of(battle, P2).size(), 3)
+	assert_eq(battle.rng.state, rng_state, "混ぜるのに対戦の乱数は使わない")
+	assert_eq(battle.pile_choice, -1)
+	assert_true(battle.can_apply(EndPhaseAction.new()))
 
 
-func test_flood_makes_the_foe_draw_and_run_out() -> void:
+func test_not_rebuilding_draws_nothing_and_hurts_every_other_ally() -> void:
+	var battle := _battle([], [])
+	battle.discards = [[], [C.SNARE]]
+	battle.apply(EndPhaseAction.new())
+	var foe_king := _king(battle, P2)
+	var paladin := _paladin(battle)
+	var events := battle.apply(PileChoiceAction.new(false)).events
+	var hurt := _of(events, HandDamagedEvent)
+	assert_eq(hurt.size(), 1, "将のほかの味方の全員（ここではパラディンだけ）")
+	assert_eq([hurt[0].unit_id, hurt[0].reason], [paladin.id, HandDamagedEvent.Reason.NO_DRAW])
+	assert_eq(paladin.hp, paladin.max_hp() - Hand.NO_DRAW_DAMAGE)
+	assert_eq(foe_king.hp, foe_king.max_hp())
+	assert_true(Hand.of(battle, P2).is_empty(), "何も引かない")
+	assert_eq(Hand.discards_of(battle, P2), [C.SNARE] as Array[int], "捨て札は残る")
+
+
+func test_nothing_to_rebuild_means_no_draw_and_no_choice() -> void:
+	var battle := _battle([], [C.SNARE])
+	var events := battle.apply(EndPhaseAction.new()).events
+	assert_true(_of(events, PileChoiceOfferedEvent).is_empty() and _of(events, CardDrawnEvent).is_empty())
+	assert_eq(battle.pile_choice, -1)
+
+
+func test_flood_makes_the_foe_draw_and_can_empty_their_pile() -> void:
 	var battle := _battle([C.FLOOD], [])
 	battle.piles = [[], [C.SHOVE]]
 	battle.discards = [[], [C.PULL]]
-	var foe_king := _king(battle, P2)
 	var events := battle.apply(PlayCardAction.new(C.FLOOD)).events
-	assert_eq(Hand.of(battle, P2).size(), Card.FLOOD_DRAW, "相手の手札が増える")
-	assert_eq(_of(events, PileOutDamagedEvent).size(), 1, "相手の山が尽きると、相手の将にダメージ")
-	assert_eq(foe_king.hp, foe_king.max_hp() - Hand.PILE_OUT_DAMAGE)
-
-
-func test_a_king_felled_by_running_out_ends_the_battle() -> void:
-	var battle := _battle([], [])
-	_king(battle, P2).hp = Hand.PILE_OUT_DAMAGE
+	assert_eq(Hand.of(battle, P2), [C.SHOVE] as Array[int], "相手の手札が増える（山にあるぶん）")
+	assert_true(_of(events, HandDamagedEvent).is_empty())
 	battle.apply(EndPhaseAction.new())
+	assert_eq(battle.pile_choice, P2, "相手の番の始めに、山が 0 枚の選択へ追い込む")
+
+
+func test_a_king_felled_by_rebuilding_ends_the_battle() -> void:
+	var battle := _battle([], [])
+	battle.discards = [[], [C.SNARE]]
+	battle.apply(EndPhaseAction.new())
+	_king(battle, P2).hp = Hand.REBUILD_DAMAGE
+	battle.apply(PileChoiceAction.new(true))
 	assert_true(battle.is_over())
 	assert_eq(battle.winner, P1)
+
+
+func test_cpu_rebuilds_unless_the_king_is_at_risk() -> void:
+	var battle := _battle([], [])
+	battle.discards = [[], [C.SNARE, C.SEAL, C.READY, C.TRAIN]]
+	battle.apply(EndPhaseAction.new())
+	assert_true(CpuCards.choose_pile(battle).rebuild, "将が元気で、捨て札が多いなら再構築")
+	_king(battle, P2).hp = Hand.REBUILD_DAMAGE
+	assert_false(CpuCards.choose_pile(battle).rebuild, "再構築で将が倒れるなら、引かない")
+
+
+func test_echo_hits_for_the_discard_pile() -> void:
+	var battle := _battle([C.ECHO], [])
+	var paladin := _paladin(battle)
+	assert_false(Hand.can_play(battle, C.ECHO), "捨て札が無ければ使えない")
+	battle.discards = [[C.SNARE, C.SEAL, C.READY], []]
+	var events := battle.apply(PlayCardAction.new(C.ECHO, paladin.cell)).events
+	assert_eq(paladin.hp, paladin.max_hp() - 3 * Card.ECHO_DAMAGE)
+	assert_eq((_of(events, HandDamagedEvent)[0] as HandDamagedEvent).reason, HandDamagedEvent.Reason.ECHO)
 
 
 # ---- 札ごとの効果 ----
@@ -284,8 +353,8 @@ func test_shove_off_the_hq_resets_the_capture_count() -> void:
 	assert_true(not _of(events, CaptureProgressEvent).is_empty())
 
 
-func test_swap_retreat_and_lure() -> void:
-	var battle := _battle([C.SWAP, C.RETREAT, C.LURE], [])
+func test_swap_and_retreat() -> void:
+	var battle := _battle([C.SWAP, C.RETREAT], [])
 	var trooper := _trooper(battle)
 	var king := _king(battle, P1)
 	var events := battle.apply(PlayCardAction.new(C.SWAP, trooper.cell, king.cell)).events
@@ -294,15 +363,11 @@ func test_swap_retreat_and_lure() -> void:
 	assert_eq(Hand.spots(battle, C.RETREAT, king.cell), [Vector2i(0, 1), Vector2i(1, 2)] as Array[Vector2i], "本陣の隣の空いたマス")
 	events = battle.apply(PlayCardAction.new(C.RETREAT, king.cell, Vector2i(1, 2))).events
 	assert_true(events[1] is UnitTeleportedEvent)
-	assert_true(Hand.targets(battle, C.LURE).is_empty(), "中立の敵がいなければ使えない")
-	var minion := battle.add_unit(UnitKind.Id.MINION, Unit.Side.NEUTRAL, Vector2i(5, 2))
-	assert_eq(Hand.targets(battle, C.LURE), [minion.cell] as Array[Vector2i])
-	battle.apply(PlayCardAction.new(C.LURE, minion.cell, Vector2i(6, 1)))
-	assert_eq(minion.cell, Vector2i(6, 1))
 
 
 func test_snare_strip_and_cleanse_move_statuses() -> void:
 	var battle := _battle([C.SNARE, C.STRIP, C.CLEANSE], [])
+	battle.piles = [[C.TRAIN, C.SEAL, C.READY], [C.TRAIN, C.SEAL, C.READY]]  # 番の始めに山が尽きないように
 	var paladin := _paladin(battle)
 	var trooper := _trooper(battle)
 	assert_false(Hand.targets(battle, C.SNARE).has(_king(battle, P2).cell), "将は足止めできない")
@@ -339,7 +404,7 @@ func test_clear_removes_one_foe_field_effect() -> void:
 
 func test_deck_cards_move_the_hand_and_the_pile() -> void:
 	var battle := _battle([C.RESTOCK, C.SALVAGE, C.REDRAW, C.RECYCLE], [C.SURGE])
-	battle.piles = [[C.SNARE, C.SEAL, C.READY, C.TRAIN], []]
+	battle.piles = [[C.SAP, C.SURGE, C.CLEANSE, C.SNARE, C.SEAL, C.READY, C.TRAIN], []]
 	battle.discards = [[C.PULL], []]
 	battle.apply(PlayCardAction.new(C.RESTOCK))
 	assert_eq(Hand.of(battle, P1), [C.SALVAGE, C.REDRAW, C.RECYCLE, C.TRAIN, C.READY] as Array[int], "補充で 2 枚")
@@ -392,7 +457,7 @@ func test_cpu_plays_cards_it_can_apply_and_never_reads_the_foe_hand() -> void:
 
 
 func test_cpu_ends_the_phase_with_the_right_discards() -> void:
-	var battle := _battle([C.LURE, C.KEEP, C.REDRAW, C.SNARE, C.SALVAGE], [])
+	var battle := _battle([C.RECYCLE, C.KEEP, C.REDRAW, C.SNARE, C.SALVAGE], [])
 	for unit in battle.units:
 		if unit.side == P1:
 			battle.apply(WaitAction.new(unit.id))

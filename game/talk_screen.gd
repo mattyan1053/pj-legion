@@ -224,6 +224,10 @@ func _ready() -> void:
 		_go_to_line(0)
 	else:
 		_show_line(0)
+	# 前の場面の「スキップ」の続き: この場面も飛ばす（止まる行があれば、そこで止まる）。
+	# 飛ばすのは、場面が動き出してから（_process）。アプリが場面を切り替えている間（暗転が明けるまで）は止めてあり、
+	# その間に終えると、次の場面への切り替えが受け付けられずに止まる。
+	_skip_when_running = context.skipping_reading
 
 
 ## 背景の盤（話の盤か、別の場所の景色）。story_battle（story_battle.gd）があれば、その駒を立たせる
@@ -266,7 +270,7 @@ func _build_corner(layer: CanvasLayer, cut: bool) -> void:
 	_skip.text = Text.t("talk.skip")
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.add_theme_font_size_override("font_size", 15)
-	_skip.pressed.connect(press_skip)
+	_skip.pressed.connect(press_skip_reading)
 	corner.add_child(_skip)
 	_place_in_band(_skip, _log_button.position.x - CORNER_GAP, SKIP_SIZE)
 	if cut:
@@ -325,6 +329,9 @@ func talk_log() -> TalkLog:
 
 
 func _process(delta: float) -> void:
+	if _skip_when_running:
+		_skip_when_running = false
+		press_skip()
 	_elapsed += delta
 	if _index < line_count() and _shown < _line_length():
 		_shown = minf(_shown + delta * CHARS_PER_SECOND, _line_length())
@@ -412,8 +419,19 @@ func press_back() -> void:
 
 
 ## 「飛ばす」: 残りを読まずに会話を終える。この先に知らせの行か、選ばせる行、名前を聞く行があれば、そこへ飛ぶ（知らせは読ませ、答えは選ばせ、名前は聞く）。
+## 「スキップ」のボタン: この場面の残りと、続く会話の場面（読み物）をまとめて飛ばす（出撃準備・対戦、か話の終わりまで）。
+## 続く場面は、開いたらすぐ press_skip する（_ready）。選ばせる行・名前を聞く行・知らせ・行き先の選択で止まる（止まったら下ろす）。
+func press_skip_reading() -> void:
+	if is_asking() or _ended:
+		return
+	context.skipping_reading = true
+	press_skip()
+
+
+## この場面の残りを飛ばす（知らせの行・選ばせる行・名前を聞く行があれば、そこで止まる）。
 func press_skip() -> void:
 	if is_asking():
+		context.skipping_reading = false
 		return
 	if is_board_cut():
 		if _board_skipped:
@@ -428,6 +446,7 @@ func press_skip() -> void:
 		return
 	for index in range(_index, line_count()):
 		if (index > _index and _lines[index].is_notice()) or _lines[index].asks() or _names_at(index):
+			context.skipping_reading = false  # 読ませる・選ばせる行では止まる
 			context.play_sound(&"ui_click")
 			if index != _index:
 				_show_line(index)
