@@ -386,9 +386,10 @@ music = talk_bright
 | 礼拝堂・墓所 | `chapel` | `shrine_hollow` | 夕暮れの石畳に、墓所の低い石垣。まわりに礼拝堂と墓標 |
 | 騎士領の夜の庭（修練場の夜） | `court_night` | `drill_field` | 月夜の石畳に白い石の壁。まわりに黒く沈んだ城と塔、盤の向こうに縫い代の糸がかすかに光る |
 | 厩の庭 | `stable_yard` | `drill_field` | 晴れた朝の草地に、厩の棟と樽と干し草の袋 |
+| どの場所の夜にも | `night` | どれでも | `place` のマップの見た目のまま（障害物も森も、まわりの景色もそのまま。古戦場の墓は墓、尾根の石の壁は壁）、空と霞と光を月夜にし、地面と置物の色を沈める（`stage_look.gd` の `night_of`） |
 
 そのほか、話の盤の見た目をそのまま使える場所: 練兵場（`drill_field`）、修練場（`drill_field` に `trial_court`）、峠（`boulder_pass`）、尾根の道（`ridge_path`）、
-祠（`shrine_hollow`）、森（`mist_forest`）、古戦場（`old_battlefield`）、採掘場（`crystal_quarry`）、縫い目の谷（`seam_vale`）、月夜の岩山（`crystal_gorge`。見た目 `crystal_night` はほかのマップにも当てられる）。
+祠（`shrine_hollow`）、森（`mist_forest`）、古戦場（`old_battlefield`）、採掘場（`crystal_quarry`）、縫い目の谷（`seam_vale`）、月夜の岩山（`crystal_gorge`。見た目 `crystal_night` は結晶の岩山の景色なので、ほかの場所の夜には `night` を当てる）。
 景色を足すときは `add-asset` のスキル（素材は CC0 のありものか、コードで作る形）。家の中（広間・兵舎の中）の景色は無い（盤を映す作りなので）。
 
 ### 読み物の長さ

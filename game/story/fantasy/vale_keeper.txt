@@ -174,7 +174,7 @@ music = talk_calm
 
 [talk 余白の名前]
 place = seam_vale
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。連邦の隊の火が、少し離れた所で揺れていた。騎士長は、掟の書の余白に筆を入れていた。
 ウル: 何を書いておる。

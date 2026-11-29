@@ -131,7 +131,7 @@ music = talk_calm
 
 [talk 石壁の上]
 place = ridge_path
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。騎士長は、旗のそばの石壁に立っていた。
 セリス: 今日は、一歩も旗から離れなかったね。
@@ -151,7 +151,7 @@ music = talk_calm
 
 [talk 谷を見下ろす]
 place = ridge_path
-look = crystal_night
+look = night
 music = talk_calm
 > 石壁の端。導師は、杖にもたれて、谷のほうを見下ろしていた。
 イェルダ: 導師。お休みにならないのですか。
@@ -174,7 +174,7 @@ music = talk_calm
 
 [cut 谷へ]
 place = ridge_path
-look = crystal_night
+look = night
 music = talk_calm
 夜明け、隊は尾根を下りて、縫い目の谷へ向かった。
 砦の旗は、連邦の怪我人が守っていた。
