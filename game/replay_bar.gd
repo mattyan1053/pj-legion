@@ -1,5 +1,5 @@
 extends PanelContainer
-## リプレイの帯（docs/battle-view.md の「リプレイ」）: 前のターン・止める / 再生・次のターン、速さ（等倍・2 倍・4 倍）、リザルトへ。
+## リプレイの帯（docs/battle-view.md の「リプレイ」）: 前のターン・止める / 再生・次のターン、速さ（等倍・2 倍・4 倍）、決着の画面へ（battle.replay.leave）。
 ## 対戦の画面の下の帯のすぐ上、右に出す。大きさは決まっていて、中身（止めているか、速さ、押せるか）で変えない。
 ## ここはボタンを並べて、押されたことを signal で知らせるだけ（何をするかは対戦の画面。game/battle_screen/screen_replay.gd）。
 

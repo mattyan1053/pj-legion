@@ -1,6 +1,6 @@
 extends Node
 ## タイトルの場面。題名と、ストーリー・対戦・オプション・クレジット・終了。背景は、裂けた空の下の、いろいろな話のマップの景色（title_backdrop.gd）。
-## 景色は、起動のたびと SCAPE_SECONDS 秒ごとに、13 の景色（stage_look.gd の THEMES）から選ぶ（title_scapes）。裂けた空と題字はそのまま。
+## 景色は、起動のたびと SCAPE_SECONDS 秒ごとに、22 の景色（stage_look.gd の THEMES。夜の見た目 night_of は THEMES に並ばないので選ばない）から選ぶ（title_scapes）。裂けた空と題字はそのまま。
 ## 題字とメニューは、板に載せずに景色の上へ直に置く。
 ## 部隊編成は、各モードに入ったところから開く（対戦設定の「部隊編成」、出撃準備の「部隊編成」）。
 ## 場面の決まりは scene_flow.gd。
