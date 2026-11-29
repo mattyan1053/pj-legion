@@ -368,6 +368,7 @@ static func skipped_events() -> Array[Script]:
 		CardPlayedEvent,
 		CardDrawnEvent,
 		CardDiscardedEvent,
+		PileChoiceOfferedEvent,
 		PileShuffledEvent,
 		SkillSealedEvent,
 		UnitPushedEvent,

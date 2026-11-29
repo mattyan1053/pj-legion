@@ -89,6 +89,11 @@ var discards: Array[Array] = [[], []]
 ## プレイヤーごとの、この番に温存で増えた、番を終えるときに持っていられる枚数と、この番に札を捨てて構えた回数（自分の番の始めに 0 に戻る）。
 var keep_bonus: Array[int] = [0, 0]
 var braces: Array[int] = [0, 0]
+## 番の始めに山が 0 枚で、山をどうするかを選ぶのを待っているプレイヤー（-1 なら待っていない。PileChoiceAction）。
+var pile_choice := -1
+## 山を混ぜる種（対戦の種）と、プレイヤーごとの再構築の回数（混ぜ方を決める。Hand._reshuffle）。
+var hand_seed := 0
+var reshuffles: Array[int] = [0, 0]
 
 ## ルールが使う、ただ 1 つの乱数。ほかの乱数を使うと、シードを固定しても結果がそろわない。
 var rng := RandomNumberGenerator.new()
@@ -344,6 +349,8 @@ func can_apply(action: BattleAction) -> bool:
 		return false
 	if evolving_unit() != null and not action is EvolveAction:
 		return false  # 進化先を選ぶまで、ほかの行動は待たせる
+	if pile_choice != -1 and not action is PileChoiceAction:
+		return false  # 山をどうするかを選ぶまで、ほかの行動は待たせる（手札。docs/hand-cards.md）
 	return action.is_valid(self)
 
 
