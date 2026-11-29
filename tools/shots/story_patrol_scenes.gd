@@ -358,8 +358,8 @@ func _patrol_big_join(wait: float) -> bool:
 
 
 func _scene_story_patrol_big_join() -> bool:
-	return await _patrol_big_join(0.4)
+	return await _patrol_big_join(0.05)
 
 
 func _scene_story_patrol_big_join_in() -> bool:
-	return await _patrol_big_join(1.4)
+	return await _patrol_big_join(0.2)

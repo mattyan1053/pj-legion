@@ -119,3 +119,27 @@ func test_join_lines_are_among_all_lines() -> void:
 	assert_true(episode.all_lines().has(say))
 	episode.set_hero("レオ")
 	assert_eq(say.hero, "レオ")
+
+
+## 番外「迎えを待つ谷」の水場の主: 2x2 の殻蟹が、ターン 4 の敵の番の始めに、占めるマスごと盤に加わる（大きい魔物の増援。docs/big-monsters.md）。
+func test_the_big_crab_joins_whole_in_the_vale() -> void:
+	var Story := preload("res://game/story.gd")
+	var episode: Episode = null
+	for each: Episode in Story.all_episodes():
+		if each.id == &"patrol_shells":
+			episode = each
+	assert_true(episode != null)
+	var battle := Story.first_battle(episode).make_setup(1).create_battle()
+	var groups := battle.reinforcements.filter(func(group: Reinforcement) -> bool: return group.side == Unit.Side.PLAYER2)
+	assert_eq(groups.size(), 1)
+	assert_eq(groups[0].units[0]["size"], 2)
+	battle.turn = groups[0].value
+	var events := Reinforcement.start_phase(battle, Unit.Side.PLAYER2)
+	var joined := events.filter(func(event: BattleEvent) -> bool: return event is UnitJoinedEvent)
+	assert_eq(joined.size(), 1)
+	assert_eq(joined[0].size, 2)
+	var crab := battle.unit_by_id(joined[0].unit_id)
+	assert_eq(crab.kind, UnitKind.Id.CRAB)
+	for cell: Vector2i in crab.cells():
+		assert_eq(battle.unit_at(cell), crab)
+	assert_true(Movement.reachable(battle, crab).size() > 1, "加わったマスから動ける")
