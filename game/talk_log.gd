@@ -26,6 +26,8 @@ const MARGIN_Y := 40.0
 ## 名前の札の幅（名前の長さに依らず、文の頭をそろえる）。
 const PLATE_WIDTH := 150.0
 const NAME_FONT := 16
+## 場面の見出しの字の大きさ（px）。
+const HEADING_FONT := 15
 const TEXT_FONT := 18
 ## 文を折り返す幅（px）: 板の幅から、板の余白（左右 20）、縦のスクロールの棒のぶん（20）、名前の札と間（14）を引いたもの。
 const TEXT_WIDTH := PANEL_WIDTH - 40.0 - 20.0 - PLATE_WIDTH - 14.0
@@ -103,13 +105,17 @@ func setup(overlays: RefCounted) -> void:
 	foot.add_child(close_button)
 
 
-## ログを開く。lines は会話の行の列（talk_scene.gd の Line）のうち、これまでに出したもの。
+## ログを開く。lines は、これまでに出した会話の行（talk_scene.gd の Line）と、場面の見出し（String。場面の区切り）の列
+## （story_transcript.gd の entries）。行が増えても板の大きさは変えず、送って遡る。
 func open(lines: Array) -> void:
 	for child in _rows_box.get_children():
 		_rows_box.remove_child(child)
 		child.queue_free()
 	_count = 0
-	for line: TalkScene.Line in lines:
+	for line: Variant in lines:
+		if line is String:
+			_rows_box.add_child(_heading_row(line))
+			continue
 		_rows_box.add_child(_row(line))
 		_count += 1
 	_overlay.visible = true
@@ -136,12 +142,44 @@ func row_count() -> int:
 	return _count
 
 
-## 並べている行の [名前, 文] の列。検査用。
+## 並べている行の [名前, 文] の列（見出しは除く）。検査用。
 func row_texts() -> Array:
 	var texts := []
 	for row in _rows_box.get_children():
-		texts.append([row.get_meta(&"name"), row.get_meta(&"text")])
+		if not row.has_meta(&"heading"):
+			texts.append([row.get_meta(&"name"), row.get_meta(&"text")])
 	return texts
+
+
+## 並べている場面の見出しの列（並べた順）。検査用。
+func heading_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for row in _rows_box.get_children():
+		if row.has_meta(&"heading"):
+			texts.append(row.get_meta(&"heading"))
+	return texts
+
+
+## 場面の見出しの行: 明朝の小さめの字を真ん中に、左右に細い線（場面の区切りと分かるように）。
+func _heading_row(heading: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_meta(&"heading", heading)
+	for side in 2:
+		var rule := ColorRect.new()
+		rule.color = Color(Palette.BORDER, 0.6)
+		rule.custom_minimum_size = Vector2(0.0, 1.0)
+		rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(rule)
+		if side == 0:
+			var label := _label(HEADING_FONT, Palette.TEXT_DIM)
+			label.add_theme_font_override("font", UiTheme.FONT_HEADING)
+			label.text = heading
+			row.add_child(label)
+	return row
 
 
 func scroll_max() -> int:

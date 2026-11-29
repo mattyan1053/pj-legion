@@ -19,6 +19,7 @@ const TextWrap := preload("res://game/text_wrap.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
 const SystemMenu := preload("res://game/system_menu.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
+const StoryTranscript := preload("res://game/story_transcript.gd")
 
 signal finished(outcome: StringName)
 
