@@ -9,6 +9,8 @@ extends "res://game/battle_source.gd"
 
 const Episode := preload("res://game/episode.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
+const TalkCue := preload("res://game/episode/talk_cue.gd")
+const TalkLine := preload("res://game/episode/talk_line.gd")
 
 ## 会話の背景に映す、始めの盤を作る種（話の盤と敵の並びは種に依らない）。
 const TALK_SEED := 1
@@ -169,10 +171,15 @@ func cast_looks() -> Array:
 
 
 ## 話のファイルの [cues]（いつ・だれが・何と言うか）。無い話は台詞なし。
+## 増援の組（[join 名前]）の say は、その組が加わったときの台詞にして、[cues] のあとに並べる。
 func talk_cues() -> RefCounted:
-	if episode.cues.is_empty():
+	var cues: Array[TalkCue] = episode.cues.duplicate()
+	for group in episode.joins.size():
+		for say: TalkLine in episode.joins[group]["says"]:
+			cues.append(TalkCue.new(BattleCues.JOINED, group, say))
+	if cues.is_empty():
 		return BattleCues.new()
-	return BattleCues.new(episode.cues, episode.speakers, episode.figures, hero)
+	return BattleCues.new(cues, episode.speakers, episode.figures, hero)
 
 
 ## 話のファイルの [lost]（負けたときの台詞）。無い話は無し。
@@ -230,4 +237,6 @@ static func scenario_of(of_episode: Episode) -> Scenario:
 	# 敵の側が番人を狙わない話（[enemy] の spare_boss = yes）。
 	defined.spares_bosses[Unit.Side.PLAYER2] = of_episode.enemy_spares_boss
 	defined.traits = of_episode.traits.duplicate()
+	# 戦闘の途中から加わる兵（[join 名前]。docs/reinforcements.md）。
+	defined.reinforcements = of_episode.reinforcements()
 	return defined

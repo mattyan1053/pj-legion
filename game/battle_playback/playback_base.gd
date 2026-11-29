@@ -15,12 +15,15 @@ const NeutralPlayback := preload("res://game/neutral_playback.gd")
 const Names := preload("res://game/names.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const ReplayBoard := preload("res://game/replay_board.gd")
+const WalkIn := preload("res://game/walk_in.gd")
 
 
 ## 1 マス歩くのにかける秒数（巡航は速く走る）。中立の駒は、目で追えるよう、ゆっくり歩かせる。
 const STEP_TIME := 0.16
 const CRUISE_STEP_TIME := 0.1
 const NEUTRAL_STEP_TIME := 0.26
+## 増援の兵が盤の外から歩いて入るときの、1 マスの秒数（駆けつける。いつもの歩きより速い）。
+const JOIN_STEP_TIME := 0.12
 ## 曲がり角で向きを替える秒数（1 マスの秒数より長くはしない）。
 const TURN_TIME := 0.08
 ## 中立のフェーズで、攻撃する駒へカメラを寄せてから動き出すまでの秒数と、その駒の場面が終わってから次までの間。

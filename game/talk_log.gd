@@ -33,6 +33,10 @@ const TEXT_FONT := 18
 const TEXT_WIDTH := PANEL_WIDTH - 40.0 - 20.0 - PLATE_WIDTH - 14.0
 ## 矢印のキー 1 回で動かす量（px）。PageUp/PageDown は板の見えている高さの 8 割。
 const KEY_STEP := 60.0
+## 1 度に作る行の数（見出しも数える）。長い読み物のログは何百行にもなり、全部を作ると開くのが遅い。
+const CHUNK := 60
+## 上の端からこの量（px）まで遡ったら、古い行を足す。
+const MORE_AT := 80.0
 ## 名前の札の色（0 = 人の軍、1 = 敵の軍、2 = 知らせ。talk_screen.gd の TEAM_COLORS と同じ）。
 const TEAM_COLORS: Array[Color] = [Palette.TEAM_BLUE, Palette.TEAM_RED, Palette.TEXT_OFF]
 const NOTICE_SIDE := 2
@@ -46,8 +50,13 @@ var _rows_box: VBoxContainer
 var _title: Label
 ## 開いている重なる画面の積み上げ（overlay_stack.gd。AppContext.overlays）。
 var _overlays: RefCounted
-## 並べている行の数。
+## 並べている行の数（まだ作っていない古い行も数える）。
 var _count := 0
+## まだ作っていない、古いほうの行と見出し（並べる順）。開くときは新しいほうから CHUNK だけ作り、上の端まで遡ったら足す。
+var _pending: Array = []
+## 字 -> 幅（px。本文の字と、地の文の明朝の字）。
+var _widths_body := {}
+var _widths_heading := {}
 
 
 func setup(overlays: RefCounted) -> void:
@@ -92,6 +101,7 @@ func setup(overlays: RefCounted) -> void:
 	_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows_box.add_theme_constant_override("separation", 10)
 	_scroll.add_child(_rows_box)
+	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -111,18 +121,42 @@ func open(lines: Array) -> void:
 	for child in _rows_box.get_children():
 		_rows_box.remove_child(child)
 		child.queue_free()
-	_count = 0
-	for line: Variant in lines:
-		if line is String:
-			_rows_box.add_child(_heading_row(line))
-			continue
-		_rows_box.add_child(_row(line))
-		_count += 1
+	_count = lines.filter(func(line: Variant) -> bool: return not line is String).size()
+	_pending = lines.duplicate()
+	_build_older(CHUNK)
 	_overlay.visible = true
 	_overlays.open(self)
 	opened.emit()
 	await get_tree().process_frame  # 並べた大きさが決まってから、いちばん下へ
 	scroll_to_end()
+
+
+## まだ作っていない古い行のうち、新しいほうから count 個を作って、上に足す。
+func _build_older(count: int) -> void:
+	var take := mini(count, _pending.size())
+	var older := _pending.slice(_pending.size() - take)
+	_pending.resize(_pending.size() - take)
+	for i in range(older.size() - 1, -1, -1):
+		var line: Variant = older[i]
+		var row := _heading_row(line) if line is String else _row(line)
+		_rows_box.add_child(row)
+		_rows_box.move_child(row, 0)
+
+
+## 上の端の近くまで遡ったら、古い行を足す（見ていた行が動かないよう、足した高さのぶん送り直す）。
+func _on_scrolled(value: float) -> void:
+	if _pending.is_empty() or value > MORE_AT or not is_open():
+		return
+	var before := _rows_box.get_combined_minimum_size().y
+	_build_older(CHUNK)
+	var grown := _rows_box.get_combined_minimum_size().y - before
+	await get_tree().process_frame
+	_scroll.scroll_vertical = int(value + grown)
+
+
+## まだ作っていない古い行の数（検査用）。
+func pending_count() -> int:
+	return _pending.size()
 
 
 func close() -> void:
@@ -142,7 +176,7 @@ func row_count() -> int:
 	return _count
 
 
-## 並べている行の [名前, 文] の列（見出しは除く）。検査用。
+## 作って並べている行の [名前, 文] の列（見出しは除く。まだ作っていない古い行は入らない）。検査用。
 func row_texts() -> Array:
 	var texts := []
 	for row in _rows_box.get_children():
@@ -239,8 +273,12 @@ func _row(line: TalkScene.Line) -> Control:
 	if narration:
 		text.add_theme_font_override("font", UiTheme.FONT_HEADING)
 	var font := UiTheme.FONT_HEADING if narration else UiTheme.FONT_BODY
-	text.text = TextWrap.fold(line.text, TEXT_WIDTH,
-		func(character: String) -> float: return font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_FONT).x)
+	# 字の幅は、字ごとに 1 度だけ測って覚える（長い読み物のログは何百行にもなり、1 字ずつ測ると開くのが遅い）。
+	var widths: Dictionary = _widths_heading if narration else _widths_body
+	text.text = TextWrap.fold(line.text, TEXT_WIDTH, func(character: String) -> float:
+		if not widths.has(character):
+			widths[character] = font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_FONT).x
+		return widths[character])
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
 	return row
@@ -285,6 +323,7 @@ func _input(event: InputEvent) -> void:
 		KEY_PAGEDOWN:
 			scroll_to(int(_scroll.scroll_vertical + page))
 		KEY_HOME:
+			_build_older(_pending.size())  # いちばん古い行まで作ってから
 			scroll_to(0)
 		KEY_END:
 			scroll_to_end()
