@@ -16,7 +16,7 @@ static func can_heal(battle: Battle, healer: Unit, target: Unit) -> bool:
 		return false
 	if target.hp >= target.max_hp():
 		return false
-	return Combat.distance(healer.cell, target.cell) <= healer.attack_range()
+	return healer.gap_to(target) <= healer.attack_range()
 
 
 ## いまの位置から回復できる駒。並びは盤面の上の行から、左の列から。

@@ -77,8 +77,9 @@ static func after_hit(battle: Battle, attacker: Unit, target: Unit) -> Array[Bat
 
 
 ## from のマスから target を狙う攻撃が、殻に逸らされて狙えないか（target が殻蟹で、距離が Combat.RANGED_DISTANCE 以上）。
-static func shell_turns_away(from: Vector2i, target: Unit) -> bool:
-	return target.has_trait(Evolution.Trait.SHELLED) and Combat.distance(from, target.cell) >= Combat.RANGED_DISTANCE
+## from_size は攻撃する駒の大きさ（from はその左上）。大きい駒どうしは、いちばん近いマスどうしの距離で見る。
+static func shell_turns_away(from: Vector2i, target: Unit, from_size := 1) -> bool:
+	return target.has_trait(Evolution.Trait.SHELLED) and Footprint.gap(from, from_size, target.cell, target.size) >= Combat.RANGED_DISTANCE
 
 
 ## attacker の攻撃が、胞子で弱まる量（attacker の周り 8 マスに、attacker の敵の糸茸がいれば SPORE_PENALTY。いなければ 0）。
@@ -88,7 +89,7 @@ static func spore_penalty(battle: Battle, attacker: Unit, from := Board.NO_CELL,
 	var cell := attacker.cell if from == Board.NO_CELL else from
 	for unit in battle.units:
 		var at := moved_at if unit == moved and moved_at != Board.NO_CELL else unit.cell
-		if unit != attacker and unit.has_trait(Evolution.Trait.SPORES) and unit.is_enemy_of(attacker) and _touches(at, cell):
+		if unit != attacker and unit.has_trait(Evolution.Trait.SPORES) and unit.is_enemy_of(attacker) and Footprint.touches(at, unit.size, cell, attacker.size):
 			return SPORE_PENALTY
 	return 0
 
@@ -97,15 +98,10 @@ static func spore_penalty(battle: Battle, attacker: Unit, from := Board.NO_CELL,
 static func spore_sources(battle: Battle, attacker: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []
 	for unit in battle.units:
-		if unit != attacker and unit.has_trait(Evolution.Trait.SPORES) and unit.is_enemy_of(attacker) and _touches(unit.cell, attacker.cell):
+		if unit != attacker and unit.has_trait(Evolution.Trait.SPORES) and unit.is_enemy_of(attacker) and Footprint.touches(unit.cell, unit.size, attacker.cell, attacker.size):
 			result.append(unit)
 	result.sort_custom(func(a: Unit, b: Unit) -> bool: return Board.in_reading_order(a.cell, b.cell))
 	return result
-
-
-## a と b が、周り 8 マスの間柄か（同じマスは含まない）。
-static func _touches(a: Vector2i, b: Vector2i) -> bool:
-	return a != b and absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
 
 
 ## 糸喰い fallen が倒れて弾けたとき、巻き込まれる駒（周り 8 マス。陣営を問わない。上の行から、左の列から）。fallen はもう盤にいなくてよい。
@@ -113,7 +109,7 @@ static func _touches(a: Vector2i, b: Vector2i) -> bool:
 ## by_side は糸喰いを倒した陣営（-1 なら無し）。番人を狙わない陣営なら、番人を巻き込まない（Battle.spares）。
 static func burst_victims(battle: Battle, fallen: Unit, by_side := -1) -> Array[Unit]:
 	var result: Array[Unit] = []
-	for unit in MapObject.blast_victims(battle, fallen.cell, by_side):
+	for unit in MapObject.blast_victims(battle, fallen.cell, by_side, fallen.size):
 		if unit != fallen and unit.hp > 0:
 			result.append(unit)
 	return result
@@ -125,7 +121,7 @@ static func _burst(battle: Battle, fallen: Unit, by: Unit) -> Array[BattleEvent]
 	for victim in victims:
 		victim_ids.append(victim.id)
 	var events: Array[BattleEvent] = [
-		BurstEvent.new(fallen, by, MapObject.blast_cells(battle.board, fallen.cell), victim_ids)
+		BurstEvent.new(fallen, by, MapObject.blast_cells(battle.board, fallen.cell, fallen.size), victim_ids)
 	]
 	# 起爆樽の爆発と同じく、同時に当たる。全員のダメージを先に並べ、倒れた駒はそのあとにまとめて取り除く。
 	var after: Array[BattleEvent] = []
@@ -144,7 +140,7 @@ static func _burst(battle: Battle, fallen: Unit, by: Unit) -> Array[BattleEvent]
 static func rallied(battle: Battle, fallen: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []
 	for unit in battle.units:
-		if unit != fallen and unit.side == fallen.side and Combat.distance(unit.cell, fallen.cell) <= RALLY_RADIUS:
+		if unit != fallen and unit.side == fallen.side and unit.gap_to(fallen) <= RALLY_RADIUS:
 			result.append(unit)
 	result.sort_custom(func(a: Unit, b: Unit) -> bool: return Board.in_reading_order(a.cell, b.cell))
 	return result

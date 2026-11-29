@@ -117,11 +117,11 @@ static func adjacent(a: Vector2i, b: Vector2i) -> bool:
 	return absi(a.x - b.x) + absi(a.y - b.y) == 1
 
 
-## unit が cell に立ったときの、隣の味方（同じ陣営の駒。unit は除く）。
+## unit が cell に立ったときの、隣の味方（同じ陣営の駒。unit は除く）。大きい駒は、占めるマスのどれかの上下左右の隣（Footprint.side_by_side）。
 static func neighbors_at(battle: Battle, unit: Unit, cell: Vector2i) -> Array[Unit]:
 	var result: Array[Unit] = []
 	for other in battle.units:
-		if other != unit and other.side == unit.side and adjacent(other.cell, cell):
+		if other != unit and other.side == unit.side and Footprint.side_by_side(other.cell, other.size, cell, unit.size):
 			result.append(other)
 	return result
 
