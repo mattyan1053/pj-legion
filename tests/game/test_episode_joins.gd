@@ -110,3 +110,12 @@ func test_broken_joins_are_caught_on_their_line() -> void:
 	assert_false(missing.is_empty(), "when の無い組を弾かない")
 	var many := _probe(JOIN + JOIN.replace("先駆け", "二") + JOIN.replace("先駆け", "三") + JOIN.replace("先駆け", "四"))
 	assert_false(Episode.parse(many).problems.is_empty(), "%d 組より多い増援を弾かない" % Episode.JOINS_MAX)
+
+
+## 加わったときの台詞も、話の全部の行に入る（主人公の名前が入る）。
+func test_join_lines_are_among_all_lines() -> void:
+	var episode: Episode = Episode.parse(_probe())
+	var say: RefCounted = episode.joins[0]["says"][0]
+	assert_true(episode.all_lines().has(say))
+	episode.set_hero("レオ")
+	assert_eq(say.hero, "レオ")
