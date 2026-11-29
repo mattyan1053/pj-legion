@@ -34,7 +34,10 @@ const BATTERY_RANGE := 4
 static func battery_bonus(board: Board, unit: Unit, cell: Vector2i) -> int:
 	if board.battery_cells.is_empty() or UnitKind.role(unit.kind) != UnitKind.Role.REARGUARD:
 		return 0
-	return BATTERY_RANGE if board.battery_cells.has(cell) else 0
+	for at in Footprint.cells(cell, unit.size):  # 大きい駒は、占めるマスのどれかが砲台なら
+		if board.battery_cells.has(at):
+			return BATTERY_RANGE
+	return 0
 
 
 static func is_walkable(type: Type) -> bool:
@@ -45,7 +48,7 @@ static func is_walkable(type: Type) -> bool:
 static func can_attack_barrel(battle: Battle, attacker: Unit, cell: Vector2i) -> bool:
 	if attacker == null or battle.board.object_at(cell) != Type.BARREL:
 		return false
-	return Combat.reaches(battle, attacker.cell, cell, attacker.attack_range())
+	return Combat.reaches_from(battle, attacker.cell, attacker.size, cell, 1, attacker.attack_range())
 
 
 ## いまの位置から攻撃できる起爆樽のマス。並びは盤面の上の行から、左の列から。
@@ -59,23 +62,23 @@ static func barrel_targets(battle: Battle, attacker: Unit) -> Array[Vector2i]:
 
 
 ## cell の樽が爆発したときに巻き込むマス（周り 8 マスのうち盤の中のもの）。上の行から、左の列から。
-static func blast_cells(board: Board, cell: Vector2i) -> Array[Vector2i]:
+## size を渡すと、左上 cell の大きさ size のもの（大きい糸喰い）の周り 8 マス。
+static func blast_cells(board: Board, cell: Vector2i, size := 1) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			var near := cell + Vector2i(dx, dy)
-			if near != cell and board.in_bounds(near):
-				result.append(near)
+	for near in Footprint.ring(cell, size):
+		if board.in_bounds(near):
+			result.append(near)
 	return result
 
 
-## cell の樽が爆発したときに巻き込まれる駒（陣営を問わない）。上の行から、左の列から。
+## cell の樽が爆発したときに巻き込まれる駒（陣営を問わない）。上の行から、左の列から（大きい駒は、占めるマスのうち最初に届いたマスの順）。
+## 大きい駒は、いくつのマスに掛かっても 1 体として 1 回。
 ## by_side は爆発を起こした陣営（-1 なら無し）。番人を狙わない陣営（Battle.spares）なら、番人を巻き込まない。
-static func blast_victims(battle: Battle, cell: Vector2i, by_side := -1) -> Array[Unit]:
+static func blast_victims(battle: Battle, cell: Vector2i, by_side := -1, size := 1) -> Array[Unit]:
 	var result: Array[Unit] = []
-	for near in blast_cells(battle.board, cell):
+	for near in blast_cells(battle.board, cell, size):
 		var unit := battle.unit_at(near)
-		if unit != null and not battle.spares(by_side, unit):
+		if unit != null and not result.has(unit) and not battle.spares(by_side, unit):
 			result.append(unit)
 	return result
 
@@ -97,10 +100,18 @@ static func spring_targets(battle: Battle, side: Unit.Side) -> Array[Unit]:
 	if side == Unit.Side.NEUTRAL:
 		return result
 	for unit in battle.units:
-		if unit.side == side and battle.board.object_at(unit.cell) == Type.SPRING and spring_heal(unit) > 0:
+		if unit.side == side and _on_spring(battle.board, unit) and spring_heal(unit) > 0:
 			result.append(unit)
 	result.sort_custom(func(a: Unit, b: Unit) -> bool: return Board.in_reading_order(a.cell, b.cell))
 	return result
+
+
+## unit が回復の泉に乗っているか（大きい駒は、占めるマスのどれかが泉なら）。
+static func _on_spring(board: Board, unit: Unit) -> bool:
+	for cell in unit.cells():
+		if board.object_at(cell) == Type.SPRING:
+			return true
+	return false
 
 
 ## 回復の泉で unit の HP が実際に増える量。最大 HP を超えるぶんは切り捨てる。

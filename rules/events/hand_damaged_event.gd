@@ -1,7 +1,7 @@
 class_name HandDamagedEvent
 extends UnitDamagedEvent
 ## 駒が、手札の決まり（docs/hand-cards.md）でダメージを受けた。side は手札の持ち主の陣営、reason はわけ。
-## 与えた駒はいない（経験値もゲージも動かない）。
+## 与えた駒はいない（経験値と、ダメージでの必殺技のゲージは動かない。倒れた兵のぶんのゲージは、ほかの原因と同じにたまる）。
 
 enum Reason {
 	REBUILD,  ## 山を再構築した（軽い。将が受ける）。直前に PileShuffledEvent

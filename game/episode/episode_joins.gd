@@ -31,7 +31,7 @@ func _read_joins(file: RefCounted) -> void:
 func _read_join(file: RefCounted, section: String) -> void:
 	var at: int = file.line_of(section)
 	var values: Dictionary = file.values(section, ["side", "when", "unit", "cell", "acted", "hidden", "say"], ["unit", "cell", "say"])
-	var join := {"name": _scene_name(section), "side": -1, "trigger": -1, "value": 0, "rows": [], "growth": [], "cells": [] as Array[Vector2i],
+	var join := {"name": _scene_name(section), "side": -1, "trigger": -1, "value": 0, "rows": [], "growth": [], "sizes": [], "cells": [] as Array[Vector2i],
 		"acted": false, "hidden": false, "says": [], "line": at}
 	for key: String in ["side", "when", "unit", "cell"]:
 		if not values.has(key):
@@ -50,8 +50,13 @@ func _read_join(file: RefCounted, section: String) -> void:
 		if join["side"] == 1 and enemy_army == UnitKind.Army.NONE and UnitKind.army(row[0]) != UnitKind.Army.NONE:
 			file.problem(entry["line"], "軍の無い敵（army = none）に、軍の駒は置けない: %s" % UnitKind.Id.keys()[row[0]].to_lower())
 			continue
+		var size := _size_of(file, entry, row[0])
+		if join["side"] == 0 and size > 1:
+			file.problem(entry["line"], "大きい魔物（size）は敵の側だけ")
+			size = 1
 		join["rows"].append(row)
 		join["growth"].append(_growth_of(file, entry, row[0]))
+		join["sizes"].append(size)
 	if join["rows"].size() > JOIN_UNITS_MAX:
 		file.problem(at, "増援の兵は 1 組 %d 体まで（いま %d 体）" % [JOIN_UNITS_MAX, join["rows"].size()])
 	for entry: Dictionary in values.get("cell", []):
@@ -114,12 +119,16 @@ func _check_join_cells(file: RefCounted, join: Dictionary, line: int) -> void:
 		return
 	var board := map.make_board()
 	var seen := {}
-	for cell: Vector2i in join["cells"]:
-		if not board.is_walkable(cell) or board.object_at(cell) != MapObject.Type.NONE or board.hq_cells.has(cell):
-			file.problem(line, "増援の置くマス %d,%d に置けない（歩けないマス、物、本陣、盤の外）" % [cell.x, cell.y])
-		elif seen.has(cell):
-			file.problem(line, "増援の置くマス %d,%d が重なっている" % [cell.x, cell.y])
-		seen[cell] = true
+	var anchors: Array[Vector2i] = join["cells"]
+	for i in anchors.size():
+		# 大きい魔物は、書いたマスを左上にして、占めるマスの全部（docs/big-monsters.md）。
+		var size: int = join["sizes"][i] if i < join["sizes"].size() else 1
+		for cell in Footprint.cells(anchors[i], size):
+			if not board.is_walkable(cell) or board.object_at(cell) != MapObject.Type.NONE or board.hq_cells.has(cell):
+				file.problem(line, "増援の置くマス %d,%d に置けない（歩けないマス、物、本陣、盤の外）" % [cell.x, cell.y])
+			elif seen.has(cell):
+				file.problem(line, "増援の置くマス %d,%d が重なっている" % [cell.x, cell.y])
+			seen[cell] = true
 
 
 ## 話の全部の行に、増援の組の台詞（say）も入れる（主人公の名前の差し込み、印の確かめ、台詞の書き出しが同じに通す）。
@@ -149,6 +158,6 @@ func reinforcements() -> Array[Reinforcement]:
 			var row: Array = join["rows"][i]
 			var items: Array[Equipment.Id] = []
 			items.assign(row[1])
-			group.add(row[0], join["cells"][i], items, join["growth"][i][0], join["growth"][i][1])
+			group.add(row[0], join["cells"][i], items, join["growth"][i][0], join["growth"][i][1], join["sizes"][i])
 		result.append(group)
 	return result

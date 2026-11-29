@@ -126,14 +126,17 @@ func spares(side: int, unit: Unit) -> bool:
 
 ## 駒を置く（対戦の準備用）。置けないマスなら null。
 ## 装備を持たせられる。その種類が持てない装備の並び（将・中立に持たせる、数の上限、重ねて持てる数、役割の限り。Equipment.is_valid_for）なら null。
+## size が 2 か 3 なら大きい駒（cell は左上。docs/big-monsters.md）。占めるマスのどれかが置けなければ null。大きい駒にできるのは魔物だけ。
 func add_unit(
-	kind: UnitKind.Id, side: Unit.Side, cell: Vector2i, equipment: Array[Equipment.Id] = []
+	kind: UnitKind.Id, side: Unit.Side, cell: Vector2i, equipment: Array[Equipment.Id] = [], size := 1
 ) -> Unit:
-	if not board.is_walkable(cell) or unit_at(cell) != null:
+	if not can_place(cell, size):
+		return null
+	if size > 1 and not UnitKind.is_monster(kind):
 		return null
 	if not Equipment.is_valid_for(kind, equipment):
 		return null
-	var unit := Unit.new(_next_unit_id, kind, side, cell, equipment)
+	var unit := Unit.new(_next_unit_id, kind, side, cell, equipment, size)
 	_next_unit_id += 1
 	units.append(unit)
 	if side != Unit.Side.NEUTRAL and armies[side] == UnitKind.Army.NONE:
@@ -182,11 +185,22 @@ func is_mid_boss_defeated(boss_index: int) -> bool:
 	return mid_boss_slayers.has(boss_index)
 
 
+## そのマスにいる駒（大きい駒は、占めるマスのどれでも）。いなければ null。
 func unit_at(cell: Vector2i) -> Unit:
 	for unit in units:
-		if unit.cell == cell:
+		if unit.cell == cell or (unit.size > 1 and unit.covers(cell)):
 			return unit
 	return null
+
+
+## 大きさ size の駒を、左上を cell にして置けるか（占めるマスが、どれも盤の中で入れて、駒がいない）。
+func can_place(cell: Vector2i, size := 1) -> bool:
+	if size < 1 or size > Footprint.MAX_SIZE:
+		return false
+	for at in Footprint.cells(cell, size):
+		if not board.is_walkable(at) or unit_at(at) != null:
+			return false
+	return true
 
 
 func unit_by_id(unit_id: int) -> Unit:
@@ -197,14 +211,13 @@ func unit_by_id(unit_id: int) -> Unit:
 
 
 ## そのマスが、side から見て敵の支配領域（ZOC）に入っているか。
-## ZOC は、ZOC を作る駒（Unit.exerts_zoc）の周り 8 マス（駒のいるマスそのものは含まない）。
+## ZOC は、ZOC を作る駒（Unit.exerts_zoc）の周り 8 マス（駒のいるマスそのものは含まない。大きい駒は、占めるマス全体の周り）。
 ## ZOC で止まらない駒（Unit.ignores_zoc）にとっての判定は、移動の側（Movement）が見る。
 func is_in_enemy_zoc(cell: Vector2i, side: Unit.Side) -> bool:
 	for unit in units:
 		if unit.side == side or not unit.exerts_zoc():
 			continue
-		var d := (cell - unit.cell).abs()
-		if maxi(d.x, d.y) == 1:
+		if Footprint.touches(unit.cell, unit.size, cell, 1):
 			return true
 	return false
 

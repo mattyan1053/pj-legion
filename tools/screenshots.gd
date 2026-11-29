@@ -11,6 +11,14 @@ extends "res://tools/shots/story_after_scenes.gd"
 ## ここは、場面の一覧と、撮る流れ（場面ごとに状態を戻し、作り、撮る）だけ。場面を作る道具は tools/shots/shot_base.gd。
 
 
+const ToolArgs := preload("res://tools/tool_args.gd")
+## 読む引数（`--` のあと）。値を取らないもの（--frames は app.gd の枠の見張りの洗い出し）と、次の引数を値に取るもの
+## （--size は screen_size.gd、--unit-look は app.gd が読む）。--size は --size=幅x高さ とつないでも読む（JOINED）。ほかの引数は打ち間違いとして止める。
+const FLAGS: Array[String] = ["--dry-run", "--frame-time", "--no-effects", "--frames"]
+const VALUED: Array[String] = ["--shots", "--out", "--size", "--unit-look"]
+const JOINED: Array[String] = ["--size"]
+
+
 ## 場面の名前 -> 説明（撮る順）。
 const SCENES := {
 	"title": "タイトルの場面（起動した直後）",
@@ -276,6 +284,8 @@ const SCENES := {
 	"story_patrol_talk_signs": "ストーリー: 番外の話「ほつれた野」の始めの台詞（左上に勝ち方の札と縫い目の様子の札。途中の台詞の帯と重ならない）",
 	"story_patrol_knot": "ストーリー: 番外の話「ほつれた野」で、倒れたほつれが結び目を残したあとの人の番（結び目のマスにマウスを乗せたマスの説明）",
 	"story_patrol_needles": "ストーリー: 番外の話「針の峠」の対戦の始め（番人のそばの糸針に寄って、糸針にマウスを乗せた駒の情報）",
+	"story_patrol_big": "ストーリー: 番外の話「針の峠」の対戦の始め（2x2 の骨の大男に寄って、マウスを乗せた駒の情報。「2×2 マス」の札）",
+	"story_patrol_big_range": "ストーリー: 番外の話「針の峠」で、2x2 の骨の大男を見たところ（動ける範囲と脅威範囲。占めるマスを囲む輪）",
 	"story_patrol_eaters": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸喰いに寄って、糸喰いにマウスを乗せた駒の情報。特性の札）",
 	"story_patrol_spider": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸蜘蛛に寄って、糸蜘蛛にマウスを乗せた駒の情報）",
 	"story_patrol_snare": "ストーリー: 番外の話「石喰いの採掘場」で、糸蜘蛛に絡められた人の駒がいる人の番（その駒にマウスを乗せた駒の情報。状態の欄に絡み）",
@@ -298,6 +308,10 @@ const SCENES := {
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	var problems := ToolArgs.problems(args, FLAGS, VALUED, JOINED)
+	if not problems.is_empty():
+		_quit("screenshots: %s" % "。".join(problems), 1)
+		return
 	var shots := _arg(args, "--shots")
 	_out = _arg(args, "--out")
 	_dry_run = args.has("--dry-run")

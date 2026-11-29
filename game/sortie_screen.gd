@@ -1,6 +1,6 @@
 extends "res://game/sortie_screen/sortie_layout.gd"
 ## 出撃準備の場面（docs/story.md）。ストーリーの話の最初の場面（出撃のあとに、前の会話と対戦）。マップ・勝ち方・敵を見て、出撃する部隊を選ぶ。
-## 背景は話の盤（backdrop.gd）。場面の決まりは scene_flow.gd。流れ（run.gd）が {"episode": 話, "battle": 話の対戦（story_battle.gd）} を渡す。
+## 背景は話の盤（backdrop.gd）。場面の決まりは scene_flow.gd。流れ（run.gd）が sortie_scene.gd（話と、話の対戦）を渡す。
 ##
 ## - 左: 初期位置（deploy_map.gd）。盤の縮図に、味方の駒のアイコンと、敵と中立の駒の点（選んだ部隊で置き直す）。
 ## - 右: この話で覚えること（話の lesson。チュートリアル）、勝ち方、敵の部隊、出撃する部隊の選択
@@ -19,10 +19,10 @@ func _ready() -> void:
 	if context == null:
 		context = AppContext.new()  # アプリを通さずに置いたとき
 	var given: Variant = context.run_data()
-	if given == null:
-		given = {"episode": Story.military().episodes[0], "battle": Story.first_battle(Story.military().episodes[0])}
-	episode = given["episode"]
-	battle_source = given["battle"]
+	if not given is SortieScene:
+		given = SortieScene.make(Story.military().episodes[0], Story.first_battle(Story.military().episodes[0]))
+	episode = given.episode
+	battle_source = given.battle
 	add_child(Backdrop.new(episode.map.make_board(), episode.look))
 	var layer := CanvasLayer.new()
 	add_child(layer)

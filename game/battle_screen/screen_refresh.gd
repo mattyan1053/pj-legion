@@ -4,9 +4,9 @@ extends "res://game/battle_screen/screen_rules_view.gd"
 
 func _add_view(unit: Unit) -> void:
 	var view: UnitView = UnitView.new()
-	view.position = BoardView.cell_center(unit.cell)
+	view.position = UnitView.spot_of(unit.cell, unit.size)
 	add_child(view)
-	view.setup(unit.kind, TEAM_COLORS[unit.side], unit.hp, unit.max_hp(), _look_of(unit))
+	view.setup(unit.kind, TEAM_COLORS[unit.side], unit.hp, unit.max_hp(), _look_of(unit), &"", unit.size)
 	if unit.level > 1:
 		view.set_growth(unit.level, unit.max_hp())
 		view.set_hp(unit.hp)
@@ -107,14 +107,16 @@ func _refresh() -> void:
 				_painted.merge(_portal_paint(unit), true)
 			if _ui.mode != Mode.HEAL:
 				for target in _targets:
-					_painted[target.cell] = COLOR_TARGET
+					for at in target.cells():  # 大きい魔物は、占めるマス全部
+						_painted[at] = COLOR_TARGET
 				for cell in _barrel_targets:
 					_painted[cell] = COLOR_TARGET
 				for cell in _barricade_targets:
 					_painted[cell] = COLOR_TARGET
 			if _ui.mode != Mode.ATTACK:
 				for target in _heal_targets:
-					_painted[target.cell] = COLOR_HEAL
+					for at in target.cells():
+						_painted[at] = COLOR_HEAL
 		else:
 			_paint_view(unit)
 	if _ui.confirming_end and inspected == null:
@@ -136,10 +138,16 @@ func _refresh() -> void:
 
 	_selection_ring.visible = unit != null
 	if unit != null:
-		_selection_ring.position = BoardView.cell_center(unit.cell) + Vector3(0.0, 0.04, 0.0)
+		_selection_ring.position = UnitView.spot_of(unit.cell, unit.size) + Vector3(0.0, 0.04, 0.0)
+		_selection_ring.scale.x = unit.size
+		_selection_ring.scale.z = unit.size
 	_inspect_ring.visible = inspected != null
+	_inspect_ring.scale.x = 1.0
+	_inspect_ring.scale.z = 1.0
 	if inspected != null:
-		_inspect_ring.position = BoardView.cell_center(inspected.cell) + Vector3(0.0, 0.04, 0.0)
+		_inspect_ring.position = UnitView.spot_of(inspected.cell, inspected.size) + Vector3(0.0, 0.04, 0.0)
+		_inspect_ring.scale.x = inspected.size  # 大きい魔物は、占めるマス全体を囲む
+		_inspect_ring.scale.z = inspected.size
 
 	if _ui.card_target != NO_CELL:
 		_inspect_ring.visible = true
@@ -384,12 +392,14 @@ func _show_painted() -> void:
 		# 動いた先から撃てる相手だけを、攻撃の色で塗る（動く前に、壁の向こうでも届くと分かるように）。
 		# いまのマスから撃てる相手・樽・盾の赤は消す（その行き先へ動けば撃てなくなる相手を、撃てるように見せない）。
 		for target in _targets:
-			colors.erase(target.cell)
+			for at in target.cells():
+				colors.erase(at)
 		for cell in _barrel_targets + _barricade_targets:
 			colors.erase(cell)
 		if not _move_cells[_hover_cell]:
 			for target in Queries.attack_targets_from(battle, unit, _hover_cell):
-				colors[target.cell] = COLOR_TARGET
+				for at in target.cells():
+					colors[at] = COLOR_TARGET
 	# 駒のいるマスの、攻撃・回復・スキルの対象の色は、駒の足元の円盤に隠れないよう、その上に塗る。
 	# ポータルの塗りは、ポータルの面に隠れないよう、いつもその上に塗る。
 	var raised := {}
