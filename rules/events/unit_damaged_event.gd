@@ -10,13 +10,13 @@ extends BattleEvent
 ## - AttackDamagedEvent: 駒の攻撃（attacker_id）
 ## - ExplosionDamagedEvent: 起爆樽の爆発（barrel_cell）
 ## - SkillDamagedEvent: ダメージのあるスキル（user_id、skill）
-## - PileOutDamagedEvent: 山切れ（side。手札の札を引くとき、山が尽きていた。docs/hand-cards.md）
+## - HandDamagedEvent: 手札の決まり（side、reason。再構築・山が 0 枚で引く・札の残響。docs/hand-cards.md）
 
 enum Cause {
 	ATTACK,  ## 駒の攻撃
 	EXPLOSION,  ## 起爆樽の爆発（倒れた糸喰いが弾けたのも）
 	SKILL,  ## ダメージのあるスキル
-	PILE_OUT,  ## 山切れ（手札。将が受ける）
+	HAND,  ## 手札の決まり（再構築・山が 0 枚で引く・札の残響）
 }
 
 var unit_id: int

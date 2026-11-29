@@ -47,6 +47,8 @@ func danger(battle: Battle, unit_id: int, cell: Vector2i) -> int:
 
 
 func _decide() -> BattleAction:
+	if _battle.pile_choice != -1:
+		return CpuCards.choose_pile(_battle)  # 番の始めに山が 0 枚（手札。docs/hand-cards.md）
 	var evolving := _battle.evolving_unit()
 	if evolving != null:
 		return _choose_evolution(evolving)
@@ -109,6 +111,8 @@ static func _reach(battle: Battle, unit: Unit) -> Array[Dictionary]:
 
 ## 考えた行動が受け付けられなかったときの逃げ道（ふつうは通らない）。待機できる駒を待機させ、いなければフェーズを終える。
 func _fallback(battle: Battle) -> BattleAction:
+	if battle.pile_choice != -1:
+		return CpuCards.choose_pile(battle)
 	var evolving := battle.evolving_unit()
 	if evolving != null:
 		return battle.options(evolving.id).actions()[0]
