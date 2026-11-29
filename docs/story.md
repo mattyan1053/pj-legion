@@ -2,7 +2,7 @@
 
 コード: `game/story.gd`（話の流れ。外からは `Story.xxx` で、継いだ `game/story_parts/` の 3 つも呼ぶ: `story_catalog.gd` 物語と話の並び、`story_record.gd` 記録と進み具合、`story_unlocks.gd` 解放と既定の編成）、`game/story_battle.gd`（話の対戦。`docs/battle-source.md`）、
 `game/story/`（物語ごとのフォルダに、物語と話のファイル。下の「物語を 1 つ足す」「物語のファイル」「話のファイル」）、`game/campaign.gd`・`game/episode.gd`・`game/story_file.gd`（ファイルを読む）、`game/campaign_list_screen.gd`（物語を選ぶ）、`game/episode_list_screen.gd`（話の一覧）、`game/card_picker.gd`（一覧の画面のキーとマウスの受け方。`docs/ui-theme.md` の「一覧の画面」）、`game/sortie_screen.gd` と `game/sortie_screen/`（出撃準備。役割ごとのファイル）、`game/talk_screen.gd`・`game/talk_figure.gd`（会話の場面と、話し手の姿）、`game/talk_log.gd`（会話のログ）、`game/deploy_map.gd`・`game/deploy_note.gd`（出撃準備の初期位置と駒の欄）、`game/open_all_key.gd`（確かめ用の解放）、`game/card_keys.gd`（物語・話のカードをキーボードで選ぶ決まり）。
-テスト: `tests/game/test_story.gd`、`tests/game/test_episode_data.gd`（物語と話のファイルの書き間違い）、`tests/game/test_battle_cues.gd`（対戦の途中の会話）、`tests/game/test_placement_choice.gd`（出撃準備で決めた初期位置）、`tests/game/test_card_keys.gd`、`tests/tools/test_story_script.gd`（目次）、自動の対戦の `story`（下の「検査」）。
+テスト: `tests/game/test_story.gd`、`tests/game/test_episode_data.gd`（物語と話のファイルの書き間違い）、`tests/game/test_story_sections.gd`（話のファイルに要る節がそろっているか。下の「場面の節」）、`tests/game/test_battle_cues.gd`（対戦の途中の会話）、`tests/game/test_placement_choice.gd`（出撃準備で決めた初期位置）、`tests/game/test_card_keys.gd`、`tests/tools/test_story_script.gd`（目次）、自動の対戦の `story`（下の「検査」）。
 
 タイトルの「ストーリー」から物語を選び、その物語の話の一覧へ進み、選んだ話を「出撃準備 → 会話 → 対戦 → 会話」と通す。
 世界は `docs/world.md`、登場人物は下の「世界と登場人物」。
@@ -361,6 +361,7 @@ music = talk_bright
 - `[board 名前]`: 盤のカットシーン（盤の上で兵が台本どおりに動く場面。下の「盤のカットシーン」）。
 - `[sortie]`・`[battle]`: 場面の順の印（中には何も書かない）。対戦は 1 つの話に 1 つまで。`[sortie]` は `[battle]` より前。書かなければ、出撃準備は話の最初。
   対戦より前の会話は、どれも 1 度だけ出す（決着の画面の「部隊変更」で戻る先は出撃準備。会話は読み直さない）。
+  物語の本物の話（見本の `_template` でないもの）は、`[sortie]` を省かず、出撃準備の前・出撃準備と対戦の間（盤の前の会話）・対戦のあとに、それぞれ場面を 1 つ以上置く。`[cues]`・`[lost]`・`[enemy]` も省かない（`test_story_sections.gd`。書き足しで節が消えても、読み込みと通しの点検は拾わないため）。
 - `[cues]`・`[lost]`・`[ally]`・`[enemy]`・`[unlock]`・`[cast]`・`[episode]` は、どちらの書き方でも同じ（場面の順には入らない）。
   場面の節で書く話には、`[before]`・`[after]`・`before_music`・`after_music` を書かない（読み込みが弾く）。
 - **対戦の無い話**: `[battle]` を書かない。`[sortie]`・`[cues]`・`[lost]`・`[ally]`・`[enemy]` を書かず、`[cast]` に `enemy` の話し手がいなくてよい。
