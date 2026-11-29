@@ -31,7 +31,7 @@ lesson = 兵種ごとのスキルと、ゲージをためて使う軍の必殺�
 
 [talk 号令の稽古]
 place = boulder_pass
-look = crystal_night
+look = garrison_night
 music = talk_calm
 > 翌朝、夜明け前。峠の駐屯地の裏で、少尉はひとり、声を出していた。
 ハーデン: 総員……。……間が、早いか。
@@ -48,6 +48,7 @@ music = talk_calm
 
 [talk 朝の炊事場]
 place = boulder_pass
+look = mess_yard
 music = talk_calm
 > 同じころ。炊事場では、衛生兵と新兵が湯を沸かしていた。
 ノエ: マルタさん。裏から、声が聞こえます。……少尉の声です。
@@ -124,7 +125,7 @@ music = talk_calm
 
 [talk 四日目の夜]
 place = boulder_pass
-look = crystal_night
+look = garrison_night
 music = talk_calm
 > 夜。少尉は、4 日目の報告の 3 行目で、筆を止めていた。
 ハーデン: 曹長。号令の効き目は、どう書けばいい。理由が分からない。
@@ -143,7 +144,7 @@ music = talk_calm
 
 [talk 寝つけない新兵]
 place = boulder_pass
-look = crystal_night
+look = garrison_night
 music = talk_calm
 > 曹長が寝床へ引き上げたあと。炉のそばに、小さな足音が来た。
 ノエ: ……少尉。起きて、いらっしゃいますか。
