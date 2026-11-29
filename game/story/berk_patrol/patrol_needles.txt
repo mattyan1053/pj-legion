@@ -6,6 +6,7 @@
 # 番人の名前（boss）の見本も兼ねる: 名も無い峠なので、この話だけ番人を「針の番人」と呼ぶ（マップの「峠の番人」の代わり）。
 # 敵は軍に属さない魔物の群れ（army = none）で、将がいない（king = none）。人の勝ち方は番人の撃破だけ（wins）。
 # 大蝙蝠が、針の間を抜けて狩りに出た隊の背中を突く。
+# 番人のそばに、2x2 のマスを占める骸骨重兵（大きい魔物の見本。docs/big-monsters.md）が立つ。前衛なので、占めるマス全体の周りが支配領域になり、番人への道をふさぐ。
 # 手で作ったマップ「大岩の峠」（game/maps/boulder_pass.txt）。
 #
 # 仕上げの書き手へ（この話の背骨。docs/story-outline.md の写し。台詞をどう直しても、ここは崩さない）
@@ -26,7 +27,7 @@ boss = 針の番人
 ノエ = ally, sniper noe
 マルタ = ally, medic marta
 ピップ = ally, commando pip
-亡者の射手 = enemy, skeleton_archer
+亡者の大男 = enemy, skeleton_brute
 
 # 場面の節（docs/story.md）: 出撃準備 → 盤のカットシーン（先に出たピップが、針に撃たれて戻る）→ 盤の前の会話 → 対戦 → あとの会話。
 [sortie]
@@ -58,7 +59,7 @@ face マルタ ピップ
 [talk 峠の前]
 music = battle_boss
 ノエ: 針は動きません。大岩の脇の番人を、囲むように生えています。
-亡者の射手: 峠を……守れ……。通すな……。
+亡者の大男: 峠を……守れ……。通すな……。
 ドーソン: 回り込むか、盾で寄って叩くか。どっちでも付き合いますよ、少尉。
 ハーデン: 針を全部折ることはない。番人を倒せば、峠は開く。
 
@@ -79,7 +80,7 @@ music = talk_calm
 マルタ: ピップ、腕を見せて。……次に一人で先へ出たら、手当てしないわよ。
 
 [lost]
-亡者の射手: 通すな……。
+亡者の大男: 通すな……。
 ピップ: 針の前で止まったら的っす……。回るか、盾の後ろっす。
 
 # ---- ここから下は、戦いの設定（部隊・初期位置・クリアで増えるもの） ----
@@ -93,15 +94,12 @@ unit = needle
 unit = needle
 unit = needle
 unit = needle
-# 骸骨の大男は 2x2 の大きい魔物（docs/big-monsters.md）。書いたマス 12,6 が左上。
+# 骸骨重兵は 2x2 の大きい魔物（docs/big-monsters.md）。書いたマス 12,6 が左上。
+# 大きくしたぶん、骸骨射手 2 体と大蝙蝠 2 体を外した（外さないと 88% → 60% ほど。docs/cpu-ai.md の「いまの集計」）。
 unit = skeleton_brute, size 2
-unit = skeleton_archer
-unit = skeleton_archer
 unit = bat
 unit = bat
-unit = bat
-unit = bat
-deploy = 4,19  12,17  3,12  14,11  8,7  12,6  6,3  12,3  9,2  14,4  4,4  9,5
+deploy = 4,19  12,17  3,12  14,11  8,7  12,6  9,2  14,4
 
 [unlock]
 budget = 2
