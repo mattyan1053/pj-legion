@@ -51,7 +51,7 @@ place = crystal_gorge
 music = talk_calm
 偵察隊は、本隊の旗を背にして、尾根を下りた。
 下りきった所で、行く手を岩山がふさいでいた。
-山肌の石は、昼の光の中でも、内側から光っていた。
+山肌の石は、どれも内側から光っていた。
 
 [talk 岩山のふもと]
 place = crystal_gorge
