@@ -313,9 +313,15 @@ func test_volume_settings_reach_the_buses() -> void:
 	settings.set_value(Settings.EFFECTS_VOLUME, 0)
 	Sound.apply_settings(settings)
 	assert_true(AudioServer.is_bus_mute(effects), "0% は消す")
-	settings.set_value(Settings.MUTE, true)
+	settings.set_value(Settings.EFFECTS_VOLUME, 80)
+	settings.set_value(Settings.MUSIC_MUTED, true)
 	Sound.apply_settings(settings)
-	assert_true(AudioServer.is_bus_mute(master), "音を消すと、全体を消す")
+	assert_true(AudioServer.is_bus_mute(music), "BGM の行で消すと、BGM を消す")
+	assert_false(AudioServer.is_bus_mute(effects) or AudioServer.is_bus_mute(master), "効果音と全体は鳴ったまま")
+	assert_between(AudioServer.get_bus_volume_db(music), -12.1, -11.9, "消しても、音量の値はそのまま")
+	settings.set_value(Settings.EFFECTS_MUTED, true)
+	Sound.apply_settings(settings)
+	assert_true(AudioServer.is_bus_mute(effects), "効果音の行で消すと、効果音を消す")
 	settings.reset_all()
 	Sound.apply_settings(settings)
 	assert_false(AudioServer.is_bus_mute(master))
@@ -330,7 +336,7 @@ func test_volume_settings_are_saved() -> void:
 	settings.set_value(Settings.MASTER_VOLUME, 55)
 	settings.set_value(Settings.MUSIC_VOLUME, 20)
 	settings.set_value(Settings.EFFECTS_VOLUME, 35)
-	settings.set_value(Settings.MUTE, true)
+	settings.set_value(Settings.MUSIC_MUTED, true)
 	assert_true(settings.save())
 	var again := Settings.new()
 	again.store = store
@@ -338,7 +344,8 @@ func test_volume_settings_are_saved() -> void:
 	assert_eq(again.value(Settings.MASTER_VOLUME), 55)
 	assert_eq(again.value(Settings.MUSIC_VOLUME), 20)
 	assert_eq(again.value(Settings.EFFECTS_VOLUME), 35)
-	assert_eq(again.value(Settings.MUTE), true)
+	assert_eq(again.value(Settings.MUSIC_MUTED), true)
+	assert_eq(again.value(Settings.EFFECTS_MUTED), false)
 	for file in DirAccess.get_files_at(store.dir):
 		DirAccess.remove_absolute(store.dir.path_join(file))
 	DirAccess.remove_absolute(store.dir)
@@ -433,3 +440,23 @@ func test_music_set_changes_what_plays() -> void:
 	Sound.apply_settings(settings)
 	assert_eq(Catalog.music_set, 0)
 	_drop(sound)
+
+
+## 前の版（1）の設定の「音を消す」（mute。全体を消す）は、BGM と効果音の両方を消した形に読み替える。
+func test_old_mute_setting_turns_into_both_mutes() -> void:
+	var store := SaveStore.new("user://test_sound_old_%d" % (Time.get_ticks_usec() + randi()))
+	assert_true(store.write(Settings.STORE_NAME, 1, {"mute": true, "music_volume": 40}))
+	var settings := Settings.new()
+	settings.store = store
+	settings.load_saved()
+	assert_eq([settings.value(Settings.MUSIC_MUTED), settings.value(Settings.EFFECTS_MUTED), settings.value(Settings.MUSIC_VOLUME)], [true, true, 40])
+	assert_true(settings.save())
+	assert_false((store.read(Settings.STORE_NAME)["data"] as Dictionary).has("mute"), "やめた欄は書き戻さない")
+	assert_true(store.write(Settings.STORE_NAME, 1, {"mute": false}))
+	settings = Settings.new()
+	settings.store = store
+	settings.load_saved()
+	assert_eq([settings.value(Settings.MUSIC_MUTED), settings.value(Settings.EFFECTS_MUTED)], [false, false])
+	for file in DirAccess.get_files_at(store.dir):
+		DirAccess.remove_absolute(store.dir.path_join(file))
+	DirAccess.remove_absolute(store.dir)
