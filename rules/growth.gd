@@ -79,10 +79,12 @@ static func preview(unit: Unit, amount: int) -> Outcome:
 
 ## attacker が target を攻撃したときに入る経験値。状態は変えない（倒せるかは Combat.damage で見る）。
 ## 煙幕に阻まれる攻撃（docs/field-effects.md）では入らない。
+## 煙幕の見方はダメージの解決と同じ（大きい魔物は、いちばん近いマスどうし。Combat.hit）。
 static func attack_experience(battle: Battle, attacker: Unit, target: Unit) -> int:
-	if FieldEffects.smoke_covering(battle, attacker.cell, target) != null:
+	var resolved := Combat.hit(battle, attacker, target)
+	if resolved.smoke != null:
 		return 0
-	return damage_experience(target, maxi(0, target.hp - Combat.damage(battle, attacker, target)))
+	return damage_experience(target, maxi(0, target.hp - resolved.amount))
 
 
 ## 相手 target（ダメージを受ける前の状態）の HP を hp_after まで減らしたときに入る経験値。

@@ -38,18 +38,29 @@ func _danger_parts(map: Threat.Map, unit: Unit, cell: Vector2i, ignored_id: int,
 	var marks: Array = []  # 先に攻撃した敵（Battle.struck の形）
 	var total := 0
 	var weakest := _FAR
-	for enemy_id in map.reachers(cell):
+	# 大きい駒（docs/big-monsters.md）は、占めるマスのどれかに届く敵を、1 体につき 1 回数える。
+	var spots: Array[Vector2i] = [cell]
+	if unit.size > 1:
+		spots = unit.cells_at(cell)
+	var enemies: Array[int] = []
+	for spot in spots:
+		for enemy_id in map.reachers(spot):
+			if not enemies.has(enemy_id):
+				enemies.append(enemy_id)
+	for enemy_id in enemies:
 		if enemy_id == ignored_id:
 			continue
-		var hurt := map.flat_at(cell, enemy_id)
+		var hurt := 0
 		var attacker: Unit = null
-		for blow in map.blows_at(cell, enemy_id):
-			if shelled and not blow[3]:
-				continue
-			var hit := Combat.hit_from(state, blow[2], blow[1], blow[0], unit, cell, marks)
-			if hit.smoke == null:
-				attacker = blow[2]
-			hurt = maxi(hurt, hit.unblocked)
+		for spot in spots:
+			hurt = maxi(hurt, map.flat_at(spot, enemy_id))
+			for blow in map.blows_at(spot, enemy_id):
+				if shelled and not blow[3]:
+					continue
+				var hit := Combat.hit_from(state, blow[2], blow[1], blow[0], unit, cell, marks)
+				if hit.smoke == null:
+					attacker = blow[2]
+				hurt = maxi(hurt, hit.unblocked)
 		if attacker != null:
 			marks.append(Vector2i(enemy_id, attacker.side))
 		if hurt > 0:

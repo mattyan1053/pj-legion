@@ -196,6 +196,11 @@ static func _player(sim: Battle, unit: Unit, map: Map) -> void:
 	for cell in first:
 		if shot.has(cell):
 			starts.append(cell)
+		elif unit.size > 1:  # 大きい駒は、占めるマスのどれかに注射が届けばよい（AdrenalineShotSkill は、いちばん近いマスまでの距離で見る）
+			for at in unit.cells_at(cell):
+				if shot.has(at):
+					starts.append(cell)
+					break
 	if not starts.is_empty():
 		_action(sim, unit, _stops(sim, unit, starts), true, map)
 
@@ -214,6 +219,9 @@ static func _action(sim: Battle, unit: Unit, stops: Array[Vector2i], tired: bool
 	var moved := _probe(unit, Board.NO_CELL, tired)
 	for cell in stops:
 		map.stops[cell] = true
+		if unit.size > 1:
+			for at in unit.cells_at(cell):
+				map.stops[at] = true
 	if Combat.attack_power(stay) == Combat.attack_power(moved) and stay.attack_range() == moved.attack_range():
 		_attacks(sim, moved, stops, map)
 	else:
@@ -271,6 +279,7 @@ static func _probe(unit: Unit, at: Vector2i, tired: bool) -> Unit:
 ## attacker（写し）が from のどれかのマスから攻撃して届くマスを map に書く。
 ## from から射程の歩数まで広げ（地形は射程を遮らない）、盤に盾があれば、離れたマスは間の盾をルールに聞く（Combat.reaches）。
 ## 届いたマスには、いちばん近い攻撃するマスを添える（Map.blow）。胞子で弱まるマス（Monsters.spore_penalty）とそうでないマスは、分けて広げる。
+## 大きい駒（docs/big-monsters.md）は、from を左上として、占めるマスのどれからでも届く（攻撃するマスには左上を添える）。
 static func _attacks(sim: Battle, attacker: Unit, from: Array[Vector2i], map: Map) -> void:
 	var power := Combat.attack_power(attacker)
 	if not _has_spores(sim):
@@ -297,7 +306,16 @@ static func _has_spores(sim: Battle) -> bool:
 
 
 ## _attacks の中身: from から広げて、届いたマスに、いちばん近い攻撃するマスを添えて書く（Map.blow と同じことを、速さのために中で書く）。
-static func _spread(sim: Battle, attacker: Unit, power: int, from: Array[Vector2i], spored: bool, map: Map) -> void:
+static func _spread(sim: Battle, attacker: Unit, power: int, anchors: Array[Vector2i], spored: bool, map: Map) -> void:
+	var from := anchors
+	var anchor_of: Dictionary[Vector2i, Vector2i] = {}
+	if attacker.size > 1:
+		from = []
+		for anchor in anchors:
+			for cell in attacker.cells_at(anchor):
+				if not anchor_of.has(cell):
+					anchor_of[cell] = anchor
+					from.append(cell)
 	var reach := attacker.attack_range()
 	var check_lines := reach >= Combat.RANGED_DISTANCE and sim.board.has_barricades()
 	var unit_id := attacker.id
@@ -308,7 +326,7 @@ static func _spread(sim: Battle, attacker: Unit, power: int, from: Array[Vector2
 	var frontier: Array[Vector2i] = []
 	for cell in from:
 		if not seen.has(cell):
-			seen[cell] = cell
+			seen[cell] = anchor_of.get(cell, cell)
 			frontier.append(cell)
 	for step in reach + 1:
 		var near_step := step < Combat.RANGED_DISTANCE
@@ -346,7 +364,7 @@ static func _barrels(sim: Battle, unit_id: int, stay: Unit, moved: Unit, stops: 
 	for barrel in sim.board.barrel_cells:
 		for cell in stops:
 			var attacker := stay if cell == stay.cell else moved
-			if Combat.reaches(sim, cell, barrel, attacker.attack_range()):
+			if Combat.reaches_from(sim, cell, attacker.size, barrel, 1, attacker.attack_range()):
 				for near in MapObject.blast_cells(sim.board, barrel):
 					map.flat(near, unit_id, MapObject.BLAST_DAMAGE)
 				break

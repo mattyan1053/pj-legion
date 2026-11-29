@@ -40,8 +40,12 @@ func target_cells(battle: Battle, unit: Unit) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for step: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 		var cell := unit.cell + step
-		if battle.board.in_bounds(cell) and battle.board.is_walkable(cell) and battle.unit_at(cell) == null:
+		if unit.size == 1 and battle.board.in_bounds(cell) and battle.board.is_walkable(cell) and battle.unit_at(cell) == null:
 			result.append(cell)
+	if unit.size > 1:  # 大きい駒は、占めるマスの上下左右の隣（docs/big-monsters.md）
+		for cell in Footprint.ring(unit.cell, unit.size):
+			if Footprint.side_by_side(unit.cell, unit.size, cell, 1) and battle.board.in_bounds(cell) and battle.board.is_walkable(cell) and battle.unit_at(cell) == null:
+				result.append(cell)
 	return result
 
 

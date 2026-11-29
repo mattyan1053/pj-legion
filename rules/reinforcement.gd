@@ -22,7 +22,7 @@ var side := Unit.Side.PLAYER2
 var trigger := Trigger.TURN
 ## きっかけの値（TURN ならターンの数、ほかは陣営）。
 var value := 1
-## 加わる兵（並びの順に置く）。1 体は {kind, cell, equipment（Equipment.Id の列）, level, experience}。
+## 加わる兵（並びの順に置く）。1 体は {kind, cell, equipment（Equipment.Id の列）, level, experience, size}。
 var units: Array[Dictionary] = []
 ## 行動済みで加わるか。
 var acted := false
@@ -35,8 +35,9 @@ func _init(joining_side: Unit.Side, when: Trigger, when_value: int) -> void:
 
 
 ## 兵を 1 体足す（並びの順に置く）。
-func add(kind: UnitKind.Id, cell: Vector2i, equipment: Array[Equipment.Id] = [], level := 1, experience := 0) -> Reinforcement:
-	units.append({"kind": kind, "cell": cell, "equipment": equipment.duplicate(), "level": level, "experience": experience})
+## size が 2・3 なら大きい魔物（cell は左上。docs/big-monsters.md）。
+func add(kind: UnitKind.Id, cell: Vector2i, equipment: Array[Equipment.Id] = [], level := 1, experience := 0, size := 1) -> Reinforcement:
+	units.append({"kind": kind, "cell": cell, "equipment": equipment.duplicate(), "level": level, "experience": experience, "size": size})
 	return self
 
 
@@ -67,12 +68,13 @@ static func start_phase(battle: Battle, joining: Unit.Side) -> Array[BattleEvent
 			continue
 		battle.joined_groups.append(index)
 		for entry: Dictionary in group.units:
-			var cell := landing_cell(battle, entry.cell)
+			var size: int = entry.get("size", 1)
+			var cell := landing_cell(battle, entry.cell, size)
 			if cell == Board.NO_CELL:
 				continue
 			var equipment: Array[Equipment.Id] = []
 			equipment.assign(entry.equipment)
-			var unit := battle.add_unit(entry.kind, joining, cell, equipment)
+			var unit := battle.add_unit(entry.kind, joining, cell, equipment, size)
 			if unit == null:
 				continue
 			Growth.start_at(unit, entry.level, entry.experience)
@@ -83,8 +85,9 @@ static func start_phase(battle: Battle, joining: Unit.Side) -> Array[BattleEvent
 
 ## 兵を wanted に置きたいときに置くマス。空いていればそのまま。塞がっていれば、置けるマスのうち
 ## いちばん近いもの（上下左右の歩数。同じなら上の行、左の列）。置けるマスが無ければ Board.NO_CELL。
-static func landing_cell(battle: Battle, wanted: Vector2i) -> Vector2i:
-	if _is_free(battle, wanted):
+## 大きい駒（size）は、左上をそのマスにして、占めるマスが全部空いているところ。
+static func landing_cell(battle: Battle, wanted: Vector2i, size := 1) -> Vector2i:
+	if _is_free(battle, wanted, size):
 		return wanted
 	var best := Board.NO_CELL
 	var best_distance := 1 << 30
@@ -92,11 +95,13 @@ static func landing_cell(battle: Battle, wanted: Vector2i) -> Vector2i:
 		for x in battle.board.size.x:
 			var cell := Vector2i(x, y)
 			var distance := Combat.distance(cell, wanted)
-			if distance < best_distance and _is_free(battle, cell):
+			if distance < best_distance and _is_free(battle, cell, size):
 				best = cell
 				best_distance = distance
 	return best
 
 
-static func _is_free(battle: Battle, cell: Vector2i) -> bool:
+static func _is_free(battle: Battle, cell: Vector2i, size := 1) -> bool:
+	if size > 1:
+		return battle.can_place(cell, size)
 	return battle.board.in_bounds(cell) and battle.board.is_walkable(cell) and battle.unit_at(cell) == null
