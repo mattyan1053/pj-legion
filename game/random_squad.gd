@@ -9,6 +9,7 @@ static func for_battle(army: UnitKind.Army, battle_seed: int, side: Unit.Side) -
 
 ## 決まり rules のロスターから、種 squad_seed で決まる順に、数の上限まで予算の中で雇い、
 ## 余った予算で、種で決まる駒に種で決まる装備を持たせる（決まりで持たせられる装備から。その駒が持てるものだけ）。並びは役割の順（前衛が前に置かれる）。
+## 手札の山も、種で決まる 7 枚（random_cards）。
 static func build(army: UnitKind.Army, rules: DeckRules, squad_seed: int) -> Deck:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = squad_seed
@@ -38,4 +39,17 @@ static func build(army: UnitKind.Army, rules: DeckRules, squad_seed: int) -> Dec
 			continue
 		(open[rng.randi_range(0, open.size() - 1)] as DeckEntry).equip(item)
 	CpuDeck.pick_trait(deck)  # 乱数は引かない（駒と装備は、軍略の無かったときと同じ）
+	deck.cards = random_cards(squad_seed)
 	return deck
+
+
+## 種 squad_seed で決まる、手札の山（21 種から Card.DECK_SIZE 枚。docs/hand-cards.md）。駒と装備の乱数とは別に引く（手札が無かったときと同じ部隊）。
+static func random_cards(squad_seed: int) -> Array[int]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([&"cards", squad_seed])
+	var pool := Card.pool()
+	var cards: Array[int] = []
+	while cards.size() < Card.DECK_SIZE and not pool.is_empty():
+		cards.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
+	cards.sort()
+	return cards

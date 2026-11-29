@@ -100,6 +100,44 @@ func _read_ult_used(event: UltUsedEvent) -> void:
 	_begin_group(_line(text, event.side))
 
 
+## 札を使った（手札。docs/hand-cards.md）。続く効果（状態・回復・移った）は、この行にまとめる。
+func _read_card_played(event: CardPlayedEvent) -> void:
+	var args := {"side": Names.side_word(event.side), "card": Names.card(event.card), "unit": unit_name(event.unit_id) if event.unit_id != 0 else ""}
+	var ids: Array[int] = []
+	if event.unit_id != 0:
+		ids.append(event.unit_id)
+	_begin_group(_line(Text.t("battle.log.card_on" if event.unit_id != 0 else "battle.log.card", args), event.side,
+		event.target if event.unit_id != 0 else NO_CELL, ids))
+
+
+## 札を引いた。どの札かは書かない（相手に見えないもの）。捨て札から戻した札は、捨て札が見えているので書く。
+func _read_card_drawn(event: CardDrawnEvent) -> void:
+	if event.from_discard:
+		_detail(Text.t("battle.log.card_salvaged", {"card": Names.card(event.card)}), event.side)
+		return
+	_line(Text.t("battle.log.card_drawn", {"side": Names.side_word(event.side), "count": event.hand_size}), event.side)
+
+
+## 札を捨てた。捨て札は見えているので、札の名前を書く。
+func _read_card_discarded(event: CardDiscardedEvent) -> void:
+	var key := "battle.log.card_discarded"
+	if event.reason == CardDiscardedEvent.Reason.BRACE:
+		key = "battle.log.card_braced"
+	_line(Text.t(key, {"side": Names.side_word(event.side), "card": Names.card(event.card), "count": event.hand_size}), event.side)
+
+
+## 捨て札が山に戻った。
+func _read_pile_shuffled(event: PileShuffledEvent) -> void:
+	var key := "battle.log.pile_out" if event.reason == PileShuffledEvent.Reason.PILE_OUT else "battle.log.pile_recycled"
+	_detail(Text.t(key, {"side": Names.side_word(event.side), "count": event.pile_size}), event.side)
+
+
+## 札（封印）でスキルのクールダウンが増えた。
+func _read_skill_sealed(event: SkillSealedEvent) -> void:
+	_detail(Text.t("battle.log.skill_sealed", {"unit": unit_name(event.unit_id), "turns": event.cooldown}),
+		_side_of(event.unit_id), _cell_of(event.unit_id), [event.unit_id])
+
+
 func _read_ult_ready(event: UltReadyEvent) -> void:
 	_line(Text.t("battle.log.ult_ready", {"side": Names.side_word(event.side), "ult": Names.ult(Ults.by_id(event.ult))}), event.side)
 

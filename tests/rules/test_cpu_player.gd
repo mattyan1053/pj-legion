@@ -407,7 +407,7 @@ func _text(action: BattleAction) -> String:
 	var text := script.resource_path.get_file()
 	for property in script.get_script_property_list():
 		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			text += " %s" % action.get(property["name"])
+			text += " %s" % [action.get(property["name"])]
 	return text
 
 
