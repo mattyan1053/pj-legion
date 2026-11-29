@@ -24,6 +24,7 @@
 | `win_conditions` | プレイヤーごとの勝ちの条件の列（`GameWonEvent.Reason`。`docs/win-conditions.md`）。既定は両方とも `STANDARD_WIN_CONDITIONS`（将の撃破と本陣の占拠） |
 | `hold_turns` | 「守り切る」のターン数（`docs/win-conditions.md`）。0 なら働かない |
 | `start_growth` | プレイヤーごとの、駒の始めのレベルと経験値（`[レベル, 経験値]` の列。部隊の並びの順に、将でない駒へ当てる。列より後ろの駒はいつもどおり）。既定は空。`set_start_growth(プレイヤー, 列)` で決める。対戦を作るとき、置いた駒へ写す（`Growth.start_at`。下の「始めのレベル」）。対戦モードは使わない |
+| `reinforcements` | 戦闘の途中から加わる兵の組（`Reinforcement`）の列。既定は空。対戦を作るとき、対戦へ渡す（`docs/reinforcements.md`）。対戦モードは使わない |
 | `start_gauge` | プレイヤーごとの、対戦の始めの必殺技のゲージ（`docs/tactical-ult.md`）。既定は 0。`set_start_gauge(プレイヤー, 量)` で決める（0 から `Ults.GAUGE_MAX` に収める）。対戦を作るときに対戦へ写す。対戦モードの定義（`Scenario.versus`、`Scenario.on_map`）は、先手だけ `Ults.FIRST_PLAYER_START_GAUGE`（いまは 0。`docs/tactical-ult.md`） |
 
 - 盤は `make_board(種)` が作る。作れなければ `null`（`can_make_board()`）。生成は、大きさが `BoardGenerator.MIN_SIZE` より小さいと作れない。
