@@ -225,6 +225,7 @@ func _queue_replay_scene() -> void:
 		_expect(_scene.battle.units.size() == record.battle_at(0).units.size(), "リプレイの始めの盤の兵の数が違う")
 		_expect(not controls[2] and controls[3], "始めのターンで、前のターンへ飛べる（か、次のターンへ飛べない）: %s" % [controls])
 		_expect(not _scene.in_progress(), "リプレイの間に、タイトルへ戻る前の確かめが出る")
+		_expect(_scene.playback_spectating(), "リプレイの間に、カメラが動く駒と攻撃を追わない")
 		_scene.press_end_turn()  # 見ているだけ（行動はできない）
 		_expect(_scene.replay_position()[0] <= 1, "リプレイの間に、ターン終了を受け付けた")
 		_scene.set_replay_speed(4)
@@ -271,6 +272,7 @@ func _queue_replay_scene() -> void:
 		_expect(_scene.battle_log.entries.size() == ended[3], "リプレイのあと、ログが終えた対戦のものでない")
 		_expect(_scene.result_title() != "" and _scene.result_screen().can_replay(), "リプレイのあと、リザルトへ戻らない")
 		_expect(_scene.replay_controls()[5], "リプレイのあと、ターン終了のボタンが隠れたまま")
+		_expect(not _scene.playback_spectating(), "リプレイのあとも、人の駒をカメラが追う")
 		# もう一度見て、すぐ「リザルトへ」。
 		_scene.result_screen().press_replay()
 		_scene.stop_replay()

@@ -96,6 +96,8 @@ var _after_skill := false
 var skipping := false
 ## 決着（GameWonEvent・GameDrawnEvent）で、リザルトの画面を出すか。リプレイは出さない（終わりは、リプレイの側がリザルトへ戻す）。
 var announce_result := true
+## どちらの陣営の駒も、自分で動かしていない駒として見せるか（リプレイ）。真なら、CPU の番と同じに、カメラが動く駒と攻撃を追う。
+var spectating := false
 ## 見せずに済ませたものがあって、盤の見た目をまだ作り直していないか。
 var _unsynced := false
 ## カットシーン（docs/battle-view.md の「盤のカットシーン」）の、歩く 1 マスの秒数（台本の CutPaceEvent。0 ならいつもの速さ）。
@@ -142,9 +144,10 @@ func after(seconds: float) -> Signal:
 	return timer.timeout
 
 
-## CPU の番を進めている途中で、side が CPU の動かす陣営か（その駒は、自分で動かしていない駒として、カメラが追う）。
+## side の駒を、自分で動かしていない駒として見せるか（カメラが追う）: リプレイの間はどちらの陣営も、
+## CPU の番を進めている途中なら CPU の動かす陣営。
 func _cpu_moving(side: Unit.Side) -> bool:
-	return _ui != null and _ui.cpu_running and side == cpu_side.call()
+	return spectating or (_ui != null and _ui.cpu_running and side == cpu_side.call())
 
 
 func _view(unit_id: int) -> UnitView:

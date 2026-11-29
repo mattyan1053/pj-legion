@@ -51,6 +51,7 @@ func start_replay() -> void:
 	_replay_paused = false
 	_replay_leaving = false
 	_playback.announce_result = false
+	_playback.spectating = true  # どちらの陣営の駒も、CPU の番と同じにカメラが追う
 	_hud.show_replay_bar(true)
 	_seek(0)
 	_replay_loop()
@@ -232,6 +233,11 @@ func use_record(start: Battle, actions: Array[BattleAction]) -> void:
 	_record = BattleRecord.of(start)
 	for action in actions:
 		_record.add(action)
+
+
+## 再生が、どちらの陣営の駒もカメラで追うか（リプレイの間だけ真）。検査用。
+func playback_spectating() -> bool:
+	return _playback.spectating
 
 
 ## リプレイで、行動を見せている途中か。検査用。

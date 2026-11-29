@@ -200,6 +200,7 @@ func _stop_replay_state() -> void:
 		return
 	_replaying = false
 	_playback.announce_result = true
+	_playback.spectating = false
 	_playback.skipping = false
 	_hud.show_replay_bar(false)
 	_update_time_scale()
