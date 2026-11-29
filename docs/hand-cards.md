@@ -139,7 +139,7 @@
 
 ## 画面
 
-コード: `game/battle_hud/hud_hand.gd`（帯）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/pile_choice_window.gd`（山が 0 枚のときに選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、
+コード: `game/battle_hud/hud_hand.gd`（帯）、`game/card_looks.gd`（札の種類の色・札のボタンの枠・説明の枠。帯と 2 つの窓が使う）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/pile_choice_window.gd`（山が 0 枚のときに選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、
 `game/battle_screen/screen_refresh.gd`（`_refresh_hand`）、`game/battle_ui_state.gd`（`card`・`card_target`・`bracing`）。
 
 - **対戦設定**に「手札」の行（あり・なし）。
