@@ -7,6 +7,7 @@
 # 人の勝ち方は中ボスの撃破だけ（wins）。敵は軍に属さない魔物の群れ（army = none）で、将がいない（king = none）。
 # 群れは番人のまわりから始まる（deploy）。骸骨術師が骸骨兵を起こし、骸骨鼓手が周りを突撃させるので、
 # 群れを片付けてから番人、とはいかない。群れを払いながら番人を倒す話。
+# 近いほうの番人の横に、3x3 のマスを占める亡者の大男（骸骨重兵。大きい魔物の見本。docs/big-monsters.md）が立つ。遅くて硬いので、構わずに回り込む。
 # クリアで増えるのは持ち物 1 つ（獣道の地図。手を組んだ印に、相手の国の持ち物）。コスト上限は動かさない。
 # 書き方は docs/story.md の「話のファイル」（書き方の見本は game/story/_template/）。
 #
@@ -81,6 +82,7 @@ move ピップ 9,20
 [talk 大岩の峠]
 music = battle_boss
 ノエ: 亡者もいます。番人のまわりに……杖の骸骨と、太鼓を叩く骸骨が。
+ピップ: 番人の横のは……亡者っすか？ 荷車より大きいっすよ。
 マルタ: 全部の相手はしてられないわよ、少尉さん。
 ハーデン: 亡者は払うだけでいい。番人を倒す。この目で見て、少佐に持ち帰る。
 
@@ -110,8 +112,7 @@ music = talk_dark
 [enemy]
 army = none
 king = none
-unit = skeleton_brute
-unit = skeleton_brute
+unit = skeleton_brute, size 3
 unit = skeleton
 unit = skeleton
 unit = skeleton
@@ -121,8 +122,10 @@ unit = skeleton_archer
 unit = skeleton_caller
 unit = skeleton_drummer
 unit = skeleton
+unit = skeleton
 # 群れは近いほうの番人のまわりから始まる。骸骨兵の 1 体（9,18）は人の本陣に近く、狩りに出た隊の背中を突く。
-deploy = 6,13  4,14  6,16  9,16  12,15  9,18  5,12  13,12  3,11  14,10  5,9
+# 3x3 の骸骨重兵（亡者の大男。docs/big-monsters.md）は、近いほうの番人の東に立つ（8,15 が左上）。前は 1 マスの骸骨重兵 2 体（6,13・4,14）。
+deploy = 8,15  6,16  6,13  12,15  9,18  5,12  13,12  3,11  14,10  5,9  4,14
 
 [unlock]
 item = trail_map
