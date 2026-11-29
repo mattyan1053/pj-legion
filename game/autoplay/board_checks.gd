@@ -99,6 +99,26 @@ func _queue_capture_scene() -> void:
 		_expect(_scene.stronghold_flag_rate() > 0.0, "確保が進んでも、旗が竿を上らない"))
 
 
+## 相手の番の始めに、増援の 2 体が加わる（1 体は、置くマスに自分の兵がいて、近い空きマスへずれる）。
+func _queue_reinforcement_scene() -> void:
+	var battle := Battle.new(_small_board(Vector2i(6, 4)))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(5, 3))
+	var blocker := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 0))
+	battle.reinforcements.append(
+		Reinforcement.new(Unit.Side.PLAYER2, Reinforcement.Trigger.TURN, 1)
+			.add(UnitKind.Id.PALADIN, Vector2i(5, 0))
+			.add(UnitKind.Id.SORCERER, blocker.cell)
+	)
+	_scripted.append(func() -> void: _scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(_end_turn)
+	_scripted.append(func() -> void:
+		var joined := battle.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING)
+		_expect(joined.size() == 2, "増援が加わらなかった: %d 体" % joined.size())
+		_expect(battle.unit_at(Vector2i(5, 0)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")
+		_expect(_scene.played.get(UnitJoinedEvent, 0) == 2, "増援の出来事を再生しなかった"))
+
+
 ## 樽を攻撃して爆発させ、両方の将を巻き込んで引き分けにする。
 func _queue_barrel_draw_scene() -> void:
 	var board := _small_board(Vector2i(7, 5))
@@ -202,6 +222,135 @@ func _queue_result_scene() -> void:
 		_expect(screen.remark_rect() == said, "詳しい戦績を閉じても、負けたときの台詞の板が戻らない")
 	_scripted.append(wait_revealed.bind(wait_revealed))
 	_scripted.append(wait_full.bind(wait_full))
+
+
+## リザルトの「もう一度見る」: game の 1 局を頭から見せ直す。帯が出て遊ぶボタンが隠れる、止める・速さ・ターンの頭へ飛ぶ、
+## 見ている間は行動できない、終わりまで見せるとリザルトへ戻り、盤が決着したときと同じ（ほかの場面の前に回す。リザルトが出ている間だけ押せる）。
+func _queue_replay_scene() -> void:
+	var ended := []
+	_scripted.append(func() -> void:
+		var screen: Node = _scene.result_screen()
+		_expect(screen.can_replay(), "対戦モードのリザルトに「もう一度見る」が無い")
+		ended.append_array([_scene.battle, _scene.view_cells(), _scene.view_hps(), _scene.battle_log.entries.size(), screen.enabled_buttons()])
+		var record: RefCounted = _scene.battle_record()
+		var replayed: Battle = record.battle_at(record.size())
+		_expect(replayed.winner == _scene.battle.winner and replayed.turn == _scene.battle.turn, "記録を当て直しても、同じ決着にならない")
+		screen.press_replay()
+		await _scene.get_tree().process_frame
+		var controls: Array = _scene.replay_controls()
+		_expect(_scene.is_replaying() and controls[0], "「もう一度見る」でリプレイの帯が出ない")
+		_expect(not controls[5], "リプレイの間も、ターン終了のボタンが出ている")
+		_expect(_scene.result_title() == "", "リプレイの間も、リザルトが出ている")
+		_expect(_scene.battle != ended[0] and _scene.battle.turn == record.turn_at(0), "リプレイが頭から始まらない")
+		_expect(_scene.battle.units.size() == record.battle_at(0).units.size(), "リプレイの始めの盤の兵の数が違う")
+		_expect(not controls[2] and controls[3], "始めのターンで、前のターンへ飛べる（か、次のターンへ飛べない）: %s" % [controls])
+		_expect(not _scene.in_progress(), "リプレイの間に、タイトルへ戻る前の確かめが出る")
+		_expect(_scene.playback_spectating(), "リプレイの間に、カメラが動く駒と攻撃を追わない")
+		_scene.press_end_turn()  # 見ているだけ（行動はできない）
+		_expect(_scene.replay_position()[0] <= 1, "リプレイの間に、ターン終了を受け付けた")
+		_scene.set_replay_speed(4)
+		_expect(_scene.replay_controls()[4] == 4, "速さを 4 倍にできない")
+		# 次のターンの頭へ 2 回飛ぶ（行動を見せている途中でも、見せずに済ませてから飛ぶ）。
+		for i in 2:
+			_scene.replay_turn(1)
+			while _scene.replay_position()[0] != record.head_of(record.turn_at(0) + i + 1) or _scene.battle.turn != record.turn_at(0) + i + 1:
+				await _scene.get_tree().process_frame
+		_expect(_scene.battle_log.entries.size() > 0, "飛んだ先までのログが無い")
+		_expect(_scene.replay_controls()[2], "ターン 3 から前のターンへ飛べない")
+		_scene.toggle_replay_pause()
+		_expect(_scene.replay_controls()[1] == "再生", "止めても、ボタンが「再生」にならない")
+		var stopped: int = _scene.replay_position()[0]
+		for i in 120:
+			await _scene.get_tree().process_frame
+		_expect(_scene.replay_position()[0] <= stopped + 1, "止めても、次の行動へ進む")
+		_scene.replay_turn(-1)
+		while _scene.battle.turn != record.turn_at(0) + 1:
+			await _scene.get_tree().process_frame
+		_expect(_scene.replay_position()[0] == record.head_of(record.turn_at(0) + 1), "前のターンの頭へ飛ばない")
+		_expect(_scene.replay_controls()[1] == "再生", "飛んでも、止めたまま")
+		# 終わりの 1 つ前のターンへ飛んで、終わりまで見せる（終わるとリザルトへ戻る。終わるまで、次の手は待つ）。
+		_scene.replay_turn(1)
+		while _scene.replay_controls()[3]:
+			_scene.replay_turn(1)
+			await _scene.get_tree().process_frame
+		_expect(_scene.battle.turn == record.last_turn(), "いちばん後のターンへ飛べない")
+		# 終わりまで見せ、最後の行動を見せ終えた直後（リザルトへ戻る前の間）に止める。止めている間は戻らず、再生で戻る。
+		_scene.set_replay_speed(1)
+		_scene.toggle_replay_pause()
+		while _scene.is_replaying() and (_scene.replay_position()[0] < record.size() or _scene.replay_showing_action()):
+			await _scene.get_tree().process_frame
+		_expect(_scene.is_replaying(), "終わりの間に止める前に、リザルトへ戻った")
+		_scene.toggle_replay_pause()
+		for i in 60:
+			await _scene.get_tree().process_frame
+		_expect(_scene.is_replaying(), "終わりの間に止めても、リザルトへ戻った")
+		_scene.toggle_replay_pause())
+	_scripted.append(func() -> void:
+		_expect(not _scene.is_replaying() and not _scene.replay_controls()[0], "リプレイが終わっても、帯が残っている")
+		_expect(_scene.battle == ended[0] and _scene.battle.is_over(), "リプレイのあと、終えた対戦へ戻らない")
+		_expect(_scene.view_cells() == ended[1] and _scene.view_hps() == ended[2], "リプレイのあと、盤の兵が決着したときと違う")
+		_expect(_scene.battle_log.entries.size() == ended[3], "リプレイのあと、ログが終えた対戦のものでない")
+		_expect(_scene.result_title() != "" and _scene.result_screen().can_replay(), "リプレイのあと、リザルトへ戻らない")
+		_expect(_scene.replay_controls()[5], "リプレイのあと、ターン終了のボタンが隠れたまま")
+		_expect(not _scene.playback_spectating(), "リプレイのあとも、人の駒をカメラが追う")
+		# もう一度見て、すぐ「リザルトへ」。
+		_scene.result_screen().press_replay()
+		_scene.stop_replay()
+		_expect(not _scene.is_replaying() and _scene.battle == ended[0] and _scene.result_title() != "", "「リザルトへ」で、リザルトへ戻らない")
+		# もう一度見て、行動を見せている途中に「リザルトへ」（見せ終えてから戻る。戻るまで、次の手は待つ）。
+		_scene.result_screen().press_replay()
+		while not _scene.replay_showing_action():
+			await _scene.get_tree().process_frame
+		_scene.stop_replay())
+	_scripted.append(func() -> void:
+		_expect(not _scene.is_replaying() and _scene.battle == ended[0] and _scene.result_title() != "", "行動の途中の「リザルトへ」で、リザルトへ戻らない")
+		_expect(_scene.view_cells() == ended[1] and _scene.view_hps() == ended[2], "行動の途中の「リザルトへ」のあと、盤の兵が決着したときと違う")
+		_expect(_scene.battle_log.entries.size() == ended[3], "行動の途中の「リザルトへ」のあと、ログに出来事が足された")
+		_expect(_scene.result_screen().enabled_buttons() == ended[4], "リプレイのあと、リザルトの行き先が前と違う: %s" % [_scene.result_screen().enabled_buttons()])
+		# 連打: 行動を見せている途中に、飛ぶ・速さ・止める・ログ・「リザルトへ」を同じフレームで何度も押す。
+		_scene.result_screen().press_replay()
+		while not _scene.replay_showing_action():
+			await _scene.get_tree().process_frame
+		for i in 4:
+			_scene.replay_turn(1)
+		_scene.replay_turn(-1)
+		for speed: int in [2, 4, 1, 4]:
+			_scene.set_replay_speed(speed)
+		for i in 3:
+			_scene.toggle_replay_pause()
+		# ログを開いている間は進まない（時間を止める画面）。閉じると続く。
+		_scene.open_log()
+		_expect(_scene.log_panel().is_open(), "リプレイの間に、ログが開かない")
+		for i in 30:
+			await _scene.get_tree().process_frame
+		var held: Array[int] = _scene.replay_position()
+		for i in 60:
+			await _scene.get_tree().process_frame
+		_expect(_scene.replay_position() == held, "ログを開いている間も、リプレイが進む")
+		_scene.log_panel().close()
+		_scene.toggle_replay_pause()  # 3 回押して止めていたのを、再生へ
+		var at: int = _scene.replay_position()[0]
+		while _scene.is_replaying() and _scene.replay_position()[0] == at:
+			await _scene.get_tree().process_frame
+		_expect(_scene.is_replaying(), "連打のあと、リプレイが止まった")
+		for i in 3:
+			_scene.stop_replay()
+			_scene.replay_turn(1))
+	_scripted.append(func() -> void:
+		_expect(not _scene.is_replaying() and _scene.battle == ended[0] and _scene.result_title() != "", "連打のあと、リザルトへ戻らない")
+		_expect(_scene.view_cells() == ended[1] and _scene.view_hps() == ended[2] and _scene.battle_log.entries.size() == ended[3], "連打のあと、盤の兵かログが決着したときと違う")
+		# リプレイの間にシステムメニューの「対戦設定へ」: リプレイをやめて、終えた対戦の上に開く。そこから次の 1 局を始められる。
+		_scene.result_screen().press_replay()
+		await _scene.get_tree().process_frame
+		_scene.on_menu_item(_scene.SYSTEM_MATCH_SETUP)
+		var panel: Node = _scene.setup_panel()
+		while not panel.visible and _scene.is_replaying():  # 開かないまま終わりまで見せたら、すぐ下で落ちる
+			await _scene.get_tree().process_frame
+		_expect(panel.visible and not _scene.is_replaying() and _scene.battle == ended[0], "リプレイの間に「対戦設定へ」を選んでも、設定画面が開かない")
+		panel.confirm()
+		_scene.hide_notice()
+		_expect(_scene.battle != ended[0] and not _scene.battle.is_over() and _scene.battle_record().size() == 0, "リプレイのあとの対戦設定から、新しい 1 局が始まらない")
+		_expect(not _scene.is_replaying() and _scene.replay_controls()[5], "リプレイのあとの新しい 1 局で、ターン終了のボタンが出ない"))
 
 
 ## 盤の上の効果。ルールの入口（FieldEffects.place_*）で盾・煙幕・聖域を置いて再生し、
