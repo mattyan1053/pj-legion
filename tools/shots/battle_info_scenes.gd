@@ -345,6 +345,18 @@ func _scene_hand_discard() -> bool:
 	return window.visible
 
 
+func _scene_hand_pile() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	var side := Unit.Side.PLAYER1
+	_battle.discards[side].append_array(_battle.piles[side])  # 撮るためだけ: 山を空にして、番の始めに選ぶ形にする
+	_battle.piles[side] = []
+	_battle.pile_choice = side
+	_show()
+	_scene.call(&"_open_pile_choice")
+	return _scene.pile_window().visible
+
+
 func _scene_hand_foe() -> bool:
 	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
 	if not _advance(func() -> bool: return _battle.turn >= 4 and _battle.phase == Unit.Side.PLAYER2 and not Hand.of(_battle, Unit.Side.PLAYER2).is_empty()):

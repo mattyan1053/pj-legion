@@ -130,7 +130,7 @@
 
 ## 画面
 
-コード: `game/battle_hud/hud_hand.gd`（帯）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、
+コード: `game/battle_hud/hud_hand.gd`（帯）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/pile_choice_window.gd`（山が 0 枚のときに選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、
 `game/battle_screen/screen_refresh.gd`（`_refresh_hand`）、`game/battle_ui_state.gd`（`card`・`card_target`・`bracing`）。
 
 - **対戦設定**に「手札」の行（あり・なし）。
@@ -145,6 +145,8 @@
   案内は「捨てる札を選択」「構える兵を選択」。
 - **ターン終了**: 持っていられる枚数を超えていれば、捨てる札を選ぶ窓（`battle.discard_window`）。手札を並べ（10 枚まで）、押すと捨てる札に入れる・外す。
   ちょうど超えたぶんを選ぶと「決定」が押せ、決めると番を終える。「キャンセル」・右クリック・Esc で、番を終えずに戻る。開いている間は時間を止める。
+- **山が 0 枚**（人の番の始め）: 選ぶ窓（`battle.pile_window`）。「再構築」「引かない」のボタンと、それぞれ何が起きるかの 1 文（「捨て札 4 枚を混ぜて山に戻し、1 枚引く。将が 5 ダメージ」「何も引かない。将のほかの味方の全員が 3 ダメージ」）。
+  上に捨て札の枚数。選ぶまで閉じない（右クリック・Esc・窓の外でも閉じない）。開いている間は時間を止める。
 - 人どうしの対戦では、番の人の手札を出す。CPU との対戦では、いつも人の手札。
 - **再生**: 使った札の名前を、相手の兵の上に出す（相手を選ばない札は中央の知らせ）。続く効果は、いつもの再生。動かす札は滑る。山切れは中央の「山切れ」と将の被弾（`docs/battle-view.md`）。
   引いた・捨てたは、帯の枚数が変わる（盤には出さない）。
