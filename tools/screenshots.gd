@@ -11,6 +11,14 @@ extends "res://tools/shots/story_after_scenes.gd"
 ## ここは、場面の一覧と、撮る流れ（場面ごとに状態を戻し、作り、撮る）だけ。場面を作る道具は tools/shots/shot_base.gd。
 
 
+const ToolArgs := preload("res://tools/tool_args.gd")
+## 読む引数（`--` のあと）。値を取らないもの（--frames は app.gd の枠の見張りの洗い出し）と、次の引数を値に取るもの
+## （--size は screen_size.gd、--unit-look は app.gd が読む）。--size は --size=幅x高さ とつないでも読む（JOINED）。ほかの引数は打ち間違いとして止める。
+const FLAGS: Array[String] = ["--dry-run", "--frame-time", "--no-effects", "--frames"]
+const VALUED: Array[String] = ["--shots", "--out", "--size", "--unit-look"]
+const JOINED: Array[String] = ["--size"]
+
+
 ## 場面の名前 -> 説明（撮る順）。
 const SCENES := {
 	"title": "タイトルの場面（起動した直後）",
@@ -296,6 +304,10 @@ const SCENES := {
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	var problems := ToolArgs.problems(args, FLAGS, VALUED, JOINED)
+	if not problems.is_empty():
+		_quit("screenshots: %s" % "。".join(problems), 1)
+		return
 	var shots := _arg(args, "--shots")
 	_out = _arg(args, "--out")
 	_dry_run = args.has("--dry-run")

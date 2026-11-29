@@ -9,12 +9,18 @@ extends SceneTree
 
 const Story := preload("res://game/story.gd")
 const Episode := preload("res://game/episode.gd")
+const ToolArgs := preload("res://tools/tool_args.gd")
 
 ## 1 分で読む字数のめやす。黙読の速さ（1 分に 500〜600 字）より遅めにする: 1 行ごとにクリックで送り、話し手の姿や盤の動きも見るため。
 const READ_CHARS_PER_MINUTE := 400.0
 
 
 func _initialize() -> void:
+	var problems := ToolArgs.problems(OS.get_cmdline_user_args(), [])  # 引数は取らない
+	if not problems.is_empty():
+		printerr("reading_time: %s" % "。".join(problems))
+		quit(2)
+		return
 	print("| 物語 | 話 | 会話の場面 | 対戦の前（字） | 対戦のあと（字） | 合わせて（字） | めやす（分） |")
 	print("| --- | --- | --- | --- | --- | --- | --- |")
 	for campaign: RefCounted in Story.campaigns():
