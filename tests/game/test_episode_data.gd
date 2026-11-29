@@ -890,3 +890,16 @@ func test_spare_boss_reads_and_reaches_the_battle() -> void:
 	assert_eq(wrong.problems.size(), 1, "%s" % [wrong.problems])
 	var on_ally: Episode = Episode.parse(PROBE.replace("[enemy]\n", "[ally]\nspare_boss = yes\n\n[enemy]\n"))
 	assert_eq(on_ally.problems.size(), 1, "人の側には書けない: %s" % [on_ally.problems])
+
+
+## 話の大きい魔物（docs/big-monsters.md）は、初期位置から動ける（占めるマスが盤の岩に挟まって止まったままにならない）。
+## 3x3 を置いた話が 1 つはある（連邦の「もう一人の番人」）。
+func test_big_monsters_can_move_from_where_they_start() -> void:
+	var sizes: Array[int] = []
+	for episode: Episode in Story.all_episodes():
+		var battle := Story.first_battle(episode).make_setup(1).create_battle()
+		for unit: Unit in battle.units:
+			if unit.size > 1:
+				sizes.append(unit.size)
+				assert_true(Movement.reachable(battle, unit).size() > 1, "%s: %s（%d×%d）が動けない" % [episode.id, UnitKind.Id.keys()[unit.kind], unit.size, unit.size])
+	assert_true(sizes.has(3), "3x3 の魔物の話がある: %s" % [sizes])
