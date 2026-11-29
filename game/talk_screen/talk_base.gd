@@ -129,6 +129,8 @@ var _layer: CanvasLayer
 var _backdrop: Backdrop
 ## 会話を終えた（行き先へ進んだ）。2 回進まない。
 var _ended := false
+## 動き出したら（_process の初め）この場面を飛ばすか（前の場面の「スキップ」の続き。talk_screen.gd の _ready）。
+var _skip_when_running := false
 
 
 ## 行 line の文を折り返す幅（px）。知らせの行は、アイコンのぶん狭い。

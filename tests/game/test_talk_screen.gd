@@ -322,3 +322,47 @@ func test_log_and_skip_sit_in_the_same_corner_in_every_kind_of_scene() -> void:
 		for figure in screen.figures():
 			assert_false(corner.intersects(figure.get_global_rect()), "角が、話し手の姿に重なる")
 		screen.free()
+
+
+## 「スキップ」のボタンは、この場面の残りと、続く会話の場面（読み物）をまとめて飛ばす。続く場面は開いたらすぐ飛ばし、選ばせる行では止まる。
+func test_skip_button_skips_the_following_reading_scenes_too() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	context.story = Story.new()
+	var ended := [0]
+	var first := TalkScreen.new()
+	first.context = context
+	first.talk = _narration_talk(TalkScene.Shape.MAP, ["一。", "二。", "三。"])
+	first.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(first)
+	first.press_skip_reading()
+	assert_true(ended[0] == 1 and context.skipping_reading, "この場面を終え、続く場面も飛ばす印を立てる")
+	first.free()
+	var next := TalkScreen.new()
+	next.context = context
+	next.talk = _narration_talk(TalkScene.Shape.CUT, ["四。", "五。"])
+	next.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	next.process_mode = Node.PROCESS_MODE_DISABLED  # アプリが場面を切り替えている間（暗転が明けるまで）は止めてある
+	await settle(next)
+	await settle(next)
+	assert_eq(ended[0], 1, "切り替えの途中（止めてある間）は、まだ飛ばさない")
+	next.process_mode = Node.PROCESS_MODE_INHERIT
+	await settle(next)
+	await settle(next)
+	assert_eq(ended[0], 2, "続く会話の場面は、動き出したらすぐ飛ばす")
+	next.free()
+	var asking := TalkScreen.new()
+	asking.context = context
+	asking.talk = _asking_talk()
+	asking.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(asking)
+	await settle(asking)
+	assert_true(ended[0] == 2 and asking.is_asking() and not context.skipping_reading, "選ばせる行では止まり、印を下ろす")
+	asking.free()
+	# 道具と点検の press_skip は、いままでどおりこの場面だけ。
+	var only := TalkScreen.new()
+	only.context = context
+	only.talk = _narration_talk(TalkScene.Shape.MAP, ["六。"])
+	await settle(only)
+	only.press_skip()
+	assert_false(context.skipping_reading, "press_skip は、続く場面まで飛ばさない")
+	only.free()

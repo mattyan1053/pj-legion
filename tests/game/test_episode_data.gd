@@ -160,7 +160,7 @@ func test_choices_are_checked() -> void:
 		"答えの中で名前を聞く": [text.replace("新兵: 走るんですね……。", "新兵: 走るんですね……。\n(name)"), "答えの中に、(name) は書けない"],
 		"条件の形": [text.replace("(if template_route = left)", "(if template_route left)"), "条件の行は"],
 		"途中の台詞に選択肢": [text.replace("(turn 1) レオ: 前へ出すぎるな。", "(choice x) レオ: あ"), "知らないきっかけ"],
-		"長い会話": [text.replace("レオ: 右だ。日が高くなる前に登りきる。", "レオ: 右だ。\n".repeat(8)), "会話は 10 行まで"],
+		"長い会話": [text.replace("レオ: 右だ。日が高くなる前に登りきる。", "レオ: 右だ。\n".repeat(Episode.TALK_MAX_LINES)), "会話は %d 行まで" % Episode.TALK_MAX_LINES],
 	}
 	for name: String in cases:
 		var problems: PackedStringArray = Episode.parse(cases[name][0]).problems
@@ -201,7 +201,7 @@ func test_scene_sections_are_checked() -> void:
 		"知らない色": [text.replace("color = night", "color = pink"), "知らない色"],
 		"色と場所": [text.replace("color = night", "color = night\nplace = drill_field"), "どちらかだけ"],
 		"会話に色": [text.replace("[talk 盤の前]", "[talk 盤の前]\ncolor = night"), "知らない設定「color」"],
-		"長いカットシーン": [text.replace("だれも、口をきかなかった。", "夜。\n".repeat(7)), "文は 6 行まで"],
+		"長いカットシーン": [text.replace("だれも、口をきかなかった。", "夜。\n".repeat(Episode.CUT_MAX_LINES)), "文は %d 行まで" % Episode.CUT_MAX_LINES],
 		"対戦が無いのに敵": [text.replace("[battle]", "").replace("[sortie]", ""), "対戦の無い話"],
 		"盤のカットシーンの書き損じ": [text.replace("move 骸骨 7,16", "mvoe 骸骨 7,16"), "[board 尾根の朝] 知らない台本の行"],
 		"盤のカットシーンの知らない兵": [text.replace("attack 新兵 骸骨", "attack 新兵 骸骨兵"), "知らない兵「骸骨兵」"],
