@@ -307,6 +307,7 @@ static func _unhazed(unit: Unit, measure: Callable) -> int:
 ## 遠くの目標へ「どちらが近いか」を比べるための目安で、移動のルール（Movement）の代わりではない。
 ## size は動く駒の大きさ（docs/big-monsters.md）。表の添字は駒の左上で、占めるマスがどれも歩けるところだけを通る（大きい駒は転移しない）。
 ## goal_size は目標の大きさ（goal はその左上）。占めるマスが目標に重なる左上を 0 歩とする（大きさがどちらも 1 なら goal だけ）。
+## 大きい駒か大きい目標で、重なる所まで歩いて行けない左上（細い通路の奥の目標など）は、_fill_unreached で埋める。
 func _steps_from(goal: Vector2i, size := 1, goal_size := 1) -> PackedInt32Array:
 	var key := Vector4i(goal.x, goal.y, size, goal_size)
 	if _steps.has(key):
@@ -354,8 +355,53 @@ func _steps_from(goal: Vector2i, size := 1, goal_size := 1) -> PackedInt32Array:
 				steps[other] = next_steps
 				queue[tail] = other
 				tail += 1
+	if size > 1 or goal_size > 1:
+		_fill_unreached(steps, fits, goal, size, goal_size)
 	_steps[key] = steps
 	return steps
+
+
+## 歩数の表 steps のうち、目標に重なる所まで歩いて行けなかった左上（fits が 1 で _FAR のまま）に、
+## 「歩ける所だけを通って、目標とのいちばん近いマスどうしの距離（Footprint.gap）がいちばん小さい所へ寄るまでの歩数 + その距離」を入れる。
+## 重なれなくても、射程の届く所までは寄れる（細い通路の奥の相手を、通路の口から撃つ）。行ける所は、前と同じ歩数のまま。
+func _fill_unreached(steps: PackedInt32Array, fits: PackedByteArray, goal: Vector2i, size: int, goal_size: int) -> void:
+	var width := _board.size.x
+	var buckets: Array[PackedInt32Array] = []
+	for index in steps.size():
+		if fits[index] != 1 or steps[index] != _FAR:
+			continue
+		@warning_ignore("integer_division")
+		var near := Footprint.gap(Vector2i(index % width, index / width), size, goal, goal_size)
+		steps[index] = near
+		while buckets.size() <= near:
+			buckets.append(PackedInt32Array())
+		buckets[near].append(index)
+	var at := 0
+	while at < buckets.size():
+		var bucket := buckets[at]
+		var i := 0
+		while i < bucket.size():
+			var index := bucket[i]
+			i += 1
+			if steps[index] != at:
+				continue
+			var x := index % width
+			var next: Array[int] = []
+			if x > 0:
+				next.append(index - 1)
+			if x < width - 1:
+				next.append(index + 1)
+			if index >= width:
+				next.append(index - width)
+			if index + width < steps.size():
+				next.append(index + width)
+			for other in next:
+				if fits[other] == 1 and steps[other] > at + 1:
+					steps[other] = at + 1
+					while buckets.size() <= at + 1:
+						buckets.append(PackedInt32Array())
+					buckets[at + 1].append(other)
+		at += 1
 
 
 ## 大きさ size の駒の左上ごとに、占めるマスがどれも盤の中で歩けるなら 1（添字は y * 幅 + x）。盤面が同じ間は使い回す。
