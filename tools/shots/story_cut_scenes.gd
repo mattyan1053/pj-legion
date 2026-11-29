@@ -87,6 +87,15 @@ func _scene_story_board_reply() -> bool:
 	return talk.line_index() == 1 and talk.speaker() == "イェルダ"
 
 
+## 「岩山の合流」の出撃のあとの盤のカットシーン（岩山の北）。取り残されたセリスの最初の台詞（盤は止まっている）。
+func _scene_story_split_talk() -> bool:
+	if not await _scene_story_split_sortie() or not await _talk_from_sortie():
+		return false
+	var talk: Node = _app.current_scene()
+	await _until_line(talk)
+	return talk.line_index() == 0 and talk.speaker() == "セリス"
+
+
 ## 話の会話の場面を、名前で撮る（SCENES には並べない。`scape.` と同じ）: `talk.<物語の id>.<話の id>.<場面の番号>[.<行の番号>]`。
 ## 場面の番号は、その話の会話の場面（会話・カットシーン・盤のカットシーン）を 0 から数えたもの。行の番号（0 から。書かなければ 0）まで送る。
 ## 選ばせる行は 1 つ目の答え。盤のカットシーンは、動きの再生が終わるのを待ってから送る。
