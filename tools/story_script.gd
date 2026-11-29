@@ -14,6 +14,7 @@ const Campaign := preload("res://game/campaign.gd")
 const Episode := preload("res://game/episode.gd")
 const StoryBattle := preload("res://game/story_battle.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
+const SortieChoice := preload("res://game/sortie_screen/sortie_choice.gd")
 const WinText := preload("res://game/win_text.gd")
 const Names := preload("res://game/names.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
@@ -135,12 +136,18 @@ static func _episode(lines: PackedStringArray, campaign: Campaign, episode: Epis
 
 
 ## 対戦の場面の、途中の台詞（負けたときの台詞は、台本の読みやすさから、話の最後にまとめる）。
+## 増援（[join 名前]）の台詞は、途中の台詞のあとに、加わる組といつかを添えて並べる。
 static func _battle_lines(lines: PackedStringArray, episode: Episode) -> void:
-	if not episode.cues.is_empty():
+	if not episode.cues.is_empty() or not episode.joins.is_empty():
 		lines.append("### 対戦の途中")
 		lines.append("")
 		for cue: Episode.TalkCue in episode.cues:
 			lines.append("- （%s）**%s**　%s" % [_cue_word(cue), cue.line.speaker_in(episode.speakers), cue.line.shown_text()])
+		for join: Dictionary in episode.joins:
+			var when := SortieChoice.join_when_text(join)
+			lines.append("- （%sの増援「%s」が%s）" % [SIDE_WORDS[join["side"]], join["name"], when])
+			for say: Episode.TalkLine in join["says"]:
+				lines.append("  - **%s**　%s" % [say.speaker_in(episode.speakers), say.shown_text()])
 		lines.append("")
 
 

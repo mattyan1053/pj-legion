@@ -353,6 +353,13 @@ static func skipped_events() -> Array[Script]:
 		# 使えるようになっただけ（使ったら数える）
 		SkillReadyEvent,
 		UltReadyEvent,
+		# 札（手札）は戦績に入れない
+		CardDrawnEvent,
+		CardPlayedEvent,
+		CardDiscardedEvent,
+		PileShuffledEvent,
+		SkillSealedEvent,
+		UnitPushedEvent,
 		# 占拠と拠点の数は、決着の理由（GameWonEvent）で足りる
 		CaptureProgressEvent,
 		StrongholdProgressEvent,

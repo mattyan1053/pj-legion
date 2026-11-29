@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## ダメージの段の順（docs/combat.md の「ダメージの解決」）: 攻撃力（確定クリティカル）→ 軍略で足すもの → 森 → 軍略で引くもの（隊列）→ 胞子 → 受ける側の状態（バリア）。
+## ダメージの段の順（docs/combat.md の「ダメージの解決」）: 攻撃力（確定クリティカル）→ 軍略で足すもの → 森 → 軍略で引くもの（隊列）→ 胞子 → 構え（手札）→ 受ける側の状態（バリア）。
 ##
 ## 段の量は、どれも定数から読む（隊列や軍略の数が変わっても、このテストは直さなくてよい）。
 ## 段を並べ替えた順 1 つずつに、「書いた順で解いた結果」と「その順で解いた結果」が違う攻撃力を、その場で探して使う。
@@ -14,7 +14,7 @@ const NEUTRAL := Unit.Side.NEUTRAL
 const K := UnitKind.Id
 
 ## 段の名前。並びは docs/combat.md の順（バリアと煙幕は、ほかのテストで別に見る）。
-const ORDER: Array[String] = ["crit", "boost", "forest", "ranks", "spores"]
+const ORDER: Array[String] = ["crit", "boost", "forest", "ranks", "spores", "brace"]
 ## 探す攻撃力の上限。
 const MAX_POWER := 60
 
@@ -34,14 +34,16 @@ func _amounts(battle: Battle) -> Dictionary:
 		"forest": Seam.forest_rate_percent(battle),
 		"ranks": Traits.RANKS_GUARD,
 		"spores": Monsters.SPORE_PENALTY,
+		"brace": Hand.BRACE_GUARD,
 	}
 
 
-## 攻撃力 power から、order の順に段 active を当てた結果: [残る量, 隊列が引いた量（引かなければ 0）, 胞子が効いたか]。
+## 攻撃力 power から、order の順に段 active を当てた結果: [残る量, 隊列が引いた量（引かなければ 0）, 胞子が効いたか, 構えが効いたか]。
 func _solve(order: Array[String], active: Array[String], power: int, amounts: Dictionary) -> Array:
 	var amount := power
 	var ranks := 0
 	var spores := false
+	var braced := false
 	for stage in order:
 		if not active.has(stage):
 			continue
@@ -60,7 +62,11 @@ func _solve(order: Array[String], active: Array[String], power: int, amounts: Di
 				if amount > 0:
 					spores = true
 					amount = maxi(0, amount - int(amounts.spores))
-	return [amount, ranks, spores]
+			"brace":
+				if amount > 0:
+					braced = true
+					amount = maxi(0, amount - int(amounts.brace))
+	return [amount, ranks, spores, braced]
 
 
 ## items の並べ方の全部。
@@ -135,6 +141,8 @@ func _scene(active: Array[String], power: int) -> Array:
 		battle.add_unit(K.PALADIN, P2, TARGET_CELL + Vector2i(1, 0))
 	else:
 		battle.add_unit(K.SNIPER, P2, TARGET_CELL + Vector2i(1, 0))  # 同じ盤の形のまま、隊列は効かない
+	if active.has("brace"):
+		Statuses.add(target, Status.Type.BRACE, Hand.BRACE_TURNS)
 	if active.has("spores"):
 		var shroom := battle.add_unit(K.SHROOM, NEUTRAL, ATTACKER_CELL + Vector2i(0, -1))
 		shroom.home_cell = shroom.cell
@@ -167,6 +175,7 @@ func _check_hit(active: Array[String], power: int, amounts: Dictionary) -> void:
 	assert_eq(int(hit.traits.get(Traits.Id.RANKS, 0)), int(expected[1]), "隊列が引いた量（%s）" % label)
 	assert_eq(int(hit.traits.get(Traits.Id.FOCUS, 0)), Traits.FOCUS_BONUS if active.has("boost") else 0, "集中砲火が足した量（%s）" % label)
 	assert_eq(hit.spores, bool(expected[2]), "胞子が効いたか（%s）" % label)
+	assert_eq(hit.braced, bool(expected[3]), "構えが効いたか（%s）" % label)
 	assert_eq(hit.forest, active.has("forest"), "森（%s）" % label)
 	assert_eq(hit.critical, active.has("crit"), "確定クリティカル（%s）" % label)
 	assert_eq(hit.blocked_by, -1)
@@ -189,6 +198,14 @@ func test_forest_before_ranks() -> void:
 
 func test_ranks_before_spores() -> void:
 	_check_order(["ranks", "spores"] as Array[String])
+
+
+func test_spores_before_brace() -> void:
+	_check_order(["spores", "brace"] as Array[String])
+
+
+func test_forest_before_brace() -> void:
+	_check_order(["forest", "brace"] as Array[String])
 
 
 func test_critical_before_forest() -> void:

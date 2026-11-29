@@ -8,6 +8,7 @@ extends RefCounted
 ## 2. 予算と数の上限が許すかぎり、前衛、後衛、奇襲の順にもう 1 体ずつ足す
 ## 3. 余った予算で装備を持たせる。前衛にアイアンシールド、奇襲にスピードブーツを、1 個ずつ順に配る
 ## 4. 軍略を選ぶ（choose_trait。docs/troop-traits.md）。誓いなら、誓いを結ぶ（bind_oaths）
+## 5. 手札の山を選ぶ（CpuCards.choose_cards。docs/hand-cards.md）
 
 
 
@@ -35,6 +36,7 @@ static func build(army: UnitKind.Army, rules: DeckRules = null) -> Deck:
 			if entry.equip(item):
 				equipped = true
 	pick_trait(deck)
+	deck.cards = CpuCards.choose_cards(deck)
 	return deck
 
 

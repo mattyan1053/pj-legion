@@ -172,6 +172,11 @@ func _initialize() -> void:
 			return
 	# 軍略ごと: 鍵（Traits.Id）-> [部隊の数, 決着した局, 勝った数, 効いた回数, 軍の違う対戦の決着した局, その勝った数]。
 	var trait_rows: Dictionary[int, Array] = {}
+	## 札（Card.Id）-> [使った回数, 使った部隊の数, そのうち決着した数, そのうち勝った数,
+	##   捨てた回数, 山に入れた部隊の数, そのうち決着した数, そのうち勝った数, CPU の組み方で山に選ぶ部隊の数]（手札が入の対戦だけ）。
+	var card_rows: Dictionary[int, Array] = {}
+	## 手札が入の局の数、山切れの起きた局の数、山切れの回数、構えた回数。
+	var hand_games := [0, 0, 0, 0]
 	# --squads=one の、[部隊を変えた側の勝ち, CPU の編成の勝ち, 決着なし]。軍の並び（変えた側 対 CPU の編成）ごとにも。
 	var one_versus: Dictionary[String, Array] = {}
 	var started := Time.get_ticks_msec()
@@ -270,6 +275,13 @@ func _initialize() -> void:
 				print("TRAIT seed=%d p1=%s p2=%s hits=%d,%d" % [
 					first_seed + game, Traits.key(traits[0]), Traits.key(traits[1]), outcome.trait_hits[0], outcome.trait_hits[1],
 				])
+			if battle.hand_on:
+				print("CARDS seed=%d p1=%s p2=%s left=%d,%d dropped=%s|%s braces=%d,%d pile_outs=%d,%d deck=%s|%s" % [
+					first_seed + game, _cards_text(outcome.cards[0]), _cards_text(outcome.cards[1]),
+					Hand.of(battle, Unit.Side.PLAYER1).size(), Hand.of(battle, Unit.Side.PLAYER2).size(),
+					_cards_text(outcome.discarded[0]), _cards_text(outcome.discarded[1]), outcome.braces[0], outcome.braces[1],
+					outcome.pile_outs[0], outcome.pile_outs[1], _pile_text(setup.cards_of(Unit.Side.PLAYER1)), _pile_text(setup.cards_of(Unit.Side.PLAYER2)),
+				])
 			if not signs.is_empty():
 				print("SIGNS seed=%d signs=%s" % [first_seed + game, ",".join(signs.map(func(sign: int) -> String: return Seam.key(sign)))])
 			if random_squads or one_squad:
@@ -306,6 +318,31 @@ func _initialize() -> void:
 				if armies[0] != armies[1]:
 					row[4] += 1
 					row[5] += 1 if outcome.winner == side else 0
+		if battle.hand_on:
+			hand_games[0] += 1
+			hand_games[1] += 1 if outcome.pile_outs[0] + outcome.pile_outs[1] > 0 else 0
+			hand_games[2] += outcome.pile_outs[0] + outcome.pile_outs[1]
+			hand_games[3] += outcome.braces[0] + outcome.braces[1]
+		for side in 2:
+			if not battle.hand_on:
+				break
+			for card: int in Card.pool():
+				var row: Array = card_rows.get_or_add(card, [0, 0, 0, 0, 0, 0, 0, 0, 0])
+				var used: int = outcome.cards[side].get(card, 0)
+				row[0] += used
+				row[4] += outcome.discarded[side].get(card, 0)
+				if used > 0:
+					row[1] += 1
+					if outcome.winner >= 0:
+						row[2] += 1
+						row[3] += 1 if outcome.winner == side else 0
+				if setup.cards_of(side as Unit.Side).has(card):
+					row[5] += 1
+					if outcome.winner >= 0:
+						row[6] += 1
+						row[7] += 1 if outcome.winner == side else 0
+				if CpuCards.choose_cards(setup.deck_of(side as Unit.Side)).has(card):
+					row[8] += 1
 		if (random_squads or one_squad) and episode == null and outcome.winner >= 0:
 			for side: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
 				if one_squad and side != squad_side:
@@ -448,6 +485,19 @@ func _initialize() -> void:
 			row[5], row[4], 100.0 * row[5] / maxi(1, row[4]), row[7], row[6], 100.0 * row[7] / maxi(1, row[6]),
 		])
 	print("")
+	if hand_games[0] > 0:
+		print("\n手札: %d 局。山切れの起きた局 %d（%.1f%%）、山切れ %d 回（1 局あたり %.2f）、構え 1 局あたり %.2f 回" % [
+			hand_games[0], hand_games[1], 100.0 * hand_games[1] / hand_games[0], hand_games[2], float(hand_games[2]) / hand_games[0],
+			float(hand_games[3]) / hand_games[0],
+		])
+		print("札ごと（使った・捨てた回数は 1 軍・1 局あたり。勝率は決着した局の、その札を使った部隊 / 山に入れた部隊の勝ち。CPU は、その部隊なら CPU の組み方で山に選ぶ割合）")
+		var sides: int = 2 * hand_games[0]
+		for id: int in Card.pool():
+			var row: Array = card_rows[id]
+			print("  %-8s 使った %.2f  捨てた %.2f  使った部隊 %5.1f%%（勝率 %5.1f%%）  山に入れた部隊 %5.1f%%（勝率 %5.1f%%）  CPU %5.1f%%" % [
+				Card.key(id as Card.Id), float(row[0]) / sides, float(row[4]) / sides, 100.0 * row[1] / sides, 100.0 * row[3] / maxi(1, row[2]),
+				100.0 * row[5] / sides, 100.0 * row[7] / maxi(1, row[6]), 100.0 * row[8] / sides,
+			])
 	if not trait_rows.is_empty():
 		print("軍略（部隊 1 つずつ。勝率は決着した局だけ。効いた回数は、その軍略の部隊 1 つ・1 局あたり。補給線は回復した回数）")
 		for id: int in Traits.Id.values():
