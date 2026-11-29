@@ -284,6 +284,35 @@ func _scene_story_sortie_detail() -> bool:
 	return detail != null and detail.visible
 
 
+## 連邦の「もう一人の番人」の番号（0 から。3x3 の骸骨重兵の話）。無ければ -1。
+func _giant_episode() -> int:
+	for i in Story.military().episodes.size():
+		if Story.military().episodes[i].id == &"warden_twin":
+			return i
+	return -1
+
+
+## 「もう一人の番人」の出撃準備（敵の額の 3x3 の骸骨重兵に「3×3」、縮図では 3x3 の札）。
+func _scene_story_giant_sortie() -> bool:
+	var number := _giant_episode()
+	return number != -1 and await _start_story(number) and _at_sortie()
+
+
+## 「もう一人の番人」の対戦の始め（3x3 の骸骨重兵に寄って、マウスを乗せた駒の情報。「3×3 マス」の札）。
+func _scene_story_giant() -> bool:
+	var number := _giant_episode()
+	if number == -1 or not await _story_battle(number):
+		return false
+	var brute := _first_unit_of(UnitKind.Id.SKELETON_BRUTE)
+	if brute == null or brute.size < 3:
+		return false
+	_scene.hide_notice()
+	_look_at(BoardView.cell_center(brute.cell) + Vector3(1.0, 0.0, 1.0))
+	_aim(18.0, 20.0, 50.0)
+	_scene.hover(brute.cell + Vector2i.ONE)
+	return true
+
+
 func _scene_story_monster_start() -> bool:
 	var number := _monster_episode()
 	if number == -1 or not await _story_battle(number):
