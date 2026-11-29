@@ -326,6 +326,15 @@ func _show_painted() -> void:
 		for cell in Movement.search_now(battle, unit, _move_cells[_hover_cell]).path(_hover_cell):
 			if cell != unit.cell:
 				colors[cell] = COLOR_PATH
+		# 動いた先から撃てる相手だけを、攻撃の色で塗る（動く前に、壁の向こうでも届くと分かるように）。
+		# いまのマスから撃てる相手・樽・盾の赤は消す（その行き先へ動けば撃てなくなる相手を、撃てるように見せない）。
+		for target in _targets:
+			colors.erase(target.cell)
+		for cell in _barrel_targets + _barricade_targets:
+			colors.erase(cell)
+		if not _move_cells[_hover_cell]:
+			for target in Queries.attack_targets_from(battle, unit, _hover_cell):
+				colors[target.cell] = COLOR_TARGET
 	# 駒のいるマスの、攻撃・回復・スキルの対象の色は、駒の足元の円盤に隠れないよう、その上に塗る。
 	# ポータルの塗りは、ポータルの面に隠れないよう、いつもその上に塗る。
 	var raised := {}
