@@ -91,6 +91,8 @@ const SMALL_SHARE := &"small_share"  ## 無くてよい。小さいものを置�
 ##   CRAG: 辺で接する障害物のかたまりを、1 つの岩山に見せる（crag_mesh.gd がコードで形を作る。props は使わない）。
 ##         内側ほど高く、縁は低い崖。low・cliff・top は面の色（崖の下・崖の上・上を向いた面）。
 ## crystals があれば、その色の結晶の群れを、置いたものの上に生やす（光る。CRAG は、かたまりの内側のところどころに）。
+## few（障害物のマスだけ。無くてよい）: {props, count, apart}。盤の真ん中に近い障害物のマス count 個だけに、props から選んで SINGLE で置く
+##   （2 つ目からは、ほかの few のマスから apart 歩以上離す）。焚き火のように、どのマスにも混ぜると数が多すぎるもの（board_terrain.gd の few_cells）。
 const SINGLE := &"single"
 const WALL := &"wall"
 const CRAG := &"crag"
@@ -171,6 +173,11 @@ const LUMBER_ON_CELL := {"scene": HEX + "resource_lumber.gltf", "height": 0.21, 
 const HOME_A_ON_CELL := {"scene": HEX + "building_home_A_blue.gltf", "height": 0.93, "size": 0.5, "cell_scale": 1.3}
 const SMITHY_ON_CELL := {"scene": HEX + "building_blacksmith_blue.gltf", "height": 0.98, "size": 0.5, "cell_scale": 1.1}
 const SACK_ON_CELL := {"scene": HEX + "sack.gltf", "height": 0.06, "size": 0.22, "cell_scale": 7.0}
+const HOME_B_ON_CELL := {"scene": HEX + "building_home_B_blue.gltf", "height": 1.28, "size": 0.5, "cell_scale": 1.0}
+const WOOD_FENCE_ON_CELL := {"scene": HEX + "fence_wood_straight.gltf", "height": 0.5, "size": 0.5, "cell_scale": 1.6}
+## 夜の野営の焚き火は、盤の真ん中のあたりの数か所だけ（OBSTACLE_PROPS の few）。
+const FEW_CAMPFIRES := {"props": [CAMPFIRE_ON_CELL], "count": 2, "apart": 4}
+const ONE_CAMPFIRE := {"props": [CAMPFIRE_ON_CELL], "count": 1}
 const CRYSTAL_VIOLET := {"crystal": Color("9465f0"), "height": 1.0}
 ## 盤の上の結晶の岩山の結晶。ポータル（紫 b06cff）・中ボス（紫）・結晶泉（水色）と見分けられる青。
 const CRAG_CRYSTAL := Color("4f63e8")
@@ -209,6 +216,7 @@ const HIGHWAY := &"highway"  ## 街道（丘の間を行く道。畑の家と柵
 const CASTLE_COURT := &"castle_court"  ## 騎士領の城（城の中庭。城壁と塔、旗）
 const CHAPEL := &"chapel"  ## 礼拝堂（騎士領の礼拝堂と墓所。夕暮れ）
 const STABLE_YARD := &"stable_yard"  ## 厩の庭（騎士領の厩の前。柵と干し草の袋、水桶）
+const COURT_NIGHT := &"court_night"  ## 騎士領の夜の庭（城の修練場の夜。白い石の壁と柱、まわりに城と塔）
 ## 名前を渡されないとき・知らない名前のときの見た目。
 const DEFAULT := GRASSLAND
 ## 対戦モードの生成のマップ（BoardGenerator.Stage）-> 見た目の名前。
@@ -458,7 +466,7 @@ const THEMES := {
 		},
 	},
 	# 駐屯地の夜: 雪の残る峠の駐屯地の、月の夜。灰青の地面に残雪、障害物は積んだ木箱、森は暗い針葉樹。
-	# 盤の外は、兵舎と天幕、木の柵、武器の架、樽、ところどころの焚き火、雪の峰。低い月の青白い光と、藍の霞。焚き火の光がにじむ（画面の効果）。
+	# 盤の外は、兵舎と天幕と家、木の柵、武器の架、樽、雪の峰。焚き火は、盤の真ん中のあたりに 1 つだけ（few）。低い月の青白い光と、藍の霞。焚き火の光がにじむ（画面の効果）。
 	# 結晶の岩山（月夜）とは、結晶でなく兵舎と天幕と焚き火、雪で見分ける。
 	GARRISON_NIGHT: {
 		NORMAL: Color("34485a"), FOREST: Color("1c3c2c"), OBSTACLE: Color("4a3c3c"), FONT: Color("46bcd6"),
@@ -466,12 +474,15 @@ const THEMES := {
 		SUN_PITCH: -38.0, SUN_YAW: -125.0, SUN_ENERGY: 0.8, AMBIENT_ENERGY: 0.55,
 		PAVING: 0.0, DRY: 0.0, SNOW: 0.35,
 		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("7c86a8"),
-		OBSTACLE_PROPS: {"style": SINGLE, "props": [BARRACKS, BARRACKS, TENT_ON_CELL, TENT_ON_CELL, CAMPFIRE_ON_CELL], "scale": 0.5, "tint": Color("a0a4b8")},
+		OBSTACLE_PROPS: {
+			"style": SINGLE, "props": [BARRACKS, TENT_ON_CELL, HOME_B_ON_CELL, TENT_ON_CELL, BARREL_ON_CELL, BARRACKS, OPEN_CRATE_ON_CELL, WOOD_FENCE_ON_CELL],
+			"scale": 0.5, "tint": Color("a0a4b8"), "few": ONE_CAMPFIRE,
+		},
 		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_A, TREES_B], "scale": 0.62, "tint": Color("4c6c78")},
 		SCENERY: {
 			BIG: [BARRACKS, MOUNTAIN_B, BARRACKS, MOUNTAIN_C],
-			SMALL: [TENT, CAMPFIRE, WOOD_FENCE, TENT, WEAPON_RACK, BARREL, TENT, TREES_A, CRATE, CAMPFIRE],
-			SCATTER: [CAMPFIRE, BARREL, LUMBER, ROCK_C],
+			SMALL: [TENT, WOOD_FENCE, TENT, WEAPON_RACK, BARREL, HOME_B, TENT, TREES_A, CRATE, WOOD_FENCE],
+			SCATTER: [BARREL, LUMBER, ROCK_C, CRATE],
 			TINT: Color("8090b8"), SMALL_SPREAD: 0.1, SMALL_SHARE: 0.7,
 		},
 	},
@@ -493,19 +504,22 @@ const THEMES := {
 		},
 	},
 	# 野営の焚き火: 行軍の途中の、夜の野営地。暗い草地に、障害物は荷を積んだ木箱、森は暗い木立。
-	# 盤の外は、天幕の並びと、あちこちの焚き火、薪の山、樽、遠くの暗い山。月の無い夜（日の光は弱い橙）、焚き火の光がにじむ。
+	# 盤の上は、天幕と荷（薪・木箱・袋・樽）と柵。焚き火は、盤の真ん中のあたりに 2 つだけ（few）。盤の外は、天幕の並び、薪の山、樽、遠くの暗い山。月の無い夜（日の光は弱い橙）、焚き火の光がにじむ。
 	CAMP_NIGHT: {
 		NORMAL: Color("3c5440"), FOREST: Color("10301c"), OBSTACLE: Color("4a2c28"), FONT: Color("46bcd6"),
 		HAZE: Color("1c1e30"), SKY: Color("070814"), SUN: Color("ffc898"), AMBIENT: Color("6c6c94"),
 		SUN_PITCH: -30.0, SUN_YAW: 40.0, SUN_ENERGY: 0.55, AMBIENT_ENERGY: 0.5,
 		PAVING: 0.0, DRY: 0.2,
 		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("807c90"),
-		OBSTACLE_PROPS: {"style": SINGLE, "props": [TENT_ON_CELL, TENT_ON_CELL, CAMPFIRE_ON_CELL, LUMBER_ON_CELL], "scale": 0.5, "tint": Color("b0a49c")},
+		OBSTACLE_PROPS: {
+			"style": SINGLE, "props": [TENT_ON_CELL, TENT_ON_CELL, LUMBER_ON_CELL, OPEN_CRATE_ON_CELL, TENT_ON_CELL, SACK_ON_CELL, WOOD_FENCE_ON_CELL, BARREL_ON_CELL],
+			"scale": 0.5, "tint": Color("b0a49c"), "few": FEW_CAMPFIRES,
+		},
 		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.62, "tint": Color("4c6450")},
 		SCENERY: {
 			BIG: [MOUNTAIN_A, MOUNTAIN_B, TREES_B_LARGE],
-			SMALL: [TENT, CAMPFIRE, TENT, LUMBER, TENT, BARREL, CAMPFIRE, TREES_A, TENT, WEAPON_RACK],
-			SCATTER: [CAMPFIRE, LUMBER, BARREL, SACK],
+			SMALL: [TENT, WOOD_FENCE, TENT, LUMBER, TENT, BARREL, OPEN_CRATE, TREES_A, TENT, WEAPON_RACK],
+			SCATTER: [LUMBER, BARREL, SACK, WOOD_FENCE],
 			TINT: Color("6c7090"), SMALL_SPREAD: 0.12, SMALL_SHARE: 0.75,
 		},
 	},
@@ -579,6 +593,25 @@ const THEMES := {
 			SMALL: [GRAVES, TREES_B_LARGE, GRAVES, COLUMN, TREES_A_LARGE, GRAVES, STONE_WALL_HALF, TREE_SINGLE_B],
 			SCATTER: [GRAVES, ROCK_C, BARRIER],
 			TINT: Color("b4b0c4"), SMALL_SPREAD: 0.1, SMALL_SHARE: 0.7,
+		},
+	},
+	# 騎士領の夜の庭: リュエル騎士領の城の、修練場の夜。月に青白く照る石畳に、障害物は白い石の壁と柱、森は庭の大きな木。
+	# 盤の外は、黒く沈んだ城と塔、城壁、緑の旗、石の柱、騎士領の森と木の茂る山。高い月の青白い光と、深い藍緑の霞。
+	# 盤の向こうの地面を、縫い代の糸がかすかに光って横切る（話の「裏の縫い代で、糸がかすかに光っていた」）。
+	# 修練場（昼）と同じ石の庭の、夜の姿。結晶の岩山（月夜）とは、結晶でなく石畳と白い壁、城と塔で見分ける。
+	COURT_NIGHT: {
+		NORMAL: Color("4a5866"), FOREST: Color("1c4a30"), OBSTACLE: Color("4a2c44"), FONT: Color("46bcd6"),
+		HAZE: Color("1e3444"), SKY: Color("08101e"), SUN: Color("c8d8ff"), AMBIENT: Color("7c8cb4"),
+		SUN_PITCH: -58.0, SUN_YAW: -100.0, SUN_ENERGY: 0.85, AMBIENT_ENERGY: 0.6,
+		PAVING: 0.85, DRY: 0.0, SEAM_GLOW: 0.25,
+		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("8890ac"),
+		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL, STONE_WALL_HALF], "height": 1.0, "tint": Color("b4bcd4"), "lone_wall": true},
+		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B_LARGE, TREES_A_LARGE], "scale": 0.5, "tint": Color("5c7c74")},
+		SCENERY: {
+			BIG: [CASTLE, TOWER, WOODED_MOUNTAIN, CASTLE, MOUNTAIN_B],
+			SMALL: [CASTLE_WALL, TREES_B_LARGE, FLAG_GREEN, COLUMN, TOWER, TREES_A_LARGE, CASTLE_WALL, PILLAR, WEAPON_RACK, TREES_B_MEDIUM],
+			SCATTER: [COLUMN, BARRIER, ROCK_C, FLAG_GREEN],
+			TINT: Color("7484a8"), SMALL_SPREAD: 0.1, SMALL_SHARE: 0.7,
 		},
 	},
 	# 厩の庭: 騎士領の厩の前。踏まれた草と土の地面に、障害物は積んだ干し草（木箱の山）、森は木立。

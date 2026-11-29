@@ -376,13 +376,14 @@ music = talk_bright
 
 | 場所 | `look` | `place` の例 | 見え方 |
 | --- | --- | --- | --- |
-| 駐屯地の夜・詰所の外 | `garrison_night` | `boulder_pass` | 月夜の峠。残雪の地面に、兵舎と天幕と焚き火が並ぶ（障害物のマス） |
+| 駐屯地の夜・詰所の外 | `garrison_night` | `boulder_pass` | 月夜の峠。残雪の地面に、兵舎と天幕と荷と柵が並び（障害物のマス）、真ん中のあたりに焚き火が 1 つ |
 | 炊事場 | `mess_yard` | `boulder_pass` | 朝の駐屯地。炊事の棟・井戸・樽・開いた木箱・焚き火。湯気のような白い霞 |
-| 野営の焚き火 | `camp_night` | `ridge_path` | 月の無い夜の野営地。天幕と焚き火と薪の山 |
+| 野営の焚き火 | `camp_night` | `ridge_path` | 月の無い夜の野営地。天幕と荷と柵、真ん中のあたりに焚き火が 2 つ |
 | 坑の町 | `pit_town` | `crystal_quarry` | 夕方の坑の町。家と鍛冶場が並び、まわりに坑口と足場 |
 | 街道 | `highway` | `drill_field` | 丘の間の道。乾いた草地に道端の岩、まわりに畑の家と柵 |
 | 騎士領の城（中庭・広間の前） | `castle_court` | `ridge_path` | 明るい石畳に城壁。まわりに城と塔と緑の旗 |
 | 礼拝堂・墓所 | `chapel` | `shrine_hollow` | 夕暮れの石畳に、墓所の低い石垣。まわりに礼拝堂と墓標 |
+| 騎士領の夜の庭（修練場の夜） | `court_night` | `drill_field` | 月夜の石畳に白い石の壁。まわりに黒く沈んだ城と塔、盤の向こうに縫い代の糸がかすかに光る |
 | 厩の庭 | `stable_yard` | `drill_field` | 晴れた朝の草地に、厩の棟と樽と干し草の袋 |
 
 そのほか、話の盤の見た目をそのまま使える場所: 練兵場（`drill_field`）、修練場（`drill_field` に `trial_court`）、峠（`boulder_pass`）、尾根の道（`ridge_path`）、

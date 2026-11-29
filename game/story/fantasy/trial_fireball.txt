@@ -175,7 +175,7 @@ music = talk_calm
 
 [talk 二日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。師と弟子は、庭の卓で、薄い蜂蜜酒を分けた。
 (if fantasy_tio_praise = praise) ウル: 今日のほめ方は、悪うなかった。よくやった、のひとこと。短うてよい。

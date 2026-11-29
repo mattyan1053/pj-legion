@@ -148,7 +148,7 @@ music = talk_calm
 
 [talk 五日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。騎士長が剣を研いでいると、影刃が砥石の向かいに座った。
 セリス: 3 代ものだってね、その剣。研ぎすぎて、そのうち針になるよ。
