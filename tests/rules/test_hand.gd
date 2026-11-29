@@ -62,6 +62,15 @@ func _of(events: Array[BattleEvent], type: Script) -> Array[BattleEvent]:
 # ---- 部隊の山 ----
 
 
+func test_the_cpu_ranks_every_card_once() -> void:
+	# 札を足して RANK に書き忘れると、CPU はその札を使わず、山を組むときも選ばない（docs/hand-cards.md の「札を足すとき」）。
+	var ranked: Array[int] = []
+	ranked.assign(CpuCards.RANK)
+	var sorted := ranked.duplicate()
+	sorted.sort()
+	assert_eq(sorted, Card.pool(), "RANK に無い札か、2 度ある札がある")
+
+
 func test_the_pool_has_21_cards_and_a_deck_is_seven_different_ones() -> void:
 	assert_eq(Card.pool().size(), 21, "札は 21 種")
 	for id: Card.Id in C.values():
