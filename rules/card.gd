@@ -58,7 +58,7 @@ const PULL_RANGE := 3
 ## 入れ替えで届く歩数。
 const SWAP_RANGE := 3
 ## 残響の、捨て札 1 枚あたりのダメージ。
-const ECHO_DAMAGE := 2
+const ECHO_DAMAGE := 1
 ## 補充で引く枚数、押し付けで相手が引く枚数。
 const RESTOCK_DRAW := 2
 const FLOOD_DRAW := 2
