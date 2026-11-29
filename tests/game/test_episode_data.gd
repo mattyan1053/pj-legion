@@ -113,8 +113,8 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_eq(talks.map(func(scene: RefCounted) -> StringName: return scene.music), [&"talk", &"talk_calm", &"talk_calm", &"talk_calm", &"talk", &"talk_bright", &"talk_calm", &"talk_bright"])
 	# 盤のカットシーン: 台本の兵と出来事の塊（文の行の数 + 1。[i] は i 番目の文の前）。
 	var board: RefCounted = talks[2]
-	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 4)
-	assert_eq(board.beats.map(func(beat: Array) -> int: return beat.size()), [0, 3, 0, 2, 2], "文の前ごとの、出来事の数（攻撃は当たる・倒れる）")
+	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 5)
+	assert_eq(board.beats.map(func(beat: Array) -> int: return beat.size()), [0, 3, 0, 2, 3, 1], "文の前ごとの、出来事の数（攻撃は当たる・倒れる。伝令が歩いて入り、最後の文のあとに歩いて去る）")
 	assert_eq(board.board_cut.start.pieces.size(), 4)
 	assert_eq(board.board_cut.looks.size(), 1, "形を書いた兵（骸骨将の将の姿）")
 	talks.remove_at(2)
@@ -128,7 +128,7 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_eq(talks[1].look, &"crystal_night", "look で景色を替える")
 	assert_true(talks[2].place == null and talks[2].look == &"", "place が無ければ、話の盤")
 	assert_true(talks[0].lines[0].is_narration())
-	assert_eq(episode.all_lines().size(), 5 + 2 + 4 + 6 + 2 + 1 + 2 + 1 + 2 + 1, "会話の行（カットシーンの文も）、途中の台詞、負けの台詞")
+	assert_eq(episode.all_lines().size(), 5 + 2 + 5 + 6 + 2 + 1 + 2 + 1 + 2 + 1, "会話の行（カットシーンの文も）、途中の台詞、負けの台詞")
 	# 選択肢: 問いの行が、名前と答えを持つ。答えごとの行と (if …) の行は、出す条件を持つ。
 	var asking: Episode.TalkLine = talks[1].lines[1]
 	assert_true(asking.asks() and asking.choice == &"template_route")
@@ -160,7 +160,7 @@ func test_choices_are_checked() -> void:
 		"答えの中で名前を聞く": [text.replace("新兵: 走るんですね……。", "新兵: 走るんですね……。\n(name)"), "答えの中に、(name) は書けない"],
 		"条件の形": [text.replace("(if template_route = left)", "(if template_route left)"), "条件の行は"],
 		"途中の台詞に選択肢": [text.replace("(turn 1) レオ: 前へ出すぎるな。", "(choice x) レオ: あ"), "知らないきっかけ"],
-		"長い会話": [text.replace("レオ: 右だ。日が高くなる前に登りきる。", "レオ: 右だ。\n".repeat(8)), "会話は 10 行まで"],
+		"長い会話": [text.replace("レオ: 右だ。日が高くなる前に登りきる。", "レオ: 右だ。\n".repeat(Episode.TALK_MAX_LINES)), "会話は %d 行まで" % Episode.TALK_MAX_LINES],
 	}
 	for name: String in cases:
 		var problems: PackedStringArray = Episode.parse(cases[name][0]).problems
@@ -201,7 +201,7 @@ func test_scene_sections_are_checked() -> void:
 		"知らない色": [text.replace("color = night", "color = pink"), "知らない色"],
 		"色と場所": [text.replace("color = night", "color = night\nplace = drill_field"), "どちらかだけ"],
 		"会話に色": [text.replace("[talk 盤の前]", "[talk 盤の前]\ncolor = night"), "知らない設定「color」"],
-		"長いカットシーン": [text.replace("だれも、口をきかなかった。", "夜。\n".repeat(7)), "文は 6 行まで"],
+		"長いカットシーン": [text.replace("だれも、口をきかなかった。", "夜。\n".repeat(Episode.CUT_MAX_LINES)), "文は %d 行まで" % Episode.CUT_MAX_LINES],
 		"対戦が無いのに敵": [text.replace("[battle]", "").replace("[sortie]", ""), "対戦の無い話"],
 		"盤のカットシーンの書き損じ": [text.replace("move 骸骨 7,16", "mvoe 骸骨 7,16"), "[board 尾根の朝] 知らない台本の行"],
 		"盤のカットシーンの知らない兵": [text.replace("attack 新兵 骸骨", "attack 新兵 骸骨兵"), "知らない兵「骸骨兵」"],

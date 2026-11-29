@@ -216,6 +216,19 @@ func test_an_episode_without_a_battle_clears_at_the_end_of_its_last_talk() -> vo
 	talk.press_next()
 	assert_true(context.story.is_cleared(&"quiet_night"), "最後の文を送ると、クリア")
 	talk.free()
+	# 話の最後の会話を読み終えたら、読み物の続きを消す。
+	context.story.mark_reading(&"quiet_night", 1)
+	talk = TalkScreen.new()
+	talk.context = context
+	talk.talk = TalkScene.make(TalkScene.Shape.MAP)
+	talk.talk.lines.append(TalkScene.Line.new(0, "少尉", "朝だ。"))
+	talk.talk.closes = true
+	await settle(talk)
+	assert_false(context.story.reading().is_empty())
+	talk.press_next()
+	talk.press_next()
+	assert_true(context.story.reading().is_empty(), "話を読み終えたら、読み物の続きを消す")
+	talk.free()
 
 
 ## 連邦の第 1 話は、場面の節で書いた厚い版: カットシーン → 会話 2 つ（2 つ目に選択肢）→ 出撃準備 → 盤の前の会話 → 対戦 → あとの会話。

@@ -35,8 +35,34 @@ func run_now(episode: Episode) -> Run:
 		# 知らせは記録どおりの進み具合から（確かめ用に開いていても、あとの会話の知らせを確かめられる）。
 		news = _unlocked_in(campaign, true).news_of(episode)
 	var run := run_of(episode, default_deck(now), news, hero_name())
+	# 読み物の続き（前に、この話の途中でやめた）: その会話の場面から始める。
+	var bookmark := reading()
+	if bookmark.get("episode", "") == String(episode.id):
+		for step in run.size():
+			var data: Variant = run.data_at(step)
+			if data is TalkScene and data.scene_index == bookmark["scene"]:
+				# 出撃準備のあと・対戦の前の場面なら、出撃準備から通す（部隊と初期位置は出撃準備が決める）。間の場面は飛ばす。
+				var sortie := -1
+				for before in step:
+					if run.scene_at(before) == SORTIE:
+						sortie = before
+					elif run.scene_at(before) == BATTLE:
+						sortie = -1
+				if sortie >= 0:
+					run.start_at(sortie, step)
+				else:
+					run.start_at(step)
+				break
 	_run = weakref(run)
 	return run
+
+
+## 流れの場面 scene（渡すもの given）を始める: 話の会話の場面なら、読み物の続きとして覚える（アプリが、そのあとスロットを書く）。覚えたか。
+func enter_scene(scene: StringName, given: Variant) -> bool:
+	if scene != TALK or not given is TalkScene or given.scene_index < 0:
+		return false
+	mark_reading(given.episode_id, given.scene_index)
+	return true
 
 
 ## 話 episode の流れ（run.gd）: 話の場面の列（episode.gd の scenes。[before]・[after] の話は 出撃準備 → 会話（前）→ 対戦 → 会話（後））を順に並べ、終えたら話の一覧。
@@ -62,7 +88,8 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 	# 話の中で読んだ文の控え（会話のログが、前の場面の文も遡れる。docs/story.md の「会話のログ」）。話を抜けたら流れごと捨てる。
 	var transcript := StoryTranscript.new()
 	battle.transcript = transcript
-	for scene in episode.scenes:
+	for at in episode.scenes.size():
+		var scene: Episode.StoryScene = episode.scenes[at]
 		last_talk = null
 		match scene.kind:
 			Episode.StoryScene.Kind.SORTIE:
@@ -76,6 +103,8 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 				talk.shape = scene.talk_shape()
 				talk.log_heading = scene.name if scene.name != "" else episode.title
 				talk.transcript = transcript
+				talk.episode_id = episode.id
+				talk.scene_index = at
 				match talk.shape:
 					TalkScene.Shape.MAP:
 						if episode.has_battle():
