@@ -109,6 +109,40 @@ func _add_crystals(mesh: Mesh, material: Material, center: Vector3, rng: RandomN
 			crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## 置き方 spec の few（{props, count, apart}）を置く障害物のマス -> そのマスの置き方（props を few の props にしたもの）。
+## 盤の真ん中に近いマスから、count 個まで。2 つ目からは、選んだマスと apart マス（縦横の歩数）以上離す。few が無ければ空。
+## 焚き火のように、マスごとに混ぜると数が多すぎて景色が変わるもの（1 マスに 1 つずつだと「燃える村」に見える）を、数か所だけに置く。
+static func few_cells(battle_board: Board, spec: Dictionary) -> Dictionary:
+	var chosen := {}
+	if not spec.has("few"):
+		return chosen
+	var few: Dictionary = spec.few
+	var cell_spec := spec.duplicate()
+	cell_spec.style = StageLook.SINGLE
+	cell_spec.props = few.props
+	cell_spec.erase("few")
+	var middle := (Vector2(battle_board.size) - Vector2.ONE) / 2.0
+	var cells: Array[Vector2i] = []
+	for y in battle_board.size.y:
+		for x in battle_board.size.x:
+			if battle_board.terrain_at(Vector2i(x, y)) == Terrain.Type.OBSTACLE:
+				cells.append(Vector2i(x, y))
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := Vector2(a).distance_squared_to(middle)
+		var db := Vector2(b).distance_squared_to(middle)
+		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
+	for cell in cells:
+		if chosen.size() >= int(few.count):
+			break
+		var near := false
+		for other: Vector2i in chosen:
+			var step := (cell - other).abs()
+			near = near or step.x + step.y < int(few.get("apart", 1))
+		if not near:
+			chosen[cell] = cell_spec
+	return chosen
+
+
 ## 障害物か森のマスに、マップの見た目の置き方（StageLook.OBSTACLE_PROPS・FOREST_PROPS）で置く。
 ## 手前にあると駒を隠すので、透かすときに使う形をすべて返す。
 func _add_cell_props(spec: Dictionary, cell: Vector2i, rng: RandomNumberGenerator) -> Array[GeometryInstance3D]:

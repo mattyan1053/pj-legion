@@ -33,6 +33,8 @@ func setup(battle_board: Board, look_seed: int, team_colors: Array[Color], look_
 	var obstacle_spec: Dictionary = look[StageLook.OBSTACLE_PROPS]
 	if obstacle_spec.style == StageLook.CRAG:
 		_add_crags(obstacle_spec, look_seed)
+	# 数を絞って置くもの（焚き火など。StageLook の「置き方」の few）を置くマス。
+	var few := few_cells(board, obstacle_spec)
 
 	for y in board.size.y:
 		for x in board.size.x:
@@ -47,7 +49,9 @@ func setup(battle_board: Board, look_seed: int, team_colors: Array[Color], look_
 				Terrain.Type.FOREST:
 					_occluders[cell] = _add_cell_props(look[StageLook.FOREST_PROPS], cell, rng)
 				Terrain.Type.OBSTACLE:
-					if obstacle_spec.style != StageLook.CRAG:
+					if few.has(cell):
+						_occluders[cell] = _add_cell_props(few[cell], cell, rng)
+					elif obstacle_spec.style != StageLook.CRAG:
 						_occluders[cell] = _add_cell_props(obstacle_spec, cell, rng)
 				Terrain.Type.FONT:
 					_add_crystals(crystal_mesh, crystal_material, center, rng)
