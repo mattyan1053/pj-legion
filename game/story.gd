@@ -58,6 +58,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 	var fought := false  # 対戦の場面を過ぎたか（会話の背景の盤に、決着したときの駒を立たせる）
 	var last_talk: TalkScene = null
 	var last_music := &""
+	var playing := &""  # いちばん近くに通った会話の場面で鳴る曲（出撃準備がそのまま続ける）
 	# 話の中で読んだ文の控え（会話のログが、前の場面の文も遡れる。docs/story.md の「会話のログ」）。話を抜けたら流れごと捨てる。
 	var transcript := StoryTranscript.new()
 	battle.transcript = transcript
@@ -65,7 +66,8 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 		last_talk = null
 		match scene.kind:
 			Episode.StoryScene.Kind.SORTIE:
-				run.add(SORTIE, {"episode": episode, "battle": battle})  # 出撃準備で、battle の人の部隊を選び直す
+				# 出撃準備で、battle の人の部隊を選び直す。曲は、直前の会話の場面の曲を続ける（話の頭の出撃準備は、場面の表の曲）。
+				run.add(SORTIE, {"episode": episode, "battle": battle, "music": playing})
 			Episode.StoryScene.Kind.BATTLE:
 				run.add(BATTLE, battle)
 				fought = true
@@ -96,6 +98,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 						talk.look = scene.look if scene.place != null else episode.look
 						talk.looks = person_looks(episode)
 				run.add(TALK, talk, scene.once)
+				playing = SceneFlow.music_for(SceneFlow.TALK, talk)
 				last_talk = talk
 				last_music = scene.music
 	if last_talk != null:

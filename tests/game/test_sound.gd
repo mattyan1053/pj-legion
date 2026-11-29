@@ -460,3 +460,49 @@ func test_old_mute_setting_turns_into_both_mutes() -> void:
 	for file in DirAccess.get_files_at(store.dir):
 		DirAccess.remove_absolute(store.dir.path_join(file))
 	DirAccess.remove_absolute(store.dir)
+
+
+## 話の流れの場面ごとに鳴る曲の列（[場面, 曲]）。部隊編成へ寄り道したら、出撃準備のあとに [部隊編成, 曲] と、戻った出撃準備を足す。
+static func _tracks_through(run: RefCounted, detour := false) -> Array:
+	var heard := []
+	while not run.is_done():
+		var scene: StringName = run.scene()
+		heard.append([scene, SceneFlow.music_for(scene, run.data())])
+		if detour and scene == SceneFlow.SORTIE:
+			# 出撃準備の「部隊編成」と同じ差し込み方（sortie_choice.gd の press_edit_decks）。
+			run.insert(SceneFlow.DECKS, {"music": (run.data() as Dictionary).get("music", &"")})
+			heard.append([run.scene(), SceneFlow.music_for(run.scene(), run.data())])
+			run.advance()
+			heard.append([run.scene(), SceneFlow.music_for(run.scene(), run.data())])
+		run.advance()
+	return heard
+
+
+## 曲の切り替わりを、流れのとおりに通して見る（Issue #46 の 11/29「読み物のあとの出撃準備で、話の一覧の曲に戻るのは白ける」）。
+## 話の途中の出撃準備は、直前の会話の曲をそのまま続ける（部隊編成へ寄り道して戻っても）。話の頭の出撃準備は、話の一覧と同じ曲。
+func test_story_music_runs_through_the_scenes() -> void:
+	var template: RefCounted = preload("res://game/campaign.gd").load_file("res://game/story/_template/story.txt").episodes[1]
+	var heard := _tracks_through(Story.run_of(template, Story.default_deck(Story.starting())), true)
+	var scenes := heard.map(func(pair: Array) -> StringName: return pair[0])
+	assert_eq(scenes, [SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.SORTIE, SceneFlow.DECKS, SceneFlow.SORTIE,
+		SceneFlow.TALK, SceneFlow.BATTLE, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK], "見本の話の場面の列")
+	for at: int in [4, 5, 6]:
+		assert_eq(heard[at][1], heard[3][1], "出撃準備（と寄り道の部隊編成）は、直前の会話の曲を続ける: %s" % [heard])
+	assert_ne(heard[4][1], SceneFlow.music(SceneFlow.SORTIE), "話の途中の出撃準備は、話の一覧の曲に戻らない")
+	# 全部の話: 出撃準備の曲は、直前の場面が会話ならその曲、話の頭なら場面の表の曲（話の一覧と同じ）。
+	for episode: RefCounted in Story.all_episodes():
+		var through := _tracks_through(Story.run_of(episode, Story.default_deck(Story.starting())), true)
+		for i in through.size():
+			if through[i][0] != SceneFlow.SORTIE and through[i][0] != SceneFlow.DECKS:
+				continue
+			var before: Array = through[i - 1] if i > 0 else []
+			var expected: StringName = before[1] if not before.is_empty() else SceneFlow.music(SceneFlow.SORTIE)
+			assert_eq(through[i][1], expected, "%s: %s の曲（通しの列 %s）" % [episode.id, through[i][0], through])
+			assert_true(Catalog.has_music(through[i][1]), "%s: %s の曲が表にある" % [episode.id, through[i][0]])
+
+
+## 会話の曲を続ける出撃準備・部隊編成でも、対戦の曲は会話と同じく小さく。
+func test_battle_music_carried_into_the_sortie_stays_quiet() -> void:
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"battle_tense"), Catalog.TALK_BATTLE_DB)
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.DECKS, &"battle_tense"), Catalog.TALK_BATTLE_DB)
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"menu"), 0.0)
