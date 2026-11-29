@@ -59,9 +59,12 @@ func _decide() -> BattleAction:
 		return UseUltAction.new()
 	if acting != null:
 		return _follow_up(acting)
+	var card := CpuCards.pick(_battle)  # 手札（docs/hand-cards.md）。入でなければ、いつも null
+	if card != null:
+		return card
 	var unit := _next_unit()
 	if unit == null:
-		return EndPhaseAction.new()
+		return CpuCards.finish(_battle)  # 手札が切なら、ただの EndPhaseAction
 	return _plan(unit)
 
 
@@ -112,7 +115,7 @@ func _fallback(battle: Battle) -> BattleAction:
 	for unit in battle.units:
 		if battle.can_act(unit):
 			return WaitAction.new(unit.id)
-	return EndPhaseAction.new()
+	return CpuCards.end_action(battle)
 
 
 func _begin(battle: Battle) -> void:

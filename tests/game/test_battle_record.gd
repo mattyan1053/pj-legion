@@ -60,3 +60,34 @@ func test_turn_heads_are_the_starts_of_turns() -> void:
 		assert_eq(at_head.phase, record.battle_at(0).phase, "ターン %d の頭は先手の番" % turn)
 		assert_eq(record.turn_at(head - 1), turn - 1, "頭の 1 つ前は前のターン")
 	assert_eq(record.head_of(record.last_turn() + 1), -1, "決着より先のターンは無い")
+
+
+## 手札が入の局も、記録から当て直せる（山の並びは種から、山切れで混ぜるのは対戦の乱数。番の終わりに捨てる札は行動に入っている。docs/hand-cards.md）。
+## 長い検査は、決着まで近く進める。PR ごとの検査は、山切れの起きる頃まで（_replay_cards）。
+func test_long_a_game_with_cards_replays_the_same() -> void:
+	_replay_cards(240)
+
+
+func test_a_few_turns_with_cards_replay_the_same() -> void:
+	_replay_cards(70)
+
+
+func _replay_cards(actions: int) -> void:
+	var setup := MatchSetup.new()
+	setup.battle_seed = 5
+	setup.set_cpu(Unit.Side.PLAYER1, UnitKind.Army.MILITARY)
+	setup.set_cpu(Unit.Side.PLAYER2, UnitKind.Army.FANTASY)
+	setup.rules = [OptionalRules.STRONGHOLD, OptionalRules.HAND]
+	var battle := setup.create_battle()
+	var record: RefCounted = BattleRecord.of(battle)
+	var cpu := CpuPlayer.new()
+	for i in actions:
+		if battle.is_over():
+			break
+		var action := cpu.next_action(battle)
+		assert_true(battle.apply(action).accepted)
+		record.add(action)
+	assert_true(battle.turn >= 3, "数ターン進む")
+	var replayed: Battle = record.battle_at(record.size())
+	assert_eq(shape(replayed), shape(battle), "終わりの盤が同じ")
+	assert_eq([replayed.hands, replayed.piles, replayed.discards], [battle.hands, battle.piles, battle.discards], "手札・山・捨て札も同じ")

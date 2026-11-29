@@ -7,6 +7,7 @@ enum Reason {
 	HIT,  ## 攻撃が当たり、相手が生き残った
 	DEFEAT,  ## 攻撃で倒した（プレイヤーの駒も中立の駒も）
 	HEAL,  ## 味方を回復した
+	CARD,  ## 札（鍛錬）
 }
 
 var unit_id: int
