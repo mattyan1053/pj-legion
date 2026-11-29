@@ -189,7 +189,10 @@ func press_edit_decks() -> void:
 	if context.run == null or is_squad_fixed():
 		return
 	context.story.choose_squad(_chosen)
-	context.run.insert(DECKS, {"rules": context.story.campaign.rules_id, "back_label": "sortie.back"})
+	# 曲は、出撃準備の曲（話の途中なら、直前の会話の曲）を続ける。
+	var given: Variant = context.run.data()
+	var track: StringName = (given as Dictionary).get("music", &"") if given is Dictionary else &""
+	context.run.insert(DECKS, {"rules": context.story.campaign.rules_id, "back_label": "sortie.back", "music": track})
 	context.start_run(context.run)
 
 
