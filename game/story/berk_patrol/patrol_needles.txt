@@ -93,7 +93,8 @@ unit = needle
 unit = needle
 unit = needle
 unit = needle
-unit = skeleton_brute
+# 骸骨の大男は 2x2 の大きい魔物（docs/big-monsters.md）。書いたマス 12,6 が左上。
+unit = skeleton_brute, size 2
 unit = skeleton_archer
 unit = skeleton_archer
 unit = bat

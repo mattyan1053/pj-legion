@@ -258,12 +258,12 @@ func _settle(event: BattleEvent) -> void:
 	var moved := event as UnitMovedEvent
 	var undone := event as MoveUndoneEvent
 	if moved != null and not moved.path.is_empty() and _views.has(moved.unit_id):
-		_view(moved.unit_id).position = BoardView.cell_center(moved.path[-1])
+		_view(moved.unit_id).position = _view(moved.unit_id).spot(moved.path[-1])
 	elif event is CutLeftEvent and _views.has(event.unit_id):
 		(_views[event.unit_id] as Node).queue_free()
 		_views.erase(event.unit_id)
 	elif undone != null and _views.has(undone.unit_id):
-		_view(undone.unit_id).position = BoardView.cell_center(undone.to)
+		_view(undone.unit_id).position = _view(undone.unit_id).spot(undone.to)
 
 
 ## 駒 unit_id の種類（盤から消えていれば、見た目の種類）。

@@ -433,6 +433,7 @@ result.squad,部隊変更
 result.replay,もう一度見る
 result.prompt_title,Enter: タイトルへ
 battle.hud.monster,魔物
+battle.hud.size,{size}×{size} マス
 battle.hud.sign_note,{name}: {summary}
 default.boss,番人
 battle.hand.title,手札
