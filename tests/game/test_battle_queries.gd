@@ -266,3 +266,12 @@ func test_attack_targets_from_a_move_cell_see_over_walls() -> void:
 		for target in Queries.attack_targets_from(battle, sniper, cell):
 			got.append(target.id)
 		assert_eq(got, expected, "行き先 %s" % cell)
+
+
+func test_unit_cells_cover_whole_big_monsters_and_skip_the_gone() -> void:
+	var battle := _battle()
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(0, 0))
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(6, 2), [], 2)
+	var ids: Array[int] = [sniper.id, brute.id, 999]
+	assert_eq(Queries.unit_cells(battle, ids),
+		[Vector2i(0, 0), Vector2i(6, 2), Vector2i(7, 2), Vector2i(6, 3), Vector2i(7, 3)] as Array[Vector2i], "大きい魔物は占めるマス全部")
