@@ -32,8 +32,8 @@ func test_run_is_sortie_talk_battle_talk_then_the_episode_list() -> void:
 	var episode: RefCounted = Story.military().episodes[1]  # [before]・[after] で書いた話
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
 	assert_eq(run.scene(), Story.SORTIE, "出撃準備から始める（会話は出撃してから）")
-	assert_eq(run.data()["episode"], episode)
-	var battle: StoryBattle = run.data()["battle"]
+	assert_eq(run.data().episode, episode)
+	var battle: StoryBattle = run.data().battle
 	assert_eq(run.advance(), &"talk")
 	assert_eq(run.data().title, episode.title)
 	assert_eq(run.data().lines.size(), episode.before.size())

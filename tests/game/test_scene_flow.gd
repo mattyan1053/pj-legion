@@ -28,7 +28,7 @@ func test_the_deck_screen_opens_from_the_match_setup_not_the_title() -> void:
 	assert_eq(SceneFlow.next(&"title", &"decks"), &"", "部隊編成は、タイトルから直には開かない")
 	var run: RefCounted = MatchChoice.deck_run(Unit.Side.PLAYER2)
 	assert_eq(run.scene(), &"decks")
-	assert_eq(run.data()["side"], Unit.Side.PLAYER2)
+	assert_eq([run.data().rules, run.data().side, run.data().back_label], [DeckRules.VERSUS, Unit.Side.PLAYER2, "setup.back"])
 	assert_eq(run.advance(), &"setup", "編成から戻ると、対戦設定")
 	assert_eq(SceneFlow.next(&"decks", &"title"), &"title")
 

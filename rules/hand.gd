@@ -11,7 +11,7 @@ extends RefCounted
 ## - 札は、自分の番に何枚でも使える。駒の行動は使わない。行動の途中の駒がいる間は使えない
 ## - 番の途中は何枚でも持てる。番を終えるとき、KEEP 枚（温存で増える）を超えたぶんを選んで捨てる
 ## - 札を 1 枚捨てて、味方 1 体に構えを付けられる（番に BRACE_PER_PHASE 回）
-## - 山が尽きて引くときは、捨て札を混ぜて山に戻し、将がダメージを受ける（山切れ）
+## - 番の始めに山が 0 枚なら、再構築する（軽いペナルティ）か、引かずに重いペナルティを受けるかを選ぶ（choose_pile）
 ## - 脅威範囲と CPU の危険の読みは、相手の手札を数えない
 
 # ---- 調整値 ----
@@ -26,16 +26,17 @@ const BRACE_PER_PHASE := 1
 const BRACE_GUARD := 1
 ## 構えの残りのターン数（次の自分の番の始めに外れる）。
 const BRACE_TURNS := 1
-## 山切れ（山が尽きて引く）で、将が受けるダメージ。
-const PILE_OUT_DAMAGE := 3
-## 山切れで減る、必殺技のゲージ（100% を Ults.GAUGE_MAX として）。
-const PILE_OUT_GAUGE := 0
+## 番の始めに山が 0 枚のとき（choose_pile）: 再構築を選ぶと将が受けるダメージ（軽い。将に集まる）と、
+## 再構築せずに引くと、将のほかの味方の全員が受けるダメージ（重い。散る。何も引けない）。
+const REBUILD_DAMAGE := 5
+const NO_DRAW_DAMAGE := 3
 
 
 ## 対戦に手札を付ける（MatchSetup.create_battle が、軍を置いたあとに呼ぶ）。decks はプレイヤーごとの山の中身（Card.Id の並び）。
 ## 山を混ぜ、始めの手札を配る。出来事は無い。
 static func arm(battle: Battle, decks: Array, battle_seed: int) -> void:
 	battle.hand_on = true
+	battle.hand_seed = battle_seed
 	for side: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
 		var pile: Array[int] = []
 		pile.assign(decks[side])
@@ -47,6 +48,7 @@ static func arm(battle: Battle, decks: Array, battle_seed: int) -> void:
 		battle.discards[side] = []
 		battle.keep_bonus[side] = 0
 		battle.braces[side] = 0
+		battle.reshuffles[side] = 0
 		for i in START_CARDS:
 			if not battle.piles[side].is_empty():
 				battle.hands[side].append(battle.piles[side].pop_back())
@@ -60,35 +62,16 @@ static func _mix(pile: Array, rng: RandomNumberGenerator) -> void:
 		pile[j] = held
 
 
-## side が count 枚引く。起きたことを返す（引いた札ごとに CardDrawnEvent。山切れなら、その前に PileShuffledEvent と将のダメージ）。
-## 山が尽きていれば、捨て札を混ぜて山に戻し（Battle.rng）、将が PILE_OUT_DAMAGE のダメージを受ける。捨て札も無ければ、引かずにダメージだけ。
+## side が count 枚引く（札の効果で引く・引かせる）。山にあるぶんだけ引き、山が尽きたら、それ以上は引かない（ペナルティも無い）。
+## 引いた札ごとに CardDrawnEvent。
 static func draw(battle: Battle, side: Unit.Side, count: int) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
 	for i in count:
 		if battle.piles[side].is_empty():
-			events.append_array(_pile_out(battle, side))
-			if battle.piles[side].is_empty():
-				continue
+			break
 		var card: int = battle.piles[side].pop_back()
 		battle.hands[side].append(card)
 		events.append(CardDrawnEvent.new(side, card as Card.Id, battle.hands[side].size(), battle.piles[side].size()))
-	return events
-
-
-static func _pile_out(battle: Battle, side: Unit.Side) -> Array[BattleEvent]:
-	var events: Array[BattleEvent] = []
-	if not battle.discards[side].is_empty():
-		events.append(_reshuffle(battle, side, PileShuffledEvent.Reason.PILE_OUT))
-	battle.ult_gauge[side] = maxi(0, battle.ult_gauge[side] - PILE_OUT_GAUGE)
-	var king := _king_of(battle, side)
-	if king == null or PILE_OUT_DAMAGE <= 0:
-		return events
-	var hit := Hit.resolve(null, king, PILE_OUT_DAMAGE, UnitDamagedEvent.Cause.PILE_OUT)
-	var after := hit.apply()
-	events.append(PileOutDamagedEvent.new(side, hit))
-	events.append_array(after)
-	if king.hp == 0:
-		events.append_array(battle.remove_unit(king, null))
 	return events
 
 
@@ -99,12 +82,67 @@ static func _king_of(battle: Battle, side: Unit.Side) -> Unit:
 	return null
 
 
-## 捨て札を全部、山に戻して混ぜる（Battle.rng）。
+## 手札を除く捨て札を全部、山に戻して混ぜる。混ぜ方は対戦の種と、その陣営の何度目の再構築かで決まる（対戦の乱数 Battle.rng は進めない）。
 static func _reshuffle(battle: Battle, side: Unit.Side, why: PileShuffledEvent.Reason) -> PileShuffledEvent:
 	battle.piles[side].append_array(battle.discards[side])
 	battle.discards[side] = []
-	_mix(battle.piles[side], battle.rng)
+	battle.reshuffles[side] += 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([&"rebuild", battle.hand_seed, side, battle.reshuffles[side]])
+	_mix(battle.piles[side], rng)
 	return PileShuffledEvent.new(side, battle.piles[side].size(), why)
+
+
+## 番の始めに山が 0 枚だったプレイヤー（Battle.pile_choice）が、山をどうするかを選ぶ（PileChoiceAction）。
+## rebuild: 再構築（PileShuffledEvent）、将が REBUILD_DAMAGE（HandDamagedEvent。REBUILD）、DRAW_PER_PHASE 枚引く。
+## でなければ: 何も引かず、将のほかの味方の全員が NO_DRAW_DAMAGE（駒の番号の順に HandDamagedEvent。NO_DRAW。同時に当たり、倒れた駒はそのあとに取り除く）。
+static func choose_pile(battle: Battle, rebuild: bool) -> Array[BattleEvent]:
+	var side := battle.phase
+	battle.pile_choice = -1
+	var events: Array[BattleEvent] = []
+	var victims: Array[Unit] = []
+	var amount := NO_DRAW_DAMAGE
+	var why := HandDamagedEvent.Reason.NO_DRAW
+	if rebuild:
+		events.append(_reshuffle(battle, side, PileShuffledEvent.Reason.REBUILD))
+		var king := _king_of(battle, side)
+		if king != null:
+			victims.append(king)
+		amount = REBUILD_DAMAGE
+		why = HandDamagedEvent.Reason.REBUILD
+	else:
+		for unit in battle.units:
+			if unit.side == side and unit.kind != UnitKind.Id.KING:
+				victims.append(unit)
+	events.append_array(_hurt(battle, side, victims, amount, why))
+	if rebuild and not battle.is_over():
+		events.append_array(draw(battle, side, DRAW_PER_PHASE))
+	return events
+
+
+## victims に amount のダメージ（Hit を通す。同時に当たり、倒れた駒はそのあとに取り除く）。
+static func _hurt(battle: Battle, side: Unit.Side, victims: Array[Unit], amount: int, why: HandDamagedEvent.Reason) -> Array[BattleEvent]:
+	var events: Array[BattleEvent] = []
+	var after: Array[BattleEvent] = []
+	for victim in victims:
+		var hit := Hit.resolve(null, victim, amount, UnitDamagedEvent.Cause.HAND)
+		after.append_array(hit.apply())
+		events.append(HandDamagedEvent.new(side, why, hit))
+	events.append_array(after)
+	for victim in victims:
+		if victim.hp == 0 and battle.units.has(victim):
+			events.append_array(battle.remove_unit(victim, null))
+	return events
+
+
+## 再構築を選んだとき・選ばなかったときに受けるダメージの合計（CPU と画面の窓が読む）。[再構築, 引かない]。
+static func pile_costs(battle: Battle, side: Unit.Side) -> Array[int]:
+	var spread := 0
+	for unit in battle.units:
+		if unit.side == side and unit.kind != UnitKind.Id.KING:
+			spread += mini(unit.hp, NO_DRAW_DAMAGE)
+	var king := _king_of(battle, side)
+	return [mini(king.hp, REBUILD_DAMAGE) if king != null else 0, spread]
 
 
 ## side のフェーズの始め（EndPhaseAction が、必殺技のゲージのあとに呼ぶ）。構えた数と温存を戻し、DRAW_PER_PHASE 枚引く。
@@ -114,6 +152,12 @@ static func start_phase(battle: Battle, side: Unit.Side) -> Array[BattleEvent]:
 		return events
 	battle.braces[side] = 0
 	battle.keep_bonus[side] = 0
+	if battle.piles[side].is_empty():
+		# 山が 0 枚: 捨て札があれば、再構築するかを選ぶまで待つ（choose_pile）。捨て札も無ければ（札が全部手にある）、引けないだけ。
+		if not battle.discards[side].is_empty():
+			battle.pile_choice = side
+			events.append(PileChoiceOfferedEvent.new(side, battle.discards[side].size()))
+		return events
 	return draw(battle, side, DRAW_PER_PHASE)
 
 
@@ -180,7 +224,7 @@ static func discards_of(battle: Battle, side: Unit.Side) -> Array[int]:
 
 ## いまのフェーズのプレイヤーが、いま札を使える・捨てられる状態か（どの札かは見ない）。
 static func can_play_now(battle: Battle) -> bool:
-	if not battle.hand_on or battle.is_over() or battle.phase == Unit.Side.NEUTRAL:
+	if not battle.hand_on or battle.is_over() or battle.phase == Unit.Side.NEUTRAL or battle.pile_choice != -1:
 		return false
 	return battle.acting_unit_id == 0 and battle.evolving_unit() == null
 
@@ -256,10 +300,7 @@ static func _has_any(unit: Unit, types: Array[Status.Type]) -> bool:
 
 static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 	var side := battle.phase
-	if card == Card.Id.LURE:
-		if unit.side != Unit.Side.NEUTRAL:
-			return false
-	elif Card.aims_at_foe(card):
+	if Card.aims_at_foe(card):
 		if unit.side == side or unit.side == Unit.Side.NEUTRAL:
 			return false
 	elif unit.side != side:
@@ -269,7 +310,7 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 			return _near_friend(battle, unit.cell, side, 1) and not spots(battle, card, unit.cell).is_empty()
 		Card.Id.PULL:
 			return not _near_friend(battle, unit.cell, side, 1) and not spots(battle, card, unit.cell).is_empty()
-		Card.Id.SWAP, Card.Id.RETREAT, Card.Id.LURE:
+		Card.Id.SWAP, Card.Id.RETREAT:
 			return not unit.is_rooted() and not spots(battle, card, unit.cell).is_empty()
 		Card.Id.SNARE:
 			return not Statuses.has(unit, Status.Type.SNARE) and unit.kind != UnitKind.Id.KING
@@ -283,7 +324,14 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 			return _has_any(unit, BAD_STATUSES)
 		Card.Id.TRAIN:
 			return Growth.can_grow(unit) and not unit.evolution_ready
+		Card.Id.ECHO:
+			return echo_damage(battle, side) > 0
 	return false
+
+
+## 残響のダメージ（いまの捨て札の枚数 × ECHO_DAMAGE）。
+static func echo_damage(battle: Battle, side: Unit.Side) -> int:
+	return battle.discards[side].size() * Card.ECHO_DAMAGE
 
 
 ## side の駒が、cell から reach 歩以内にいるか。
@@ -300,15 +348,13 @@ static func _open(battle: Battle, cell: Vector2i) -> bool:
 
 ## 駒を動かす札（Card.Aim.UNIT_THEN_CELL）で、target の駒を動かせる先のマス。上の行から、左の列から。ほかの札では空。
 ## 押し出しは隣の 4 マス、引き寄せは味方の隣の PULL_RANGE 歩以内、入れ替えは SWAP_RANGE 歩以内の味方のマス、
-## 退却は自分の本陣の隣、誘導は LURE_RANGE 歩以内の、駒が立てる空いたマス。
+## 退却は自分の本陣の隣の、駒が立てる空いたマス。
 static func spots(battle: Battle, card: Card.Id, target: Vector2i) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var side := battle.phase
 	match card:
 		Card.Id.SHOVE:
 			cells = _ring(battle, target, 1)
-		Card.Id.LURE:
-			cells = _ring(battle, target, Card.LURE_RANGE)
 		Card.Id.PULL:
 			for cell in _ring(battle, target, Card.PULL_RANGE):
 				if _near_friend(battle, cell, side, 1):
@@ -364,7 +410,7 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 		CardPlayedEvent.new(me, card, unit.id if unit != null else 0, target, spot, battle.hands[me].size())
 	]
 	match card:
-		Card.Id.SHOVE, Card.Id.PULL, Card.Id.LURE:
+		Card.Id.SHOVE, Card.Id.PULL:
 			unit.cell = spot
 			events.append(UnitPushedEvent.new(unit.id, target, spot))
 			events.append_array(Statuses.displace(unit))
@@ -404,6 +450,9 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			events.append_array(draw(battle, me, count))
 		Card.Id.RECYCLE:
 			events.append(_reshuffle(battle, me, PileShuffledEvent.Reason.RECYCLE))
+		Card.Id.ECHO:
+			var echo: Array[Unit] = [unit]
+			events.append_array(_hurt(battle, me, echo, echo_damage(battle, me), HandDamagedEvent.Reason.ECHO))
 		Card.Id.KEEP:
 			battle.keep_bonus[me] += Card.KEEP_BONUS
 		Card.Id.SEAL:

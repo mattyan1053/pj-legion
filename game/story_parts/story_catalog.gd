@@ -16,6 +16,8 @@ const StoryBattle := preload("res://game/story_battle.gd")
 const Campaign := preload("res://game/campaign.gd")
 const Episode := preload("res://game/episode.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
+const SortieScene := preload("res://game/sortie_scene.gd")
+const DeckDetour := preload("res://game/deck_detour.gd")
 
 ## 最初の物語の id。版 1 の記録（物語が 1 つだったころ）は、この物語の記録として読む。
 const MILITARY_ID := &"military"

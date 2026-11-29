@@ -13,7 +13,6 @@ enum Id {
 	PULL,  ## 引き寄せ。味方から PULL_RANGE 歩以内の敵 1 体を、味方の隣の空いたマスへ動かす
 	SWAP,  ## 入れ替え。味方 2 体（SWAP_RANGE 歩以内）の場所を入れ替える
 	RETREAT,  ## 退却。味方 1 体を、自分の本陣の隣の空いたマスへ戻す
-	LURE,  ## 誘導。中立の駒 1 体を、LURE_RANGE 歩以内の空いたマスへ動かす
 	SNARE,  ## 足止め。敵 1 体を、相手の次の番の終わりまで動けなくする（状態の絡み）
 	CLEAR,  ## 撤去。相手の盾・煙幕・聖域を 1 つ消す
 	# ---- 手札と山を動かす ----
@@ -23,6 +22,7 @@ enum Id {
 	DISRUPT,  ## 撹乱。相手が最後に手札に入れた札を捨てさせる
 	REDRAW,  ## 引き直し。ほかの手札を全部捨てて、同じ枚数を引く
 	RECYCLE,  ## 再編。自分の捨て札を全部、山に戻して混ぜる
+	ECHO,  ## 残響。敵 1 体に、自分の捨て札の枚数 × ECHO_DAMAGE のダメージ
 	KEEP,  ## 温存。このターンの終わりに持っていられる札が KEEP_BONUS 枚増える
 	# ---- 1 回きりの一手 ----
 	SEAL,  ## 封印。敵 1 体のスキルのクールダウンを SEAL_TURNS 増やす
@@ -57,8 +57,8 @@ const DECK_SIZE := 7
 const PULL_RANGE := 3
 ## 入れ替えで届く歩数。
 const SWAP_RANGE := 3
-## 誘導で動かせる歩数。
-const LURE_RANGE := 2
+## 残響の、捨て札 1 枚あたりのダメージ。
+const ECHO_DAMAGE := 2
 ## 補充で引く枚数、押し付けで相手が引く枚数。
 const RESTOCK_DRAW := 2
 const FLOOD_DRAW := 2
@@ -101,18 +101,18 @@ static func kind_of(id: Id) -> Kind:
 
 static func aim(id: Id) -> Aim:
 	match id:
-		Id.SHOVE, Id.PULL, Id.SWAP, Id.RETREAT, Id.LURE:
+		Id.SHOVE, Id.PULL, Id.SWAP, Id.RETREAT:
 			return Aim.UNIT_THEN_CELL
-		Id.SNARE, Id.SEAL, Id.READY, Id.STRIP, Id.CLEANSE, Id.TRAIN:
+		Id.SNARE, Id.SEAL, Id.READY, Id.STRIP, Id.CLEANSE, Id.TRAIN, Id.ECHO:
 			return Aim.UNIT
 		Id.CLEAR:
 			return Aim.CELL
 	return Aim.NONE
 
 
-## 相手の選び方が「相手の陣営の駒」の札か（味方ではなく）。中立の駒を選ぶ誘導は、どちらでもない。
+## 相手の選び方が「相手の陣営の駒」の札か（味方ではなく）。
 static func aims_at_foe(id: Id) -> bool:
-	return id in [Id.SHOVE, Id.PULL, Id.SNARE, Id.SEAL, Id.STRIP]
+	return id in [Id.SHOVE, Id.PULL, Id.SNARE, Id.SEAL, Id.STRIP, Id.ECHO]
 
 
 ## 説明の文に差し込む値。
@@ -123,8 +123,8 @@ static func summary_args(id: Id) -> Dictionary:
 			return {"range": PULL_RANGE}
 		Id.SWAP:
 			return {"range": SWAP_RANGE}
-		Id.LURE:
-			return {"range": LURE_RANGE}
+		Id.ECHO:
+			return {"damage": ECHO_DAMAGE}
 		Id.RESTOCK:
 			return {"count": RESTOCK_DRAW}
 		Id.FLOOD:

@@ -13,6 +13,7 @@ const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
+const TalkColors := preload("res://game/talk_colors.gd")
 
 ## 開いた・閉じた。
 signal opened
@@ -37,10 +38,6 @@ const KEY_STEP := 60.0
 const CHUNK := 60
 ## 上の端からこの量（px）まで遡ったら、古い行を足す。
 const MORE_AT := 80.0
-## 名前の札の色（0 = 人の軍、1 = 敵の軍、2 = 知らせ。talk_screen.gd の TEAM_COLORS と同じ）。
-const TEAM_COLORS: Array[Color] = [Palette.TEAM_BLUE, Palette.TEAM_RED, Palette.TEXT_OFF]
-## 知らせの行の side（talk_scene.gd の NOTICE_SIDE）。
-const NOTICE_SIDE := TalkScene.NOTICE_SIDE
 ## 地の文の行の side（talk_scene.gd の NARRATION_SIDE）。札を出さず（場所は取る）、文を明朝で。
 const NARRATION_SIDE := TalkScene.NARRATION_SIDE
 
@@ -236,7 +233,6 @@ func panel_rect() -> Rect2:
 
 func _row(line: TalkScene.Line) -> Control:
 	var narration := line.is_narration()
-	var side := clampi(line.side, 0, TEAM_COLORS.size() - 1)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -250,12 +246,7 @@ func _row(line: TalkScene.Line) -> Control:
 	plate_style.content_margin_right = 10.0
 	plate_style.content_margin_top = 2.0
 	plate_style.content_margin_bottom = 2.0
-	if side == NOTICE_SIDE:
-		plate_style.bg_color = Palette.CHOSEN
-		plate_style.border_color = Palette.BORDER_BRIGHT
-	else:
-		plate_style.bg_color = TEAM_COLORS[side].darkened(0.15)
-		plate_style.border_color = TEAM_COLORS[side].lightened(0.35)
+	TalkColors.paint_plate(plate_style, line.side)
 	var plate := PanelContainer.new()
 	plate.add_theme_stylebox_override("panel", plate_style)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE

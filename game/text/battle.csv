@@ -454,8 +454,9 @@ battle.forecast.card,札: {card}
 battle.log.card_salvaged,捨て札から「{card}」を戻した
 battle.log.card_discarded,{side}が札「{card}」を捨てた（手札 {count} 枚）
 battle.log.card_braced,{side}が札「{card}」を捨てて構えた
-battle.log.pile_out,{side}の山が尽きた。捨て札を戻した（山 {count} 枚）
+battle.log.pile_rebuilt,{side}が山を再構築した（山 {count} 枚）
 battle.log.pile_recycled,{side}の捨て札が山に戻った（山 {count} 枚）
 battle.log.skill_sealed,{unit}のスキルのクールダウン {turns}
-battle.banner.pile_out,{side}　山切れ
+battle.banner.pile_rebuilt,{side}　山を再構築
 battle.pop.sealed,封印 {turns}
+battle.log.pile_empty,{side}の山が 0 枚

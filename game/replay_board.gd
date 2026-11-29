@@ -400,6 +400,7 @@ static func skipped_events() -> Array[Script]:
 		# 手札は盤の上に無い（画面の帯が、対戦から読む）
 		CardDrawnEvent,
 		CardDiscardedEvent,
+		PileChoiceOfferedEvent,
 		PileShuffledEvent,
 		# 目に見えない数（残りのターン数・クールダウン・必殺技のゲージ）だけを運ぶ。再生の盤は持たない
 		FieldEffectTickedEvent,

@@ -12,8 +12,14 @@ extends RefCounted
 const RANK: Array[Card.Id] = [
 	Card.Id.SNARE, Card.Id.PULL, Card.Id.SHOVE, Card.Id.STRIP, Card.Id.READY, Card.Id.TRAIN, Card.Id.SEAL,
 	Card.Id.RETREAT, Card.Id.SAP, Card.Id.SURGE, Card.Id.RESTOCK, Card.Id.DISRUPT, Card.Id.SWAP, Card.Id.CLEAR,
-	Card.Id.FLOOD, Card.Id.CLEANSE, Card.Id.KEEP, Card.Id.SALVAGE, Card.Id.RECYCLE, Card.Id.REDRAW, Card.Id.LURE,
+	Card.Id.FLOOD, Card.Id.CLEANSE, Card.Id.KEEP, Card.Id.SALVAGE, Card.Id.RECYCLE, Card.Id.REDRAW, Card.Id.ECHO,
 ]
+## 山が 0 枚の番の始めに選ぶとき（choose_pile）: 将のダメージ 1 の重み（狙われているとき・HP が半分以下のときは掛ける）、
+## 再構築で山に戻る札 1 枚の値打ち、引かない側で味方が倒れるときの 1 体の重み。
+const KING_WEIGHT := 1.0
+const KING_DANGER := 2.5
+const REBUILD_CARD_VALUE := 1.5
+const FALL_WEIGHT := 12.0
 ## 退却・入れ替えで逃がす、残りの HP の割合（%）。
 const FLEE_HP_PERCENT := 40
 ## 消沈を使う、相手のゲージ（これ以上たまっていたら）。
@@ -43,6 +49,28 @@ static func finish(battle: Battle) -> BattleAction:
 		if brace != null:
 			return brace
 	return end_action(battle)
+
+
+## 番の始めに山が 0 枚のとき、再構築するか（PileChoiceAction）。両方の重さを比べ、軽いほうを選ぶ:
+## 再構築 = 将のダメージ（狙われている・HP が半分以下なら重く）- 戻る捨て札の値打ち、引かない = 味方の受けるダメージの合計 + 倒れる味方。
+static func choose_pile(battle: Battle) -> PileChoiceAction:
+	var me := battle.phase
+	var costs := Hand.pile_costs(battle, me)
+	var king := Hand._king_of(battle, me)
+	var weight := KING_WEIGHT
+	if king != null:
+		if _threatened(battle, king):
+			weight *= KING_DANGER
+		if king.hp * 2 <= king.max_hp():
+			weight *= KING_DANGER
+		if king.hp <= Hand.REBUILD_DAMAGE:
+			return PileChoiceAction.new(false)  # 再構築で将が倒れる
+	var rebuild := costs[0] * weight - Hand.discards_of(battle, me).size() * REBUILD_CARD_VALUE
+	var skip := float(costs[1])
+	for unit in battle.units:
+		if unit.side == me and unit.kind != UnitKind.Id.KING and unit.hp <= Hand.NO_DRAW_DAMAGE:
+			skip += FALL_WEIGHT
+	return PileChoiceAction.new(rebuild <= skip)
 
 
 ## フェーズを終える行動。持っていられる枚数を超えたぶんは、値打ちの低い札（RANK の後ろ）から捨てる。
@@ -157,11 +185,15 @@ static func _choose(battle: Battle, card: Card.Id, spend: bool) -> BattleAction:
 			var top: int = Hand.discards_of(battle, me).back()
 			return PlayCardAction.new(card) if RANK.find(top) < RANK.find(Card.Id.SALVAGE) else null
 		Card.Id.RECYCLE:
-			return PlayCardAction.new(card) if Hand.pile_left(battle, me) <= 1 else null
+			return PlayCardAction.new(card) if Hand.pile_left(battle, me) <= 1 and Hand.discards_of(battle, me).size() >= 3 else null
 		Card.Id.REDRAW:
 			return PlayCardAction.new(card) if spend and Hand.pile_left(battle, me) >= Hand.of(battle, me).size() - 1 else null
-		Card.Id.LURE:
-			return null
+		Card.Id.ECHO:
+			return _on_best(battle, card, func(unit: Unit) -> float:
+				var damage := Hand.echo_damage(battle, me)
+				if damage < unit.hp and damage < 8 and not spend:
+					return -INF
+				return (100.0 if damage >= unit.hp else 0.0) + (50.0 if unit.kind == UnitKind.Id.KING else 0.0) + mini(damage, unit.hp))
 	return null
 
 
@@ -321,6 +353,6 @@ static func _fits(card: Card.Id, deck: Deck) -> bool:
 	match card:
 		Card.Id.SWAP:
 			return deck.entries.size() >= 4
-		Card.Id.LURE, Card.Id.KEEP, Card.Id.SALVAGE, Card.Id.RECYCLE, Card.Id.REDRAW:
+		Card.Id.KEEP, Card.Id.SALVAGE, Card.Id.RECYCLE, Card.Id.REDRAW:
 			return false
 	return true
