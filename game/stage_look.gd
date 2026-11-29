@@ -91,6 +91,8 @@ const SMALL_SHARE := &"small_share"  ## 無くてよい。小さいものを置�
 ##   CRAG: 辺で接する障害物のかたまりを、1 つの岩山に見せる（crag_mesh.gd がコードで形を作る。props は使わない）。
 ##         内側ほど高く、縁は低い崖。low・cliff・top は面の色（崖の下・崖の上・上を向いた面）。
 ## crystals があれば、その色の結晶の群れを、置いたものの上に生やす（光る。CRAG は、かたまりの内側のところどころに）。
+## few（障害物のマスだけ。無くてよい）: {props, count, apart}。盤の真ん中に近い障害物のマス count 個だけに、props から選んで SINGLE で置く
+##   （2 つ目からは、ほかの few のマスから apart 歩以上離す）。焚き火のように、どのマスにも混ぜると数が多すぎるもの（board_terrain.gd の few_cells）。
 const SINGLE := &"single"
 const WALL := &"wall"
 const CRAG := &"crag"
@@ -171,6 +173,11 @@ const LUMBER_ON_CELL := {"scene": HEX + "resource_lumber.gltf", "height": 0.21, 
 const HOME_A_ON_CELL := {"scene": HEX + "building_home_A_blue.gltf", "height": 0.93, "size": 0.5, "cell_scale": 1.3}
 const SMITHY_ON_CELL := {"scene": HEX + "building_blacksmith_blue.gltf", "height": 0.98, "size": 0.5, "cell_scale": 1.1}
 const SACK_ON_CELL := {"scene": HEX + "sack.gltf", "height": 0.06, "size": 0.22, "cell_scale": 7.0}
+const HOME_B_ON_CELL := {"scene": HEX + "building_home_B_blue.gltf", "height": 1.28, "size": 0.5, "cell_scale": 1.0}
+const WOOD_FENCE_ON_CELL := {"scene": HEX + "fence_wood_straight.gltf", "height": 0.5, "size": 0.5, "cell_scale": 1.6}
+## 夜の野営の焚き火は、盤の真ん中のあたりの数か所だけ（OBSTACLE_PROPS の few）。
+const FEW_CAMPFIRES := {"props": [CAMPFIRE_ON_CELL], "count": 2, "apart": 4}
+const ONE_CAMPFIRE := {"props": [CAMPFIRE_ON_CELL], "count": 1}
 const CRYSTAL_VIOLET := {"crystal": Color("9465f0"), "height": 1.0}
 ## 盤の上の結晶の岩山の結晶。ポータル（紫 b06cff）・中ボス（紫）・結晶泉（水色）と見分けられる青。
 const CRAG_CRYSTAL := Color("4f63e8")
@@ -459,7 +466,7 @@ const THEMES := {
 		},
 	},
 	# 駐屯地の夜: 雪の残る峠の駐屯地の、月の夜。灰青の地面に残雪、障害物は積んだ木箱、森は暗い針葉樹。
-	# 盤の外は、兵舎と天幕、木の柵、武器の架、樽、ところどころの焚き火、雪の峰。低い月の青白い光と、藍の霞。焚き火の光がにじむ（画面の効果）。
+	# 盤の外は、兵舎と天幕と家、木の柵、武器の架、樽、雪の峰。焚き火は、盤の真ん中のあたりに 1 つだけ（few）。低い月の青白い光と、藍の霞。焚き火の光がにじむ（画面の効果）。
 	# 結晶の岩山（月夜）とは、結晶でなく兵舎と天幕と焚き火、雪で見分ける。
 	GARRISON_NIGHT: {
 		NORMAL: Color("34485a"), FOREST: Color("1c3c2c"), OBSTACLE: Color("4a3c3c"), FONT: Color("46bcd6"),
@@ -467,12 +474,15 @@ const THEMES := {
 		SUN_PITCH: -38.0, SUN_YAW: -125.0, SUN_ENERGY: 0.8, AMBIENT_ENERGY: 0.55,
 		PAVING: 0.0, DRY: 0.0, SNOW: 0.35,
 		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("7c86a8"),
-		OBSTACLE_PROPS: {"style": SINGLE, "props": [BARRACKS, BARRACKS, TENT_ON_CELL, TENT_ON_CELL, CAMPFIRE_ON_CELL], "scale": 0.5, "tint": Color("a0a4b8")},
+		OBSTACLE_PROPS: {
+			"style": SINGLE, "props": [BARRACKS, TENT_ON_CELL, HOME_B_ON_CELL, TENT_ON_CELL, BARREL_ON_CELL, BARRACKS, OPEN_CRATE_ON_CELL, WOOD_FENCE_ON_CELL],
+			"scale": 0.5, "tint": Color("a0a4b8"), "few": ONE_CAMPFIRE,
+		},
 		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_A, TREES_B], "scale": 0.62, "tint": Color("4c6c78")},
 		SCENERY: {
 			BIG: [BARRACKS, MOUNTAIN_B, BARRACKS, MOUNTAIN_C],
-			SMALL: [TENT, CAMPFIRE, WOOD_FENCE, TENT, WEAPON_RACK, BARREL, TENT, TREES_A, CRATE, CAMPFIRE],
-			SCATTER: [CAMPFIRE, BARREL, LUMBER, ROCK_C],
+			SMALL: [TENT, WOOD_FENCE, TENT, WEAPON_RACK, BARREL, HOME_B, TENT, TREES_A, CRATE, WOOD_FENCE],
+			SCATTER: [BARREL, LUMBER, ROCK_C, CRATE],
 			TINT: Color("8090b8"), SMALL_SPREAD: 0.1, SMALL_SHARE: 0.7,
 		},
 	},
@@ -494,19 +504,22 @@ const THEMES := {
 		},
 	},
 	# 野営の焚き火: 行軍の途中の、夜の野営地。暗い草地に、障害物は荷を積んだ木箱、森は暗い木立。
-	# 盤の外は、天幕の並びと、あちこちの焚き火、薪の山、樽、遠くの暗い山。月の無い夜（日の光は弱い橙）、焚き火の光がにじむ。
+	# 盤の上は、天幕と荷（薪・木箱・袋・樽）と柵。焚き火は、盤の真ん中のあたりに 2 つだけ（few）。盤の外は、天幕の並び、薪の山、樽、遠くの暗い山。月の無い夜（日の光は弱い橙）、焚き火の光がにじむ。
 	CAMP_NIGHT: {
 		NORMAL: Color("3c5440"), FOREST: Color("10301c"), OBSTACLE: Color("4a2c28"), FONT: Color("46bcd6"),
 		HAZE: Color("1c1e30"), SKY: Color("070814"), SUN: Color("ffc898"), AMBIENT: Color("6c6c94"),
 		SUN_PITCH: -30.0, SUN_YAW: 40.0, SUN_ENERGY: 0.55, AMBIENT_ENERGY: 0.5,
 		PAVING: 0.0, DRY: 0.2,
 		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("807c90"),
-		OBSTACLE_PROPS: {"style": SINGLE, "props": [TENT_ON_CELL, TENT_ON_CELL, CAMPFIRE_ON_CELL, LUMBER_ON_CELL], "scale": 0.5, "tint": Color("b0a49c")},
+		OBSTACLE_PROPS: {
+			"style": SINGLE, "props": [TENT_ON_CELL, TENT_ON_CELL, LUMBER_ON_CELL, OPEN_CRATE_ON_CELL, TENT_ON_CELL, SACK_ON_CELL, WOOD_FENCE_ON_CELL, BARREL_ON_CELL],
+			"scale": 0.5, "tint": Color("b0a49c"), "few": FEW_CAMPFIRES,
+		},
 		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.62, "tint": Color("4c6450")},
 		SCENERY: {
 			BIG: [MOUNTAIN_A, MOUNTAIN_B, TREES_B_LARGE],
-			SMALL: [TENT, CAMPFIRE, TENT, LUMBER, TENT, BARREL, CAMPFIRE, TREES_A, TENT, WEAPON_RACK],
-			SCATTER: [CAMPFIRE, LUMBER, BARREL, SACK],
+			SMALL: [TENT, WOOD_FENCE, TENT, LUMBER, TENT, BARREL, OPEN_CRATE, TREES_A, TENT, WEAPON_RACK],
+			SCATTER: [LUMBER, BARREL, SACK, WOOD_FENCE],
 			TINT: Color("6c7090"), SMALL_SPREAD: 0.12, SMALL_SHARE: 0.75,
 		},
 	},
