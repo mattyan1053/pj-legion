@@ -29,6 +29,12 @@ sortie.troops,出撃する部隊
 sortie.go,出撃
 sortie.level,Lv{level}
 sortie.face.level,{unit} Lv{level}
+sortie.join,増援
+sortie.join.turn,ターン {turn} に加わる
+sortie.join.fallen_ally,味方が倒れると加わる
+sortie.join.fallen_enemy,敵が倒れると加わる
+sortie.join.king_ally,味方の将の HP が半分を切ると加わる
+sortie.join.king_enemy,敵の将の HP が半分を切ると加わる
 sortie.option.fixed,この話の部隊
 sortie.option.fixed.note,固定
 sortie.option.default,既定の部隊
