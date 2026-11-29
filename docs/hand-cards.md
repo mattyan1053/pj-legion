@@ -1,7 +1,7 @@
 # 手札
 
-コード: `rules/card.gd`（`Card`。札の種類と調整値）、`rules/hand.gd`（`Hand`。配る・引く・使う・捨てる・構え・山切れ）、`rules/actions/play_card_action.gd`、`rules/actions/brace_action.gd`、
-`rules/actions/end_phase_action.gd`（番の終わりに捨てる札）、`rules/events/card_drawn_event.gd`・`card_played_event.gd`・`card_discarded_event.gd`・`pile_shuffled_event.gd`・`pile_out_damaged_event.gd`・`skill_sealed_event.gd`・`unit_pushed_event.gd`、
+コード: `rules/card.gd`（`Card`。札の種類と調整値）、`rules/hand.gd`（`Hand`。配る・引く・使う・捨てる・構え・山切れ）、`rules/actions/play_card_action.gd`、`rules/actions/brace_action.gd`、`rules/actions/pile_choice_action.gd`、
+`rules/actions/end_phase_action.gd`（番の終わりに捨てる札）、`rules/events/card_drawn_event.gd`・`card_played_event.gd`・`card_discarded_event.gd`・`pile_shuffled_event.gd`・`hand_damaged_event.gd`・`pile_choice_offered_event.gd`・`skill_sealed_event.gd`・`unit_pushed_event.gd`、
 `rules/deck.gd`（`Deck.cards`。部隊の山）、`rules/cpu/cpu_cards.gd`（CPU）、`game/random_squad.gd`（ランダム編成の山）、
 `game/battle_hud/hud_hand.gd`（手札の帯）、`game/battle_screen/screen_input.gd` の `press_card`。
 テスト: `tests/rules/test_hand.gd`、`tests/rules/test_damage_order.gd`（構えの段）、`tests/game/test_steady_frames.gd`（帯の大きさ）、自動の対戦の場面 `hand`（`game/autoplay/board_checks.gd`）。
@@ -68,7 +68,7 @@
 | 補充（`RESTOCK`） | 手札と山 | 2 枚（`RESTOCK_DRAW`）引く | 選ばない |
 | 押し付け（`FLOOD`） | 手札と山 | 相手が 2 枚（`FLOOD_DRAW`）引く（山にあるぶん。相手の山が空になれば、相手の番の始めに「山が尽きたとき」の選択） | 選ばない |
 | 回収（`SALVAGE`） | 手札と山 | 捨て札のいちばん上を手札に戻す（`CardDrawnEvent` の `from_discard`）。この札は無くなる | 選ばない（捨て札が要る） |
-| 残響（`ECHO`） | 手札と山 | 自分の捨て札の枚数 × 2（`ECHO_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `ECHO`。捨て札を残す値打ちを作る札） | 敵（捨て札が要る） |
+| 残響（`ECHO`） | 手札と山 | 自分の捨て札の枚数 × 1（`ECHO_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `ECHO`。捨て札を残す値打ちを作る札） | 敵（捨て札が要る） |
 | 撹乱（`DISRUPT`） | 手札と山 | 相手が最後に手札に入れた札を捨てさせる（`CardDiscardedEvent`。理由 `DISRUPTED`） | 選ばない（相手の手札が要る） |
 | 引き直し（`REDRAW`） | 手札と山 | ほかの手札を全部捨てて（理由 `REDRAWN`）、同じ枚数を引く | 選ばない（ほかの手札が要る） |
 | 再編（`RECYCLE`） | 手札と山 | 捨て札を全部山に戻して混ぜる（`PileShuffledEvent`。理由 `RECYCLE`。再構築のペナルティは無い）。この札は無くなる | 選ばない（捨て札が要る） |
@@ -96,7 +96,7 @@
 | `Hand.NO_DRAW_DAMAGE` | 3 | 山が 0 枚のまま引くとき、将のほかの味方の全員が受けるダメージ |
 | `Card.PULL_RANGE` | 3 | 引き寄せで届く歩数 |
 | `Card.SWAP_RANGE` | 3 | 入れ替えで届く歩数 |
-| `Card.ECHO_DAMAGE` | 2 | 残響の、捨て札 1 枚あたりのダメージ |
+| `Card.ECHO_DAMAGE` | 1 | 残響の、捨て札 1 枚あたりのダメージ |
 | `Card.RESTOCK_DRAW` | 2 | 補充で引く枚数 |
 | `Card.FLOOD_DRAW` | 2 | 押し付けで相手が引く枚数 |
 | `Card.KEEP_BONUS` | 2 | 温存で増える枚数 |
@@ -106,7 +106,12 @@
 | `Card.SAP_GAUGE` | 150 | 消沈で減るゲージ |
 | `Card.TRAIN_EXPERIENCE` | 40 | 鍛錬で足す経験値 |
 
-数は仮。CPU どうしの実測は `docs/cpu-ai.md` の「いまの集計」の「手札」。
+決め方（数字は `docs/cpu-ai.md` の「いまの集計」の「手札」。CPU どうしの実測）:
+
+- 持っていられる 3 枚・構えの -1 は、人間の案のまま。始めの 3 枚と番ごとの 1 枚は、山 7 枚が対戦の半ば（7〜8 ターン）で尽きて、「山が尽きたとき」の選択が 1 局に何度か起きる量。
+- 山が尽きたときの形は、2 つの案を 216 局ずつ比べて、選ぶ割合の分かれるほうを採った（将 5 / 将のほかの全員 3。もう 1 つの案「引かない = ランダムな味方 3 体に 5」は、引かないが 25% まで減った）。
+- 残響は、捨て札 1 枚あたり 2 では、山に入れた部隊が勝ちすぎた（864 局で 57.8%）。1 にした（同じ種で 61.4 → 55.6%）。
+- 手札を入れても、先手と MILITARY の勝率はめやす（45〜55%）の中。決着が 1〜2 ターン早くなり、将の撃破で終わる局が増える。
 
 ## CPU
 
