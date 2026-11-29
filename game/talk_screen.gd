@@ -209,11 +209,9 @@ func _ready() -> void:
 	_count = _label(15, COLOR_DIM)
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(_count)
+	# 操作の案内（「次へ」「戻る」「ログ」）は、ここ（文の枠の右下）だけに置く。右上の角はボタンだけ。
 	_hint = KeyMarks.new()
-	_hint.set_parts([
-		KeyMarks.key(Text.t("common.key.click"), Text.t("talk.guide.next")),
-		KeyMarks.key(Text.t("common.key.right_click"), Text.t("talk.guide.back")),
-	])
+	_set_guide(false)
 	foot.add_child(_hint)
 
 	_log = TalkLog.new()
@@ -242,8 +240,9 @@ func _make_backdrop(story_battle: RefCounted) -> void:
 	add_child(_backdrop)
 
 
-## 「スキップ」「ログ」とホイールの案内: 画面の右上の角（システムメニューのボタンの左）。会話・カットシーン・盤のカットシーンのどれでも同じ所で、
-## 「ログ」は対戦の上の帯の「ログ」と同じ所（system_menu.gd の BESIDE_*）。文や話し手で動かない。文のそばに置くのは「次へ」「戻る」の案内だけ。
+## 「スキップ」「ログ」: 画面の右上の角（システムメニューのボタンの左）。会話・カットシーン・盤のカットシーンのどれでも同じ所で、
+## 「ログ」は対戦の上の帯の「ログ」と同じ所（system_menu.gd の BESIDE_*）。文や話し手で動かない。角にはボタンだけを置き、
+## 操作の案内（「次へ」「戻る」「ログ」のキーの印）は文の枠の右下に置く（_set_guide）。
 func _build_corner(layer: CanvasLayer, cut: bool) -> void:
 	var corner := Control.new()
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -270,21 +269,6 @@ func _build_corner(layer: CanvasLayer, cut: bool) -> void:
 	_skip.pressed.connect(press_skip)
 	corner.add_child(_skip)
 	_place_in_band(_skip, _log_button.position.x - CORNER_GAP, SKIP_SIZE)
-	# ホイールでログ、の案内は、ボタンの左に小さく（右の端を決めて、左へ伸ばす）。景色の上でも読めるよう、沈んだ地の札に入れる。
-	var hint_plate := PanelContainer.new()
-	hint_plate.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.INK, 0.6), Color(Palette.BORDER, 0.0), 0, 4, 5.0))
-	hint_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint_plate.anchor_top = 0.5
-	hint_plate.anchor_bottom = 0.5
-	hint_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	hint_plate.grow_vertical = Control.GROW_DIRECTION_BOTH
-	corner.add_child(hint_plate)
-	hint_plate.offset_left = _skip.position.x - CORNER_GAP
-	hint_plate.offset_right = hint_plate.offset_left
-	_log_hint = KeyMarks.new()
-	_log_hint.set_parts([KeyMarks.key(Text.t("common.key.wheel"), Text.t("talk.guide.log"))])
-	_log_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint_plate.add_child(_log_hint)
 	if cut:
 		# 文だけを見せる場面なので、控えめに。
 		corner.modulate.a = CUT_BUTTONS
@@ -550,7 +534,7 @@ func log_button_rect() -> Rect2:
 	return _log_button.get_global_rect()
 
 
-## 右上の角（「スキップ」「ログ」とホイールの案内）が画面に占める四角（検査用）。
+## 右上の角（「スキップ」「ログ」のボタン）が画面に占める四角（検査用）。
 func corner_rect() -> Rect2:
 	return _corner.get_global_rect()
 

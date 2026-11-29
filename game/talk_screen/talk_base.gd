@@ -50,7 +50,7 @@ const CUT_BUTTONS := 0.55
 ## 名前の札と文の枠の間（px）、名前の札の行の高さ（px）。
 const PLATE_GAP := 6.0
 const ROW_HEIGHT := 36.0
-## 右上の角（「スキップ」「ログ」とホイールの案内。talk_screen.gd の _build_corner）: 全体の幅、「スキップ」の大きさ、間（px）。
+## 右上の角（「スキップ」「ログ」のボタン。talk_screen.gd の _build_corner）: 全体の幅、「スキップ」の大きさ、間（px）。
 ## 「ログ」の大きさと場所は、対戦の上の帯の「ログ」と同じ（system_menu.gd の BESIDE_*）。
 const CORNER_WIDTH := 300.0
 const SKIP_SIZE := Vector2(88.0, 30.0)
@@ -110,9 +110,8 @@ var _hint: KeyMarks
 var _count: Label
 var _skip: Button
 var _log_button: Button
-## 右上の角（「スキップ」「ログ」とホイールの案内）と、ホイールの案内。
+## 右上の角（「スキップ」「ログ」のボタン）。
 var _corner: Control
-var _log_hint: KeyMarks
 ## 会話のログの窓（talk_log.gd）。
 var _log: TalkLog
 ## 話し手の姿を立たせる所（見出しと、下の名前の札・文の枠の間）と、話し手の姿（会話に出てくる話し手ごとに 1 つ。
