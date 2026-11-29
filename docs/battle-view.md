@@ -228,7 +228,9 @@
   - 攻撃する `attack` → `AttackDamagedEvent`（量を書かなければ攻撃力。バリアは防ぐ。HP が 0 なら続けて `UnitDefeatedEvent`）、倒れる `fall` → `UnitDefeatedEvent`
   - 光とともに現れる `appear` → `UnitSpawnedEvent`、状態が付く `status` → `StatusAppliedEvent`
   - ルールの出来事に無いものは、**台本の出来事**（`game/cut_events/`。ルールは出さない）: 光を出さずに置く `put`（`CutPlacedEvent`）、
-    倒れずに去る `leave`（`CutLeftEvent`。歩いてから薄れて消える）、向きを変える `face`（`CutTurnedEvent`）、
+    倒れずに去る `leave`（`CutLeftEvent`。歩いてから薄れて消える）、
+    画面の外から歩いて入る `enter`（`CutPlacedEvent` の `entrance`。最初のマスは盤の端で、盤の外 `OFFSTAGE` マス先からそこへ歩き、続くマスを通る）、
+    画面の外へ歩いて去る `exit`（`CutLeftEvent`。最後のマスは盤の端で、そこから盤の外 `OFFSTAGE` マス先まで歩いて消える）、向きを変える `face`（`CutTurnedEvent`）、
     カメラ `camera`（`CutCameraEvent`）、歩く速さ `pace`（`CutPaceEvent`。`slow`・`normal`・`fast`。`normal` は対戦と同じ）、待つ `wait`（`CutWaitEvent`。5 秒まで）。
   - 語を足すときは、`COMMANDS` と読む関数 `_read_<語>`、ファイルの頭の書き方、ここの一覧に足す（`tests/game/test_talk_shapes.gd` が見る）。
   - 書き損じ（知らない行・兵・種類・状態、行けないマス、もういない兵）は、行の番号と直し方の文で `problems` に返す。

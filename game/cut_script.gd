@@ -15,6 +15,9 @@ extends RefCounted
 ##   appear 名前 陣営 種類 x,y [形]  光とともに現れる（形は unit と同じ）
 ##   put 名前 陣営 種類 x,y [形]     光を出さずに置く（盤の端から歩いて入ってくる兵など）
 ##   leave 名前 [x,y …]          歩いてから（書かなければ、その場で）、倒れずに去る
+##   enter 名前 陣営 種類 x,y [x,y …] [形]  画面の外から歩いて入る。最初のマスは盤の端のマスで、盤の外（OFFSTAGE マス先）からそこへ歩き、
+##                              続くマスを順に通る。カメラは追わない（入ってくる所を、先に camera で映しておく）
+##   exit 名前 x,y [x,y …]       書いたマスを順に通り、最後のマス（盤の端のマス）から盤の外（OFFSTAGE マス先）へ歩いて去る
 ##   face 名前 x,y | face 名前 相手   向きを変える
 ##   status 名前 状態            状態が付く（状態は、画面の名前（バリア）か英語の名前（barrier））
 ##   pace slow | normal | fast   このあと歩く速さ
@@ -27,7 +30,9 @@ const Names := preload("res://game/names.gd")
 const CutScript := preload("res://game/cut_script.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
 
-const COMMANDS := ["unit", "camera", "move", "attack", "fall", "appear", "put", "leave", "face", "status", "pace", "wait"]
+const COMMANDS := ["unit", "camera", "move", "attack", "fall", "appear", "put", "leave", "enter", "exit", "face", "status", "pace", "wait"]
+## enter・exit で、盤の端から外へ何マス先まで歩くか（盤の外の景色の上を歩く。カメラの映す範囲の外へ出る長さ）。
+const OFFSTAGE := 6
 const SIDES := {"ally": Unit.Side.PLAYER1, "enemy": Unit.Side.PLAYER2, "neutral": Unit.Side.NEUTRAL}
 ## 歩く速さ（1 マスの秒数）。normal は対戦と同じ（battle_playback の STEP_TIME）。
 const PACES := {"slow": 0.3, "normal": 0.16, "fast": 0.1}
@@ -368,6 +373,82 @@ func _read_leave(at: int, args: Array, text: String) -> void:
 		path = _path(at, unit, args.slice(1), text)
 		if path.is_empty():
 			return
+	_live.erase(unit.id)
+	_events.append(CutLeftEvent.new(unit.id, path))
+
+
+## 盤の端のマス cell から、盤の外へ向かう向き（左右の端を先に見る）。端でなければ ZERO。
+func edge_outward(cell: Vector2i) -> Vector2i:
+	if not board.in_bounds(cell):
+		return Vector2i.ZERO
+	if cell.x == 0:
+		return Vector2i.LEFT
+	if cell.x == board.size.x - 1:
+		return Vector2i.RIGHT
+	if cell.y == 0:
+		return Vector2i.UP
+	if cell.y == board.size.y - 1:
+		return Vector2i.DOWN
+	return Vector2i.ZERO
+
+
+## 盤の端のマス edge の外の、OFFSTAGE マスの道（遠いほうから edge の隣まで。outward が向き）。
+static func offstage(edge: Vector2i, outward: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for step in range(OFFSTAGE, 0, -1):
+		cells.append(edge + outward * step)
+	return cells
+
+
+func _read_enter(at: int, args: Array, text: String) -> void:
+	# 名前 陣営 種類 のあとは、マスが 1 つ以上と、終わりに形（マスでない語）が 0 か 1 つ。
+	var cells: Array = []
+	var look: Array = []
+	for word: String in args.slice(3):
+		if look.is_empty() and parse_cell(word).x >= 0:
+			cells.append(word)
+		else:
+			look.append(word)
+	if args.size() < 4 or cells.is_empty() or look.size() > 1:
+		_problem(at, "「enter 名前 陣営 種類 x,y [x,y …] [形]」と書く: %s" % text)
+		return
+	var edge := parse_cell(cells[0])
+	var outward := edge_outward(edge)
+	if outward == Vector2i.ZERO:
+		_problem(at, "enter の最初のマス %s は、盤の端のマス（左右の列か上下の行）にする: %s" % [cells[0], text])
+		return
+	var unit := _new_unit(at, args.slice(0, 3) + [cells[0]] + look, text)
+	if unit == null:
+		return
+	var path: Array[Vector2i] = [edge]
+	if cells.size() > 1:
+		path = _path(at, unit, cells.slice(1), text)
+		if path.is_empty():
+			_live.erase(unit.id)
+			return
+	unit.cell = path.back()
+	var walked := offstage(edge, outward)
+	walked.append_array(path)
+	_events.append(CutPlacedEvent.new(unit, walked))
+
+
+func _read_exit(at: int, args: Array, text: String) -> void:
+	if args.size() < 2:
+		_problem(at, "「exit 名前 x,y [x,y …]」と書く: %s" % text)
+		return
+	var unit := _unit(at, args[0], text)
+	if unit == null:
+		return
+	var path := _path(at, unit, args.slice(1), text)
+	if path.is_empty():
+		return
+	var outward := edge_outward(path.back())
+	if outward == Vector2i.ZERO:
+		_problem(at, "exit の最後のマス %s は、盤の端のマス（左右の列か上下の行）にする: %s" % [args[-1], text])
+		return
+	var away := offstage(path.back(), outward)
+	away.reverse()
+	path.append_array(away)
 	_live.erase(unit.id)
 	_events.append(CutLeftEvent.new(unit.id, path))
 
