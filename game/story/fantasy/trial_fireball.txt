@@ -143,7 +143,7 @@ music = talk_calm
 
 [talk 裏の見回り]
 place = drill_field
-look = trial_court
+look = chapel
 music = talk_calm
 > 修練場の裏。墓標の並ぶ先で、土が 3 か所、内から割れていた。
 ウル: ここから上がったか。……深い所からじゃな。
@@ -175,7 +175,7 @@ music = talk_calm
 
 [talk 二日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。師と弟子は、庭の卓で、薄い蜂蜜酒を分けた。
 (if fantasy_tio_praise = praise) ウル: 今日のほめ方は、悪うなかった。よくやった、のひとこと。短うてよい。
