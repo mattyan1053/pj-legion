@@ -6,7 +6,7 @@ extends "res://game/window_base.gd"
 
 const Text := preload("res://game/text.gd")
 const Names := preload("res://game/names.gd")
-const HandHud := preload("res://game/battle_hud/hud_hand.gd")
+const CardLooks := preload("res://game/card_looks.gd")
 
 ## 窓の板、札 1 枚、説明の枠の大きさ（px）。
 const SIZE := Vector2(760.0, 650.0)
@@ -63,7 +63,7 @@ func setup(overlays: RefCounted) -> void:
 		var caption := Label.new()
 		caption.text = Text.t(KIND_KEYS[kind])
 		caption.add_theme_font_size_override("font_size", 15)
-		caption.add_theme_color_override("font_color", HandHud.card_color(Card.pool().filter(func(id: int) -> bool: return Card.kind_of(id as Card.Id) == kind)[0]))
+		caption.add_theme_color_override("font_color", CardLooks.kind_color(kind))
 		lane.add_child(caption)
 		for id: int in Card.pool():
 			if Card.kind_of(id as Card.Id) != kind:
@@ -80,24 +80,10 @@ func setup(overlays: RefCounted) -> void:
 			button.mouse_exited.connect(func() -> void: hover(-1))
 			lane.add_child(button)
 			_buttons[id] = button
-	var note := PanelContainer.new()
-	note.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.INK, 0.6), Palette.BORDER, 1, UiTheme.CORNER, 8.0))
-	note.custom_minimum_size = NOTE_SIZE
-	note.clip_contents = true
-	Steady.mark(note, "decks.pile_note", Steady.RECT)
-	column.add_child(note)
-	var note_column := VBoxContainer.new()
-	note_column.add_theme_constant_override("separation", 2)
-	note.add_child(note_column)
-	_note_title = Label.new()
-	_note_title.add_theme_font_override("font", UiTheme.FONT_BOLD)
-	_note_title.add_theme_font_size_override("font_size", 16)
-	note_column.add_child(_note_title)
-	_note_body = Label.new()
-	_note_body.add_theme_font_size_override("font_size", 15)
-	_note_body.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	_note_body.clip_text = true
-	note_column.add_child(_note_body)
+	var note := CardLooks.note(NOTE_SIZE, "decks.pile_note")
+	column.add_child(note[0])
+	_note_title = note[1]
+	_note_body = note[2]
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 14)
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -162,24 +148,14 @@ func _refresh() -> void:
 		var held := _deck.cards.has(id)
 		button.set_pressed_no_signal(held)
 		button.disabled = full and not held
-		var color := HandHud.card_color(id)
+		var color := CardLooks.card_color(id)
 		var box := UiTheme.box(Palette.CHOSEN if held else Palette.PANEL, color if held else Palette.BORDER, 2 if held else 1, UiTheme.CORNER, 6.0)
-		for state: StringName in [&"normal", &"pressed", &"disabled", &"hover_pressed"]:
-			button.add_theme_stylebox_override(state, box)
-		var hover_box := box.duplicate() as StyleBoxFlat
-		hover_box.bg_color = box.bg_color.lightened(0.12)
-		button.add_theme_stylebox_override(&"hover", hover_box)
+		CardLooks.style_button(button, box)
 	_show_note()
 
 
 func _show_note() -> void:
-	if _hover < 0:
-		_note_title.text = ""
-		_note_body.text = ""
-		return
-	_note_title.text = Names.card(_hover)
-	_note_title.add_theme_color_override("font_color", HandHud.card_color(_hover))
-	_note_body.text = Names.card_summary(_hover)
+	CardLooks.show_note(_note_title, _note_body, _hover)
 
 
 ## 札の効果の文が、説明の枠の幅に収まるか（検査用）。
