@@ -19,6 +19,7 @@ const WALK_WAIT_FRAMES := 3000
 ## - "talk": func(talk: Node, scene: RefCounted, last: bool) -> void。会話の場面の文を送る前に呼ぶ（文を進めてもよい。先は、進んだ所から送る）。
 ## - "battle": func(screen: Node) -> Node。対戦を決着させ、勝ったら決着の画面を返す（負けたら null。そのあとは呼ぶ側が抜ける）。
 ## - "choose": func(talk: Node) -> void。最後の場面の「次の話へ」「話の一覧へ」を選ぶ所で呼ぶ（既定は「話の一覧へ」）。
+## - "skim": func(scene: RefCounted) -> bool。真を返した会話の場面は、1 文ずつ読まずに「飛ばす」で抜ける（ほかの道で読んだ場面。_skim_scene）。
 ## answers: 選択肢の名前 -> 選ぶ答えの番号（0 から）。
 ## 返すのは、通し終えたか（途中で外れたら偽。外れたことは _expect で貯めてある）。
 func _walk_scenes(app: Node, episode: RefCounted, steps := {}, answers := {}, from := 0) -> bool:
@@ -54,6 +55,11 @@ func _walk_scenes(app: Node, episode: RefCounted, steps := {}, answers := {}, fr
 			if app.current_id() != SceneFlow.TALK:
 				return false
 			var last: bool = at == episode.scenes.size() - 1
+			if steps.has("skim") and steps["skim"].call(scene):
+				if not await _skim_scene(app, last, steps.get("choose", Callable())):
+					_expect(false, "%s（%s）を飛ばしても、次へ進まない" % [where, _scene_title(scene)])
+					return false
+				continue
 			if steps.has("talk"):
 				await steps["talk"].call(app.current_scene(), scene, last)
 			if not await _read_scene(app, episode, scene, answers, last, steps.get("choose", Callable())):
@@ -132,6 +138,25 @@ func _read_scene(app: Node, episode: RefCounted, scene: RefCounted, answers: Dic
 		await _leave(app, talk)  # 盤のカットシーンは、最後の文のあとの動きを見せてから終える
 		return app.current_scene() != talk
 	return await _finish_episode(app, talk, choose)
+
+
+## 会話の場面（いまの画面）を、1 文ずつ読まずに抜ける（「飛ばす」。知らせの行で止まれば送り、選ばせる行で止まれば最初の答えを選ぶ）。文は確かめない（ほかの道で読んだ場面に使う）。
+## last なら、_read_scene と同じく「次の話へ」「話の一覧へ」を選ぶ所で choose を呼ぶ。返すのは、場面を抜けたか。
+func _skim_scene(app: Node, last: bool, choose := Callable()) -> bool:
+	var talk: Node = app.current_scene()
+	talk.press_skip()
+	if last:
+		return await _finish_episode(app, talk, choose)
+	for i: int in WALK_WAIT_FRAMES:
+		if app.current_scene() != talk or app.get(&"_changing"):
+			break
+		if talk.is_asking():
+			talk.press_option(0)  # 選ばせる行で止まった（負けの道の、対戦の前の会話）: 読む道と同じく最初の答え
+		elif not talk.is_beat_playing():
+			talk.press_next()  # 止まった行（知らせ・名を問う行）から、残りを送る
+		await app.get_tree().process_frame
+	await _leave(app, talk)
+	return app.current_scene() != talk
 
 
 ## 話の最後の場面を読み終えた所から: 後ろの知らせを送り（カットシーンで終わる話は、知らせだけの会話の場面が後ろに付く）、
