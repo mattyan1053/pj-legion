@@ -60,7 +60,7 @@
 
 | イベント | 値 |
 | --- | --- |
-| `ExperienceGainedEvent` | 駒、入った量 `amount`、理由 `reason`（`HIT` / `DEFEAT` / `HEAL`）、足したあとの量 `experience`（レベルアップの前。`EXPERIENCE_PER_LEVEL` 以上なら、このあとに `LevelUpEvent` が続く） |
+| `ExperienceGainedEvent` | 駒、入った量 `amount`、理由 `reason`（`HIT` / `DEFEAT` / `HEAL` / `CARD` 手札の札の鍛錬。`docs/hand-cards.md`）、足したあとの量 `experience`（レベルアップの前。`EXPERIENCE_PER_LEVEL` 以上なら、このあとに `LevelUpEvent` が続く） |
 | `LevelUpEvent` | 駒、上がったあとの `level`、伸びた量 `gains`（能力値 → 量）、伸びたあとの `max_hp`・`hp`・`power`、繰り越したあとの `experience` |
 
 ## 計算と適用

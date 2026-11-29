@@ -3,7 +3,8 @@
 コード: `rules/footprint.gd`（占めるマス、駒どうしの距離と隣り合い。調整値）、`rules/unit.gd`（`size`・`cells`・`covers`・`gap_to`）、
 `rules/battle.gd`（`add_unit` の `size`、`unit_at`、`can_place`、ZOC）、`rules/movement.gd`（`_search_big`）、`rules/combat.gd`（`reaches_from`、`hit_from`）、
 `rules/threat.gd`（`_spread`）、`rules/cpu/cpu_threats.gd`（`_danger_parts`）。
-テスト: `tests/rules/test_big_monsters.gd`。
+テスト: `tests/rules/test_big_monsters.gd`。画面と話のファイルは `tests/game/test_unit_looks.gd`（体と走り）、`tests/game/test_unit_sheet.gd`（情報の札）、`tests/game/test_walk_in.gd`（盤の外から歩いて入る）、
+`tests/game/test_battle_queries.gd`（占めるマスと、盾で撃てない理由）、`tests/game/test_story.gd`（出撃準備）、`tests/game/test_episode_data.gd`・`tests/game/test_episode_joins.gd`（話のファイル）。
 
 人間の言葉「敵側にも2x2や3x3のサイズのモンスター」（Issue #49・#47 の 11/29）から。ストーリーの話の敵の魔物だけが大きくなれる。対戦モードには出ない。
 

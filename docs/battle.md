@@ -30,6 +30,7 @@
   | | `SupplyHealedEvent`（軍略の補給線） | `medic_id` |
   | `FieldEffectPlacedEvent` | `BarricadePlacedEvent`（盾） | `durability` |
   | | `AreaEffectPlacedEvent`（煙幕・聖域） | `turns_left` |
+  | | `KnotPlacedEvent`（ほつれの結び目。`docs/monsters.md`） | `turns_left`、`kind` |
 
   HP の変化だけを追う側（戦闘予測、CPU）は、親として読めば足りる。
 - `apply` は `BattleAction` しか受け取らない。イベントや駒を渡すと、スクリプトの読み込みの時点でエラーになる。

@@ -24,6 +24,7 @@
 | 話の途中の出撃準備（会話の場面のあと）と、そこから寄り道した部隊編成 | 直前の会話の場面の曲 | 途切れずに続ける（`Story.run_of` が出撃準備に渡す `music`）。対戦の曲なら、会話と同じく小さく。話の頭の出撃準備は `menu` のまま |
 | ストーリーの会話（対戦の前） | 話のファイルの `before_music`。無ければ、その話の対戦の曲 | ループ。対戦の曲は小さく鳴らし（`TALK_BATTLE_DB`）、対戦へは同じ曲のまま大きさだけ戻す |
 | ストーリーの会話（対戦の後） | 話のファイルの `after_music`。無ければ `talk_calm` | ループ |
+| ストーリーの会話（場面の節 `[talk 名前]` の話） | 節の `music`。無ければ、対戦より前で話の盤の前の会話（`place` を書かない）は対戦の曲、ほかは `talk_calm`（`episode_scenes.gd`） | ループ |
 | 対戦 | 盤の見た目ごと（下の表）。ストーリーは、話のファイルの `music` があればその曲 | ループ |
 | 決着（人が勝った。人どうしなら、いつも） | `victory` | 対戦の曲を短いフェード（`JINGLE_FADE_TIME` 秒）で消し、頭から 1 回だけ鳴らす。鳴り終えたら静かな曲（下の「決着のあと」） |
 | 決着（人が勝った。話のファイルの `victory_mood` が `quiet`） | 鳴らさない | 対戦の曲を消して、すぐ静かな曲へ |
@@ -51,7 +52,7 @@
 
 | 盤の見た目 | 曲の名前 | 曲 |
 | --- | --- | --- |
-| 草原（中央平原）、見た目の分からない対戦 | `battle` | 弦と金管の勇ましい曲（Battle Theme A のループ版） |
+| 草原（中央平原）、表に無い見た目（話のためだけの景色など。話のファイルの `music` で選ぶ）、見た目の分からない対戦 | `battle` | 弦と金管の勇ましい曲（Battle Theme A のループ版） |
 | 石の遺跡（迷宮回廊）、月夜の結晶の岩山 | `battle_ruins` | 重く暗い 3 拍子の曲（Great Labyrinth） |
 | 結晶の森（双子結晶）、結晶の祠 | `battle_crystal` | 打楽器の刻みが続く、異国風の曲（Sigil） |
 | 尾根・採掘場 | `battle_march` | ホルンと小太鼓の、軍の行進のような曲（The Battlefield） |
@@ -182,7 +183,7 @@
 - **曲を差し替える**: `sound_catalog.gd` の `MUSIC` の `path` を替える。対戦の曲の次点（試聴できる配布元の URL）は `assets/audio/oga-battle/README.md`。
 - **場面の曲を替える・足す**: `scene_flow.gd` の場面の `music` に、`sound_catalog.gd` の `MUSIC` の名前を書く。曲を差し替えるだけなら、`MUSIC` の `path` を替える。
 - **盤の見た目を足す**: `sound_catalog.gd` の `LOOK_MUSIC` に、見た目の名前と曲の名前を 1 行足す（無ければ `battle`）。
-- **話の曲を選ぶ**: 話のファイル（`game/story/<物語>/`）の `[episode]` に `music`（対戦）、`before_music`（前の会話）、`after_music`（あとの会話）を書く（`docs/story.md`）。
+- **話の曲を選ぶ**: 話のファイル（`game/story/<物語>/`）の `[episode]` に `music`（対戦）、`before_music`（前の会話）、`after_music`（あとの会話）を書く。場面の節の話は、`before_music`・`after_music` の代わりに節（`[talk 名前]` など）の `music` に書く（`docs/story.md`）。
 - 形式は Ogg Vorbis にそろえる（MP3 はループの継ぎ目に隙間が出やすく、WAV は大きい）。ループは表の `loop` で決める（取り込みの設定ではなく）。
 
 ## 検査

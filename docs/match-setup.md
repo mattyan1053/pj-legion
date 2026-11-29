@@ -26,14 +26,15 @@
   CPU の側の部隊を戦いの定義が決め打ちにしていれば（ストーリーの話の敵）、CPU の編成は作らない（CPU の軍は要らない）。
 - よく使う組み合わせ: `MatchSetup.versus_cpu(マップ, 種, 人の編成, CPU の軍, 人のプレイヤー)`（`on_scenario` に対戦モードのマップの戦いの定義を渡す）、
   `MatchSetup.versus_human(マップ, 種, 先手の編成, 後手の編成)`（`MatchSetup.humans_on(戦いの定義, 種, 先手の編成, 後手の編成)` に対戦モードのマップの戦いの定義を渡す。人どうしは、どのモードも `humans_on` を通す）。どちらも、戦いの定義は対戦モードのそのマップ（`Scenario.versus`）。
-  マップの名前（中央平原・迷宮回廊・双子結晶）は画面の文の表（`game/names.gd` の `stage`。`docs/text.md`）。ルールは持たない。
+  マップの名前（中央平原など）は画面の文の表（`game/names.gd` の `stage`。`docs/text.md`）。ルールは持たない。
 - 読むもの: `is_cpu(プレイヤー)`、`cpu_sides()`（CPU が動かすプレイヤー番号の並び。小さい順）、
   `deck_of(プレイヤー)`（対戦に出す編成。決め打ちの部隊があればそれ、無ければ選んだ編成）、
-  `army_of(プレイヤー)`（`deck_of` の軍。編成が無ければ `Army.NONE`）。
+  `army_of(プレイヤー)`（`deck_of` の軍。編成が無ければ `Army.NONE`）、`trait_of(プレイヤー)`（軍略。`docs/troop-traits.md`）、
+  `cards_of(プレイヤー)`（手札の山。`docs/hand-cards.md`）、`signs()`（縫い目の様子の札。対戦を作る前にも読める）。
 
 ## 対戦を作る
 
-`create_battle()` が、戦いの定義から盤面を作り（`docs/game-board.md`）、両方の軍（`deck_of`）を置き（人が決めた置き方 `placements` があればそこ、ほかは初期位置があればそこ、無ければ本陣の前。`Deployment`。`docs/player-loadout.md`）、勝ちの条件・始めのレベル・必殺技のゲージ・守り切るターン数を戦いの定義から写した、
+`create_battle()` が、戦いの定義から盤面を作り（`docs/game-board.md`）、両方の軍（`deck_of`）を置き（人が決めた置き方 `placements` があればそこ、ほかは初期位置があればそこ、無ければ本陣の前。`Deployment`。`docs/player-loadout.md`）、軍略を付け（`Traits.arm`）、勝ちの条件・始めのレベル・必殺技のゲージ・守り切るターン数・番人を狙わない陣営（`spares_bosses`）・増援（`docs/reinforcements.md`）を戦いの定義から写した、
 ターン 1・プレイヤー1 の番の対戦を返す。設定は変えないので、同じ設定から何度でも同じ対戦が作れる。
 
 **対戦はこの入口だけから作る。** 対戦の画面、検査の自動の対戦（`game/autoplay.gd` の通しの対戦）、
@@ -55,7 +56,7 @@ CPU どうしの集計の道具（`tools/cpu_matches.gd`）が同じ入口を通
 
 ## 選べる決まり
 
-コード: `rules/optional_rules.gd`（`OptionalRules`）。テスト: `tests/rules/test_stronghold.gd`、`tests/rules/test_seam.gd`、`tests/game/test_match_choice.gd`。
+コード: `rules/optional_rules.gd`（`OptionalRules`）。テスト: `tests/rules/test_stronghold.gd`、`tests/rules/test_seam.gd`、`tests/rules/test_hand.gd`、`tests/game/test_match_choice.gd`。
 
 対戦モードで、対戦設定から入・切できる決まり（Issue #47）。
 

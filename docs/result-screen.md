@@ -1,12 +1,12 @@
 # 決着の画面
 
-コード: `game/result_summary.gd`（何を出すか。ノードに依存しない）、`game/stats_text.gd`（陣営の 1 行と表の列）、`game/result_screen.gd`（段階的に出す）、`game/result_glow.gd`（幕と見出しの間の光と粒）、`game/ui_taper.gd`（板の見出しの左右の線）。
+コード: `game/result_summary.gd`（何を出すか。ノードに依存しない）、`game/stats_text.gd`（陣営の 1 行と表の列）、`game/result_screen.gd`（段階的に出す。継ぐ順に `game/result_screen/result_base.gd`（調整値と部品）・`result_remark.gd`（負けたときの話し手のひとこと）・`result_table.gd`（詳しい戦績の表）・`result_actions.gd`（行き先のボタンと入力の案内））、`game/result_glow.gd`（幕と見出しの間の光と粒）、`game/ui_taper.gd`（板の見出しの左右の線）。
 テスト: `tests/game/test_result_summary.gd`、`tests/game/test_stats_text.gd`、`tests/game/test_result_table.gd`（詳しい戦績の表）、自動の対戦（`game/autoplay/board_checks.gd` の `_queue_result_scene`）。
 数えるのは `BattleStats`（`docs/battle-stats.md`）。
 
 ## 出し方
 
-決着すると、対戦の画面（盤面）の上に重ねて、次の順に出す。時刻は `result_screen.gd` の先頭の定数にまとめてある。
+決着すると、対戦の画面（盤面）の上に重ねて、次の順に出す。時刻は `game/result_screen/result_base.gd` の調整値にまとめてある。
 
 1. **勝敗の見出し**が画面の中央に大きく出る（少し大きいところから縮んで止まる）。下に決着の理由。
    - CPU 戦: 人が勝てば金色の `VICTORY`、負ければ青白い `DEFEAT`、引き分けは `DRAW`。理由の行に、どちらが勝ったかも添える（「CPU（赤）の勝ち　敵の将を倒した」）。
