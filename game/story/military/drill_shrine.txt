@@ -135,7 +135,7 @@ music = talk_calm
 
 [talk 五日目の夜]
 place = boulder_pass
-look = crystal_night
+look = garrison_night
 music = talk_calm
 > 夜。峠の駐屯地。報告を送ると、その晩のうちに、ふもとから返事が上がってきた。
 ドーソン: 少尉、少佐どのから返事です。読みます。番人 1 体、よろしい。石は本隊の倉へ納めること。
