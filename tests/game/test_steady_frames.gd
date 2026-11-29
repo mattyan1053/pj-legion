@@ -25,6 +25,7 @@ const TraitCard := preload("res://game/trait_card.gd")
 const DeckPreview := preload("res://game/deck_preview.gd")
 const DeckBase := preload("res://game/deck_screen/deck_base.gd")
 const SortieScreen := preload("res://game/sortie_screen.gd")
+const StorySteps := preload("res://tests/support/story_steps.gd")
 
 
 func _frames(count: int) -> void:
@@ -452,8 +453,7 @@ func test_sortie_frames_are_the_same_for_every_episode() -> void:
 			continue
 		var context := preload("res://game/app_context.gd").new()
 		context.run = context.story.run_now(episode)
-		while context.run.scene() != Story.SORTIE:  # 出撃準備より前に、カットシーンや会話のある話
-			context.run.advance()
+		StorySteps.to_sortie(context.run)  # 出撃準備より前に、カットシーンや会話のある話
 		context.scene = Story.SORTIE
 		var sortie := SortieScreen.new()
 		sortie.context = context
@@ -499,6 +499,7 @@ func test_sortie_shows_three_squads_and_scrolls_by_a_row() -> void:
 	assert_true(heavy.is_valid(), "見本の部隊が出撃できない: %s" % [heavy.problems()])
 	var heavy_saved: RefCounted = context.decks.add("重い部隊", heavy)
 	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
 	context.scene = Story.SORTIE
 	var sortie := SortieScreen.new()
 	sortie.context = context

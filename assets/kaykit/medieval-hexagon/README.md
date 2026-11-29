@@ -19,6 +19,13 @@
   - `trees_A_large` / `trees_B_large` / `tree_single_B` / `mountain_B_grass_trees`: リュエルの森の森のマスの大きな木立と、盤の外の森・木の茂る山
     （2026-11-21。コミットは同じ `84fa4e9`）
   - `buildings/green/building_barracks_green`（兵舎）: 練兵場の盤の外の景色（2026-11-21。コミットは同じ `84fa4e9`）
+  - 読み物の背景（話の会話の `place` に当てる見た目。`docs/story.md` の「使える背景」）のために、2026-11-29 に足した（コミットは同じ `84fa4e9`）:
+    - `buildings/blue/` の `building_tavern_blue`（炊事の棟）・`building_well_blue`（井戸）・`building_home_A_blue` / `building_home_B_blue`（家・納屋）・
+      `building_blacksmith_blue`（鍛冶場）・`building_market_blue`（市場）: 駐屯地の炊事場・坑の町・街道・厩の庭
+    - `buildings/green/` の `building_castle_green`（城）・`building_church_green`（礼拝堂）・`building_tower_base_green`（塔）: 騎士領の城・礼拝堂
+    - `buildings/neutral/` の `wall_straight`（城壁）・`fence_stone_straight`（石の柵）
+    - `decoration/props/` の `barrel`（樽）・`sack`（袋）・`bucket_water`（水桶）・`crate_open`（開いた木箱）・`resource_lumber`（薪の山）・`flag_blue` / `flag_green`（旗）
+    - `decoration/nature/` の `hills_A_trees`（木の茂る丘）・`hills_B`（低い丘）
   - `hexagons_medieval.png`: 上の全部が共通で使うテクスチャ
 - 確かめた日: 2026-11-16（`mountain_B` から下を足したとき。コミット `84fa4e9`）
 

@@ -143,7 +143,7 @@ music = talk_calm
 
 [talk 夜の詰所]
 place = boulder_pass
-look = crystal_night
+look = garrison_night
 music = talk_calm
 > 夜。詰所の外の炉の前で、少尉は 1 日目の報告を書いていた。
 ドーソン: まだ起きてましたか。炊事場の残りです。根菜の煮込みと、固い焼き菓子。
