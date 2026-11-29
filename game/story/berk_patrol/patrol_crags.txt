@@ -121,7 +121,7 @@ music = talk_calm
 
 [talk 岩山の野営]
 place = crystal_gorge
-look = crystal_night
+look = camp_night
 music = talk_calm
 > 夜。岩山の陰に、小さな焚き火が 1 つ。少尉は、帳面の 1 頁目を開いた。
 ハーデン: 大蝙蝠 6、骸骨の射手 3。光る石の割れ目に群れる。盾の脇を越えて、後ろへ降りる。
@@ -141,7 +141,7 @@ music = talk_calm
 
 [talk 焚き火のそば]
 place = crystal_gorge
-look = crystal_night
+look = camp_night
 music = talk_calm
 > ピップは、もう寝息を立てていた。少尉は、ピップの地図を帳面に写していた。
 ノエ: 少尉。帳面には、わたしの撃った数も書きますか。
@@ -157,7 +157,7 @@ music = talk_calm
 
 [talk 見張りの交代]
 place = crystal_gorge
-look = crystal_night
+look = camp_night
 music = talk_calm
 > 夜更け。焚き火のそばで、曹長は盾の縁を布で拭いていた。
 マルタ: まだ拭いてるの。もう光ってるわよ、それ。

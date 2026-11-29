@@ -144,7 +144,7 @@ music = talk_calm
 
 [talk 支度]
 place = drill_field
-look = trial_court
+look = stable_yard
 music = talk_calm
 > 昼すぎ。修練場は、にわかに出立の支度になった。
 セリス: 岩山の噂、ほんとだったね。足の速い鉄の人。
@@ -181,7 +181,7 @@ music = talk_calm
 
 [talk 六日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。騎士長は、掟の書を荷の上に置いて、しばらく眺めていた。
 ウル: 持って出るのか、それを。

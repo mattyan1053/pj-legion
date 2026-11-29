@@ -158,7 +158,7 @@ music = talk_calm
 
 [talk 四日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。影刃は、裏の縫い代の縁をひと回りしてきて、導師の隣に立った。
 セリス: じいさん。ここの裏、嫌な足音がするね。開けやすそうでさ。あたしが言うんだから、相当だよ。
