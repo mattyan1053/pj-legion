@@ -123,8 +123,9 @@ func _add_cell_props(spec: Dictionary, cell: Vector2i, rng: RandomNumberGenerato
 			top = float(spec.height)
 		_:
 			# 元は六角形のマス用なので、向きを 60 度刻みでばらす。
+			# 素材ごとの倍率（cell_scale）があれば掛ける（大きさの違う素材を、同じマスの置き方に混ぜる）。
 			var prop: Dictionary = props[rng.randi() % props.size()]
-			var size := float(spec.scale) * rng.randf_range(0.9, 1.05)
+			var size := float(spec.scale) * float(prop.get("cell_scale", 1.0)) * rng.randf_range(0.9, 1.05)
 			var turned := Basis(Vector3.UP, deg_to_rad(60.0 * rng.randi_range(0, 5))).scaled(Vector3.ONE * size)
 			parts.append(_add_prop(prop, tint, Transform3D(turned, center)))
 			top = float(prop.height) * size
