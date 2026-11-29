@@ -18,11 +18,12 @@ signal changed
 const STORE_NAME := "story"
 
 ## 版 3 で、物語ごとの記録に「answers」（選択肢で選んだ答え）を足した。版 4 で、「heroes」（主人公に付けた名前）を足した。
-const FORMAT_VERSION := 4
+## 版 5 で、物語ごとの記録に「reading」（読み物の続き。{"episode": 話の id, "scene": 場面の番号}）を足した。
+const FORMAT_VERSION := 5
 
 ## 記録の中身の、いまの版が知っている欄（ほかの欄は、新しい版の exe が書いたものとして残す）。
 const KNOWN_KEYS := ["campaigns", "campaign", "heroes"]
-const RECORD_KEYS := ["cleared", "squad", "answers"]
+const RECORD_KEYS := ["cleared", "squad", "answers", "reading"]
 
 ## 取っておく先（null なら書かない。検査・自動の対戦・スクリーンショットでは null）。
 var store: RefCounted
@@ -147,7 +148,12 @@ static func _read_record(data: Dictionary, version: int) -> Dictionary:
 			var key: Variant = saved_answers[name]
 			if typeof(name) in [TYPE_STRING, TYPE_STRING_NAME] and typeof(key) in [TYPE_STRING, TYPE_STRING_NAME] and String(name) != "" and String(key) != "":
 				answers[String(name)] = String(key)
-	return {"cleared": cleared, "squad": String(squad) if typeof(squad) in [TYPE_STRING, TYPE_STRING_NAME] else "", "answers": answers,
+	var bookmark := {}
+	var saved_reading: Variant = data.get("reading")
+	if typeof(saved_reading) == TYPE_DICTIONARY and typeof(saved_reading.get("episode")) in [TYPE_STRING, TYPE_STRING_NAME] \
+			and typeof(saved_reading.get("scene")) in [TYPE_INT, TYPE_FLOAT] and int(saved_reading["scene"]) >= 0:
+		bookmark = {"episode": String(saved_reading["episode"]), "scene": int(saved_reading["scene"])}
+	return {"cleared": cleared, "squad": String(squad) if typeof(squad) in [TYPE_STRING, TYPE_STRING_NAME] else "", "answers": answers, "reading": bookmark,
 			"kept": SaveFormat.unknown(data, RECORD_KEYS, version, FORMAT_VERSION)}
 
 
@@ -163,8 +169,10 @@ func to_data() -> Dictionary:
 			written["squad"] = record["squad"]
 		if not (record.get("answers", {}) as Dictionary).is_empty():
 			written["answers"] = (record["answers"] as Dictionary).duplicate()
+		if not (record.get("reading", {}) as Dictionary).is_empty():
+			written["reading"] = (record["reading"] as Dictionary).duplicate()
 		var kept: Dictionary = record.get("kept", {})
-		if not (written["cleared"] as Array).is_empty() or written.has("squad") or written.has("answers") or not kept.is_empty():
+		if not (written["cleared"] as Array).is_empty() or written.has("squad") or written.has("answers") or written.has("reading") or not kept.is_empty():
 			written_campaigns[id] = SaveFormat.with_unknown(written, kept)
 	var written_data := {"campaigns": written_campaigns}
 	if _last_campaign != "":
@@ -178,7 +186,7 @@ func to_data() -> Dictionary:
 func _record(of_campaign: Campaign) -> Dictionary:
 	var id := String(of_campaign.id)
 	if not _records.has(id):
-		_records[id] = {"cleared": [] as Array[String], "squad": "", "answers": {}, "kept": {}}
+		_records[id] = {"cleared": [] as Array[String], "squad": "", "answers": {}, "reading": {}, "kept": {}}
 	return _records[id]
 
 
@@ -270,6 +278,32 @@ func choose_answer(choice: StringName, key: StringName) -> void:
 	_record(campaign)["answers"][String(choice)] = String(key)
 	if not open_all:
 		_save()
+
+
+## 読み物の続き（いまの物語で）: {"episode": 話の id, "scene": 話の場面の番号（episode.gd の scenes の何番目）}。無ければ空。
+## 話の流れの会話の場面を始めるたびに書き（mark_reading）、話の最後の会話を読み終えたら消す（clear_reading）。
+## その話をまた始めると、その場面から始まる（story.gd の run_now。docs/save-slots.md の「保存する所」）。
+func reading() -> Dictionary:
+	return _record(campaign)["reading"]
+
+
+## 話 episode_id の場面 scene から読んでいる、と覚える（いまの物語に）。確かめ用に開いている間は覚えない。
+func mark_reading(episode_id: StringName, scene: int) -> void:
+	if open_all:
+		return
+	var now := {"episode": String(episode_id), "scene": scene}
+	if reading() == now:
+		return
+	_record(campaign)["reading"] = now
+	_save()
+
+
+## 読み物の続きを消す（話を読み終えた）。
+func clear_reading() -> void:
+	if reading().is_empty():
+		return
+	_record(campaign)["reading"] = {}
+	_save()
 
 
 func _save() -> void:

@@ -5,6 +5,8 @@ extends "res://game/talk_screen/talk_figures.gd"
 func _end() -> void:
 	if _ended:
 		return
+	if talk.closes and context.story != null:
+		context.story.clear_reading()  # 話を読み終えた: 読み物の続きを消す
 	# 対戦の無い話の最後の会話は、読み終えたらクリア（story.gd の run_of が clears に話の id を入れる）。行き先を選ぶ前に書く（次の話が開く）。
 	if talk.clears != &"" and context.story != null:
 		context.story.clear(talk.clears)
