@@ -144,11 +144,12 @@ func test_climax_starts_when_either_king_is_down_to_half() -> void:
 	assert_true(Catalog.climax_reached(gone, kings), "将がいなくなっても終盤")
 
 
+## [before]・[after] で書いた話の曲。見本の物語の [before]・[after] の話（game/story/_template/first_battle.txt）に、対戦の曲を書き足して読む。
 func test_talk_music_defaults() -> void:
-	var path := "res://game/story/military/gorge_rout.txt"
-	var text := FileAccess.get_file_as_string(path)
-	var Episode: GDScript = Story.military().find_episode(&"gorge_rout").get_script()
-	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_dark\n", ""), path)
+	var path := "res://game/story/_template/first_battle.txt"
+	var text := FileAccess.get_file_as_string(path).replace("before_music = talk\n", "music = battle_rout\nbefore_music = battle_rout\n")
+	var Episode: GDScript = Story.military().episodes[0].get_script()
+	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_bright\n", ""), path)
 	assert_eq(plain.problems, PackedStringArray())
 	assert_eq(plain.before_talk_music(), &"battle_rout", "前の会話は、書かなければ、その話の対戦の曲")
 	assert_eq(plain.after_talk_music(), Catalog.AFTER_TALK_MUSIC, "あとの会話は、書かなければ、落ち着いた曲")
