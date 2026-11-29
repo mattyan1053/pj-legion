@@ -122,6 +122,16 @@ func stop_replay() -> void:
 	_ended_summary = null
 
 
+## システムメニューの「対戦設定へ」。リプレイの間に選んだら、リプレイをやめて、終えた対戦（リザルトの画面）の上に開く
+## （リプレイの間は行動できない間なので、そのままだと、やめるまで開かない）。
+func _open_setup_when_ready() -> void:
+	if _replaying:
+		stop_replay()
+		while _replaying:
+			await frame_passed
+	super()
+
+
 ## 頭から count 個の行動を当て直した対戦に差し替え、盤・上の帯・ログ・戦績を作り直す（見せずに）。
 func _seek(count: int) -> void:
 	_replay_serial += 1
