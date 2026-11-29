@@ -167,6 +167,6 @@
 1. `rules/card.gd`: `Id` に 1 つ（種類ごとのまとまりの中。`kind_of` は並びで分ける）、`aim`（相手の選び方）、`aims_at_foe`、`summary_args`。
 2. `rules/hand.gd`: `_suits`（選べる兵）・`spots`（動かす先）・`can_play`（相手を選ばない札の条件）と `play`（効果）。回復は置かない（回復役と重なる）。状態は `Statuses.add`（`docs/unit-statuses.md` の「状態を足すとき」）。
 3. 文: `game/text/names.csv` の `card.<鍵>` と `card.<鍵>.summary`（1 文。倒置にしない。`docs/wording.md`）。
-4. CPU: `rules/cpu/cpu_cards.gd` の `RANK` と `_choose`。`RANK` に足し忘れると `tests/rules/test_hand.gd` が落ちる。`_choose` に足さないと、CPU はその札を使わない（こちらは検査が落ちない）。山を組むときに選ぶかは `_fits`。
+4. CPU: `rules/cpu/cpu_cards.gd` の `RANK` と `_choose`。足さないと、CPU はその札を使わない（検査は落ちない）。山を組むときに選ぶかは `_fits`。
 5. 新しい出来事が要るなら `docs/battle.md` の「出来事を 1 つ足すとき」。
 6. 札の数が 21 から変わるなら、`tests/rules/test_hand.gd` の数と、ここの表。
