@@ -228,7 +228,8 @@ func remove(number: int) -> void:
 
 
 ## いまのスロットを書く（遊んだ時間と時刻も）。書いてはいけないスロット（壊れている・新しい版）なら書かない。書けたか。
-func flush() -> bool:
+## quiet なら、書いても saved を出さない（保存の印を出さない。読み物の続きの保存は、会話の場面ごとにあるので）。
+func flush(quiet := false) -> bool:
 	if _locked:
 		return false
 	_take_time()
@@ -239,14 +240,15 @@ func flush() -> bool:
 	_started = true
 	_dirty = false
 	changed.emit()
-	saved.emit()
+	if not quiet:
+		saved.emit()
 	return true
 
 
-## 始めていれば書く（場面を切り替えたとき、アプリを閉じるとき。遊んだ時間を残す）。
-func flush_if_started() -> void:
+## 始めていれば書く（場面を切り替えたとき、アプリを閉じるとき。遊んだ時間を残す）。quiet は flush と同じ。
+func flush_if_started(quiet := false) -> void:
 	if _started:
-		flush()
+		flush(quiet)
 
 
 # ---- まとまり（Section が使う） ----
