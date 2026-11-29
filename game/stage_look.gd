@@ -587,7 +587,7 @@ const THEMES := {
 	# 盤の向こうの地面を、縫い代の糸がかすかに光って横切る（話の「裏の縫い代で、糸がかすかに光っていた」）。
 	# 修練場（昼）と同じ石の庭の、夜の姿。結晶の岩山（月夜）とは、結晶でなく石畳と白い壁、城と塔で見分ける。
 	COURT_NIGHT: {
-		NORMAL: Color("4a5866"), FOREST: Color("16362a"), OBSTACLE: Color("2c2a40"), FONT: Color("46bcd6"),
+		NORMAL: Color("4a5866"), FOREST: Color("1c4a30"), OBSTACLE: Color("4a2c44"), FONT: Color("46bcd6"),
 		HAZE: Color("1e3444"), SKY: Color("08101e"), SUN: Color("c8d8ff"), AMBIENT: Color("7c8cb4"),
 		SUN_PITCH: -58.0, SUN_YAW: -100.0, SUN_ENERGY: 0.85, AMBIENT_ENERGY: 0.6,
 		PAVING: 0.85, DRY: 0.0, SEAM_GLOW: 0.25,
