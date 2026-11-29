@@ -249,12 +249,15 @@ func _draw() -> void:
 	# 本陣は、陣営の色の旗。
 	for side in _battle.board.hq_cells.size():
 		_draw_flag(rect.position + (Vector2(_battle.board.hq_cells[side]) + Vector2(0.5, 0.5)) * cell_px, cell_px, _team_colors[side])
-	# ほかの駒（相手、中立）は点。
+	# ほかの駒（相手、中立）は点。大きい魔物（docs/big-monsters.md）は、占めるマス全体を囲む角の丸い札と、真ん中の大きい点。
 	for unit: Unit in _battle.units:
 		if unit.side == _side or unit.kind == UnitKind.Id.KING:
 			continue
-		var at := rect.position + (Vector2(unit.cell) + Vector2(0.5, 0.5)) * cell_px
+		var at := rect.position + (Vector2(unit.cell) + Vector2(0.5, 0.5) * unit.size) * cell_px
 		var dot_color: Color = _team_colors[unit.side] if unit.side < _team_colors.size() else Palette.TEXT_DIM
+		if unit.size > 1:
+			_draw_big(Rect2(rect.position + Vector2(unit.cell) * cell_px, Vector2.ONE * cell_px * unit.size), cell_px, dot_color)
+			continue
 		draw_circle(at, cell_px * 0.32, Palette.OUTLINE)
 		draw_circle(at, cell_px * 0.25, dot_color.lightened(0.2))
 		draw_arc(at, cell_px * 0.25, 0.0, TAU, 16, Color(Palette.TEXT, 0.55), 1.0, true)
@@ -277,6 +280,35 @@ func _draw() -> void:
 		_draw_name_tag(rect.position + (Vector2(_cells[_hovered]) + Vector2(0.5, 0.0)) * cell_px, cell_px, Names.kind(_kinds[_hovered]), false)
 	if _selected >= 0 and _selected < _cells.size():
 		_draw_name_tag(rect.position + (Vector2(_cells[_selected]) + Vector2(0.5, 0.0)) * cell_px, cell_px, Names.kind(_kinds[_selected]), true)
+
+
+## 縮図で大きい札にする駒（決める側でない、大きい魔物）の占めるマス（左上と大きさ。検査用）。
+func big_marks() -> Array[Rect2i]:
+	var marks: Array[Rect2i] = []
+	if _battle == null:
+		return marks
+	for unit: Unit in _battle.units:
+		if unit.side != _side and unit.size > 1:
+			marks.append(Rect2i(unit.cell, Vector2i.ONE * unit.size))
+	return marks
+
+
+## 大きい駒の札: 占めるマス box（px）を少し内に寄せた、陣営の色の地と縁、真ん中の点。
+func _draw_big(box: Rect2, cell_px: float, color: Color) -> void:
+	var inner := box.grow(-cell_px * 0.12)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color, 0.45)
+	style.border_color = color.lightened(0.35)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(int(cell_px * 0.35))
+	style.shadow_color = Color(Palette.OUTLINE, 0.8)
+	style.shadow_size = 2
+	draw_style_box(style, inner)
+	var at := box.get_center()
+	var radius := cell_px * 0.25 * (1.0 + box.size.x / cell_px) * 0.5
+	draw_circle(at, radius + cell_px * 0.07, Palette.OUTLINE)
+	draw_circle(at, radius, color.lightened(0.2))
+	draw_arc(at, radius, 0.0, TAU, 24, Color(Palette.TEXT, 0.55), 1.0, true)
 
 
 ## マスの境の細い線（作戦図の方眼）。地面の色を消さない濃さ。
