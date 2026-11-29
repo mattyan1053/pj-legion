@@ -120,12 +120,12 @@ func deck_of(side: Unit.Side) -> Deck:
 	return scenario.fixed_decks[side] if scenario.is_fixed(side) else decks[side]
 
 
-## side の手札の山（Card.Id の並び。docs/hand-cards.md）。部隊の山が正しければそれ、でなければ CPU の決め方（CpuCards.choose_cards）。
+## side の手札の山（Card.Id の並び。docs/hand-cards.md）。部隊の山が 7 枚に足りなければ、CPU の決め方で足す（CpuCards.fill）。
 func cards_of(side: Unit.Side) -> Array[int]:
 	var deck := deck_of(side)
 	if deck == null:
 		return []
-	return deck.cards.duplicate() if Card.is_deck(deck.cards) else CpuCards.choose_cards(deck)
+	return deck.cards.duplicate() if Card.is_deck(deck.cards) else CpuCards.fill(deck)
 
 
 ## side の軍略（Traits.Id。docs/troop-traits.md）。戦いの定義が決めていればそれ（ストーリーの話）、

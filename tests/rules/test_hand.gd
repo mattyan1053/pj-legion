@@ -81,8 +81,11 @@ func test_cpu_builds_a_valid_deck_and_the_setup_falls_back_to_it() -> void:
 		assert_true(Card.is_deck(deck.cards), "CPU の編成の山")
 		assert_eq(CpuCards.choose_cards(deck), deck.cards, "同じ部隊なら同じ山")
 	var setup := _setup([OptionalRules.HAND])
-	setup.decks[P1].cards = [C.SHOVE, C.PULL]
-	assert_eq(setup.cards_of(P1), CpuCards.choose_cards(setup.decks[P1]), "山として正しくなければ CPU の決め方")
+	setup.decks[P1].cards = []
+	assert_eq(setup.cards_of(P1), CpuCards.choose_cards(setup.decks[P1]), "選んでいなければ CPU の決め方")
+	setup.decks[P1].cards = [C.LURE, C.KEEP]
+	var filled := setup.cards_of(P1)
+	assert_true(Card.is_deck(filled) and filled.slice(0, 2) == [C.LURE, C.KEEP], "足りないぶんを CPU の決め方で足す: %s" % [filled])
 	var mine: Array[int] = [C.SNARE, C.RESTOCK, C.FLOOD, C.SEAL, C.READY, C.SURGE, C.TRAIN]
 	setup.decks[P1].cards = mine
 	assert_eq(setup.cards_of(P1), mine, "部隊の山")

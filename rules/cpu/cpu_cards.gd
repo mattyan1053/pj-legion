@@ -298,6 +298,24 @@ static func choose_cards(deck: Deck) -> Array[int]:
 	return cards
 
 
+## 部隊 deck の山を、Card.DECK_SIZE 枚にそろえる。部隊が選んだ札（一覧にあり、重ならないもの。前から DECK_SIZE 枚まで）を残し、
+## 足りないぶんを CPU の決め方（choose_cards の順）で足す。部隊が何も選んでいなければ choose_cards と同じ。
+static func fill(deck: Deck) -> Array[int]:
+	var cards: Array[int] = []
+	for card: int in deck.cards:
+		if cards.size() < Card.DECK_SIZE and Card.Id.values().has(card) and not cards.has(card):
+			cards.append(card)
+	var order: Array[int] = choose_cards(deck)
+	for card: int in RANK:
+		order.append(card)
+	for card: int in order:
+		if cards.size() >= Card.DECK_SIZE:
+			break
+		if not cards.has(card):
+			cards.append(card)
+	return cards
+
+
 ## 札 card が、部隊 deck に合うか（回復役のいない部隊は解放を、駒の少ない部隊は入れ替えを持たない）。
 static func _fits(card: Card.Id, deck: Deck) -> bool:
 	match card:

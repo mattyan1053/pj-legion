@@ -15,7 +15,7 @@
 
 ## いまの仕様
 
-- **山は部隊が持つ**（`Deck.cards`。21 種から 7 枚（`Card.DECK_SIZE`）、各 1 枚まで。`Card.is_deck`）。部隊の山が正しくなければ（空・枚数が違う）、対戦を作るときに CPU の決め方（`CpuCards.choose_cards`）で選ぶ（`MatchSetup.cards_of`）。
+- **山は部隊が持つ**（`Deck.cards`。21 種から 7 枚（`Card.DECK_SIZE`）、各 1 枚まで。`Card.is_deck`）。部隊の山が 7 枚に足りなければ（空も）、対戦を作るときに、足りないぶんを CPU の決め方で足す（`CpuCards.fill`。`MatchSetup.cards_of`）。
   CPU の編成（`CpuDeck.build`）は CPU の決め方、ランダム編成（`game/random_squad.gd`）は種で決まる 7 枚。
 - 対戦を作るとき、山を対戦の種で混ぜる（`Hand.arm`。対戦の乱数 `Battle.rng` は進めない。同じ種なら同じ並び）。始めに 3 枚（`START_CARDS`）。
 - 自分の番の始めに 1 枚（`DRAW_PER_PHASE`）引く（`CardDrawnEvent`。必殺技のゲージがたまったあと）。先手の最初の番は、番の始めが無いので引かない。
