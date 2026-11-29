@@ -140,7 +140,7 @@ music = talk_calm
 
 [talk 岩山の夜]
 place = crystal_gorge
-look = crystal_night
+look = camp_night
 music = talk_calm
 > 夜。岩山のふもとで、隊は火を小さくして休んだ。
 ハーデン: 曹長。今日の報告だ。岩山にて、影刃セリスの隊を倒す。残らず。
@@ -158,7 +158,7 @@ music = talk_calm
 # 主人公のいない場面: 火の番のドーソンと、マルタ。
 [talk 火の番]
 place = crystal_gorge
-look = crystal_night
+look = camp_night
 music = talk_calm
 > 夜更け。火の番は曹長だった。衛生兵が、包帯を巻き直しに来た。
 マルタ: 腕、出しなさい。尾根で巻いたのが、もうほどけてる。
