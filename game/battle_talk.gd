@@ -14,6 +14,7 @@ extends Control
 ## hold でない（検査とスクリーンショット）なら、数秒で消す。
 
 const Palette := preload("res://game/ui_palette.gd")
+const TalkColors := preload("res://game/talk_colors.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
@@ -44,7 +45,6 @@ const ROW_GAP := 10
 ## 話し手のアイコン（unit_icons.gd の胸から上。話のファイルの figure の姿）の大きさ（px）。帯の高さを増やさない大きさ。
 const FACE_SIZE := 32.0
 
-const TEAM_COLORS: Array[Color] = [Palette.TEAM_BLUE, Palette.TEAM_RED, Palette.TEXT_OFF]
 const COLOR_BOX := Color(Palette.PANEL, 0.72)
 const COLOR_BORDER := Color(Palette.BORDER, 0.9)
 const COLOR_TEXT := Palette.TEXT
@@ -291,11 +291,9 @@ func _next() -> void:
 	_face_frame.visible = not _current.figure.is_empty() and _current.side < 2
 	if _face_frame.visible:
 		_face.texture = UnitIcons.bust(_current.figure["kind"], _current.side, _current.figure.get("evolved", false), _current.figure.get("look", &""))
-	var team := TEAM_COLORS[clampi(_current.side, 0, TEAM_COLORS.size() - 1)]
-	_plate_style.bg_color = team.darkened(0.15)
-	_plate_style.border_color = team.lightened(0.35)
-	_face_style.border_color = team.lightened(0.2)
-	_box_style.border_color = COLOR_BORDER.lerp(team.lightened(0.2), 0.85)
+	TalkColors.paint_plate(_plate_style, _current.side, false)  # 対戦の中の台詞に知らせは無い（陣営の色のまま）
+	_face_style.border_color = TalkColors.team(_current.side).lightened(0.2)
+	_box_style.border_color = TalkColors.box_border(COLOR_BORDER, _current.side)
 	# 折り返しは先に決める（自動の折り返しのラベルは、幅が決まる前の高さを覚えて、帯が縦に伸びる）。
 	# 文の幅は、帯の幅から、枠の余白と名前の札と間のぶんを引いたもの。
 	var box_style := _box.get_theme_stylebox("panel")
