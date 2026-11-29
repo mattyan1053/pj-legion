@@ -24,6 +24,7 @@ const SCENES := {
 	"portal_and_spring": "ポータルに止まってメニューの「転移」、転移のあと続けて動く、取り消し、ふさがったポータル、回復の泉",
 	"capture": "敵の本陣の占拠と、拠点の確保（選べる決まり）",
 	"barrel_draw": "樽の爆発で両方の将が倒れて引き分け",
+	"reinforcement": "戦闘の途中から加わる兵（増援。塞がったマスは近い空きマスへ）",
 	"field_effect": "盤の上の効果（盾・煙幕・聖域）",
 	"skill": "スキルのボタンと対象選び、クールダウン",
 	"status": "自分に使うスキルと、駒に付く状態",
@@ -50,7 +51,7 @@ const SCENES := {
 ## まとめて選べる名前。tools/check.sh は、この 2 つを別のプロセスで並べて回す。
 ## events はイベントを再生する場面（全部を回すと、全種類のイベントを 1 回は再生したかを確かめる）。ui は操作の決まりを確かめる場面。
 const GROUPS := {
-	"events": ["game", "result", "portal_and_spring", "capture", "barrel_draw", "field_effect", "skill", "status", "traits", "monster_falls", "extra_action",
+	"events": ["game", "result", "portal_and_spring", "capture", "barrel_draw", "reinforcement", "field_effect", "skill", "status", "traits", "monster_falls", "extra_action",
 		"ult", "neutral", "mid_boss", "level_up", "evolution", "heal", "cpu_skip", "auto_turn"],
 	"ui": ["inspection", "setup", "system_menu", "minimap", "cpu", "title", "decks", "story"],
 }
