@@ -104,6 +104,19 @@ TONES = {
         "choir": dict(sources=[sf2("fluid", 0, 52, weight=1.0), sf2("musescore", 0, 53, weight=0.3, detune=5)],
                       hp=150, lp=5000, width=1.4, send=0.5),
         "warm_pad": dict(sources=[sf2("musescore", 0, 89)], hp=60, lp=3000, width=1.4, send=0.4),
+        # 山と谷のある版（peak.py）の楽器。ホルン（サビで旋律を重ねる・溜めで上がっていく線）、旋律を歌う合唱、
+        # 第 1 ヴァイオリンの 1 オクターブ上の重ね、ティンパニ（一撃）、金管の和音（山3 のサビ）。
+        "horns": dict(sources=[sf2("musescore", 0, 60, weight=1.0), sf2("musescore", 0, 60, detune=8, pan=90, delay=0.009, weight=0.6)],
+                      hp=80, lp=4000, drive=0.25, width=1.2, send=0.34),
+        "choir_lead": dict(sources=[sf2("fluid", 0, 52, pan=20, weight=1.0), sf2("musescore", 0, 53, pan=108, weight=0.6, detune=6, delay=0.011)],
+                           hp=180, lp=5000, width=1.8, send=0.5),
+        "violin_hi": dict(sources=[sf2("musescore", 20, 48, pan=14, weight=1.0), sf2("musescore", 25, 48, pan=114, detune=5, delay=0.008, weight=1.0)],
+                          hp=350, lp=4500, width=1.6, send=0.4),
+        "contrabass": dict(sources=[sf2("musescore", 0, 43, weight=1.0), sampler("Strings/Cello Section/spic", "Strings/Cello Section/susvib", weight=0.5)],
+                           hp=30, lp=2500, width=0.3, send=0.15),
+        "timpani": dict(sources=[sf2("musescore", 0, 47, pan=40)], hp=35, lp=3000, send=0.3),
+        "brass": dict(sources=[sf2("musescore", 0, 61, weight=1.0), sampler("Brass/Tenor Trombone/stac", "Brass/Tenor Trombone/sus", weight=0.7)],
+                      hp=90, lp=4200, drive=0.4, width=1.3, send=0.3),
         # ドラム: 生のロックのキット。大太鼓（35 番）はキットに無いので、オーケストラの大太鼓。
         "drums": dict(sources=[sf2("drums", 0, 0, keys="kit", weight=1.0),
                                sf2("musescore", 128, 48, keys=(35,), weight=1.0)],

@@ -10,7 +10,7 @@
 - `apt install lilypond fluidsynth fluid-soundfont-gm ffmpeg`（LilyPond 2.24、サウンドフォント FluidR3_GM（MIT））
 - `pip install mido numpy scipy soundfile pyloudnorm`
 - 別のサウンドフォントを使うなら `SF2=<パス>`。**作った音を再配布できるライセンスのものに限る**（MIT・CC0 など）。サウンドフォントはリポジトリに入れない
-- 音色の組で鳴らす版（新重・新電。下の「音色の組」）には、さらに 3 つの音源が要る。どれもリポジトリに入れない。場所は環境変数で渡す:
+- 音色の組で鳴らす版（新重・山1〜3。下の「音色の組」）には、さらに 3 つの音源が要る。どれもリポジトリに入れない。場所は環境変数で渡す:
   - `apt install musescore-general-soundfont-lossless`（MuseScore_General_Full.sf2、MIT。`SF2_MUSESCORE`）
   - `apt install avldrums.lv2-soundfont`（AVL Drumkits の Red_Zeppelin_4_LV2.sf2、CC BY-SA 3.0。`SF2_DRUMS`）
   - VSCO 2 CE（CC0。`VSCO=<置いた場所>`）。使うフォルダだけ取ればよい（300MB ほど）:
@@ -26,8 +26,13 @@
 1. `winter/`（「冬」第 1 楽章）と `summer/`（「夏」第 3 楽章）の楽譜（Mutopia の LilyPond 2.12 の原稿。手を入れずに置いてある）を作業用の場所へ写し、
    `convert-ly` で 2.24 の書き方に直す（「夏」の頭の `old-relative` は 2.24 に無いので消す。和音は `\relative` の外にだけあるので、音の高さは変わらない）。
 2. `*-midi.ly` で、パートごと（独奏・第 1・第 2 ヴァイオリン・ヴィオラ・チェロ）の MIDI にする。`articulate.ly` がトリルを音に書き下す。
-3. `arrange.py` が版ごとに編曲する（`VERSIONS`）。作りは 3 つある:
-   - **暗く重い版**（`"dark_arrangement": True`。中身は `dark.py`。暗重・暗電。暗中は `VERSIONS` に残してあるが、いまは作らない）: 区切りに役（low / solo / build / mid / peak）を付ける。
+3. `arrange.py` が版ごとに編曲する（`VERSIONS`）。作りは 4 つある:
+   - **山と谷のある版**（`"peak_arrangement": True`。中身は `peak.py`。山1・山2・山3）: 新重（暗く重い版を音色の組で鳴らしたもの）を土台に、
+     1 周をゲーム音楽の型に並べ直す（区切りの役 intro / solo / build / pre / peak / break / rise / peak2 / end。中身は `peak.py` の頭）。
+     山と谷は、大きさだけでなく、役ごとに鳴らす層・音域（コントラバスと 1 オクターブ上の重ね）・刻み・和音の厚さ・左右の広がりで作る（谷でも低音と拍は残す）。
+     `lift` は 2 回目のサビの調を上げる半音の数（山2）、`thick` はサビを厚く・谷を薄く（山3）、`gap` は 2 回目のサビの前を間にする（山3）。
+     音色の組（`tones.py`）で鳴らす。もとの版が無いので、`build.sh` の MIDI の比べは省く。15 楽器を超えるので、チャンネルを使い回す（`write_midi` の `reuse`）。
+   - **暗く重い版**（`"dark_arrangement": True`。中身は `dark.py`。暗重。暗電・暗中は `VERSIONS` に残してあるが、いまは作らない）: 区切りに役（low / solo / build / mid / peak）を付ける。
      伸ばす音には揺れ（`Score.shape`。遅れて掛かるビブラート = ピッチベンド、強さの動き = CC11、2 つの音色を数セントずらす）。低音・ギター・弦は伸ばさずに刻む。
      リードは旋律の 1 オクターブ下。動機は全部の層がユニゾンで 1 音ずつ区切って打つ（`strike_motif`。`motif` で 32 分のまま / 16 分 3 つに間引く / 低い層だけ 32 分）。
    - **緩急つきの版**（`"wave": True`。中身は `swell.py`。電重。`VERSIONS` に残してあるが、いまは作らない）: 原曲の流れに沿って、区切りに役（calm / solo / build / mid / peak）を付ける。
@@ -47,6 +52,9 @@
    - `measure.py <ogg>...`: 圧（低域の割合、立ち上がりの強さ、大きさの幅と谷、頭の強さ）と明るさ（2 kHz 以上 ÷ 200 Hz 未満）。
    - `measure.py --motif <WAV> <.motifs>...`: 動機の所の打ち方（「タンッ」の立ち上がりと隙間、走る音の明るさと低い所の刻み）。
    - `measure.py --wobble <MIDI>...`: 伸ばす音の揺れ（楽器ごとに書き出して、高さと大きさの揺れ、止まった音の長さ）。
+   - `shape.py <MIDI> <音> <.sections>`: 曲の形（山と谷）。区切りごとの大きさ・層・音域・刻み・和音の厚さ・左右の広がり・旋律の高さと動き・和声の変わりと、
+     サビ（peak・peak2）がどの物差しでもほかの区切りより上か、2 回目のサビが 1 回目より上か。
+     `shape.py --compare <名前>=<MIDI>,<音> ...` は、曲ごとに、5 秒の窓の値がどれだけ動くか（幅と、隣の窓との差）。
    `WORK=<場所>` を付けて `build.sh` を回すと、途中の MIDI と WAV がそこに残る（付けなければ消える）。
 
 ## 音色の組（`tones.py`。楽器ごとに音源を選ぶ）

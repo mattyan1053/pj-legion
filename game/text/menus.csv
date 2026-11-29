@@ -27,12 +27,11 @@ settings.music_set.b,B
 settings.music_set.c,C
 settings.music_set.arrangement,編曲
 settings.arrangement,編曲の版
-settings.arrangement.note,暗重・暗電は暗く重い「冬」（遅い・速い）、新重・新電はその音色ちがい、ほかは前の版
-settings.arrangement.winter_dark_grave,暗重
+settings.arrangement.winter_peak1,山1
+settings.arrangement.winter_peak2,山2
+settings.arrangement.winter_peak3,山3
 settings.arrangement.winter_dark_grave2,新重
-settings.arrangement.winter_dark_drive,暗電
-settings.arrangement.winter_dark_drive2,新電
-settings.arrangement.winter_drive2,電2
+settings.arrangement.winter_dark_grave,暗重
 settings.arrangement.winter_grave,重
 settings.arrangement.summer_storm,夏
 settings.section.screen,画面

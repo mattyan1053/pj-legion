@@ -138,6 +138,22 @@ VERSIONS.update({
     "winter_dark_drive2": dict(VERSIONS["winter_dark_drive"], tone="blend", same_as="winter_dark_drive"),
 })
 
+# 山と谷のある版（peak.py）。新重（速さ・音色・暗さ・揺れ・動機の打ち方）を土台に、ゲーム音楽の 1 周の型に並べ直したもの。
+# form の 3 つ目は区切りの役（intro / solo / build / pre / peak / break / rise / peak2 / end。peak.py の頭）。
+# 音色は新重と同じ組（tones.py の blend）で鳴らす。違うのは「山の作り方」だけ:
+#   山1 = 型どおり、山2 = 2 回目のサビ（と締め）で調を半音上げる（lift）、山3 = サビをさらに厚く・谷をさらに薄く（thick）。
+PEAK_FORM = [(0, 4, "intro"), (11, 18, "solo"), (46, 55, "build"), (18, 19, "pre"), (19, 26, "peak"),
+             (26, 32, "break"), (43, 46, "rise"), (55, 62, "peak2"), (62, 63, "end")]
+PEAK_MIX = dict(DARK_MIX, horns=100, choir_lead=96, violin_hi=84, timpani=110, brass=92, contrabass=104)
+VERSIONS.update({
+    "winter_peak1": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM, "mix": PEAK_MIX,
+                     "tone": "blend"},
+    "winter_peak2": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM, "mix": PEAK_MIX,
+                     "tone": "blend", "lift": 1},
+    "winter_peak3": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM, "mix": PEAK_MIX,
+                     "tone": "blend", "thick": True, "gap": True},
+})
+
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。
 CHANNELS = {
     "solo": (VIOLIN, 112, 60, 40),
@@ -170,6 +186,9 @@ CHANNELS = {
     "lead2": (SAW_LEAD, 78, 70, 35),
     "low_strings": (STRINGS, 96, 46, 45),
     "sub_bass": (SYNTH_BASS_2, 108, 64, 10),
+    # 山と谷のある版（peak.py）の楽器。choir_lead は旋律を歌う合唱、violin_hi は第 1 ヴァイオリンの 1 オクターブ上の重ね。
+    "choir_lead": (CHOIR, 96, 64, 70),
+    "violin_hi": (STRINGS, 90, 24, 45),
 }
 
 
@@ -367,6 +386,10 @@ def arrange(parts, version):
     if spec.get("wave"):
         from swell import arrange_wave
         score, total, sections = arrange_wave(parts, spec, beats)
+        return score, total, spec["tempo"], beats, sections
+    if spec.get("peak_arrangement"):
+        from peak import arrange_peak
+        score, total, sections = arrange_peak(parts, spec, beats)
         return score, total, spec["tempo"], beats, sections
     if spec.get("dark_arrangement"):
         from dark import arrange_dark
@@ -606,8 +629,9 @@ def arrange(parts, version):
     return score, total_bars * beats, spec["tempo"], beats, sections
 
 
-def write_midi(score, total_beats, tempo, beats, path, mix=None, only=None):
-    """only: 書き出す楽器の名前の組（測り用。旋律だけ・伴奏だけ）。チャンネルの割り当ては全部のときと同じ。"""
+def write_midi(score, total_beats, tempo, beats, path, mix=None, only=None, reuse=False):
+    """only: 書き出す楽器の名前の組（測り用。旋律だけ・伴奏だけ）。チャンネルの割り当ては全部のときと同じ。
+    reuse: 15 楽器を超えたら、チャンネルを使い回す（tones.py はトラックごとに別々に鳴らすので、音色の組で鳴らす版だけ使える）。"""
     mid = mido.MidiFile(type=1, ticks_per_beat=OUT_TPB)
     meta = mido.MidiTrack()
     meta.append(mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(tempo), time=0))
@@ -627,7 +651,9 @@ def write_midi(score, total_beats, tempo, beats, path, mix=None, only=None):
             ch = DRUM_CH
         else:
             if not free:
-                raise SystemExit("チャンネルが足りない（15 楽器まで）")
+                if not reuse:
+                    raise SystemExit("チャンネルが足りない（15 楽器まで）")
+                free = [c for c in range(16) if c != DRUM_CH]
             ch = free.pop(0)
         if only is not None and layer not in only:
             continue
@@ -664,6 +690,7 @@ def write_midi(score, total_beats, tempo, beats, path, mix=None, only=None):
 
 
 MELODY_LAYERS = ("solo", "saw_lead", "lead", "lead2")  # 主旋律を運ぶ楽器（独奏ヴァイオリンとリード）。測りで「旋律」と「伴奏」に分ける。
+PEAK_MELODY_LAYERS = MELODY_LAYERS + ("horns", "choir_lead", "violin_hi")  # 山と谷のある版は、サビで旋律を重ねる楽器も。
 
 
 def main():
@@ -673,12 +700,14 @@ def main():
     version, out = sys.argv[2], sys.argv[3]
     score, total_beats, tempo, beats, sections = arrange(parts, version)
     mix = VERSIONS[version].get("mix")
-    write_midi(score, total_beats, tempo, beats, out, mix)
+    reuse = bool(VERSIONS[version].get("tone"))
+    melody = PEAK_MELODY_LAYERS if VERSIONS[version].get("peak_arrangement") else MELODY_LAYERS
+    write_midi(score, total_beats, tempo, beats, out, mix, reuse=reuse)
     # 測り用: 旋律だけ・伴奏だけの MIDI と、区切りの秒数。
     stem = out.rsplit(".", 1)[0]
-    write_midi(score, total_beats, tempo, beats, stem + ".melody.mid", mix, only=MELODY_LAYERS)
+    write_midi(score, total_beats, tempo, beats, stem + ".melody.mid", mix, only=melody, reuse=reuse)
     write_midi(score, total_beats, tempo, beats, stem + ".backing.mid", mix,
-               only=[layer for layer in score.notes if layer not in MELODY_LAYERS])
+               only=[layer for layer in score.notes if layer not in melody], reuse=reuse)
     bar = beats * 60.0 / tempo
     with open(out + ".sections", "w") as f:
         for (a, b, mode, (start, end)) in sections:
@@ -697,7 +726,7 @@ def main():
     # 音色の組（tones.py）で鳴らす版は、その名前と、同じ編曲のもとの版を書き出す（build.sh が読む）。
     if VERSIONS[version].get("tone"):
         with open(out + ".tone", "w") as f:
-            f.write(f"{VERSIONS[version]['tone']} {VERSIONS[version]['same_as']}\n")
+            f.write(f"{VERSIONS[version]['tone']} {VERSIONS[version].get('same_as', '-')}\n")
     print(f"{version}: ♩={tempo}, {total_beats // beats} 小節, ループ {seconds:.2f} 秒")
 
 
