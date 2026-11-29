@@ -194,6 +194,13 @@ func test_a_cutscene_shows_narration_without_figures() -> void:
 		assert_eq(bars[0], Rect2(view.position.x, view.position.y, view.size.x, height), "上の帯が、画面の上の端に無い")
 		assert_eq(bars[1], Rect2(view.position.x, view.end.y - height, view.size.x, height), "下の帯が、画面の下の端に無い")
 		assert_false(bars[1].intersects(bottom), "下の帯が、真ん中の文に重なる: %s / %s" % [bars[1], bottom])
+	# 枠が無く景色の上に直に置くので、文の番号と操作の案内も縁取る（明るい景色の上で読めなかった）。
+	assert_eq(screen._count.get_theme_constant("outline_size"), TalkScreen.CUT_FOOT_OUTLINE, "カットシーンの文の番号に縁取りが無い")
+	var words: Array = screen._hint.find_children("*", "Label", true, false).filter(
+		func(label: Label) -> bool: return not label.get_parent() is PanelContainer)
+	assert_false(words.is_empty(), "カットシーンの操作の案内に一語が無い")
+	for label: Label in words:
+		assert_eq(label.get_theme_constant("outline_size"), TalkScreen.CUT_FOOT_OUTLINE, "カットシーンの操作の案内「%s」に縁取りが無い" % label.text)
 	var ended := [0]
 	screen.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
 	for i in 4:
