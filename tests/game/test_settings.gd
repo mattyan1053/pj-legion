@@ -43,8 +43,11 @@ func test_every_item_is_well_formed() -> void:
 		var key: StringName = entry["key"]
 		assert_false(seen.has(key), "名前が重なっている: %s" % key)
 		seen[key] = true
-		for field: String in ["section", "label", "note", "kind", "default"]:
+		# 音量の行の消す・戻すのボタン（paired）は、自分の行を作らないので説明は無い。対になる行（mute）がある。
+		for field: String in ["section", "label", "kind", "default"] + ([] if entry.get("paired", false) else ["note"]):
 			assert_true(entry.has(field), "%s に %s が無い" % [key, field])
+		if entry.has("mute"):
+			assert_true(Settings.item(entry["mute"]).get("paired", false) and Settings.item(entry["mute"])["kind"] == Settings.Kind.TOGGLE, "%s の mute が、対の TOGGLE でない" % key)
 		assert_eq(Settings.normalize(entry, entry["default"]), entry["default"], "%s の既定の値が、入れられる値でない" % key)
 		if entry["kind"] == Settings.Kind.SLIDER:
 			assert_true(entry["min"] < entry["max"] and entry["step"] > 0, String(key))
