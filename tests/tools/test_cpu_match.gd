@@ -373,3 +373,21 @@ func test_tool_counts_the_cards_each_side_played() -> void:
 	var tool := load("res://tools/cpu_matches.gd")
 	assert_eq(tool._cards_text(outcome.cards[1]), "shove:1,snare:2")
 	assert_eq(tool._cards_text(outcome.cards[0]), "-")
+
+
+func test_matches_tool_can_fix_one_sides_pile() -> void:
+	# --pile=鍵,…（docs/cpu-ai.md の「集計の道具」）。測るためだけに、片方の山を決めた 7 枚にし、もう片方を CPU の組み方にする。
+	var tool := load("res://tools/cpu_matches.gd")
+	var pile: Array[int] = tool._pile_of("echo,salvage,recycle,snare,pull,shove,seal")
+	assert_eq(pile.size(), Card.DECK_SIZE)
+	assert_eq(pile[0], Card.Id.ECHO)
+	assert_true((tool._pile_of("echo,salvage") as Array).is_empty(), "7 枚でない")
+	assert_true((tool._pile_of("echo,echo,recycle,snare,pull,shove,seal") as Array).is_empty(), "重なる")
+	assert_true((tool._pile_of("echo,salvag,recycle,snare,pull,shove,seal") as Array).is_empty(), "知らない鍵")
+	var setup := MatchSetup.versus_human(
+		BoardGenerator.Stage.PLAIN, 4, MatchSetup.default_deck(UnitKind.Army.MILITARY), MatchSetup.default_deck(UnitKind.Army.FANTASY)
+	)
+	setup.decks[Unit.Side.PLAYER1].cards = RandomSquad.random_cards(3)
+	tool._arm_pile(setup, pile, Unit.Side.PLAYER2)
+	assert_eq(setup.cards_of(Unit.Side.PLAYER2), pile)
+	assert_eq(setup.cards_of(Unit.Side.PLAYER1), CpuCards.choose_cards(setup.deck_of(Unit.Side.PLAYER1)), "もう片方は CPU の組み方")

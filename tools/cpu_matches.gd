@@ -50,6 +50,9 @@ extends "res://tools/cpu_matches_base.gd"
 ##                   様子ごとの片寄りを見る）。none なら様子を付けない。盤で効かない札でも付ける
 ##   --map=PATH      手で作ったマップの形を、ファイルから読んで回す（試しの形を、game/maps/ に足さずに測る）。
 ##                   ファイルは、マップのファイルと同じ書式（[rows] の節。docs/hand-map.md）か、文字の格子の行だけを並べたテキスト。--stage より優先する
+##   --pile=KEYS    手札（--rules に hand）の山を、片方の陣営だけこの 7 枚（Card の鍵。echo,salvage,... のように並べる）にして回す（測るためだけ）。
+##                   もう片方は CPU の組み方（CpuCards.choose_cards）の山。決めた山の側は、マップと軍の組み合わせを一巡するごとに入れ替わる。
+##                   人が組みそうな山が、CPU の山より強いかを測る（docs/hand-cards.md の「CPU」）
 ##   --hit=N --level=N   「当たりの経験値が N だったら」「1 レベルに要る経験値が N だったら」の見積もりに使う値（既定 15、80）
 ##
 ## マップ（3 種）と軍の組み合わせ（4 通り。mixed なら 2 通り）を順に回すので、12 の倍数にすると偏らない
@@ -158,6 +161,15 @@ func _initialize() -> void:
 		printerr("--squads=one は対戦モードだけ（--episode では、人の側を変える --squads=random を使う）")
 		quit(1)
 		return
+	# --pile: 片方の陣営の山（7 枚）。
+	var fixed_pile: Array[int] = _pile_of(args["pile"]) if args.has("pile") else ([] as Array[int])
+	if args.has("pile"):
+		if fixed_pile.is_empty() or episode != null:
+			printerr("--pile は対戦モードで、違う札の鍵を %d 個: %s" % [Card.DECK_SIZE, args["pile"]])
+			quit(1)
+			return
+	# --pile の、[決めた山の側の勝ち, CPU の山の側の勝ち, 決着なし]。軍の並び（決めた山の側 対 CPU の山の側）ごとにも。
+	var pile_versus: Dictionary[String, Array] = {}
 	# 部隊の中身ごとの勝ち負け（--squads のとき。決着した局の、部隊 1 つずつ）。鍵 -> [部隊の数, 勝った数]。
 	var squad_rows: Dictionary[String, Array] = {}
 	var trait_arg := args.get("traits", "") as String
@@ -204,6 +216,10 @@ func _initialize() -> void:
 				setup.decks[side] = RandomSquad.build(armies[side], rules, (first_seed + game) * 2 + side)
 			else:
 				setup.decks[side] = _deck(armies[side], deck_mode, rules)
+		@warning_ignore("integer_division")
+		var pile_side := (game / (CpuMatch.STAGES.size() * pairings.size())) % 2 if not fixed_pile.is_empty() else -1
+		if pile_side >= 0:
+			_arm_pile(setup, fixed_pile, pile_side as Unit.Side)
 		if episode != null:
 			stage = EPISODE_STAGE as BoardGenerator.Stage
 			var squad := _episode_squad(episode, random_squads, first_seed + game, episode_trait)
@@ -359,6 +375,12 @@ func _initialize() -> void:
 			one_versus.get_or_add("全体", [0, 0, 0])[slot] += 1
 			one_versus.get_or_add(pair, [0, 0, 0])[slot] += 1
 			one_versus.get_or_add(pair + "、変えた側が" + ("先手" if squad_side == 0 else "後手"), [0, 0, 0])[slot] += 1
+		if pile_side >= 0:
+			var pile_pair := "%s（決めた山）対 %s（CPU の山）" % [Names.army(armies[pile_side]), Names.army(armies[1 - pile_side])]
+			var pile_slot := 2 if outcome.winner < 0 else (0 if outcome.winner == pile_side else 1)
+			pile_versus.get_or_add("全体", [0, 0, 0])[pile_slot] += 1
+			pile_versus.get_or_add(pile_pair, [0, 0, 0])[pile_slot] += 1
+			pile_versus.get_or_add("決めた山が" + ("先手" if pile_side == 0 else "後手"), [0, 0, 0])[pile_slot] += 1
 		all.add(outcome)
 		by_stage.get_or_add(stage, Tally.new()).add(outcome)
 		if not signs.is_empty():
@@ -554,6 +576,14 @@ func _initialize() -> void:
 		for key in one_versus:
 			var row: Array = one_versus[key]
 			print("  %s: 変えた側 %d 勝、CPU の編成 %d 勝、決着なし %d（変えた側の勝率 %.1f%%）" % [
+				key, row[0], row[1], row[2], 100.0 * row[0] / maxi(1, row[0] + row[1]),
+			])
+	if not pile_versus.is_empty():
+		print("")
+		print("決めた山（--pile）対 CPU の山（決めた山の側の勝率は、決着した局だけ）")
+		for key in pile_versus:
+			var row: Array = pile_versus[key]
+			print("  %s: 決めた山 %d 勝、CPU の山 %d 勝、決着なし %d（決めた山の勝率 %.1f%%）" % [
 				key, row[0], row[1], row[2], 100.0 * row[0] / maxi(1, row[0] + row[1]),
 			])
 	if not squad_rows.is_empty():
