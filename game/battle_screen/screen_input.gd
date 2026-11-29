@@ -166,6 +166,9 @@ func click_cell(cell: Vector2i) -> void:
 		_ui.confirming_auto = false
 		_refresh()
 		return
+	if _ui.bracing:
+		_click_for_brace(cell)
+		return
 	if _ui.card != -1:
 		_click_for_card(cell)
 		return
@@ -234,12 +237,46 @@ func _click_for_card(cell: Vector2i) -> void:
 	_refresh()
 
 
+## 構えを選んでいる途中のクリック。捨てる札を選んでいて、構えを付けられる味方なら構える。ほかのマスなら、1 段戻る。
+func _click_for_brace(cell: Vector2i) -> void:
+	if _ui.card != -1 and _card_cells.has(cell):
+		_do(BraceAction.new(_ui.card as Card.Id, cell))
+		return
+	_ui.back(false)
+	_refresh()
+
+
+## 手札の帯の「構え」を押す: 構えを選び始める（捨てる札 → 構える兵）。選んでいる途中なら、やめる。
+func press_brace() -> void:
+	if is_busy() or battle.is_over() or _is_cpu_turn() or battle.phase != _viewer_side():
+		return
+	if _ui.bracing:
+		_ui.clear_card()
+	elif Hand.can_play_now(battle) and not Hand.of(battle, battle.phase).is_empty() and battle.braces[battle.phase] < Hand.BRACE_PER_PHASE:
+		_ui.start_bracing()
+		_layout.reset_menu()
+		context.play_sound(&"ui_confirm")
+	_refresh()
+
+
+## 構えを選んでいる途中か（検査とスクリーンショットの道具用）。
+func is_bracing() -> bool:
+	return _ui.bracing
+
+
 ## 手札の札（index 枚目）を押す。相手を選ぶ札は、相手を選び始める（もう一度押すと、やめる）。
+## 構えを選んでいる途中なら、捨てる札にする（もう一度押すと、選び直す）。
 ## 相手を選ばない札は、1 回目は確かめるだけで、もう一度押すと使う。使えない札は何もしない。
 func press_card(index: int) -> void:
 	if is_busy() or battle.is_over() or _is_cpu_turn() or battle.phase != _viewer_side():
 		return
 	var hand := Hand.of(battle, battle.phase)
+	if _ui.bracing:
+		if index >= 0 and index < hand.size() and Hand.can_play_now(battle):
+			_ui.card = -1 if _ui.card == hand[index] else hand[index]
+			context.play_sound(&"ui_confirm")
+			_refresh()
+		return
 	if index < 0 or index >= hand.size() or not Hand.can_play(battle, hand[index] as Card.Id):
 		return
 	var card := hand[index] as Card.Id
@@ -267,6 +304,19 @@ func hand_texts() -> Array[String]:
 
 func hand_usable() -> Array[bool]:
 	return _hud.hand_usable()
+
+
+## 手札を次の 5 枚へ送る・送れるか・構えのボタン（検査とスクリーンショットの道具用）。
+func turn_hand_page() -> void:
+	_hud.turn_hand_page()
+
+
+func hand_can_turn() -> bool:
+	return _hud.hand_can_turn()
+
+
+func brace_state() -> Array[bool]:
+	return _hud.brace_state()
 
 
 func hand_rect() -> Rect2:
@@ -646,7 +696,26 @@ func press_end_turn() -> void:
 			return
 		if _ui.confirm_guarded(Time.get_ticks_msec()):
 			return
-	_do(CpuCards.end_action(battle))  # 手札が持っていられる枚数を超えていたら、値打ちの低い札から捨てる（選ぶ窓は、対戦の画面の PR で）
+	if Hand.discards_needed(battle) > 0:
+		_open_discards()  # 手札が持っていられる枚数を超えている: 捨てる札を選ぶ窓（docs/hand-cards.md）。決めると番を終える
+		return
+	_do(EndPhaseAction.new())
+
+
+## 捨てる札を選ぶ窓を開く（中身は screen_overlays.gd。重なる画面の扱いがそこにあるため）。
+func _open_discards() -> void:
+	pass
+
+
+func _on_discards_decided(cards: Array[int]) -> void:
+	if is_busy() or battle.is_over() or _is_cpu_turn():
+		return
+	_do(EndPhaseAction.new(cards))
+
+
+## 捨てる札を選ぶ窓（検査とスクリーンショットの道具用）。
+func discard_window() -> DiscardWindow:
+	return _discard_window
 
 
 ## 確かめを始めた直後の、2 回目を受けない間を、もう過ぎたことにする。検査用（人が間を置いてもう一度押すのと同じ）。

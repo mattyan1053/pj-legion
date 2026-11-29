@@ -24,6 +24,7 @@ const AppContext := preload("res://game/app_context.gd")
 const BattleLog := preload("res://game/battle_log.gd")
 const LogPanel := preload("res://game/log_panel.gd")
 const UnitDetail := preload("res://game/unit_detail.gd")
+const DiscardWindow := preload("res://game/discard_window.gd")
 const UnitSheet := preload("res://game/unit_sheet.gd")
 const UnitEffects := preload("res://game/unit_effects.gd")
 const BattleUiState := preload("res://game/battle_ui_state.gd")
@@ -125,6 +126,8 @@ var _people := {}
 var _hud: BattleHud
 var _setup_panel: MatchSetupPanel
 var _unit_detail: UnitDetail
+## 番を終えるときに捨てる札を選ぶ窓（手札。docs/hand-cards.md）。
+var _discard_window: DiscardWindow
 var _rig: OrbitCamera
 var _selection_ring: MeshInstance3D
 var _inspect_ring: MeshInstance3D

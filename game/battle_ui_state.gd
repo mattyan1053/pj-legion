@@ -50,6 +50,8 @@ var confirming_auto := false
 ## 相手を選ばない札は、card に入っている間が「もう一度押すと使う」の確かめ。
 var card := -1
 var card_target := NO_CELL
+## 構え（札を 1 枚捨てて、味方 1 体に構えを付ける）を選んでいる途中か。途中の間、card は捨てる札（まだなら -1）。
+var bracing := false
 ## いまの確かめを始めた時刻（ミリ秒。場面が渡す時計の値）。
 var confirm_started_msec := 0
 ## マウスが乗っているメニューの項目（乗っていなければ空の名前）。その項目の説明を、左下の枠に出す。
@@ -140,6 +142,13 @@ func choose_card(id: int, now_msec: int) -> void:
 func clear_card() -> void:
 	card = -1
 	card_target = NO_CELL
+	bracing = false
+
+
+## 構えを選び始める（選択・閲覧・ほかの確かめはやめる）。捨てる札を選ぶ所から。
+func start_bracing() -> void:
+	select(0)
+	bracing = true
 
 
 ## 駒を見る（閲覧）。選んでいる駒、動いたあとの状態、対象を選ぶ途中は、そのまま残す。0 なら見るのをやめる。
@@ -198,6 +207,12 @@ func back(moving: bool) -> Back:
 		return Back.DONE
 	if confirming_auto:
 		confirming_auto = false
+		return Back.DONE
+	if bracing:
+		if card != -1:
+			card = -1  # 構える兵を選ぶ途中なら、捨てる札を選ぶ所へ戻る
+		else:
+			clear_card()
 		return Back.DONE
 	if card != -1:
 		if card_target != NO_CELL:

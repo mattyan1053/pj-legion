@@ -92,6 +92,9 @@ const SCENES := {
 	"hand": "手札が入の対戦で、自分の番に、手札の札にマウスを乗せて効果を読んでいる",
 	"hand_target": "手札の札を押して、相手の兵を選んでいる（選べる兵のマスが塗られる）",
 	"hand_shove": "手札の「押し出し」で敵の兵を選び、動かす先のマスを選んでいる",
+	"hand_many": "手札が 5 枚を超えたところ（帯の右の送るボタンで、6 枚目からを出せる。左に山と捨て札の残り）",
+	"hand_brace": "手札の帯の「構え」を押し、捨てる札を選んで、構える兵を選んでいる（選べる味方のマスが塗られる）",
+	"hand_discard": "手札が 3 枚を超えたまま「ターン終了」を押し、捨てる札を選ぶ窓が出たところ（1 枚選んだ）",
 	"hand_foe": "手札が入の対戦で、相手（人）の番に替わったところ（番の人の手札が出る）",
 	"end_confirm": "未行動の駒を残してターン終了を 1 回押し、確かめている（未行動の駒の足元が光る）",
 	"mid_boss": "中ボスを倒して、上の帯に聖遺物が出ている",
@@ -342,7 +345,7 @@ func _run() -> void:
 			print("screenshots: 場面 %s を作れた" % name)
 			if _mid_animation and _app.current_id() == SceneFlow.BATTLE:  # 対戦の外の演出なら、対戦の場面はもう木に無い
 				_scene.set_time_scale_base(1.0)
-			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible:
 				await get_tree().process_frame
 			continue
 		if _mid_animation:
@@ -354,7 +357,7 @@ func _run() -> void:
 			while _scene.is_busy():  # 次の場面を作る前に、再生を終わらせる
 				await get_tree().process_frame
 			continue
-		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible:
 			await get_tree().process_frame
 		_park_mouse()
 		# システムメニューを開いている間は時間が止まるので、待つのは時間の速さに依らない時計で測る。
@@ -407,6 +410,7 @@ func _reset(seed: int) -> void:
 	_scene.set_opponent(false)  # 撮る間は CPU に番を進めさせない
 	_scene.hover(Vector2i(-1, -1))  # 前の場面で乗せたことにしたマウスを戻す
 	_scene.hover_hand(-1)  # 手札の札に乗せたことも戻す
+	_scene.discard_window().close_window()  # 前の場面（hand_discard）の、捨てる札を選ぶ窓を閉じる
 	_scene.hover_menu_item(&"")  # 前の場面（menu_note）でメニューの項目に乗せたことにしたマウスも戻す（残ると予測のパネルが出ない）
 	if _scene.is_threat_shown():
 		_scene.toggle_threat()  # 前の場面で出した、敵の全員の脅威範囲を消す

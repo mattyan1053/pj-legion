@@ -14,6 +14,18 @@ func _on_overlay_opened() -> void:
 	_update_time_scale()
 
 
+## 番を終えるときに捨てる札を選ぶ窓（手札。docs/hand-cards.md）を開く。開いている間は時間を止める。
+func _open_discards() -> void:
+	if context.overlays.is_open():
+		return
+	_ui.confirming_end = false
+	_ui.clear_card()
+	_discard_window.open_with(Hand.of(battle, battle.phase), Hand.discards_needed(battle))
+	context.play_sound(&"menu_open")
+	_on_overlay_opened()
+	_refresh()
+
+
 ## ログを開く（上の帯の「ログ」）。いつでも開ける（CPU の番や再生の途中でも）。システムメニューと同じく、開いている間は時間を止める。
 ## 対戦設定画面の上では開かない。
 func open_log() -> void:

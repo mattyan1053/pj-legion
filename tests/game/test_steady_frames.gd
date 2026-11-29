@@ -254,7 +254,7 @@ func test_info_panel_is_a_status_card() -> void:
 	hud.free()
 
 
-## 手札の帯: 枚数が 0〜5 枚のどれでも、どの札でも、押せても押せなくても、同じ大きさ。札の名前は欄に収まり、効果の文は説明の枠の 2 行に収まる。
+## 手札の帯: 枚数が 0〜12 枚のどれでも（5 枚ずつ送る）、構えのボタンがどの状態でも、どの札でも、押せても押せなくても、同じ大きさ。札の名前は欄に収まり、効果の文は説明の枠の 2 行に収まる。
 func test_hand_band_keeps_its_size_for_any_hand() -> void:
 	var hud := _hud()
 	hud.set_hand(true, [], 20, 0)
@@ -264,21 +264,29 @@ func test_hand_band_keeps_its_size_for_any_hand() -> void:
 	assert_eq(band.size, BattleHud.HAND_SIZE)
 	var place := band.get_global_rect()
 	var font := UiTheme.FONT_BOLD
-	for count in BattleHud.HAND_SLOTS + 1:
+	for count: int in [0, 1, 3, 5, 6, 12]:
 		for id: int in Card.Id.values():
 			for usable: bool in [true, false]:
 				var cards: Array[Dictionary] = []
 				for i in count:
 					cards.append({"card": id, "usable": usable, "off": "" if usable else Text.t("battle.hand.off.turn"),
 						"chosen": i == 0 and usable, "confirming": i == 0 and usable and Card.aim(id as Card.Id) == Card.Aim.NONE})
-				hud.set_hand(true, cards, 20 - count, count)
-				hud.hover_hand(count - 1)
+				hud.set_hand(true, cards, 20 - count, count, Unit.Side.PLAYER1, count, (count % 3) as BattleHud.Brace)
+				hud.hover_hand(mini(count, BattleHud.HAND_SLOTS) - 1)
 				await settle(hud)
 				assert_eq(band.get_global_rect(), place, "%d 枚の %s" % [count, Names.card(id)])
 				if count > 0:
 					assert_eq(note.size, BattleHud.HAND_NOTE_SIZE, "説明の枠: %s" % Names.card(id))
 					assert_false(hud.hand_note_cut(), "効果の文が、説明の枠の行に収まらない: %s" % Names.card_summary(id))
 				assert_eq(hud.hand_note_text() != "", count > 0)
+				assert_eq(hud.hand_can_turn(), count > BattleHud.HAND_SLOTS, "%d 枚で送れるか" % count)
+				if count > BattleHud.HAND_SLOTS:
+					hud.turn_hand_page()
+					await settle(hud)
+					assert_eq(band.get_global_rect(), place, "送ったあと: %d 枚" % count)
+					assert_eq(hud.hand_page(), 1)
+					while hud.hand_page() != 0:
+						hud.turn_hand_page()
 		hud.hover_hand(-1)
 	for id: int in Card.Id.values():
 		assert_true(font.get_string_size(Names.card(id), HORIZONTAL_ALIGNMENT_LEFT, -1, BattleHud.HAND_FONT).x <= BattleHud.HAND_SLOT_SIZE.x - 10.0,

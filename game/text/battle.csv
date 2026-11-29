@@ -456,3 +456,12 @@ battle.log.pile_recycled,{side}の捨て札が山に戻った（山 {count} 枚�
 battle.log.skill_sealed,{unit}のスキルのクールダウン {turns}
 battle.banner.pile_out,{side}　山切れ
 battle.pop.sealed,封印 {turns}
+battle.hand.discards,捨て札 {count}
+battle.hand.brace,構え
+battle.hand.brace.tooltip,札を 1 枚捨てて、味方 1 体の受ける攻撃のダメージ -{guard}
+battle.guide.brace_card,捨てる札を選択
+battle.guide.brace_unit,構える兵を選択
+battle.discard.title,捨てる札を選択
+battle.discard.count,{count} / {need}
+battle.discard.cancel,キャンセル
+battle.discard.ok,決定
