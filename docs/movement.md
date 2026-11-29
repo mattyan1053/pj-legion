@@ -5,6 +5,8 @@
 支配領域は `Movement` の探索が見る（マス 1 つを問うだけなら `Battle.is_in_enemy_zoc`）。
 テスト: `tests/rules/test_movement.gd`、`tests/rules/test_move_action.gd`。
 
+2x2・3x3 の大きい魔物の移動（占めるマスがどれも通れること。ポータルは使わない）は `docs/big-monsters.md` の「移動」。
+
 通常の移動で届くマスと、巡航でだけ届くマスを一度に知りたいときは、`Battle.options`（`docs/battle.md`）を使う。
 
 ## 移動範囲
