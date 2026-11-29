@@ -210,7 +210,10 @@ func test_brace_discards_a_card_and_softens_attacks_until_the_next_own_phase() -
 	var paladin := _paladin(battle)
 	assert_false(battle.can_apply(BraceAction.new(C.READY, trooper.cell)), "手に無い札は捨てられない")
 	assert_false(battle.can_apply(BraceAction.new(C.SNARE, paladin.cell)), "構えは味方に")
+	assert_true(Hand.can_brace_now(battle), "構えを選び始められる")
+	assert_false(Hand.can_brace_now(_battle([], [])), "手札が無ければ構えられない")
 	var events := battle.apply(BraceAction.new(C.SNARE, trooper.cell)).events
+	assert_false(Hand.can_brace_now(battle), "1 つの番に %d 回（帯の「構え」も押せない）" % Hand.BRACE_PER_PHASE)
 	assert_true(events[0] is CardDiscardedEvent and (events[0] as CardDiscardedEvent).reason == CardDiscardedEvent.Reason.BRACE)
 	assert_true(events[1] is StatusAppliedEvent and Statuses.has(trooper, Status.Type.BRACE))
 	assert_eq(Hand.discards_of(battle, P1), [C.SNARE] as Array[int])

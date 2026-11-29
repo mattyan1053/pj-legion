@@ -483,11 +483,15 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 # ---- 構え（札を捨てる） ----
 
 
+## いまのフェーズのプレイヤーが、いま構えを選び始められるか（札を使える時で、手札が 1 枚以上あり、この番にまだ構えていない）。
+## 画面の「構え」のボタンが、これで押せるかを決める。
+static func can_brace_now(battle: Battle) -> bool:
+	return can_play_now(battle) and not battle.hands[battle.phase].is_empty() and battle.braces[battle.phase] < BRACE_PER_PHASE
+
+
 ## いまのフェーズのプレイヤーが、札 card を捨てて target の味方に構えを付けられるか（BraceAction が受け付けるか）。
 static func can_brace(battle: Battle, card: Card.Id, target: Vector2i) -> bool:
-	if not can_play_now(battle) or not battle.hands[battle.phase].has(card):
-		return false
-	return battle.braces[battle.phase] < BRACE_PER_PHASE and brace_targets(battle).has(target)
+	return can_brace_now(battle) and battle.hands[battle.phase].has(card) and brace_targets(battle).has(target)
 
 
 ## 構えを付けられる味方のマス（構えの付いていない味方。将も）。上の行から、左の列から。
