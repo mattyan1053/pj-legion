@@ -245,3 +245,24 @@ func test_cruise_warp_keeps_cruising() -> void:
 	battle.apply(WarpAction.new(unit.id))
 	assert_true(unit.cruised)
 	assert_eq(Queries.move_cells(battle, unit), {Vector2i(8, 1): true, Vector2i(9, 0): true}, "続きも巡航（残り 1）")
+
+
+func test_attack_targets_from_a_move_cell_see_over_walls() -> void:
+	var battle := _battle()
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(0, 3))  # 射程 4、移動力 3
+	var behind := battle.add_unit(UnitKind.Id.PALADIN, P2, Vector2i(3, 1))  # 壁（2, 1）の向こう。いまは距離 5
+	battle.add_unit(UnitKind.Id.PALADIN, P2, Vector2i(9, 0))
+	assert_true(Queries.attack_targets(battle, sniper).is_empty())
+	assert_eq(Queries.attack_targets_from(battle, sniper, Vector2i(1, 1)), [behind] as Array[Unit])
+	# 動いた先から撃てる相手は、動いたあとにルールが受け付ける相手と同じ。
+	for cell: Vector2i in Queries.move_cells(battle, sniper):
+		var probe := battle.clone()
+		var cruise: bool = Queries.move_cells(battle, sniper)[cell]
+		probe.apply(MoveAction.new(sniper.id, cell, cruise))
+		var expected: Array[int] = []
+		if not cruise:
+			expected = probe.options(sniper.id).attack_target_ids
+		var got: Array[int] = []
+		for target in Queries.attack_targets_from(battle, sniper, cell):
+			got.append(target.id)
+		assert_eq(got, expected, "行き先 %s" % cell)

@@ -9,9 +9,12 @@ var side: Unit.Side
 var cell: Vector2i
 var hp: int
 var max_hp: int
+## 画面の外から歩いて入るとき（台本の enter）の道順: 盤の外のマスから始まり、cell で終わる。空なら、cell に置くだけ（put）。
+var entrance: Array[Vector2i] = []
 
 
-func _init(placed: Unit) -> void:
+func _init(placed: Unit, walked: Array[Vector2i] = []) -> void:
+	entrance = walked.duplicate()
 	unit_id = placed.id
 	kind = placed.kind
 	side = placed.side

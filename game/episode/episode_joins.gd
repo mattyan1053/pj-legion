@@ -122,6 +122,15 @@ func _check_join_cells(file: RefCounted, join: Dictionary, line: int) -> void:
 		seen[cell] = true
 
 
+## 話の全部の行に、増援の組の台詞（say）も入れる（主人公の名前の差し込み、印の確かめ、台詞の書き出しが同じに通す）。
+func all_lines() -> Array[TalkLine]:
+	var found := super()
+	for join in joins:
+		for say: TalkLine in join["says"]:
+			found.append(say)
+	return found
+
+
 ## 増援の組を、戦いの定義の組（Reinforcement）に。
 func reinforcements() -> Array[Reinforcement]:
 	var result: Array[Reinforcement] = []
