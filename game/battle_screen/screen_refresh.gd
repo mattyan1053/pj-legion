@@ -452,16 +452,10 @@ func _update_info() -> void:
 
 
 ## 選んだ兵の射程に入っているのに、間の盾（スキルの戦術バリケード）だけに射線を遮られて撃てない相手にマウスを乗せたら、
-## 下の帯に、そう出す（赤くならない理由が分かるように。docs/combat.md）。当てはまらなければ空。
+## 下の帯に、そう出す（赤くならない理由が分かるように。Queries.only_shielded）。当てはまらなければ空。
 func _shielded_hint(cell: Vector2i) -> String:
-	var unit := selected_unit()
 	var foe := battle.unit_at(cell) if cell != NO_CELL else null
-	if unit == null or foe == null or not unit.is_enemy_of(foe) or not battle.can_act(unit) or _targets.has(foe):
-		return ""
-	if Combat.distance(unit.cell, cell) > unit.attack_range() or not Combat.is_line_blocked(battle.board, unit.cell, cell):
-		return ""
-	# 盾のほかに撃てない理由があれば出さない（巡航で動いた、殻蟹を離れて狙う、番人を狙わない陣営）。盾だけが遮っているときに限る。
-	if unit.cruised or Monsters.shell_turns_away(unit.cell, foe) or battle.spares(unit.side, foe):
+	if foe == null or _targets.has(foe) or not Queries.only_shielded(battle, selected_unit(), foe):
 		return ""
 	return Text.t("battle.cell.shielded")
 
