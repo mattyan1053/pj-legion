@@ -51,6 +51,8 @@ var traits: Array[int] = [Traits.NONE, Traits.NONE]
 var deck_traits := false
 ## プレイヤーごとの、番人（中ボス）を狙わない陣営か（Battle.spares_bosses。ストーリーの話の [enemy] の spare_boss）。
 var spares_bosses: Array[bool] = [false, false]
+## 戦闘の途中から加わる兵の組（Reinforcement。docs/reinforcements.md）。既定は空。対戦を作るとき、対戦へ渡す。対戦モードは使わない。
+var reinforcements: Array[Reinforcement] = []
 
 ## いまの対戦モードの勝ち方: 敵の将を倒す、敵の本陣を占拠し続ける。
 const STANDARD_WIN_CONDITIONS: Array[GameWonEvent.Reason] = [
