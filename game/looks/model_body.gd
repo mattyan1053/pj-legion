@@ -115,11 +115,13 @@ func _play(move: StringName, loop: bool, blend := BLEND_TIME) -> void:
 	_player.get_animation(animation).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	_current = move
 	var skip: float = _skips.get(move, 0.0)
+	# 走りは、体の倍率ぶん遅く回す（大きい魔物の脚が地面の上を滑らないように。unit_body.gd の stride）。
+	var speed := 1.0 / maxf(stride, 1.0) if move == &"run" else 1.0
 	if skip > 0.0:
 		# 頭を飛ばして、残りだけを再生する（繰り返す動きは、残りの中で繰り返す）。
-		_player.play_section(animation, skip, -1.0, blend)
+		_player.play_section(animation, skip, -1.0, blend, speed)
 	else:
-		_player.play(animation, blend)
+		_player.play(animation, blend, speed)
 
 
 ## 1 回きりの動き（攻撃・被弾・身振り）が終わったら、立ち姿に戻る。攻撃のあとは、攻撃の出入りのつなぎの長さで戻る。
