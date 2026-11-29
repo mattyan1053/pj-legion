@@ -285,6 +285,7 @@ budget = 2
 人間の案「戦闘の途中から参戦する味方や敵兵がいたりして、参戦と同時に喋るとかあってもいいなあ」（Issue #49）から。
 `[join 名前]` の節 1 つが、戦闘の途中から加わる兵の 1 組（ルールは `docs/reinforcements.md`）。味方にも敵にも書ける。3 組まで（`episode_joins.gd` の `JOINS_MAX`）。
 読むのは `game/episode/episode_joins.gd`。見本は `game/story/_template/first_battle.txt`。
+いま使っている話は、連邦の「尾根の籠城」（味方の本隊の先駆けと、敵の別働隊）。
 
 ```
 [join 先駆け]

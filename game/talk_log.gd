@@ -39,9 +39,10 @@ const CHUNK := 60
 const MORE_AT := 80.0
 ## 名前の札の色（0 = 人の軍、1 = 敵の軍、2 = 知らせ。talk_screen.gd の TEAM_COLORS と同じ）。
 const TEAM_COLORS: Array[Color] = [Palette.TEAM_BLUE, Palette.TEAM_RED, Palette.TEXT_OFF]
-const NOTICE_SIDE := 2
-## 地の文の行の side（episode.gd の NARRATION_SIDE）。札を出さず（場所は取る）、文を明朝で。
-const NARRATION_SIDE := 3
+## 知らせの行の side（talk_scene.gd の NOTICE_SIDE）。
+const NOTICE_SIDE := TalkScene.NOTICE_SIDE
+## 地の文の行の side（talk_scene.gd の NARRATION_SIDE）。札を出さず（場所は取る）、文を明朝で。
+const NARRATION_SIDE := TalkScene.NARRATION_SIDE
 
 var _overlay: Control
 var _panel: PanelContainer

@@ -22,6 +22,7 @@
   | `UnitDamagedEvent` | `AttackDamagedEvent`（駒の攻撃） | `attacker_id` |
   | | `ExplosionDamagedEvent`（起爆樽の爆発） | `barrel_cell` |
   | | `SkillDamagedEvent`（ダメージのあるスキル） | `user_id`、`skill` |
+  | | `PileOutDamagedEvent`（手札の山切れ。`docs/hand-cards.md`） | `side` |
   | `UnitHealedEvent` | `HealerHealedEvent`（回復役の回復） | `healer_id` |
   | | `SpringHealedEvent`（回復の泉） | `cell` |
   | | `RegenerationHealedEvent`（進化先の特性の再生） | - |
