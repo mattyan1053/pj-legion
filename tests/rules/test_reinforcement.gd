@@ -156,3 +156,22 @@ func test_a_scenario_hands_its_groups_to_the_battle() -> void:
 	setup.set_human(P2, MatchSetup.default_deck(UnitKind.Army.FANTASY))
 	var battle := setup.create_battle()
 	assert_eq(battle.reinforcements.size(), 1)
+
+
+## 大きい魔物（docs/big-monsters.md）の増援: 書いたマスを左上に、占めるマスの全部が空いた所へ置く。
+## 書いたマスが塞がっていれば、占めるマスが全部空く、いちばん近い左上へ。出来事に大きさが乗る（画面が大きく歩かせる）。
+func test_a_big_monster_joins_whole() -> void:
+	var battle := _battle()
+	battle.add_unit(UnitKind.Id.SKELETON, P2, Vector2i(5, 1))  # 書いたマス（4,0）の 2x2 に掛かる
+	battle.reinforcements.append(Reinforcement.new(P2, Reinforcement.Trigger.TURN, 1).add(UnitKind.Id.CRAB, Vector2i(4, 0), [], 1, 0, 2))
+	var joined := _joined(_end_phase(battle))
+	assert_eq(joined.size(), 1)
+	assert_eq(joined[0].size, 2)
+	var crab := battle.unit_by_id(joined[0].unit_id)
+	assert_eq(crab.size, 2)
+	assert_ne(crab.cell, Vector2i(4, 0), "塞がった所には置かない")
+	for cell: Vector2i in crab.cells():
+		assert_true(battle.board.in_bounds(cell))
+		assert_true(Terrain.is_walkable(battle.board.terrain_at(cell)), "岩（2,1）に掛からない: %s" % cell)
+		assert_eq(battle.unit_at(cell), crab)
+	assert_eq(crab.max_hp(), UnitKind.max_hp(UnitKind.Id.CRAB) * Footprint.HP_PERCENT_2 / 100, "大きさの能力値")
