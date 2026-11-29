@@ -33,6 +33,9 @@ var trait_id := Traits.NONE
 ## 結ぶ・ほどくのは bind / unbind（1 体は 1 組まで、Traits.MAX_OATHS 組まで）。駒を外すと、その組もほどける。
 ## 軍略を替えても、結んだ組は残る（誓いに戻すと、また効く）。
 var oaths: Array[Array] = []
+## 手札の山（Card.Id の並び。docs/hand-cards.md）。21 種から Card.DECK_SIZE 枚、各 1 枚まで。手札が入の対戦で使う。
+## 7 枚に足りなければ、対戦を作るときに、足りないぶんを CPU の決め方で足す（CpuCards.fill）。
+var cards: Array[int] = []
 
 
 ## deck_rules を渡さなければ、対戦の決まり（DeckRules.versus()）で組む。
@@ -173,10 +176,11 @@ func is_valid() -> bool:
 	return problems().is_empty()
 
 
-## 同じ決まり・軍・駒・装備・軍略・誓いの、別の編成（片方を変えても、もう片方は変わらない）。
+## 同じ決まり・軍・駒・装備・軍略・誓い・山の、別の編成（片方を変えても、もう片方は変わらない）。
 func copy() -> Deck:
 	var other := Deck.new(army, rules)
 	other.trait_id = trait_id
+	other.cards = cards.duplicate()
 	for entry in entries:
 		var twin := DeckEntry.new(entry.kind)
 		twin.equipment = entry.equipment.duplicate()

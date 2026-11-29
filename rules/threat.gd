@@ -173,7 +173,7 @@ static func next_phase(battle: Battle, side: Unit.Side) -> Battle:
 		var evolving := sim.evolving_unit()
 		if evolving != null:
 			sim.apply(EvolveAction.new(evolving.id, sim.options(evolving.id).evolutions[0]))
-		if not sim.apply(EndPhaseAction.new()).accepted or sim.is_over():
+		if not sim.apply(CpuCards.end_action(sim)).accepted or sim.is_over():
 			return null
 		if sim.phase == side:
 			break
