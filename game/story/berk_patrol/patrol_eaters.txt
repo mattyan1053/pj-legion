@@ -91,9 +91,10 @@ unit = spider
 unit = spider
 unit = spider
 unit = spider
-unit = bat
-unit = bat
-unit = needle
+unit = bat, level 2
+unit = bat, level 2
+unit = needle, level 2
 
+# 蝙蝠 2 体と針はレベル 2 から始まる。人の側の軍略を教わった軍略から選ぶようにして（#572）、人の側が勝ちすぎた（192 局で 92.2 → 83.9%）。
 [unlock]
 budget = 2

@@ -103,9 +103,9 @@ music = talk_dark
 [enemy]
 army = none
 king = none
-unit = fray
-unit = fray
-unit = fray
+unit = fray, level 2
+unit = fray, level 2
+unit = fray, level 2
 unit = skeleton_banner
 unit = skeleton_banner
 unit = skeleton_banner
@@ -116,5 +116,6 @@ unit = skeleton_archer, level 2
 unit = skeleton_archer, level 2
 # 骸骨射手は 2 体ともレベル 2 から始まる。CPU の危険の読みが変わって（#527）、人の側が勝ちすぎた（部隊を変えて 192 局で 95 → 92%。まだめやすの上）。
 
+# ほつれは 3 体ともレベル 2 から始まる。人の側の軍略を教わった軍略から選ぶようにして（#572）、人の側が勝ちすぎた（192 局で 92.7 → 87.5%）。
 [unlock]
 budget = 2
