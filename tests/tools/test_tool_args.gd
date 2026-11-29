@@ -1,9 +1,10 @@
 extends "res://tests/base_test.gd"
-## 道具の引数の打ち間違い（tools/tool_args.gd）: 折り返しの点検・撮る道具・読む時間の道具は、知らない引数で止まる。
+## 道具の引数の打ち間違い（tools/tool_args.gd）: 折り返しの点検・撮る道具・読む時間の道具・テストの道具・アイコンを書く道具は、知らない引数で止まる。
 
 const ToolArgs := preload("res://tools/tool_args.gd")
 const Screenshots := preload("res://tools/screenshots.gd")
 const ScreenSize := preload("res://game/screen_size.gd")
+const RunTests := preload("res://tools/run_tests.gd")
 
 
 func test_known_arguments_pass_and_typos_stop() -> void:
@@ -23,3 +24,7 @@ func test_known_arguments_pass_and_typos_stop() -> void:
 	assert_eq(ScreenSize.requested(joined), Vector2i(1920, 1080), "つないだ形を、画面の大きさが読む")
 	assert_eq(ToolArgs.problems(PackedStringArray(["--size="]), Screenshots.FLAGS, Screenshots.VALUED, Screenshots.JOINED).size(), 1, "つないだ値が空")
 	assert_eq(ToolArgs.problems(PackedStringArray(["--shots=title"]), Screenshots.FLAGS, Screenshots.VALUED, Screenshots.JOINED).size(), 1, "--shots はつながない")
+	var tests := PackedStringArray(["--long-only", "--only=a.gd,b", "--except=c"])
+	assert_eq(ToolArgs.problems(tests, RunTests.FLAGS, [], RunTests.JOINED), [] as Array[String], "テストの道具の引数（tools/check.sh が渡す形）")
+	assert_eq(ToolArgs.problems(PackedStringArray(["--onyl=a"]), RunTests.FLAGS, [], RunTests.JOINED).size(), 1, "テストの道具の打ち間違い")
+	assert_eq(ToolArgs.problems(PackedStringArray(["--only", "a"]), RunTests.FLAGS, [], RunTests.JOINED).size(), 2, "--only は = でつなぐ")

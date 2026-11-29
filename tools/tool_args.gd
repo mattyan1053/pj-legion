@@ -1,5 +1,6 @@
 extends RefCounted
-## 道具の引数（`--` のあとに書いたもの）の打ち間違いを見つける: 折り返しの点検（wrap_audit.gd）・撮る道具（screenshots.gd）・読む時間の道具（reading_time.gd）。
+## 道具の引数（`--` のあとに書いたもの）の打ち間違いを見つける: 折り返しの点検（wrap_audit.gd）・撮る道具（screenshots.gd）・読む時間の道具（reading_time.gd）・
+## テストの道具（run_tests.gd）・アイコンを書く道具（unit_icons.gd）。
 ## 打ち間違えた引数を黙って受けると、効かずに全部を見た気になるので、知らない引数で止める。
 ## 実測の道具は `--名前=値` の形で、別に確かめる（cpu_matches_base.gd の _argument_problems）。
 
