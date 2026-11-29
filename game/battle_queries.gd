@@ -74,6 +74,20 @@ static func attack_targets(battle: Battle, unit: Unit) -> Array[Unit]:
 	return result
 
 
+## unit が foe を、射程の中なのに、間の盾（スキルの戦術バリケード）だけに射線を遮られて撃てないか（下の帯に理由を出す。docs/battle-view.md）。
+## 大きい駒は、攻撃と同じく、占めるマスのいちばん近い組で射程を測る（Combat.reaches_from）。どのマスにマウスを乗せても同じ答え。
+## 盾のほかに撃てない理由（行動できない、巡航で動いた、殻蟹を離れて狙う、番人を狙わない陣営）があれば偽。
+static func only_shielded(battle: Battle, unit: Unit, foe: Unit) -> bool:
+	if unit == null or foe == null or not unit.is_enemy_of(foe) or not battle.can_act(unit):
+		return false
+	if Combat.can_attack(battle, unit, foe):
+		return false
+	if Footprint.gap(unit.cell, unit.size, foe.cell, foe.size) > unit.attack_range():
+		return false
+	# 射程の中で届かないのは、射程の中の組の全部が盾に遮られているとき。ほかの理由を除けば、盾だけが遮っている。
+	return not (unit.cruised or Monsters.shell_turns_away(unit.cell, foe, unit.size) or battle.spares(unit.side, foe))
+
+
 ## その駒がいまの位置から回復できる味方（回復役だけ。行動できない駒・巡航で動いた駒では空）。
 static func heal_targets(battle: Battle, unit: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []
