@@ -233,7 +233,7 @@ var _joined_groups := {}
 ## 増援の兵が加わった（Reinforcement）。盤の外から、置いたマスまで歩いて入る（道は walk_in.gd）。カメラは歩く兵を追う。
 ## 行動済みで加わった兵は、着いてから行動済みの姿にする。
 func _play_joined(event: UnitJoinedEvent) -> void:
-	var path := WalkIn.path_from_edge(replay.board, event.cell)
+	var path := WalkIn.path_from_edge(replay.board, event.cell, event.size)
 	var view: UnitView = UnitView.new()
 	view.position = UnitView.spot_of(path[0], event.size)
 	_stage.add_child(view)
