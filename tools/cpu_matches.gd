@@ -175,8 +175,8 @@ func _initialize() -> void:
 	## 札（Card.Id）-> [使った回数, 使った部隊の数, そのうち決着した数, そのうち勝った数,
 	##   捨てた回数, 山に入れた部隊の数, そのうち決着した数, そのうち勝った数, CPU の組み方で山に選ぶ部隊の数]（手札が入の対戦だけ）。
 	var card_rows: Dictionary[int, Array] = {}
-	## 手札が入の局の数、山切れの起きた局の数、山切れの回数、構えた回数。
-	var hand_games := [0, 0, 0, 0]
+	## 手札が入の局の数、山が 0 枚の番の始めがあった局の数、その回数、構えた回数、そのうち再構築を選んだ回数。
+	var hand_games := [0, 0, 0, 0, 0]
 	# --squads=one の、[部隊を変えた側の勝ち, CPU の編成の勝ち, 決着なし]。軍の並び（変えた側 対 CPU の編成）ごとにも。
 	var one_versus: Dictionary[String, Array] = {}
 	var started := Time.get_ticks_msec()
@@ -276,11 +276,11 @@ func _initialize() -> void:
 					first_seed + game, Traits.key(traits[0]), Traits.key(traits[1]), outcome.trait_hits[0], outcome.trait_hits[1],
 				])
 			if battle.hand_on:
-				print("CARDS seed=%d p1=%s p2=%s left=%d,%d dropped=%s|%s braces=%d,%d pile_outs=%d,%d deck=%s|%s" % [
+				print("CARDS seed=%d p1=%s p2=%s left=%d,%d dropped=%s|%s braces=%d,%d pile_outs=%d,%d rebuilds=%d,%d deck=%s|%s" % [
 					first_seed + game, _cards_text(outcome.cards[0]), _cards_text(outcome.cards[1]),
 					Hand.of(battle, Unit.Side.PLAYER1).size(), Hand.of(battle, Unit.Side.PLAYER2).size(),
 					_cards_text(outcome.discarded[0]), _cards_text(outcome.discarded[1]), outcome.braces[0], outcome.braces[1],
-					outcome.pile_outs[0], outcome.pile_outs[1], _pile_text(setup.cards_of(Unit.Side.PLAYER1)), _pile_text(setup.cards_of(Unit.Side.PLAYER2)),
+					outcome.pile_outs[0], outcome.pile_outs[1], outcome.rebuilds[0], outcome.rebuilds[1], _pile_text(setup.cards_of(Unit.Side.PLAYER1)), _pile_text(setup.cards_of(Unit.Side.PLAYER2)),
 				])
 			if not signs.is_empty():
 				print("SIGNS seed=%d signs=%s" % [first_seed + game, ",".join(signs.map(func(sign: int) -> String: return Seam.key(sign)))])
@@ -323,6 +323,7 @@ func _initialize() -> void:
 			hand_games[1] += 1 if outcome.pile_outs[0] + outcome.pile_outs[1] > 0 else 0
 			hand_games[2] += outcome.pile_outs[0] + outcome.pile_outs[1]
 			hand_games[3] += outcome.braces[0] + outcome.braces[1]
+			hand_games[4] += outcome.rebuilds[0] + outcome.rebuilds[1]
 		for side in 2:
 			if not battle.hand_on:
 				break
@@ -486,9 +487,9 @@ func _initialize() -> void:
 		])
 	print("")
 	if hand_games[0] > 0:
-		print("\n手札: %d 局。山切れの起きた局 %d（%.1f%%）、山切れ %d 回（1 局あたり %.2f）、構え 1 局あたり %.2f 回" % [
+		print("\n手札: %d 局。山が 0 枚の番の始めがあった局 %d（%.1f%%）、%d 回（1 局あたり %.2f。再構築 %d 回 %.1f%%、引かない %d 回）、構え 1 局あたり %.2f 回" % [
 			hand_games[0], hand_games[1], 100.0 * hand_games[1] / hand_games[0], hand_games[2], float(hand_games[2]) / hand_games[0],
-			float(hand_games[3]) / hand_games[0],
+			hand_games[4], 100.0 * hand_games[4] / maxi(1, hand_games[2]), hand_games[2] - hand_games[4], float(hand_games[3]) / hand_games[0],
 		])
 		print("札ごと（使った・捨てた回数は 1 軍・1 局あたり。勝率は決着した局の、その札を使った部隊 / 山に入れた部隊の勝ち。CPU は、その部隊なら CPU の組み方で山に選ぶ割合）")
 		var sides: int = 2 * hand_games[0]

@@ -79,19 +79,28 @@ func _play_card_discarded(_event: CardDiscardedEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
 
 
+## 番の始めに山が 0 枚だった。手札の帯を描き直す（選ぶのは、場面の窓か CPU）。
+func _play_pile_choice_offered(_event: PileChoiceOfferedEvent) -> void:
+	refresh_status.call(replay.turn, replay.phase)
+
+
 ## 捨て札が山に戻った。山の残りは refresh_status が描き直す。
 func _play_pile_shuffled(event: PileShuffledEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
-	if event.reason == PileShuffledEvent.Reason.PILE_OUT:
-		_hud.show_banner(Text.t("battle.banner.pile_out", {"side": side_name.call(event.side)}), COLOR_CARD)
+	if event.reason == PileShuffledEvent.Reason.REBUILD:
+		_hud.show_banner(Text.t("battle.banner.pile_rebuilt", {"side": side_name.call(event.side)}), COLOR_CARD)
 		await after(0.35)
 
 
-## 山切れで将がダメージを受けた。
-func _play_pile_out_damaged(event: PileOutDamagedEvent) -> void:
-	if _views.has(event.unit_id):
-		_rig.focus_on(_view(event.unit_id).position)
-		await _play_hit(event, COLOR_CARD, 0.3)
+## 手札の決まりでダメージを受けた（再構築・山が 0 枚で引く・残響）。
+func _play_hand_damaged(event: HandDamagedEvent) -> void:
+	if not _views.has(event.unit_id):
+		return
+	if event.reason == HandDamagedEvent.Reason.NO_DRAW:
+		await _play_hit(event, COLOR_CARD, 0.12)  # 散るダメージは、味方の全員に続けて
+		return
+	_rig.focus_on(_view(event.unit_id).position)
+	await _play_hit(event, COLOR_CARD, 0.3)
 
 
 ## 札（封印）でスキルのクールダウンが増えた。兵の上に知らせる。
