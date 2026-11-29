@@ -103,7 +103,7 @@ static func in_territory(unit: Unit, cell: Vector2i) -> bool:
 
 
 ## 中立の駒が狙うプレイヤーの駒（いなければ null）。
-## 縄張りから攻撃が届く駒のうち、いちばん近い（マンハッタン距離）もの。同じ近さなら HP の少ないもの。
+## 縄張りから攻撃が届く駒のうち、いちばん近い（いちばん近いマスどうしのマンハッタン距離。大きい魔物は占めるマス全体で測る）もの。同じ近さなら HP の少ないもの。
 ## それでも並べば、rng で選ぶ（盤の上下や番号の順で、片方のプレイヤーに寄らないように）。
 static func target_of(battle: Battle, unit: Unit) -> Unit:
 	var candidates: Array[Unit] = []
@@ -111,10 +111,10 @@ static func target_of(battle: Battle, unit: Unit) -> Unit:
 		if other.side == Unit.Side.NEUTRAL:
 			continue
 		if unit.home_cell != Board.NO_CELL:
-			if Combat.distance(other.cell, unit.home_cell) > TERRITORY_RADIUS + unit.attack_range():
+			if Footprint.gap(unit.home_cell, unit.size, other.cell, other.size) > TERRITORY_RADIUS + unit.attack_range():
 				continue
 		candidates.append(other)
-	return _closest(battle, unit.cell, candidates)
+	return _closest(battle, unit, candidates)
 
 
 ## 中立の駒が動く先。target が null なら家へ戻る（家を持たなければ動かない）。
@@ -126,13 +126,14 @@ static func destination(battle: Battle, unit: Unit, target: Unit) -> Vector2i:
 	if goal == Board.NO_CELL:
 		return unit.cell
 	var reach := unit.attack_range() if target != null else 0
+	var goal_size := target.size if target != null else unit.size
 	var best := unit.cell
-	var best_key := Vector2i(_gap(battle, unit.cell, goal, reach), 0)
+	var best_key := Vector2i(_gap(battle, unit, unit.cell, goal, goal_size, reach), 0)
 	var stops := Movement.reachable(battle, unit, false, true)
 	for cell: Vector2i in stops:
 		if not in_territory(unit, cell):
 			continue
-		var key := Vector2i(_gap(battle, cell, goal, reach), stops[cell])
+		var key := Vector2i(_gap(battle, unit, cell, goal, goal_size, reach), stops[cell])
 		if key < best_key:
 			best = cell
 			best_key = key
@@ -148,7 +149,7 @@ static func attack_target_of(battle: Battle, unit: Unit, target: Unit) -> Unit:
 	for other in Combat.targets(battle, unit):
 		if other.side != Unit.Side.NEUTRAL:
 			candidates.append(other)
-	return _closest(battle, unit.cell, candidates)
+	return _closest(battle, unit, candidates)
 
 
 ## 中立の駒 1 体の行動: 動いて（UnitMovedEvent。ポータルを通れば UnitWarpedEvent も）、
@@ -168,12 +169,12 @@ static func _act(battle: Battle, unit: Unit) -> Array[BattleEvent]:
 	return events
 
 
-## from からいちばん近い駒。同じ近さなら HP の少ないもの。それでも並べば rng で選ぶ。
-static func _closest(battle: Battle, from: Vector2i, candidates: Array[Unit]) -> Unit:
+## unit にいちばん近い駒（いちばん近いマスどうし）。同じ近さなら HP の少ないもの。それでも並べば rng で選ぶ。
+static func _closest(battle: Battle, unit: Unit, candidates: Array[Unit]) -> Unit:
 	var best: Array[Unit] = []
 	var best_key := Vector2i(1 << 30, 0)
 	for other in candidates:
-		var key := Vector2i(Combat.distance(from, other.cell), other.hp)
+		var key := Vector2i(unit.gap_to(other), other.hp)
 		if key < best_key:
 			best = [other]
 			best_key = key
@@ -186,8 +187,11 @@ static func _closest(battle: Battle, from: Vector2i, candidates: Array[Unit]) ->
 	return best[battle.rng.randi_range(0, best.size() - 1)]
 
 
-## cell から goal まで、あと何マス寄れば射程 reach の攻撃が届くか（届けば 0）。射程に入っても間に盾があれば 1。
-static func _gap(battle: Battle, cell: Vector2i, goal: Vector2i, reach: int) -> int:
-	if Combat.reaches(battle, cell, goal, reach):
+## unit が左上を cell に置いたとき、goal（左上。大きさ goal_size）まで、あと何マス寄れば射程 reach の攻撃が届くか（届けば 0）。
+## 射程に入っても間に盾があれば 1。家へ戻るとき（reach 0）は、家に左上が乗れば 0。
+static func _gap(battle: Battle, unit: Unit, cell: Vector2i, goal: Vector2i, goal_size: int, reach: int) -> int:
+	if reach == 0 and unit.size > 1:
+		return Combat.distance(cell, goal)
+	if Combat.reaches_from(battle, cell, unit.size, goal, goal_size, reach):
 		return 0
-	return maxi(1, Combat.distance(cell, goal) - reach)
+	return maxi(1, Footprint.gap(cell, unit.size, goal, goal_size) - reach)

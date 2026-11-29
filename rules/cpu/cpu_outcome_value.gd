@@ -93,7 +93,7 @@ func _trait_value(sim: Battle, attacker_id: int, victim: Unit, hp_after: int) ->
 					mates = [partner]
 		for mate in mates:
 			var now := sim.unit_by_id(mate.id)
-			if now != null and sim.can_act(now) and Combat.distance(now.cell, victim.cell) <= now.move_range() + now.attack_range():
+			if now != null and sim.can_act(now) and now.gap_to(victim) <= now.move_range() + now.attack_range():
 				value += FOLLOW_UP_VALUE
 				break
 	elif Traits.of_side(_battle, victim.side) == Traits.Id.VENGEANCE and not Traits.slew(attacker, victim.side):
@@ -114,14 +114,14 @@ func _damage_value(victim: Unit, hp_after: int) -> float:
 		rate = KING_DAMAGE_VALUE
 	elif UnitKind.role(victim.kind) == UnitKind.Role.HEALER:
 		kill += HEALER_KILL_BONUS
-	if victim.side == _foe and victim.cell == _board.stronghold_cell and Stronghold.counts(victim):
+	if victim.side == _foe and victim.covers(_board.stronghold_cell) and Stronghold.counts(victim):
 		rate *= STRONGHOLD_RATE
 		kill += STRONGHOLD_KILL_BONUS * (1 + _battle.stronghold_holds[_foe])
 	if victim.side == _foe and _my_hq != Board.NO_CELL:
-		if victim.cell == _my_hq:
+		if victim.covers(_my_hq):
 			rate *= OCCUPIER_RATE
 			kill += OCCUPIER_KILL_BONUS
-		elif Combat.distance(victim.cell, _my_hq) <= DEFENSE_RADIUS:
+		elif Footprint.gap(victim.cell, victim.size, _my_hq, 1) <= DEFENSE_RADIUS:
 			rate *= INTRUDER_RATE
 	var value := rate * (victim.hp - hp_after)
 	if hp_after == 0:
@@ -159,7 +159,7 @@ func _follow_up_strike(boss: Unit) -> int:
 	for friend in _battle.units:
 		if friend.side != _me or friend.id == _thinking_id or friend.acted or _is_healer(friend):
 			continue
-		if Combat.distance(friend.cell, boss.cell) <= friend.move_range() + friend.attack_range():
+		if friend.gap_to(boss) <= friend.move_range() + friend.attack_range():
 			total += friend.power()
 	return total
 
@@ -182,14 +182,14 @@ func _build_hunts() -> void:
 	var home_threat := false
 	if _my_hq != Board.NO_CELL:
 		for foe in _battle.units:
-			if foe.side == _foe and Combat.distance(foe.cell, _my_hq) <= GUARD_RADIUS:
+			if foe.side == _foe and Footprint.gap(foe.cell, foe.size, _my_hq, 1) <= GUARD_RADIUS:
 				home_threat = true
 	var width := _board.size.x
 	for boss in _battle.units:
 		# 番人を狙わない陣営（Battle.spares。話の spare_boss）は、狩らない。
 		if boss.kind != UnitKind.Id.ELITE_MINION or _battle.spares(_me, boss):
 			continue
-		var steps := _steps_from(boss.cell)
+		var steps := _steps_from(boss.cell, 1, boss.size)
 		# 狩りに加われる自分の駒の [着くまでのターン数, 攻撃力]。全部と、手の空いている駒だけ。
 		var squad: Array[Vector2i] = []
 		var free_squad: Array[Vector2i] = []
@@ -200,7 +200,7 @@ func _build_hunts() -> void:
 			if other.side == Unit.Side.NEUTRAL or _is_healer(other):
 				continue
 			if other.side == _foe:
-				var apart := Combat.distance(other.cell, boss.cell)
+				var apart := other.gap_to(boss)
 				# 番人を狙わない相手は、番人を削らない（止めを取られる心配も、狩られる心配も無い）。
 				if apart <= other.move_range() + other.attack_range() and not _battle.spares(_foe, boss):
 					strike += other.power()
@@ -209,7 +209,7 @@ func _build_hunts() -> void:
 					if apart <= HUNT_RIVAL_RADIUS and not _battle.spares(_foe, boss):
 						near_rivals += other.power()
 			elif other.kind != UnitKind.Id.KING:
-				var away := steps[other.cell.y * width + other.cell.x]
+				var away := (steps if other.size == 1 else _steps_from(boss.cell, other.size, boss.size))[other.cell.y * width + other.cell.x]
 				if away > HUNT_RADIUS:
 					continue
 				var member := Vector2i(ceili(float(maxi(0, away - other.attack_range())) / maxi(1, other.move_range())), other.power())
@@ -247,7 +247,7 @@ func _outguns_rivals(boss: Unit, squad: Array[Vector2i], foes: Array[Unit], turn
 		power += member.y
 	var rivals := 0
 	for foe in foes:
-		if Combat.distance(foe.cell, boss.cell) <= turns * foe.move_range() + foe.attack_range():
+		if foe.gap_to(boss) <= turns * foe.move_range() + foe.attack_range():
 			rivals += foe.power()
 	return power >= HUNT_SUPERIORITY * rivals
 
@@ -273,12 +273,11 @@ func _boss_to_hunt(unit: Unit) -> Unit:
 	var engaged := _nearest_foe_distance(unit) <= HUNT_ENGAGE_DISTANCE
 	var best: Unit = null
 	var best_steps := _FAR if _slays_bosses else HUNT_RADIUS + 1
-	var from := _steps_from(unit.cell)
 	for boss_id in _hunted:
 		if engaged and not _hunted[boss_id]:
 			continue
 		var boss := _battle.unit_by_id(boss_id)
-		var steps := from[boss.cell.y * _board.size.x + boss.cell.x]
+		var steps := _steps_between(unit, boss)
 		if steps < best_steps:
 			best = boss
 			best_steps = steps
@@ -293,7 +292,7 @@ func _boss_to_steal(unit: Unit) -> Unit:
 	var best_distance := DENY_RADIUS + 1
 	for boss_id in _rival_hunts:
 		var boss := _battle.unit_by_id(boss_id)
-		var apart := Combat.distance(unit.cell, boss.cell)
+		var apart := unit.gap_to(boss)
 		if boss.hp * 100 <= boss.max_hp() * STEAL_HP_PERCENT and apart < best_distance:
 			best = boss
 			best_distance = apart
@@ -315,7 +314,7 @@ func _barrier_strip_value(victim_id: int, sim: Battle) -> float:
 			continue
 		if UnitKind.role(friend.kind) == UnitKind.Role.HEALER:
 			continue
-		var apart := Combat.distance(friend.cell, victim.cell)
+		var apart := friend.gap_to(victim)
 		if apart <= friend.move_range() + friend.attack_range():
 			# どこから撃つかは分からないので、いまのマスから届くならそこから、届かなければ隣まで寄ったとして、ダメージの解決に聞く。
 			var from := friend.cell if apart <= friend.attack_range() else victim.cell

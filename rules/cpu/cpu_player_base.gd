@@ -204,8 +204,11 @@ var _walkable_revision := -1
 var _blocked_portals: Array[Vector2i] = []
 ## 歩けるマスなら 1。添字は y * 幅 + x。
 var _walkable := PackedByteArray()
-## 目標のマス -> そこから各マスへの歩数（駒は無視する。届かないマスは _FAR）。
-var _steps: Dictionary[Vector2i, PackedInt32Array] = {}
+## 目標（左上のマス、動く駒の大きさ、目標の大きさ）-> そこから各マスへの歩数（駒は無視する。届かないマスは _FAR）。
+## 鍵は Vector4i(x, y, 動く駒の大きさ, 目標の大きさ)。
+var _steps: Dictionary[Vector4i, PackedInt32Array] = {}
+## 駒の大きさ -> _big_walkable の表。
+var _big_fits: Dictionary[int, PackedByteArray] = {}
 
 
 # ---- 1 回の判断の間だけ使うもの ----
@@ -236,6 +239,8 @@ var _threats_ready := false
 var _moved_threats: Dictionary[Vector2i, Array] = {}
 ## いま考えている駒の目標までの歩数の表、そこまで近づけば足りる歩数、役割ごとの重み、離れて立つか。
 var _goal_steps := PackedInt32Array()
+## _set_goal が向かう駒（マスへ向かうなら null）。歩数の表を、その駒の大きさで引く。
+var _goal_unit: Unit
 var _goal_reach := 0
 var _goal_weight := 0.0
 var _danger_weight := 0.0
@@ -280,12 +285,12 @@ var _rival_strike: Dictionary[int, int] = {}
 var _route: Array[Array] = []
 
 
-## いちばん近い敵の駒（中立を除く）までの距離（マンハッタン距離。地形は見ない目安）。いなければ _FAR。
+## いちばん近い敵の駒（中立を除く）までの距離（いちばん近いマスどうしのマンハッタン距離。地形は見ない目安）。いなければ _FAR。
 func _nearest_foe_distance(unit: Unit) -> int:
 	var nearest := _FAR
 	for other in _battle.units:
 		if other.side == _foe:
-			nearest = mini(nearest, Combat.distance(unit.cell, other.cell))
+			nearest = mini(nearest, unit.gap_to(other))
 	return nearest
 
 
@@ -300,9 +305,12 @@ static func _unhazed(unit: Unit, measure: Callable) -> int:
 
 ## goal から各マスへの歩数（上下左右に 1 歩ずつ。ポータルの転移も 1 歩。駒の乗っているポータルは通れない）。ほかは駒を無視する。
 ## 遠くの目標へ「どちらが近いか」を比べるための目安で、移動のルール（Movement）の代わりではない。
-func _steps_from(goal: Vector2i) -> PackedInt32Array:
-	if _steps.has(goal):
-		return _steps[goal]
+## size は動く駒の大きさ（docs/big-monsters.md）。表の添字は駒の左上で、占めるマスがどれも歩けるところだけを通る（大きい駒は転移しない）。
+## goal_size は目標の大きさ（goal はその左上）。占めるマスが目標に重なる左上を 0 歩とする（大きさがどちらも 1 なら goal だけ）。
+func _steps_from(goal: Vector2i, size := 1, goal_size := 1) -> PackedInt32Array:
+	var key := Vector4i(goal.x, goal.y, size, goal_size)
+	if _steps.has(key):
+		return _steps[key]
 	if _steps.size() >= 128:
 		_steps = {}
 	var width := _board.size.x
@@ -313,10 +321,14 @@ func _steps_from(goal: Vector2i) -> PackedInt32Array:
 	var queue := PackedInt32Array()
 	queue.resize(width * height)
 	var head := 0
-	var tail := 1
-	queue[0] = goal.y * width + goal.x
-	steps[queue[0]] = 0
-	var portals := not _board.portal_exits.is_empty()
+	var tail := 0
+	for y in range(maxi(0, goal.y - size + 1), mini(height - size, goal.y + goal_size - 1) + 1):
+		for x in range(maxi(0, goal.x - size + 1), mini(width - size, goal.x + goal_size - 1) + 1):
+			queue[tail] = y * width + x
+			steps[queue[tail]] = 0
+			tail += 1
+	var fits := _walkable if size == 1 else _big_walkable(size)
+	var portals := size == 1 and not _board.portal_exits.is_empty()
 	while head < tail:
 		var index := queue[head]
 		head += 1
@@ -338,9 +350,43 @@ func _steps_from(goal: Vector2i) -> PackedInt32Array:
 			if exit != Board.NO_CELL and not _blocked_portals.has(exit) and not _blocked_portals.has(Vector2i(x, y)):
 				near.append(exit.y * width + exit.x)
 		for other in near:
-			if _walkable[other] == 1 and steps[other] == _FAR:
+			if fits[other] == 1 and steps[other] == _FAR:
 				steps[other] = next_steps
 				queue[tail] = other
 				tail += 1
-	_steps[goal] = steps
+	_steps[key] = steps
 	return steps
+
+
+## 大きさ size の駒の左上ごとに、占めるマスがどれも盤の中で歩けるなら 1（添字は y * 幅 + x）。盤面が同じ間は使い回す。
+func _big_walkable(size: int) -> PackedByteArray:
+	if _big_fits.has(size):
+		return _big_fits[size]
+	var width := _board.size.x
+	var height := _board.size.y
+	var fits := PackedByteArray()
+	fits.resize(width * height)
+	for y in height - size + 1:
+		for x in width - size + 1:
+			var all := 1
+			for dy in size:
+				for dx in size:
+					if _walkable[(y + dy) * width + x + dx] != 1:
+						all = 0
+			fits[y * width + x] = all
+	_big_fits[size] = fits
+	return fits
+
+
+## unit から target までの歩数（_steps_from の目安。互いの大きさで測る）。
+func _steps_between(unit: Unit, target: Unit) -> int:
+	if unit.size == 1 and target.size == 1:
+		return _steps_from(unit.cell)[target.cell.y * _board.size.x + target.cell.x]
+	return _steps_from(target.cell, unit.size, target.size)[unit.cell.y * _board.size.x + unit.cell.x]
+
+
+## unit からマス cell までの歩数（_steps_from の目安。占めるマスのどれかが cell に乗るまで）。
+func _steps_to_cell(unit: Unit, cell: Vector2i) -> int:
+	if unit.size == 1:
+		return _steps_from(unit.cell)[cell.y * _board.size.x + cell.x]
+	return _steps_from(cell, unit.size)[unit.cell.y * _board.size.x + unit.cell.x]
