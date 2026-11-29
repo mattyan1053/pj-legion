@@ -50,6 +50,8 @@ const FLOOR_SHADE := 0.7
 const CUT_SHADE := 0.12
 const CUT_BAR := 56.0
 const CUT_BUTTONS := 0.55
+## カットシーンの、文の番号と操作の案内の縁取りの太さ（px。景色の上に直に置くので、枠のある会話より太くする）。
+const CUT_FOOT_OUTLINE := 6
 ## 名前の札と文の枠の間（px）、名前の札の行の高さ（px）。
 const PLATE_GAP := 6.0
 const ROW_HEIGHT := 36.0
