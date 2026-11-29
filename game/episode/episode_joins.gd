@@ -123,11 +123,19 @@ func _check_join_cells(file: RefCounted, join: Dictionary, line: int) -> void:
 
 
 ## 話の全部の行に、増援の組の台詞（say）も入れる（主人公の名前の差し込み、印の確かめ、台詞の書き出しが同じに通す）。
+## 並びは、対戦の場面の途中の台詞のすぐあと（台本 tools/story_script.gd と同じ順）。episode_base.gd の all_lines に、増援の台詞を足したもの。
 func all_lines() -> Array[TalkLine]:
-	var found := super()
-	for join in joins:
-		for say: TalkLine in join["says"]:
-			found.append(say)
+	var found: Array[TalkLine] = []
+	for scene in scenes:
+		if scene.is_talk():
+			found.append_array(scene.lines)
+		elif scene.is_battle():
+			for cue in cues:
+				found.append(cue.line)
+			for join in joins:
+				for say: TalkLine in join["says"]:
+					found.append(say)
+	found.append_array(lost)
 	return found
 
 

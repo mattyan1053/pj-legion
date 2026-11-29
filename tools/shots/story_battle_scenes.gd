@@ -608,7 +608,7 @@ func _play_join(wait: float) -> bool:
 
 
 func _scene_story_join_walk() -> bool:
-	if not await _play_join(0.35):
+	if not await _play_join(0.5):
 		return false
 	_mid_animation = true
 	return true

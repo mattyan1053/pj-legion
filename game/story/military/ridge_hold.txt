@@ -116,7 +116,7 @@ side = ally
 when = turn 7
 unit = shield_trooper + iron_shield
 unit = sniper
-cell = 6,21  10,21
+cell = 2,20  14,20
 say = 先駆け: 本隊の先駆け、着きました！ 少佐もすぐに上がります！
 
 # 影刃の隊の別働隊。尾根の脇の崖を回り込み、左右の端から上がってくる。
@@ -126,7 +126,7 @@ when = turn 6
 unit = paladin
 unit = sorcerer
 unit = spellblade
-cell = 0,14  16,14  0,12
+cell = 1,14  15,14  1,12
 say = セリス: 崖の脇からも回り込みな。尾根ごと落とすよ！
 
 [unlock]
