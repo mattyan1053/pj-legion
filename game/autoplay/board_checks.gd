@@ -680,6 +680,8 @@ func _queue_hand_scene() -> void:
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
 		_expect(_scene.painted_color(king.cell) != Color.TRANSPARENT, "構える兵のマスを塗っていない")
+		_scene.hover(king.cell)
+		_expect(_scene.forecast_text().contains(Text.t("battle.hand.brace")), "構える兵に乗せても、構えの予測が出ない: %s" % _scene.forecast_text())
 		_scene.click_cell(king.cell))
 	_scripted.append(func() -> void:
 		_expect(Statuses.has(king, Status.Type.BRACE) and _scene.played.get(discarded, 0) == 1, "構えなかった")

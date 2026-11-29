@@ -541,6 +541,10 @@ func _hovered_action() -> Array:
 func _hovered_card_action() -> Array:
 	var card := _ui.card as Card.Id
 	var title := Text.t("battle.forecast.card", {"card": Names.card(card)})
+	if _ui.bracing:  # 構え: 押すと札を捨てて構える（札の効果は起きない）ので、構えの結果を出す
+		if not _card_cells.has(_hover_cell):
+			return []
+		return [BraceAction.new(card, _hover_cell), Text.t("battle.hand.brace"), _hover_cell]
 	if Card.aim(card) == Card.Aim.NONE:
 		for unit in battle.units:
 			if unit.side == battle.phase:
