@@ -9,8 +9,8 @@ const Names := preload("res://game/names.gd")
 const HandHud := preload("res://game/battle_hud/hud_hand.gd")
 
 ## 窓の板、札 1 枚、説明の枠の大きさ（px）。
-const SIZE := Vector2(760.0, 620.0)
-const CARD_SIZE := Vector2(220.0, 44.0)
+const SIZE := Vector2(760.0, 650.0)
+const CARD_SIZE := Vector2(220.0, 40.0)
 const NOTE_SIZE := Vector2(SIZE.x - 40.0, 64.0)
 const COUNT_WIDTH := 120.0
 const CARD_FONT := 17
