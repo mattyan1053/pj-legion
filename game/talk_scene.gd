@@ -125,6 +125,10 @@ class Line:
 var shape := Shape.MAP
 ## 見出し（話の題。MAP・PLACE だけが出す）。
 var title := ""
+## 会話のログで、この場面の文の前に出す見出し（場面の名前。名前の無い場面は話の題）と、
+## 話の中で読んだ文の控え（story_transcript.gd。話の流れが渡す。null なら、会話の場面がこの場面だけの控えを作る）。
+var log_heading := ""
+var transcript: RefCounted
 var lines: Array[Line] = []
 ## 背景の盤（話のマップか、別の場所のマップ）と、その見た目。盤のカットシーンでは、台本の盤の見た目。
 var board: Board
