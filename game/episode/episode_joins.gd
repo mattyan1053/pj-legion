@@ -10,7 +10,7 @@ const JOIN_UNITS_MAX := 6
 const JOIN_SAYS_MAX := 2
 
 ## 増援の組（書いた順。Battle.reinforcements の添字と同じ）。1 組は次の辞書:
-## name（節の名前）、side（0 = 人の軍、1 = 敵の軍）、trigger（Reinforcement.Trigger）、value（ターンの数か陣営）、
+## name（節の名前）、side（0 = 人の軍、1 = 敵の軍）、trigger（Moment.Kind）、value（ターンの数か陣営）、
 ## rows（[駒の種類, 持ち物の列] の列）、growth（[レベル, 経験値] の列）、cells（置くマスの列）、acted（行動済みで加わるか）、
 ## hidden（出撃準備で伏せるか。敵だけ）、says（加わったときの台詞。TalkLine の列）、line（節の見出しの行）。
 var joins: Array[Dictionary] = []
@@ -91,12 +91,11 @@ func _read_join(file: RefCounted, section: String) -> void:
 ## when の値: turn N（そのターンの、加わる陣営の番の始め）、fallen ally|enemy、king_half ally|enemy。
 func _read_join_when(file: RefCounted, entry: Dictionary, join: Dictionary) -> void:
 	var words := (entry["value"] as String).split(" ", false)
-	var kinds := {BattleCues.TURN: Reinforcement.Trigger.TURN, BattleCues.FALLEN: Reinforcement.Trigger.FALLEN, BattleCues.KING_HALF: Reinforcement.Trigger.KING_HALF}
-	if words.size() != 2 or not kinds.has(StringName(words[0])):
+	if words.size() != 2 or not Moment.WORDS.has(StringName(words[0])):
 		file.problem(entry["line"], "when は「turn 数」「fallen 陣営」「king_half 陣営」のどれか: %s" % entry["value"])
 		return
-	join["trigger"] = kinds[StringName(words[0])]
-	if join["trigger"] == Reinforcement.Trigger.TURN:
+	join["trigger"] = Moment.WORDS[StringName(words[0])]
+	if join["trigger"] == Moment.Kind.TURN:
 		var turn := words[1].to_int() if words[1].is_valid_int() else 0
 		if turn < 1:
 			file.problem(entry["line"], "ターンは 1 から: %s" % words[1])
@@ -109,7 +108,7 @@ func _read_join_when(file: RefCounted, entry: Dictionary, join: Dictionary) -> v
 	join["value"] = SIDE_WORDS.get(words[1], -1)
 	if join["value"] < 0:
 		file.problem(entry["line"], "陣営は ally か enemy: %s" % words[1])
-	elif join["trigger"] == Reinforcement.Trigger.KING_HALF and join["value"] == 1 and not enemy_king:
+	elif join["trigger"] == Moment.Kind.KING_HALF and join["value"] == 1 and not enemy_king:
 		file.problem(entry["line"], "将のいない敵（king = none）に、敵の将の HP のきっかけ（king_half enemy）は書けない")
 
 
