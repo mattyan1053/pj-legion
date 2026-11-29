@@ -26,17 +26,18 @@ const CUT_SECTION := "cut "
 ## 盤のカットシーンの節「[board 名前]」（盤の上で兵が台本どおりに動く。docs/story.md の「盤のカットシーン」）。
 const BOARD_SECTION := "board "
 const CutScript := preload("res://game/cut_script.gd")
-const CUT_MAX_LINES := 6
+## カットシーン（[cut 名前]）の文の行の数の上限。読み物を長く書けるよう、会話の場面と同じく長めにしてある（docs/story.md の「読み物の長さ」）。
+const CUT_MAX_LINES := 20
 const SCENE_MARKS := ["sortie", "battle"]
 ## 選択肢（docs/story.md の「選択肢」）: 答えの数、答えの文の長さの上限（選ぶ枠のボタンに 1 行で収まる）、名前と鍵に使える字。
 const OPTIONS_MIN := 2
 const OPTIONS_MAX := 3
 const OPTION_MAX_CHARS := 22
 const CHOICE_WORD := "^[a-z][a-z0-9_]*$"
-## 場面の節で書く話の、会話の場面の数の上限。
-const TALK_SCENES_MAX := 8
+## 場面の節で書く話の、会話の場面の数の上限。戦いの合間の読み物を 1 話 10 分ほど（場面 20 ほど）まで書ける数（docs/story.md の「読み物の長さ」）。
+const TALK_SCENES_MAX := 24
 ## 会話（前と後）の行の数の上限、対戦の途中の台詞の数と文の長さの上限、出撃準備に出す覚えることの長さの上限。
-const TALK_MAX_LINES := 10
+const TALK_MAX_LINES := 40
 ## 会話（前と後）の 1 行の文の長さの上限（会話の場面の文の枠に 2 行で収まる）。
 const TALK_MAX_CHARS := 60
 const CUES_MAX := 3

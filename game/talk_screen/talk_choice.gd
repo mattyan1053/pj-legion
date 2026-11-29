@@ -11,6 +11,7 @@ func _end() -> void:
 	if talk.clears != &"" and context.story != null:
 		context.story.clear(talk.clears)
 	if next_episode() != null:
+		context.skipping_reading = false  # 行き先は選ばせる（次の話の読み物まで飛ばさない）
 		_open_choice()
 		return
 	_ended = true
