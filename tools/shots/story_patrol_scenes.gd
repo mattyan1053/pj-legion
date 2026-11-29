@@ -30,7 +30,7 @@ func _patrol_sortie(number: int) -> bool:
 		return false
 	_app.current_scene().choose(patrol.episodes[number])
 	await _app.scene_changed
-	return _at_sortie()
+	return await _skip_to_sortie()
 
 
 ## 「針の峠」の出撃準備（敵の額の 2x2 の骨の大男に「2×2」、縮図では占めるマス全体の札）。
