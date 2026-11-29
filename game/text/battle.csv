@@ -459,4 +459,19 @@ battle.log.pile_recycled,{side}の捨て札が山に戻った（山 {count} 枚�
 battle.log.skill_sealed,{unit}のスキルのクールダウン {turns}
 battle.banner.pile_rebuilt,{side}　山を再構築
 battle.pop.sealed,封印 {turns}
+battle.hand.discards,捨て札 {count}
+battle.hand.brace,構え
+battle.hand.brace.tooltip,札を 1 枚捨てて、味方 1 体の受ける攻撃のダメージ -{guard}
+battle.guide.brace_card,捨てる札を選択
+battle.guide.brace_unit,構える兵を選択
+battle.discard.title,捨てる札を選択
+battle.discard.count,{count} / {need}
+battle.discard.cancel,キャンセル
+battle.discard.ok,決定
 battle.log.pile_empty,{side}の山が 0 枚
+battle.pile.title,山が 0 枚
+battle.pile.status,捨て札 {discards} 枚
+battle.pile.rebuild,再構築
+battle.pile.rebuild.note,捨て札 {count} 枚を混ぜて山に戻し、1 枚引く。将が {damage} ダメージ
+battle.pile.no_draw,引かない
+battle.pile.no_draw.note,何も引かない。将のほかの味方の全員が {damage} ダメージ

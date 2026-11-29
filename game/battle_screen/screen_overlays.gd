@@ -14,6 +14,34 @@ func _on_overlay_opened() -> void:
 	_update_time_scale()
 
 
+## 番を終えるときに捨てる札を選ぶ窓（手札。docs/hand-cards.md）を開く。開いている間は時間を止める。
+func _open_discards() -> void:
+	if context.overlays.is_open():
+		return
+	_ui.confirming_end = false
+	_ui.clear_card()
+	_discard_window.open_with(Hand.of(battle, battle.phase), Hand.discards_needed(battle))
+	context.play_sound(&"menu_open")
+	_on_overlay_opened()
+	_refresh()
+
+
+## 番の始めに山が 0 枚のとき、再構築するかを選ぶ窓を開く（手札。docs/hand-cards.md）。選ぶまで閉じない。開いている間は時間を止める。
+func _open_pile_choice() -> void:
+	if battle.pile_choice == -1 or _pile_window.visible or _ui.busy:
+		return
+	_ui.clear_card()
+	_pile_window.open_for(Hand.discards_of(battle, battle.phase).size())
+	context.play_sound(&"menu_open")
+	_on_overlay_opened()
+	_refresh()
+
+
+## 再構築するかを選ぶ窓（検査とスクリーンショットの道具用）。
+func pile_window() -> PileChoiceWindow:
+	return _pile_window
+
+
 ## ログを開く（上の帯の「ログ」）。いつでも開ける（CPU の番や再生の途中でも）。システムメニューと同じく、開いている間は時間を止める。
 ## 対戦設定画面の上では開かない。
 func open_log() -> void:

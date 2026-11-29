@@ -77,10 +77,15 @@ func _refresh() -> void:
 		unit != null, unit != null and battle.can_act(unit), inspected_unit() != null, battle.is_over(), cpu_turn,
 		battle.can_apply(UseUltAction.new()), _can_attack(), not _heal_targets.is_empty(), not _skill_cells.is_empty()
 	)
-	if _ui.card != -1 and (cpu_turn or battle.is_over() or battle.evolving_unit() != null or not Hand.can_play(battle, _ui.card as Card.Id)):
+	if _ui.bracing and (cpu_turn or not Hand.can_play_now(battle) or battle.braces[battle.phase] >= Hand.BRACE_PER_PHASE):
+		_ui.clear_card()
+	elif not _ui.bracing and _ui.card != -1 and (cpu_turn or battle.is_over() or battle.evolving_unit() != null or not Hand.can_play(battle, _ui.card as Card.Id)):
 		_ui.clear_card()
 	_card_cells = []
-	if _ui.card != -1:
+	if _ui.bracing:
+		if _ui.card != -1:
+			_card_cells = Hand.brace_targets(battle)
+	elif _ui.card != -1:
 		_card_cells = Hand.targets(battle, _ui.card as Card.Id) if _ui.card_target == NO_CELL \
 			else Hand.spots(battle, _ui.card as Card.Id, _ui.card_target)
 	var inspected := inspected_unit()
@@ -160,7 +165,9 @@ func _refresh() -> void:
 			battle, unit, inspected_unit(), _ui.mode, cpu_turn, _ui.confirming_ult or _ui.confirming_auto,
 			Queries.unacted_count(battle) if _ui.confirming_end else 0, _ui.pinned_ids.size()
 		)
-	if _ui.card != -1 and Card.aim(_ui.card as Card.Id) != Card.Aim.NONE:
+	if _ui.bracing:
+		guide = BattleTexts.brace_guide(_ui.card != -1)
+	elif _ui.card != -1 and Card.aim(_ui.card as Card.Id) != Card.Aim.NONE:
 		guide = BattleTexts.card_guide(_ui.card_target != NO_CELL)
 	_hud.set_guide(guide)
 	_refresh_hand(cpu_turn)
@@ -201,7 +208,8 @@ func _refresh() -> void:
 	_update_info()
 
 
-## 手札の帯（試しの決まり。docs/hand-cards.md）を、見ている側（_viewer_side）の手札で作り直す。手札の無い対戦では隠す。
+## 手札の帯（docs/hand-cards.md）を、見ている側（_viewer_side）の手札で作り直す。手札の無い対戦では隠す。
+## 構えを選んでいる途中は、どの札も押せる（捨てる札を選ぶ）。
 func _refresh_hand(cpu_turn: bool) -> void:
 	if not battle.hand_on or battle.is_over():
 		_hud.set_hand(false)
@@ -211,7 +219,7 @@ func _refresh_hand(cpu_turn: bool) -> void:
 	var cards: Array[Dictionary] = []
 	for id in Hand.of(battle, side):
 		var card := id as Card.Id
-		var usable := mine and Hand.can_play(battle, card)
+		var usable := mine and (Hand.can_play_now(battle) if _ui.bracing else Hand.can_play(battle, card))
 		var off := ""
 		if not mine:
 			off = Text.t("battle.hand.off.turn")
@@ -222,9 +230,15 @@ func _refresh_hand(cpu_turn: bool) -> void:
 		var chosen := _ui.card == id and cards.all(func(other: Dictionary) -> bool: return not other["chosen"])
 		cards.append({
 			"card": id, "usable": usable, "off": off, "chosen": chosen,
-			"confirming": chosen and Card.aim(card) == Card.Aim.NONE,
+			"confirming": chosen and not _ui.bracing and Card.aim(card) == Card.Aim.NONE,
 		})
-	_hud.set_hand(true, cards, Hand.pile_left(battle, side), Hand.of(battle, (1 - side) as Unit.Side).size(), side)
+	var brace := BattleHud.Brace.OFF
+	if _ui.bracing:
+		brace = BattleHud.Brace.ON
+	elif mine and Hand.can_play_now(battle) and not Hand.of(battle, side).is_empty() and battle.braces[side] < Hand.BRACE_PER_PHASE:
+		brace = BattleHud.Brace.READY
+	_hud.set_hand(true, cards, Hand.pile_left(battle, side), Hand.of(battle, (1 - side) as Unit.Side).size(), side,
+		Hand.discards_of(battle, side).size(), brace)
 
 
 ## 動ける範囲に重ねる、ポータルの塗り（マス -> 色）。範囲の中の、転移に使えるポータル（止まると「転移」を選べる）と、
@@ -527,6 +541,10 @@ func _hovered_action() -> Array:
 func _hovered_card_action() -> Array:
 	var card := _ui.card as Card.Id
 	var title := Text.t("battle.forecast.card", {"card": Names.card(card)})
+	if _ui.bracing:  # 構え: 押すと札を捨てて構える（札の効果は起きない）ので、構えの結果を出す
+		if not _card_cells.has(_hover_cell):
+			return []
+		return [BraceAction.new(card, _hover_cell), Text.t("battle.hand.brace"), _hover_cell]
 	if Card.aim(card) == Card.Aim.NONE:
 		for unit in battle.units:
 			if unit.side == battle.phase:
