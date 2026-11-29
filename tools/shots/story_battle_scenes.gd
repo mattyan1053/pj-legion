@@ -510,7 +510,7 @@ func _scene_story_after_board() -> bool:
 	return await _first_episode_after() and _app.current_scene().backdrop_units()[0] > 0
 
 
-## 戦闘のあとの 2 つ目の場面: 別の場所（峠の駐屯地）の会話。頭の地の文。
+## 戦闘のあとの 2 つ目の場面: 別の場所（練兵場の柵の外）の会話。頭の地の文。
 func _scene_story_after_place() -> bool:
 	if not await _first_episode_after():
 		return false
