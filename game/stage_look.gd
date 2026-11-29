@@ -209,6 +209,7 @@ const HIGHWAY := &"highway"  ## 街道（丘の間を行く道。畑の家と柵
 const CASTLE_COURT := &"castle_court"  ## 騎士領の城（城の中庭。城壁と塔、旗）
 const CHAPEL := &"chapel"  ## 礼拝堂（騎士領の礼拝堂と墓所。夕暮れ）
 const STABLE_YARD := &"stable_yard"  ## 厩の庭（騎士領の厩の前。柵と干し草の袋、水桶）
+const COURT_NIGHT := &"court_night"  ## 騎士領の夜の庭（城の修練場の夜。白い石の壁と柱、まわりに城と塔）
 ## 名前を渡されないとき・知らない名前のときの見た目。
 const DEFAULT := GRASSLAND
 ## 対戦モードの生成のマップ（BoardGenerator.Stage）-> 見た目の名前。
@@ -579,6 +580,25 @@ const THEMES := {
 			SMALL: [GRAVES, TREES_B_LARGE, GRAVES, COLUMN, TREES_A_LARGE, GRAVES, STONE_WALL_HALF, TREE_SINGLE_B],
 			SCATTER: [GRAVES, ROCK_C, BARRIER],
 			TINT: Color("b4b0c4"), SMALL_SPREAD: 0.1, SMALL_SHARE: 0.7,
+		},
+	},
+	# 騎士領の夜の庭: リュエル騎士領の城の、修練場の夜。月に青白く照る石畳に、障害物は白い石の壁と柱、森は庭の大きな木。
+	# 盤の外は、黒く沈んだ城と塔、城壁、緑の旗、石の柱、騎士領の森と木の茂る山。高い月の青白い光と、深い藍緑の霞。
+	# 盤の向こうの地面を、縫い代の糸がかすかに光って横切る（話の「裏の縫い代で、糸がかすかに光っていた」）。
+	# 修練場（昼）と同じ石の庭の、夜の姿。結晶の岩山（月夜）とは、結晶でなく石畳と白い壁、城と塔で見分ける。
+	COURT_NIGHT: {
+		NORMAL: Color("4a5866"), FOREST: Color("16362a"), OBSTACLE: Color("2c2a40"), FONT: Color("46bcd6"),
+		HAZE: Color("1e3444"), SKY: Color("08101e"), SUN: Color("c8d8ff"), AMBIENT: Color("7c8cb4"),
+		SUN_PITCH: -58.0, SUN_YAW: -100.0, SUN_ENERGY: 0.85, AMBIENT_ENERGY: 0.6,
+		PAVING: 0.85, DRY: 0.0, SEAM_GLOW: 0.25,
+		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("8890ac"),
+		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL, STONE_WALL_HALF], "height": 1.0, "tint": Color("b4bcd4"), "lone_wall": true},
+		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B_LARGE, TREES_A_LARGE], "scale": 0.5, "tint": Color("5c7c74")},
+		SCENERY: {
+			BIG: [CASTLE, TOWER, WOODED_MOUNTAIN, CASTLE, MOUNTAIN_B],
+			SMALL: [CASTLE_WALL, TREES_B_LARGE, FLAG_GREEN, COLUMN, TOWER, TREES_A_LARGE, CASTLE_WALL, PILLAR, WEAPON_RACK, TREES_B_MEDIUM],
+			SCATTER: [COLUMN, BARRIER, ROCK_C, FLAG_GREEN],
+			TINT: Color("7484a8"), SMALL_SPREAD: 0.1, SMALL_SHARE: 0.7,
 		},
 	},
 	# 厩の庭: 騎士領の厩の前。踏まれた草と土の地面に、障害物は積んだ干し草（木箱の山）、森は木立。

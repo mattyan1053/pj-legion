@@ -33,7 +33,7 @@ wins = turns_held
 
 [cut 三日目の朝]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 導師は、その夜も裏の縫い代に立っていた。
 ティオのならした土に、割れ目が 1 つ、増えていた。
@@ -165,7 +165,7 @@ music = talk_calm
 
 [talk 三日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。庭の隅で、騎士長がひとり、白い壁に向かって何か言っていた。
 (if fantasy_ul_order = order) イェルダ: 下がれ、ウル導師。……下がれ。……導師、下がれ。
