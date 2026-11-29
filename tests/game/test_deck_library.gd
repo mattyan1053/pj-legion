@@ -282,3 +282,29 @@ func test_decks_from_before_troop_traits_load_with_the_army_default() -> void:
 	assert_eq(items[4].deck.trait_id, Traits.Id.VENGEANCE, "単騎を選んでいた部隊は、軍の既定")
 	for item in items:
 		assert_true(item.playable(), "%s: %s" % [item.name, item.issues()])
+
+
+## 手札の山（docs/hand-cards.md）: 札の鍵の並びで書き、読み戻すと同じ。版 1 の部隊（山が無い）は空の山で読み、知らない札・重なる札・多すぎる札は捨てる。
+func test_card_piles_read_back_the_same() -> void:
+	var library := _library()
+	var deck := _deck()
+	deck.cards = [Card.Id.SNARE, Card.Id.FLOOD, Card.Id.TRAIN]
+	library.add("山の隊", deck)
+	library.add("山の無い隊", _deck())
+	assert_eq(DeckLibrary.deck_to_record(deck)["cards"], ["snare", "flood", "train"])
+	assert_false(DeckLibrary.deck_to_record(_deck()).has("cards"), "山が空なら書かない")
+	var items := _loaded().items()
+	assert_eq(items[0].deck.cards, [Card.Id.SNARE, Card.Id.FLOOD, Card.Id.TRAIN] as Array[int])
+	assert_eq(items[1].deck.cards, [] as Array[int])
+	_write_raw(JSON.stringify({"name": "decks", "version": 1, "data": {"decks": [
+		{"id": "1", "name": "古い", "rules": "versus", "army": "MILITARY", "units": [{"kind": "SNIPER"}]},
+		{"id": "2", "name": "おかしな山", "rules": "versus", "army": "MILITARY", "units": [{"kind": "SNIPER"}],
+			"cards": ["snare", "snare", "laser", 3, "shove", "pull", "swap", "retreat", "lure", "clear", "seal"]},
+	]}}))
+	items = _loaded().items()
+	assert_eq(items[0].deck.cards, [] as Array[int])
+	assert_true(items[0].playable(), "山が無くても出撃できる")
+	assert_eq(items[1].deck.cards.size(), Card.DECK_SIZE)
+	assert_eq(items[1].deck.cards[0], Card.Id.SNARE)
+	assert_true(items[1].load_issues.is_empty(), "山の読めない札は、理由に書かない")
+	_cleanup()

@@ -173,6 +173,30 @@ func _deck_editor() -> Node:
 	return screen if screen.is_editing() else null
 
 
+func _scene_deck_pile() -> bool:
+	var screen: Node = await _deck_editor()
+	if screen == null:
+		return false
+	var deck: Deck = screen.editing_deck()
+	if deck.cards.is_empty():
+		deck.cards = CpuCards.choose_cards(deck)
+		screen.select_entry(-1)
+	return screen.pile_texts().size() == 2
+
+
+func _scene_deck_pile_window() -> bool:
+	if not await _scene_deck_pile():
+		return false
+	var screen: Node = _app.current_scene()
+	var deck: Deck = screen.editing_deck()
+	screen.press_pile()
+	var pile: Control = screen.pile_window()
+	pile.toggle(deck.cards[0])
+	var spare: int = Card.pool().filter(func(id: int) -> bool: return not deck.cards.has(id))[0]
+	pile.hover(spare)
+	return pile.visible
+
+
 func _scene_deck_built() -> bool:
 	var screen: Node = await _deck_editor()
 	if screen == null:

@@ -31,6 +31,18 @@
 - 駒のアイコンは額に入れて役割の印を付け、コストは宝石で、能力値は幅のそろった欄で見せる。軍は国の色と紋で見せる（部品と決まりは `docs/ui-theme.md` の「駒と軍の部品」）。
   コスト / コスト上限は、棒ではなく宝石の目盛り（上限が違う軍・物語でも、同じ幅に収める）。
 
+## 手札の山
+
+コード: `game/deck_screen/deck_editor.gd`（欄。`_build_pile_box`）、`game/card_pile_window.gd`（窓）。札と山の決まりは `docs/hand-cards.md`。
+テスト: `tests/game/test_deck_library.gd`（書いて読む）、`tests/game/test_steady_frames.gd`（窓の札と説明の枠）、自動の対戦（`game/autoplay/title_checks.gd` の `_visit_decks`）。
+
+- **対戦用の部隊だけ**、組む画面の部隊の並びの下に「山」の欄（ストーリー用の部隊には出さない。ストーリーに手札は無い）。大きさは決まっている（`Steady` の印 `decks.pile`）。
+  見出し「山」、選んだ枚数「7 / 7」、選んだ札の名前の並び（2 行まで）、「変更」。選んでいなければ「未選択: 対戦では CPU と同じ選び方」。
+- 「変更」で窓（`decks.pile_window`）: 21 種を種類ごと（動かす・手札と山・一手）の 3 列に 7 枚ずつ。押すと山に入れる・外す（7 枚まで。7 枚あると、山に無い札は沈む）。
+  札にマウスを乗せると、下の枠（`decks.pile_note`）に名前と効果の 1 文。上に「6 / 7」。「おまかせ」で CPU の決め方の 7 枚、「決定」・右クリック・Esc・窓の外で閉じる。
+- 新しい対戦用の部隊は、CPU の決め方の 7 枚から始まる。7 枚に足りない山の部隊も出撃でき、対戦を作るときに、足りないぶんを CPU の決め方で足す（`CpuCards.fill`）。
+- 取っておく部隊の記録の `cards`（札の鍵の並び）。版 2 から（`DeckLibrary.FORMAT_VERSION`）。版 1 の部隊は山が空のまま読む。知らない札・重なる札・8 枚目からは捨てる（理由には書かない）。
+
 ## 駒の詳細
 
 コード: `game/unit_detail.gd`（窓）、`game/unit_sheet.gd`（中身。ノードに依存しない）、`game/unit_portrait.gd`（姿）、`game/stat_meter.gd`（能力値の行）、`game/ability_mark.gd`（札の印）。
