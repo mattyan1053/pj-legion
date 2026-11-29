@@ -17,6 +17,8 @@ const INNER_GAP := 4
 const GAP := 12
 
 var _parts: Array = []
+## 句と一語の縁取りの太さ（px。0 なら縁取らない）。景色の上に直に置くとき（カットシーン）に太くする。set_parts の前に決める。
+var outline := 0
 
 
 ## 短い句（「対象を選択」）。
@@ -77,6 +79,8 @@ func _text(text: String, font_size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if outline > 0:
+		label.add_theme_constant_override("outline_size", outline)
 	return label
 
 
