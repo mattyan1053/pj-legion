@@ -25,6 +25,7 @@ hold_turns = 10
 マルタ = ally, medic marta
 ピップ = ally, commando pip
 ヴァルト = ally, sniper evolved valt
+先駆け = ally, shield_trooper
 セリス = enemy, spellblade seris
 
 # 場面の節（docs/story.md）: 出撃準備 → 盤の前の会話 → 対戦 → 盤のカットシーン（本隊が尾根に上がる）→ あとの会話。
@@ -45,7 +46,7 @@ music = battle_tense
 [battle]
 
 [cues]
-(turn 8) ノエ: 尾根の下に、土煙が見えます。……本隊です、きっと！
+(turn 6) ノエ: 尾根の下に、土煙が見えます。……本隊です、きっと！
 (turn 10) セリス: これで最後。全員で押し込みな！
 (fallen ally) ドーソン: 穴は俺が埋める。ノエ、下を向くな。撃ち続けろ。
 
@@ -108,6 +109,25 @@ unit = spellblade
 unit = priest
 deploy = 8,4  6,4  10,4  3,4  13,4
 deploy = 8,2  6,2  10,2  8,1
+
+# 戦闘の途中から加わる兵（docs/story.md の「増援」）: 本隊の先駆けが、尾根の下（味方の本陣の脇）から上がってくる。少佐と本隊はあとの盤のカットシーンで着く。
+[join 先駆け]
+side = ally
+when = turn 7
+unit = shield_trooper + iron_shield
+unit = sniper
+cell = 2,20  14,20
+say = 先駆け: 本隊の先駆け、着きました！ 少佐もすぐに上がります！
+
+# 影刃の隊の別働隊。尾根の脇の崖を回り込み、左右の端から上がってくる。
+[join 別働隊]
+side = enemy
+when = turn 6
+unit = paladin
+unit = sorcerer
+unit = spellblade
+cell = 1,14  15,14  1,12
+say = セリス: 崖の脇からも回り込みな。尾根ごと落とすよ！
 
 [unlock]
 item = long_scope
