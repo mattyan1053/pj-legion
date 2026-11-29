@@ -129,8 +129,10 @@ var title := ""
 ## 話の中で読んだ文の控え（story_transcript.gd。話の流れが渡す。null なら、会話の場面がこの場面だけの控えを作る）。
 var log_heading := ""
 var transcript: RefCounted
-## 話の場面の列の何番目の場面か（episode.gd の scenes。読み物の続きの印。story_record.gd の mark_reading）と、その話の id。話の流れの外の会話は -1。
+## 話の場面の列の何番目の場面か（episode.gd の scenes。読み物の続きの印。story_record.gd の mark_reading）と、その場面の名前（節。StoryScene.part。
+## 話のファイルを書き直して番号がずれても、名前で探し直す。story.gd の resume_reading）と、その話の id。話の流れの外の会話は -1。
 var scene_index := -1
+var scene_part := ""
 var episode_id := &""
 var lines: Array[Line] = []
 ## 背景の盤（話のマップか、別の場所のマップ）と、その見た目。盤のカットシーンでは、台本の盤の見た目。
