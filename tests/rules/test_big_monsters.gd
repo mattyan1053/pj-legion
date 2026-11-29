@@ -354,3 +354,81 @@ func test_cpu_plays_a_game_with_big_monsters() -> void:
 					for cell in unit.cells():
 						assert_false(other.covers(cell), "駒が重ならない")
 	assert_true(moved, "大きい魔物も動く")
+
+
+func test_cpu_walks_a_big_monster_around_a_gap_it_cannot_pass() -> void:
+	# 幅 1 の隙間（x = 2）は大きい駒には通れない。通れるのは右の端の幅 2 の口（x = 10〜11）だけ。
+	var battle := _battle([
+		"............",
+		"............",
+		"............",
+		"............",
+		"##.#######..",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+	])
+	var king := battle.add_unit(UnitKind.Id.KING, P1, Vector2i(2, 8))
+	king.growth_bonus[Unit.Stat.MOVE_RANGE] = -10  # 動かない
+	battle.add_unit(UnitKind.Id.KING, P2, Vector2i(11, 0))
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(1, 1), [], 2)
+	var cpu := CpuPlayer.new()
+	for i in 200:
+		if battle.is_over() or brute.cell.y >= 5:
+			break
+		var action: BattleAction = EndPhaseAction.new() if battle.phase == P1 else cpu.next_action(battle)
+		assert_true(battle.apply(action).accepted, "手が受け付けられる")
+		if battle.turn > 8:
+			break
+	assert_true(brute.cell.y >= 5, "壁の向こうへ回り込む（隙間の前で止まらない）: %s" % brute.cell)
+
+
+func test_cpu_steps_measure_a_big_monster_by_its_cells() -> void:
+	var battle := _battle([
+		"......",
+		"......",
+		"#.####",
+		"......",
+	])
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(0, 0), [], 2)
+	var foe := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(1, 3))
+	battle.phase = P2
+	var cpu := CpuPlayer.new()
+	cpu.danger(battle, brute.id, brute.cell)  # 盤を読ませる
+	var small := cpu._steps_from(foe.cell)
+	var big := cpu._steps_from(foe.cell, 2)
+	assert_eq(small[0 * 6 + 1], 3, "1 マスの駒は隙間を通れる")
+	assert_eq(big[0 * 6 + 0], 2, "2x2 は隙間を通れない（行けないので、いちばん近いマスどうしの距離で測る）")
+	var around := cpu._steps_from(Vector2i(4, 0), 1, 2)
+	assert_eq(around[1 * 6 + 3], 1, "大きい相手（左上 (4, 0) の 2x2）の、いちばん近いマスまでの歩数")
+
+
+func test_a_neutral_guard_aims_at_the_nearest_cell_of_a_big_monster() -> void:
+	var battle := _battle()
+	var guard := battle.add_unit(UnitKind.Id.MINION, Unit.Side.NEUTRAL, Vector2i(5, 5))
+	guard.home_cell = guard.cell
+	var big := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(6, 3), [], 3)  # 右上の 3x3。いちばん近いマスは隣
+	battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(5, 7))  # 2 マス先
+	assert_eq(Neutral.target_of(battle, guard), big, "体のいちばん近いマスで測る")
+	assert_eq(Neutral.destination(battle, guard, big), guard.cell, "もう届くので動かない")
+	assert_eq(Neutral.attack_target_of(battle, guard, big), big)
+
+
+func test_cpu_steps_guide_a_big_monster_toward_a_target_it_cannot_overlap() -> void:
+	# 右の部屋（列 10〜13）は、行 3 の幅 1 の通路でしか入れない。2x2 は通路の奥の相手に重なれないが、口までは寄って撃てる。
+	var rows: Array[String] = []
+	for y in 8:
+		rows.append("..........####")
+	rows[3] = ".............."
+	var battle := _battle(rows)
+	battle.phase = P2
+	var archer := battle.add_unit(UnitKind.Id.SKELETON_ARCHER, P2, Vector2i(0, 3), [], 2)
+	var foe := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(12, 3))
+	var cpu := CpuPlayer.new()
+	cpu.danger(battle, archer.id, archer.cell)  # 盤を読ませる
+	var steps := cpu._steps_from(foe.cell, 2)
+	assert_eq(steps[2 * 14 + 8], 3, "通路の口の左上 (8, 2) は、相手との距離 3")
+	assert_eq(steps[3 * 14 + 0], 11, "いちばん近いマスどうしの距離")
+	assert_true(steps[3 * 14 + 4] < steps[3 * 14 + 0], "近づくほど小さい")

@@ -252,7 +252,7 @@ func press_brace() -> void:
 		return
 	if _ui.bracing:
 		_ui.clear_card()
-	elif Hand.can_play_now(battle) and not Hand.of(battle, battle.phase).is_empty() and battle.braces[battle.phase] < Hand.BRACE_PER_PHASE:
+	elif Hand.can_brace_now(battle):
 		_ui.start_bracing()
 		_layout.reset_menu()
 		context.play_sound(&"ui_confirm")

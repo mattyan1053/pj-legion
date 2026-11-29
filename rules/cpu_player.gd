@@ -155,7 +155,7 @@ func _begin(battle: Battle) -> void:
 	var keeper := battle.unit_at(_my_hq) if has_hqs else null
 	if has_hqs and CpuWinPlan.guards_hq(battle, _me) and (keeper == null or keeper.kind != UnitKind.Id.KING):
 		for unit in battle.units:
-			if unit.side == _foe and Combat.distance(unit.cell, _my_hq) <= GUARD_RADIUS:
+			if unit.side == _foe and Footprint.gap(unit.cell, unit.size, _my_hq, 1) <= GUARD_RADIUS:
 				_hq_in_danger = true
 	# 駒が乗っているポータルは、いまは通れない（Battle.portal_exit）。通れる前提で道を見積もると、
 	# ふさがったポータルの前で待ち続けてしまう。
@@ -169,6 +169,7 @@ func _begin(battle: Battle) -> void:
 		_walkable_revision = board.walkable_revision
 		_blocked_portals = blocked
 		_steps = {}
+		_big_fits = {}
 		_walkable.resize(board.size.x * board.size.y)
 		for y in board.size.y:
 			for x in board.size.x:

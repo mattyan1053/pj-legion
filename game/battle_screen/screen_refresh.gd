@@ -77,7 +77,7 @@ func _refresh() -> void:
 		unit != null, unit != null and battle.can_act(unit), inspected_unit() != null, battle.is_over(), cpu_turn,
 		battle.can_apply(UseUltAction.new()), _can_attack(), not _heal_targets.is_empty(), not _skill_cells.is_empty()
 	)
-	if _ui.bracing and (cpu_turn or not Hand.can_play_now(battle) or battle.braces[battle.phase] >= Hand.BRACE_PER_PHASE):
+	if _ui.bracing and (cpu_turn or not Hand.can_brace_now(battle)):
 		_ui.clear_card()
 	elif not _ui.bracing and _ui.card != -1 and (cpu_turn or battle.is_over() or battle.evolving_unit() != null or not Hand.can_play(battle, _ui.card as Card.Id)):
 		_ui.clear_card()
@@ -235,7 +235,7 @@ func _refresh_hand(cpu_turn: bool) -> void:
 	var brace := BattleHud.Brace.OFF
 	if _ui.bracing:
 		brace = BattleHud.Brace.ON
-	elif mine and Hand.can_play_now(battle) and not Hand.of(battle, side).is_empty() and battle.braces[side] < Hand.BRACE_PER_PHASE:
+	elif mine and Hand.can_brace_now(battle):
 		brace = BattleHud.Brace.READY
 	_hud.set_hand(true, cards, Hand.pile_left(battle, side), Hand.of(battle, (1 - side) as Unit.Side).size(), side,
 		Hand.discards_of(battle, side).size(), brace)
