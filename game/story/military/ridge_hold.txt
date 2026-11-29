@@ -122,14 +122,15 @@ unit = sniper
 cell = 6,21  10,21
 say = 先駆け: 本隊の先駆け、着きました！ 少佐もすぐに上がります！
 
-# 影刃の隊の後詰め。少佐の先駆けと同じ番に、尾根の奥（敵の本陣の脇）から上がってくる。
-[join 後詰め]
+# 影刃の隊の別働隊。尾根の脇の崖を回り込み、左右の端から上がってくる。
+[join 別働隊]
 side = enemy
-when = turn 7
+when = turn 6
 unit = paladin
 unit = sorcerer
-cell = 7,1  9,1
-say = セリス: 後詰めも上がってきな。尾根ごと落とすよ！
+unit = spellblade
+cell = 0,14  16,14  0,12
+say = セリス: 崖の脇からも回り込みな。尾根ごと落とすよ！
 
 [unlock]
 item = long_scope
