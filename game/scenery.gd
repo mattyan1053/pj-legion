@@ -139,9 +139,10 @@ func setup(board_size: Vector2i, look_seed: int, look: Dictionary) -> void:
 			nearest = minf(nearest, item.distance)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = multimesh
-		# 結晶は沈ませない（光るもの）。
-		instance.material_override = StageLook.material_of(prop, Color.WHITE if prop.has("crystal") else tint * (prop.get("tint", Color.WHITE) as Color))
-		if nearest > SHADOW_WITHIN or prop.has("crystal"):
+		# 結晶と焚き火は沈ませない（光るもの）。影も落とさない。
+		var glows := prop.has("crystal") or prop.has("fire")
+		instance.material_override = StageLook.material_of(prop, Color.WHITE if glows else tint * (prop.get("tint", Color.WHITE) as Color))
+		if nearest > SHADOW_WITHIN or glows:
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(instance)
 
