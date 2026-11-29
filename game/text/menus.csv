@@ -27,6 +27,7 @@ settings.music_set.b,B
 settings.music_set.c,C
 settings.music_set.arrangement,編曲
 settings.arrangement,編曲の版
+settings.arrangement.note,山1〜3 はサビが 2 回ある版。山2 は 2 回目で調が上がる
 settings.arrangement.winter_peak1,山1
 settings.arrangement.winter_peak2,山2
 settings.arrangement.winter_peak3,山3
