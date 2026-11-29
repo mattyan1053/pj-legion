@@ -125,7 +125,7 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_false(talks[0].cut)
 	talks.remove_at(1)
 	assert_true(talks[0].place != null and talks[0].look == &"drill_yard", "place の場所の景色")
-	assert_eq(talks[1].look, &"crystal_night", "look で景色を替える")
+	assert_eq(talks[1].look, &"ridge/night", "look = night で、place の見た目のまま光だけ夜に")
 	assert_true(talks[2].place == null and talks[2].look == &"", "place が無ければ、話の盤")
 	assert_true(talks[0].lines[0].is_narration())
 	assert_eq(episode.all_lines().size(), 5 + 2 + 5 + 6 + 2 + 1 + 2 + 1 + 2 + 1, "会話の行（カットシーンの文も）、途中の台詞、負けの台詞")
@@ -191,6 +191,8 @@ func test_scene_sections_are_checked() -> void:
 		"知らない設定": [text.replace("place = drill_field", "plase = drill_field"), "知らない設定「plase」"],
 		"設定があと": [text.replace("レオ: ああ。今夜は早く寝ておけ。", "レオ: ああ。\nmusic = talk_calm"), "会話の行より前"],
 		"place の無い look": [text.replace("[talk 盤の前]", "[talk 盤の前]\nlook = ridge"), "look は place と組"],
+		"place の無い夜": [text.replace("[talk 盤の前]", "[talk 盤の前]\nlook = night"), "look は place と組"],
+		"知らない見た目": [text.replace("look = night", "look = ridge/nigth"), "知らない見た目「ridge/nigth」"],
 		"あとの会話に対戦の曲": [text.replace("music = talk_bright", "music = battle"), "対戦の曲"],
 		"対戦のあとの出撃準備": [text.replace("[sortie]", "").replace("[cues]", "[sortie]\n[cues]"), "[sortie] は [battle] より前"],
 		"印の中身": [text.replace("[battle]", "[battle]\nレオ: あ"), "場面の順の印"],
