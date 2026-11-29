@@ -219,7 +219,7 @@ func _click_for_card(cell: Vector2i) -> void:
 	elif _ui.card_target == NO_CELL:
 		if not _card_cells.has(cell):
 			_ui.clear_card()
-		elif Card.aim(card) == Card.Aim.UNIT:
+		elif Card.aim(card) == Card.Aim.UNIT or Card.aim(card) == Card.Aim.CELL:
 			_do(PlayCardAction.new(card, cell))
 			return
 		else:

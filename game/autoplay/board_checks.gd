@@ -600,7 +600,8 @@ func _queue_hand_scene() -> void:
 	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 1))
 	var paladin := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
 	battle.hand_on = true
-	battle.hands = [[Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN], []]
+	battle.hands = [[Card.Id.CLEAR, Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN], []]
+	FieldEffects.place_barricade(battle, Unit.Side.PLAYER2, Vector2i(5, 2))
 	battle.piles = [[], [Card.Id.SNARE]]
 	battle.discards = [[Card.Id.PULL], []]
 	var played: Script = CardPlayedEvent
@@ -618,11 +619,17 @@ func _queue_hand_scene() -> void:
 	_scripted.append(func() -> void:
 		frame[0] = _scene.hand_rect()
 		_expect(frame[0].has_area(), "手札の帯が出ない")
-		_expect(_scene.hand_texts().slice(0, 2) == [Names.card(Card.Id.SEAL), Names.card(Card.Id.SHOVE)], "手札の帯の札が違う: %s" % [_scene.hand_texts()])
+		_expect(_scene.hand_texts().slice(0, 2) == [Names.card(Card.Id.CLEAR), Names.card(Card.Id.SEAL)], "手札の帯の札が違う: %s" % [_scene.hand_texts()])
 		_expect(_scene.hand_usable().slice(0, 2) == [true, true], "使える札が押せない: %s" % [_scene.hand_usable()])
-		_scene.hover_hand(0)
+		_scene.hover_hand(1)
 		_expect(_scene.hand_note_text().contains(Names.card_summary(Card.Id.SEAL)), "札に乗せても、効果の文が出ない: %s" % _scene.hand_note_text())
 		_scene.hover_hand(-1)
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(_scene.chosen_card() == Card.Id.CLEAR and _scene.painted_color(Vector2i(5, 2)) != Color.TRANSPARENT, "撤去の相手のマスを塗っていない")
+		_scene.click_cell(Vector2i(5, 2)))
+	_scripted.append(func() -> void:
+		_expect(battle.board.field_effects.is_empty(), "撤去で盾が消えない")
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
 		_expect(_scene.chosen_card() == Card.Id.SEAL, "札を押しても、相手を選び始めない")
@@ -630,7 +637,7 @@ func _queue_hand_scene() -> void:
 		_scene.click_cell(paladin.cell))
 	_scripted.append(func() -> void:
 		_expect(paladin.skill_cooldown == Card.SEAL_TURNS, "封印でクールダウンが増えなかった")
-		_expect(_scene.played.get(played, 0) == 1 and _scene.played.get(sealed, 0) == 1, "札を使ったこと・封印を再生しなかった")
+		_expect(_scene.played.get(played, 0) == 2 and _scene.played.get(sealed, 0) == 1, "札を使ったこと・封印を再生しなかった")
 		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
 		_scene.press_card(0))
 	_scripted.append(func() -> void: _scene.click_cell(paladin.cell))

@@ -505,7 +505,7 @@ func _hovered_card_action() -> Array:
 		return []
 	if _ui.card_target != NO_CELL:
 		return [PlayCardAction.new(card, _ui.card_target, _hover_cell), title, _hover_cell]
-	if Card.aim(card) == Card.Aim.UNIT:
+	if Card.aim(card) == Card.Aim.UNIT or Card.aim(card) == Card.Aim.CELL:
 		return [PlayCardAction.new(card, _hover_cell), title, _hover_cell]
 	return []
 
