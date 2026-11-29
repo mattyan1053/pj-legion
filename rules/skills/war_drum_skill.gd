@@ -43,6 +43,13 @@ func affected_cells(battle: Battle, unit: Unit, _target: Vector2i) -> Array[Vect
 			var cell := unit.cell + Vector2i(dx, dy)
 			if cell != unit.cell and Combat.distance(unit.cell, cell) <= RADIUS and battle.board.in_bounds(cell):
 				result.append(cell)
+	if unit.size > 1:  # 大きい駒は、占めるマス全体から RADIUS（docs/big-monsters.md）
+		result.clear()
+		for dy in range(-RADIUS, RADIUS + unit.size):
+			for dx in range(-RADIUS, RADIUS + unit.size):
+				var cell := unit.cell + Vector2i(dx, dy)
+				if not unit.covers(cell) and Footprint.gap(unit.cell, unit.size, cell, 1) <= RADIUS and battle.board.in_bounds(cell):
+					result.append(cell)
 	return result
 
 
@@ -50,7 +57,7 @@ func affected_cells(battle: Battle, unit: Unit, _target: Vector2i) -> Array[Vect
 static func drummed(battle: Battle, unit: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []
 	for other in battle.units:
-		if other != unit and other.side == unit.side and Combat.distance(unit.cell, other.cell) <= RADIUS:
+		if other != unit and other.side == unit.side and unit.gap_to(other) <= RADIUS:
 			result.append(other)
 	result.sort_custom(func(a: Unit, b: Unit) -> bool: return Board.in_reading_order(a.cell, b.cell))
 	return result

@@ -9,6 +9,7 @@ extends RefCounted
 ## - 敵の支配領域（ZOC）のマスには入れるが、そこで止まる（その先へは進めない）。
 ##   ただし、いま立っているマスが敵の ZOC でも、最初の 1 歩は踏み出せる。
 ##   ZOC で止まらない特性の駒（Unit.ignores_zoc）は、敵の ZOC を無いものとして進む
+## - 大きい駒（docs/big-monsters.md）は、占めるマスがどれも通れるところだけを進む（_search_big）。ポータルは使わない
 ## - 巡航（攻撃を諦める移動）は移動力が 2 倍
 ## - 移動（MoveAction）はポータルを越えない。ポータルの転移は別の行動（WarpAction）で、転移のあと残りの移動力で続けて動ける。
 ## - 「転移も使えばどこまで行けるか」を知りたいとき（CPU の見積もり、脅威範囲、中立の駒）は through_portals を真にする。
@@ -95,6 +96,8 @@ class Search:
 	var occupied: Dictionary[Vector2i, Unit] = {}
 	## 探し始めたマス。
 	var starts: Dictionary[Vector2i, bool] = {}
+	## 大きい駒（docs/big-monsters.md）の探索で、占めるマスのどれかにほかの駒がいる左上（通れても、止まれない）。
+	var crowded: Dictionary[Vector2i, bool] = {}
 
 	## 始めのマスから to までの道（両端を含む）。止まれなければ空。
 	func path(to: Vector2i) -> Array[Vector2i]:
@@ -110,13 +113,13 @@ class Search:
 		return result
 
 	func can_stop(cell: Vector2i) -> bool:
-		return not occupied.has(cell)
+		return not occupied.has(cell) and not crowded.has(cell)
 
 	## 止まれるマスと、そこまでの移動力。
 	func stops() -> Dictionary:
 		var result := {}
 		for cell in cost:
-			if not occupied.has(cell):
+			if can_stop(cell):
 				result[cell] = cost[cell]
 		return result
 
@@ -137,12 +140,23 @@ static func _search(battle: Battle, unit: Unit, limit: int, from: Array[Vector2i
 	for other in battle.units:
 		if other == unit:
 			continue
-		found.occupied[other.cell] = other
+		if other.size == 1:
+			found.occupied[other.cell] = other
+		else:
+			for cell in other.cells():
+				found.occupied[cell] = other
 		if stopped_by_zoc and other.side != unit.side and other.exerts_zoc():
-			for dy in range(-1, 2):
-				for dx in range(-1, 2):
-					if dx != 0 or dy != 0:
-						enemy_zoc[other.cell + Vector2i(dx, dy)] = true
+			if other.size == 1:
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						if dx != 0 or dy != 0:
+							enemy_zoc[other.cell + Vector2i(dx, dy)] = true
+			else:
+				for cell in Footprint.ring(other.cell, other.size):
+					enemy_zoc[cell] = true
+	if unit.size > 1:
+		_search_big(battle, unit, limit, from, found, enemy_zoc)
+		return found
 	var occupied := found.occupied
 	var cost := found.cost
 	var parent := found.parent
@@ -192,3 +206,74 @@ static func _search(battle: Battle, unit: Unit, limit: int, from: Array[Vector2i
 				parent[next] = cell
 				queues[next_cost].append(next)
 	return found
+
+
+## 大きい駒（大きさ 2・3）の探索。左上のマスを広げる。ポータルは使わない（転移できない）。
+## 1 歩は、占めるマスがどれも入れて（盤の中、入れる地形、物が無い）、敵の駒がいないこと。使う移動力は、占めるマスのうち入るのにいちばん掛かるマスのぶん。
+## 占めるマスのどれかが敵の ZOC に入ったら、その先へは進めない（出発したマスだけは別）。占めるマスのどれかにほかの駒がいれば、通れても止まれない。
+static func _search_big(battle: Battle, unit: Unit, limit: int, from: Array[Vector2i], found: Search, enemy_zoc: Dictionary[Vector2i, bool]) -> void:
+	var board := battle.board
+	var size := unit.size
+	var occupied := found.occupied
+	var cost := found.cost
+	var parent := found.parent
+	var starts := found.starts
+	for cell in (from if not from.is_empty() else [unit.cell] as Array[Vector2i]):
+		starts[cell] = true
+	var step_of: Dictionary[Vector2i, int] = {}  # 左上 -> 入るのに使う移動力（入れなければ -1）
+	var in_zoc: Dictionary[Vector2i, bool] = {}
+	var done: Dictionary[Vector2i, bool] = {}
+	var queues: Array[Array] = []
+	for i in limit + 1:
+		queues.append([] as Array[Vector2i])
+	for cell in starts:
+		cost[cell] = 0
+		queues[0].append(cell)
+		_note_big(unit, board, cell, size, occupied, enemy_zoc, step_of, in_zoc, found.crowded)
+	for spent in limit + 1:
+		var queue: Array[Vector2i] = queues[spent]
+		var head := 0
+		while head < queue.size():
+			var cell := queue[head]
+			head += 1
+			if done.has(cell):
+				continue
+			done[cell] = true
+			if not starts.has(cell) and in_zoc.has(cell):
+				continue
+			for direction in Board.DIRECTIONS:
+				var next: Vector2i = cell + direction
+				if done.has(next):
+					continue
+				if not step_of.has(next):
+					_note_big(unit, board, next, size, occupied, enemy_zoc, step_of, in_zoc, found.crowded)
+				var step := step_of[next]
+				if step < 0:
+					continue
+				var next_cost := spent + step
+				if next_cost > limit or cost.get(next, limit + 1) <= next_cost:
+					continue
+				cost[next] = next_cost
+				parent[next] = cell
+				queues[next_cost].append(next)
+
+
+## 左上 anchor に立つときの、入るのに使う移動力（入れなければ -1）、ZOC に入るか、ほかの駒と重なるかを控える。
+static func _note_big(
+	unit: Unit, board: Board, anchor: Vector2i, size: int, occupied: Dictionary[Vector2i, Unit],
+	enemy_zoc: Dictionary[Vector2i, bool], step_of: Dictionary[Vector2i, int], in_zoc: Dictionary[Vector2i, bool],
+	crowded: Dictionary[Vector2i, bool]
+) -> void:
+	var step := 0
+	for cell in Footprint.cells(anchor, size):
+		var into := unit.move_cost(board, cell)
+		var occupant: Unit = occupied.get(cell)
+		if into < 0 or (occupant != null and occupant.is_enemy_of(unit)):
+			step_of[anchor] = -1
+			return
+		step = maxi(step, into)
+		if occupant != null:
+			crowded[anchor] = true
+		if enemy_zoc.has(cell):
+			in_zoc[anchor] = true
+	step_of[anchor] = step

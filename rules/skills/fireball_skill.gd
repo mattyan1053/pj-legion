@@ -68,6 +68,6 @@ func apply(battle: Battle, unit: Unit, target: Vector2i) -> Array[BattleEvent]:
 	var hits: Array[Array] = []
 	for cell in affected_cells(battle, unit, target):
 		var victim := battle.unit_at(cell)
-		if victim != null and unit.is_enemy_of(victim):
-			hits.append([victim, DAMAGE])
+		if victim != null and unit.is_enemy_of(victim) and not hits.any(func(hit: Array) -> bool: return hit[0] == victim):
+			hits.append([victim, DAMAGE])  # 大きい駒は、範囲のいくつのマスに掛かっても 1 回
 	return Skills.deal_damage(battle, unit, hits)

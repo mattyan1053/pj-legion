@@ -2,7 +2,7 @@ class_name Combat
 extends RefCounted
 ## 攻撃の届く範囲と、ダメージの計算。
 ##
-## - 射程はマンハッタン距離（上下左右の歩数）。地形は射程を遮らない（壁越しに撃てる）
+## - 射程はマンハッタン距離（上下左右の歩数）。地形は射程を遮らない（壁越しに撃てる）。大きい駒は、互いにいちばん近いマスどうしで測る（Footprint）
 ## - ただし、攻撃する駒と相手の間のマス（cells_between）に盾があると届かない（docs/field-effects.md）
 ## - 攻撃できるのは敵（違う陣営）の駒だけ。中立の駒は両プレイヤーの敵
 ## - ダメージは攻撃側の攻撃力（確定クリティカルなら倍率を掛ける）に軍略で足すものを足し、守る側が森にいれば森の割合を掛ける（Seam.forest_rate_percent。端数切り捨て）
@@ -22,11 +22,25 @@ static func distance(a: Vector2i, b: Vector2i) -> int:
 
 
 ## from から to へ、射程 attack_range の攻撃が届くか。距離が射程以内で、間のマスに盾が無いこと。
-## 駒への攻撃、起爆樽・盾への攻撃のどれも、これで測る。
+## 駒への攻撃、起爆樽・盾への攻撃のどれも、これで測る。大きい駒の攻撃は reaches_from（占めるマスのどれかから）。
 static func reaches(battle: Battle, from: Vector2i, to: Vector2i, attack_range: int) -> bool:
 	if distance(from, to) > attack_range:
 		return false
 	return not is_line_blocked(battle.board, from, to)
+
+
+## 左上 from に立つ大きさ from_size の駒から、左上 to に立つ大きさ to_size のもの（駒、または 1 マスの的）へ、射程 attack_range の攻撃が届くか。
+## 占めるマスどうしのどれか 1 組が届けば届く（いちばん近いマスどうしの距離が射程の中で、その組か別の組の間に盾が無い）。
+static func reaches_from(battle: Battle, from: Vector2i, from_size: int, to: Vector2i, to_size: int, attack_range: int) -> bool:
+	if from_size == 1 and to_size == 1:
+		return reaches(battle, from, to, attack_range)
+	if Footprint.gap(from, from_size, to, to_size) > attack_range:
+		return false
+	for a in Footprint.cells(from, from_size):
+		for b in Footprint.cells(to, to_size):
+			if reaches(battle, a, b, attack_range):
+				return true
+	return false
 
 
 ## from と to の間に、射線を遮る盾があるか。
@@ -77,11 +91,11 @@ static func can_attack(battle: Battle, attacker: Unit, target: Unit) -> bool:
 		return false
 	if not battle.units.has(target):
 		return false
-	if Monsters.shell_turns_away(attacker.cell, target):
+	if Monsters.shell_turns_away(attacker.cell, target, attacker.size):
 		return false
 	if battle.spares(attacker.side, target):
 		return false
-	return reaches(battle, attacker.cell, target.cell, attacker.attack_range())
+	return reaches_from(battle, attacker.cell, attacker.size, target.cell, target.size, attacker.attack_range())
 
 
 ## いまの位置から攻撃できる駒。並びは盤面の上の行から、左の列から。
@@ -123,15 +137,21 @@ static func hit(battle: Battle, attacker: Unit, target: Unit) -> Hit:
 ## marks を渡すと、このターンに target を攻撃した覚え（Battle.struck の形）をそれに置き換える（集中砲火・誓い）。
 ## hit はいまの位置といまの覚えでこれを呼ぶ。CPU の危険の見積もりは、動いた先・次の相手の番の覚えでこれを呼ぶ
 ## （ダメージの決まりを CPU の側に書き写さない。tests/rules/test_cpu_danger.gd が、同じ場面の実際の攻撃と比べる）。
+## 大きい駒（docs/big-monsters.md）は、from と at を左上として、互いにいちばん近いマスどうしで当たる: 煙幕と森は、当たる側のそのマスで見る。
 static func hit_from(battle: Battle, attacker: Unit, from: Vector2i, power: int, target: Unit, at: Vector2i, marks: Variant = null) -> Hit:
-	var smoke := FieldEffects.smoke_covering(battle, from, target, at)
+	var struck := at
+	var striker := from
+	if attacker != null and (attacker.size > 1 or target.size > 1):
+		struck = Footprint.nearest(at, target.size, from, attacker.size)
+		striker = Footprint.nearest(from, attacker.size, at, target.size)
+	var smoke := FieldEffects.smoke_covering(battle, striker, target, struck)
 	if smoke != null:
 		return Hit.smoked(attacker, target, smoke)
 	var amount := power
 	var boosts := Traits.attack_boosts(battle, attacker, target, marks)
 	for id: int in boosts:
 		amount += boosts[id]
-	var forest := battle.board.terrain_at(at) == Terrain.Type.FOREST
+	var forest := battle.board.terrain_at(struck) == Terrain.Type.FOREST
 	if forest:
 		amount = amount * Seam.forest_rate_percent(battle) / 100
 	var guard := Traits.guard_at(battle, target, at)
