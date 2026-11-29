@@ -98,9 +98,9 @@ func _add_join_faces(faces: Container, side: Unit.Side, army: UnitKind.Army) -> 
 ## 増援の組がいつ加わるか（「ターン 9 に加わる」「味方が倒れると加わる」など）。
 static func join_when_text(join: Dictionary) -> String:
 	match join["trigger"]:
-		Reinforcement.Trigger.TURN:
+		Moment.Kind.TURN:
 			return Text.t("sortie.join.turn", {"turn": join["value"]})
-		Reinforcement.Trigger.FALLEN:
+		Moment.Kind.FALLEN:
 			return Text.t("sortie.join.fallen_ally" if join["value"] == 0 else "sortie.join.fallen_enemy")
 	return Text.t("sortie.join.king_ally" if join["value"] == 0 else "sortie.join.king_enemy")
 

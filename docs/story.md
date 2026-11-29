@@ -1395,13 +1395,14 @@ FANTASY の物語の本編の敵の形と、その理由:
 
 帯の見た目は、会話の画面の文の枠と同じ向き: 上の縁が太く、話し手の陣営の色。話し手のアイコンは、陣営の色の縁の小さな額に入れ、名前の札は陣営の色の地に明るい縁。
 
-- きっかけ（`BattleCues` の定数。話のファイルには小文字で書く。陣営は `ally`（人の軍）か `enemy`（敵の軍）。話で使うものだけ作った）:
+- きっかけ（`BattleCues` の定数。話のファイルには小文字で書く。陣営は `ally`（人の軍）か `enemy`（敵の軍）。話で使うものだけ作った）。
+  `TURN`・`KING_HALF`・`FALLEN` は増援の `when` と同じ表（`rules/moment.gd` の `Moment`。`docs/reinforcements.md`）で、その状態を初めて満たした行動のあとに出す:
 
   | きっかけ | 値 | 出すとき |
   | --- | --- | --- |
   | `TURN` | ターン N | ターン N の、人の番（プレイヤー1 のフェーズ）の始め。ターン 1 は対戦の始め |
   | `KING_HALF` | 陣営（`ally` か `enemy`） | その陣営の将の HP が半分を切った |
-  | `FALLEN` | 陣営（`ally` か `enemy`） | その陣営の駒（将を除く）が初めて倒れた |
+  | `FALLEN` | 陣営（`ally` か `enemy`） | その陣営の駒（将を除く）が初めて倒れた（`Battle.fallen_counts`） |
   | `ULT_READY` | 陣営（`ally` か `enemy`） | その陣営の必殺技のゲージがたまった（`UltReadyEvent`） |
   | `RELIC` | 陣営（`ally` か `enemy`） | その陣営が聖遺物を受け取った（中ボスを倒した。`RelicGainedEvent`） |
   | `TRAIT` | 陣営（`ally` か `enemy`） | その陣営の軍略が初めて効いた（`TraitTriggeredEvent`。補給線は `SupplyHealedEvent`）。軍略を教える演習が、効いた瞬間に名前を言うのに使う |

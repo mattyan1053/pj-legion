@@ -42,9 +42,12 @@ func test_turn_cue_fires_at_the_start_of_the_human_turn_once() -> void:
 	assert_eq(_texts(first), ["はじめ"] as Array[String], "ターン 1 は、対戦の始めに出す")
 	assert_eq(first[0].name, "隊長")
 	assert_eq(first[0].side, 0)
-	var events: Array[BattleEvent] = [PhaseStartedEvent.new(2, Unit.Side.PLAYER2)]
+	# ターンは人の番の始めに進む（EndPhaseAction）。相手の番の始めは、まだ前のターン。
+	var events := battle.apply(EndPhaseAction.new()).events
+	assert_eq(battle.phase, Unit.Side.PLAYER2)
 	assert_eq(cues.on_events(battle, events).size(), 0, "相手の番の始めには出さない")
-	events = [PhaseStartedEvent.new(2, Unit.Side.PLAYER1)]
+	events = battle.apply(EndPhaseAction.new()).events
+	assert_eq([battle.turn, battle.phase], [2, Unit.Side.PLAYER1])
 	assert_eq(_texts(cues.on_events(battle, events)), ["ふたつめ"] as Array[String])
 	assert_eq(cues.on_events(battle, events).size(), 0, "1 回の対戦で 1 度だけ")
 
@@ -65,10 +68,13 @@ func test_fallen_fires_on_the_first_defeated_unit_of_that_side_but_not_the_king(
 	var cues := BattleCues.new([_cue(BattleCues.FALLEN, 0, 0, "やられた")], NAMES)
 	var foe: Unit = battle.units.filter(func(u: Unit) -> bool: return u.side == Unit.Side.PLAYER2 and u.kind != UnitKind.Id.KING)[0]
 	var mine: Unit = battle.units.filter(func(u: Unit) -> bool: return u.side == Unit.Side.PLAYER1 and u.kind != UnitKind.Id.KING)[0]
-	var events: Array[BattleEvent] = [UnitDefeatedEvent.new(foe), UnitDefeatedEvent.new(_king(battle, Unit.Side.PLAYER1))]
-	assert_eq(cues.on_events(battle, events).size(), 0, "相手の駒と、将では出さない")
-	events = [UnitDefeatedEvent.new(mine)]
+	var events := battle.remove_unit(foe)
+	assert_eq(cues.on_events(battle, events).size(), 0, "相手の駒では出さない")
+	# 将が倒れると決着して何も出さないので、将は数えないことを、増援と同じ表（Moment）で見る。
+	assert_eq(battle.fallen_counts[Unit.Side.PLAYER1], 0)
+	events = battle.remove_unit(mine)
 	assert_eq(_texts(cues.on_events(battle, events)), ["やられた"] as Array[String])
+	assert_eq(cues.on_events(battle, []).size(), 0, "1 回の対戦で 1 度だけ")
 
 
 ## 軍略が初めて効いた: その陣営の軍略の出来事（補給線は回復）が来たら、1 度だけ。相手の陣営の軍略では出ない。
