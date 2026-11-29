@@ -125,6 +125,7 @@ static func music_for(scene: StringName, given: Variant) -> StringName:
 	return track if track != &"" else music(scene)
 
 
-## 場面 scene で曲 track を鳴らすときの、表の大きさからの差（dB）。会話の場面では、対戦の曲を小さくする（sound_catalog.gd の talk_offset_db）。
+## 場面 scene で曲 track を鳴らすときの、表の大きさからの差（dB）。対戦の場面のほか（会話と、会話の曲を続ける出撃準備・部隊編成）では、
+## 対戦の曲を小さくする（sound_catalog.gd の talk_offset_db）。
 static func music_offset_db(scene: StringName, track: StringName) -> float:
-	return SoundCatalog.talk_offset_db(track) if scene == TALK else 0.0
+	return SoundCatalog.talk_offset_db(track) if scene != BATTLE else 0.0
