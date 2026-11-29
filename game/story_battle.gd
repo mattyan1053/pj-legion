@@ -199,6 +199,7 @@ func copy() -> RefCounted:
 	var other: RefCounted = get_script().new(episode, human_deck)
 	other.placement = placement.duplicate()
 	other.hero = hero
+	other.transcript = transcript
 	return other
 
 
