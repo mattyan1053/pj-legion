@@ -181,7 +181,7 @@ music = talk_calm
 
 [talk 六日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。騎士長は、掟の書を荷の上に置いて、しばらく眺めていた。
 ウル: 持って出るのか、それを。

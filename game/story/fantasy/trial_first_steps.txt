@@ -155,7 +155,7 @@ music = talk_calm
 
 [talk 一日目の夜]
 place = drill_field
-look = crystal_night
+look = court_night
 music = talk_calm
 > 夜。裏の縫い代で、糸がかすかに光っていた。
 ウル: 眠れぬか。見習いのころも、初めての晩は庭に出ておったのう。

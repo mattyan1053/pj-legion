@@ -383,6 +383,7 @@ music = talk_bright
 | 街道 | `highway` | `drill_field` | 丘の間の道。乾いた草地に道端の岩、まわりに畑の家と柵 |
 | 騎士領の城（中庭・広間の前） | `castle_court` | `ridge_path` | 明るい石畳に城壁。まわりに城と塔と緑の旗 |
 | 礼拝堂・墓所 | `chapel` | `shrine_hollow` | 夕暮れの石畳に、墓所の低い石垣。まわりに礼拝堂と墓標 |
+| 騎士領の夜の庭（修練場の夜） | `court_night` | `drill_field` | 月夜の石畳に白い石の壁。まわりに黒く沈んだ城と塔、盤の向こうに縫い代の糸がかすかに光る |
 | 厩の庭 | `stable_yard` | `drill_field` | 晴れた朝の草地に、厩の棟と樽と干し草の袋 |
 
 そのほか、話の盤の見た目をそのまま使える場所: 練兵場（`drill_field`）、修練場（`drill_field` に `trial_court`）、峠（`boulder_pass`）、尾根の道（`ridge_path`）、
