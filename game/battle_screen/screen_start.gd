@@ -169,6 +169,7 @@ func start_with(new_battle: Battle, battle_look: StringName, battle_seed: int, b
 	_climax = false
 	_hud.show_signs(battle.signs)
 	_cues = source.talk_cues()
+	source.note_battle_start()
 	_talk.clear()
 	_hud.hide_sign_note()
 	_hud.hide_trait_note()
