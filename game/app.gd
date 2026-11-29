@@ -198,6 +198,8 @@ func go(scene: StringName) -> void:
 			push_error("app: 知らない場面: %s" % scene)
 		return
 	_changing = true
+	if scene != SceneFlow.TALK:
+		context.skipping_reading = false  # 読み物をまとめて飛ばすのは、会話の場面が続く間だけ
 	if context.run != null and context.run.scene() != scene:
 		context.run = null  # 流れの外の場面へ出た（タイトルへ戻る、対戦設定へ、など）
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP  # 切り替えの間のクリックは、どの場面にも届かない
