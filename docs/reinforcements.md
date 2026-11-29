@@ -1,7 +1,7 @@
 # 増援（戦闘の途中から加わる兵）
 
 コード: `rules/reinforcement.gd`（`Reinforcement`）、`rules/moment.gd`（きっかけ `Moment`）、`rules/events/unit_joined_event.gd`（`UnitJoinedEvent`）。
-テスト: `tests/rules/test_reinforcement.gd`。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
+テスト: `tests/rules/test_reinforcement.gd`、先読み（予測・脅威範囲・CPU）との関わりは `tests/rules/test_reinforcement_lookahead.gd`。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
 
 人間の案「戦闘の途中から参戦する味方や敵兵がいたりして、参戦と同時に喋るとかあってもいいなあ」（Issue #49）から。
 ストーリーの話のための仕組みで、対戦モードは使わない（`Scenario.versus`・`on_map` は組を持たない）。
@@ -41,3 +41,5 @@
 - 将の撃破・本陣の占拠・守り切る・番人の撃破・拠点: 盤の兵だけで決まるので、変わらない。
 - 脅威範囲（`docs/threat-range.md`）: 先読みの複製では組を加えない（`Battle.holds_reinforcements`）。次の番の始めに加わる兵の射程も、塗らない。
 - CPU: 加わった兵は、ほかの兵と同じに動かす。加わる前の兵を当てにした手は打たない（先読みは脅威範囲と同じ）。
+- 予測（`Forecast`）: 番を終える手を予測すると、複製の上では組が加わる（起きることとして正しい）。元の対戦は変わらない。
+  攻撃・スキル・必殺技の予測（画面の戦闘予測と、CPU が手を比べるとき）は番を終えないので、組は加わらない。
