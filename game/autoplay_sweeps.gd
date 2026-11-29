@@ -143,12 +143,13 @@ func _story_campaign(app: Node, campaign: RefCounted, only: Array = []) -> void:
 
 
 ## 話の一覧から、話 episode を通す（場面の列のとおりに。autoplay/scene_walk.gd）。対戦のある話は 2 度以上:
-## 1. 途中の台詞を送ってから、わざと負けて負けの台詞を見る（対戦のあとの場面へは進まない）。
+## 1. 途中の台詞を送ってから、わざと負けて負けの台詞を見る（対戦のあとの場面へは進まない）。対戦の前の会話は「飛ばす」で抜ける（2 で読む）。
 ## 2. 勝って、対戦のあとの場面を最後まで読む。選択肢か、答えで替わる行（(if 名前 = 鍵)。前の話の選択肢を拾う行も）があれば、
 ##    答えの番号ごとに 1 度ずつ（どの選択肢も、その番号の答え。答えの少ない選択肢は最後の答え）。どの答えでも、行が読めて枠からはみ出さないこと。
+##    2 つ目からの答えでは、答えで替わらない場面（選択肢も (if …) の行も無い場面）は「飛ばす」で抜ける（1 つ目の答えで読んだ場面）。
 func _story_episode(app: Node, episode: RefCounted) -> void:
 	if episode.has_battle():
-		await _walk_from_list(app, episode, {"battle": func(screen: Node) -> Node:
+		await _walk_from_list(app, episode, {"skim": func(_scene: RefCounted) -> bool: return true, "battle": func(screen: Node) -> Node:
 			await _start_battle(screen, episode)
 			await _read_cues(app, screen, episode)
 			await _lose(app, screen, episode)
@@ -168,8 +169,16 @@ func _story_episode(app: Node, episode: RefCounted) -> void:
 			answers[choice] = pick
 			app.context.story.choose_answer(choice, keys[pick])
 		# 勝つのは、PR ごとの点検と同じ道（小さな盤で 1 手。対戦の画面の決まりも見る。story_checks.gd）。
-		await _walk_from_list(app, episode, {"battle": func(screen: Node) -> Node:
-			return await _autoplay._win_story_battle(app, screen, episode, screen.source.human_deck)}, answers)
+		var steps := {"battle": func(screen: Node) -> Node:
+			return await _autoplay._win_story_battle(app, screen, episode, screen.source.human_deck)}
+		if way > 0:
+			steps["skim"] = func(scene: RefCounted) -> bool: return not _turns_on_answers(scene)
+		await _walk_from_list(app, episode, steps, answers)
+
+
+## 場面 scene の行が答えで替わるか（選ばせる行か、出す条件 (if 名前 = 鍵) の行がある）。
+static func _turns_on_answers(scene: RefCounted) -> bool:
+	return scene.lines.any(func(row: RefCounted) -> bool: return row.asks() or row.when_choice != &"")
 
 
 ## 話の一覧から話 episode を選び、場面の列を手順 steps・答え answers で通して、話の一覧へ戻る。
