@@ -211,6 +211,10 @@ func _ready() -> void:
 	foot.add_child(_count)
 	# 操作の案内（「次へ」「戻る」「ログ」）は、ここ（文の枠の右下）だけに置く。右上の角はボタンだけ。
 	_hint = KeyMarks.new()
+	if cut:
+		# 枠の無いカットシーンは、景色（雪や石畳の明るい地）の上に直に置くので、文と同じく縁取る。
+		_count.add_theme_constant_override("outline_size", CUT_FOOT_OUTLINE)
+		_hint.outline = CUT_FOOT_OUTLINE
 	_set_guide(false)
 	foot.add_child(_hint)
 
