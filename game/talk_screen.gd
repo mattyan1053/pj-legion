@@ -617,20 +617,17 @@ func _show_line(index: int) -> void:
 	_text.add_theme_font_override("font", UiTheme.FONT_HEADING if narration else UiTheme.FONT_BODY)
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if narration else HORIZONTAL_ALIGNMENT_LEFT
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if narration else VERTICAL_ALIGNMENT_TOP
-	var team := TEAM_COLORS[clampi(line.side, 0, TEAM_COLORS.size() - 1)]
 	if narration:
 		_box_style.border_color = COLOR_BORDER
 	elif line.side >= NOTICE_SIDE:
-		# 知らせ（手に入れたもの）は、陣営の色ではなく金: 選ばれている地の札と、金の縁。
-		_plate_style.bg_color = Palette.CHOSEN
-		_plate_style.border_color = Palette.BORDER_BRIGHT
+		# 知らせ（手に入れたもの）は、陣営の色ではなく金（札の色は talk_colors.gd）。
+		TalkColors.paint_plate(_plate_style, line.side)
 		_box_style.border_color = Palette.BORDER_BRIGHT
 	else:
-		_plate_style.bg_color = team.darkened(0.15)
-		_plate_style.border_color = team.lightened(0.35)
-		_box_style.border_color = COLOR_BORDER.lerp(team.lightened(0.2), 0.85)
+		TalkColors.paint_plate(_plate_style, line.side)
+		_box_style.border_color = TalkColors.box_border(COLOR_BORDER, line.side)
 	if is_board_cut():
-		_cut_stage.show_speaker("" if narration else line.name, team)  # 盤にいる話し手の頭の上に印
+		_cut_stage.show_speaker("" if narration else line.name, TalkColors.team(line.side))  # 盤にいる話し手の頭の上に印
 	_raw_text = line.text
 	_text.text = fold_line(line)
 	_face.visible = line.unit_kind >= 0

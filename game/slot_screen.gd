@@ -412,13 +412,7 @@ func _spacer() -> Control:
 
 
 func _label(text: String, font_size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_constant_override("outline_size", 5)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return UiTheme.caption_label(text, font_size)
 
 
 ## スロットのまとまり section（{"version", "data"}）の版（読めなければ、いまの版）。
