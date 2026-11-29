@@ -348,7 +348,7 @@ static func fill(deck: Deck) -> Array[int]:
 	return cards
 
 
-## 札 card が、部隊 deck に合うか（回復役のいない部隊は解放を、駒の少ない部隊は入れ替えを持たない）。
+## 札 card が、部隊 deck に合うか（駒が 4 体より少ない部隊は入れ替えを持たない。温存・回収・再編・引き直しは、CPU の山には入れない）。
 static func _fits(card: Card.Id, deck: Deck) -> bool:
 	match card:
 		Card.Id.SWAP:

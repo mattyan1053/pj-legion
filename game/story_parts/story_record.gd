@@ -1,5 +1,5 @@
 extends "res://game/story_parts/story_catalog.gd"
-## ストーリー（game/story.gd）の、記録と進み具合: 物語ごとの、クリアした話・選んだ部隊・選択肢の答えと、主人公の名前。読み書きは save_store.gd（user://story.json）。
+## ストーリー（game/story.gd）の、記録と進み具合: 物語ごとの、クリアした話・選んだ部隊・選択肢の答えと、主人公の名前。読み書きは save_store.gd で、セーブのスロットの中の "story"（STORE_NAME。save_slots.gd）。
 ## ノードに依存しない。継ぐ順は story_catalog.gd の頭。
 ##
 ## - 進み具合（クリア、選んだ部隊、雇える駒）は物語ごと。名前に物語の付かない関数は、いま選んでいる物語（campaign）の進み具合を読む。
