@@ -231,7 +231,7 @@ func test_an_episode_without_a_battle_clears_at_the_end_of_its_last_talk() -> vo
 	talk.free()
 
 
-## 連邦の第 1 話は、場面の節で書いた厚い版: カットシーン → 会話 2 つ（2 つ目に選択肢）→ 出撃準備 → 盤の前の会話 → 対戦 → あとの会話。
+## 連邦の第 1 話は、場面の節で書いた厚い版: カットシーン → 会話 3 つ（2 つ目に選択肢）→ 出撃準備 → 盤の前の会話 → 対戦 → あとの場面 5 つ。
 func test_the_first_military_episode_runs_its_written_scenes() -> void:
 	var episode: Episode = Story.military().episodes[0]
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
@@ -244,11 +244,12 @@ func test_the_first_military_episode_runs_its_written_scenes() -> void:
 			if seen.size() == 3:
 				assert_true(run.data().lines.any(func(line: TalkScene.Line) -> bool: return line.asks()), "2 つ目の会話に選択肢")
 				assert_true(run.data().shape == TalkScene.Shape.PLACE and run.data().battle == null, "別の場所の会話")
-	assert_eq(seen, [&"talk", &"talk", &"talk", Story.SORTIE, &"talk", &"battle", &"talk", &"talk"] as Array[StringName], "戦闘のあとも、場面が 2 つ（盤の前 → 峠の駐屯地）")
+	var written: Array[StringName] = [&"talk", &"talk", &"talk", &"talk", Story.SORTIE, &"talk", &"battle", &"talk", &"talk", &"talk", &"talk", &"talk"]
+	assert_eq(seen, written, "戦闘のあとも、場面をいくつも（盤の前 → 柵の外 → 峠の駐屯地 → 夜の詰所 → 締めのカットシーン）")
 	assert_eq(episode.choices.keys(), [&"military_first_wish"])
 	# 決着の画面の「部隊変更」で戻る先は出撃準備（前の場面は読み直さない）。
 	run = Story.run_of(episode, Story.default_deck(Story.starting()))
-	for i in 5:
+	for i in 6:
 		run.advance()
 	assert_eq([run.scene(), run.back(), run.advance()], [&"battle", Story.SORTIE, &"battle"])
 
