@@ -5,6 +5,14 @@ extends "res://tools/shots/story_battle_scenes.gd"
 ## 盤の上の、その種類の最初の駒。いなければ null。
 ## 番外の物語（berk_patrol）の number 番目の話の対戦を、画面に出す。
 func _patrol_battle(number: int) -> bool:
+	if not await _patrol_sortie(number) or not await _sortie_to_battle():
+		return false
+	_scene = _app.current_scene()
+	return true
+
+
+## 番外の物語（berk_patrol）の number 番目の話の出撃準備を、画面に出す。
+func _patrol_sortie(number: int) -> bool:
 	var patrol: RefCounted = null
 	for campaign: RefCounted in Story.campaigns():
 		if campaign.id == &"berk_patrol":
@@ -22,10 +30,12 @@ func _patrol_battle(number: int) -> bool:
 		return false
 	_app.current_scene().choose(patrol.episodes[number])
 	await _app.scene_changed
-	if not _at_sortie() or not await _sortie_to_battle():
-		return false
-	_scene = _app.current_scene()
-	return true
+	return _at_sortie()
+
+
+## 「針の峠」の出撃準備（敵の額の 2x2 の骨の大男に「2×2」、縮図では占めるマス全体の札）。
+func _scene_story_patrol_big_sortie() -> bool:
+	return await _patrol_sortie(2)
 
 
 func _scene_story_patrol_bats() -> bool:
