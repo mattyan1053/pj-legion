@@ -243,6 +243,7 @@ battle.banner.ult,{side}　必殺技: {ult}!!
 battle.banner.relic,{side}　{relic}を手に入れた（{effect}）
 battle.banner.stronghold_near,{side}　拠点の確保まで、あと 1 回
 battle.banner.phase,ターン {turn}　{side}の番
+battle.banner.joined,{side}の増援
 battle.menu_resume.setup,対戦設定へ戻る
 battle.menu_resume.battle,対戦へ戻る
 battle.system.setup,対戦設定へ
