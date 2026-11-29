@@ -13,6 +13,7 @@ const BattleTalk := preload("res://game/battle_talk.gd")
 const TalkLog := preload("res://game/talk_log.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
 const OverlayStack := preload("res://game/overlay_stack.gd")
+const StorySteps := preload("res://tests/support/story_steps.gd")
 
 
 func test_names_are_cleaned_to_what_the_frames_can_show() -> void:
@@ -61,8 +62,11 @@ func test_the_name_reaches_talk_lines_cues_and_lost_lines() -> void:
 	var episode: Episode = Story.military().episodes[0]
 	var with_default := Story.run_of(episode, Story.default_deck(Story.starting()))
 	var named := Story.run_of(episode, Story.default_deck(Story.starting()), [], "ノエル")
-	with_default.advance()  # カットシーンの次の、最初の会話
-	named.advance()
+	# 主人公の名前の入る行のある、最初の会話の場面まで（どちらの流れも同じ場面の並び）。
+	var has_hero := func(talk: TalkScene) -> bool: return talk.lines.any(func(line: TalkScene.Line) -> bool: return line.raw != "" or line.hero_line)
+	assert_true(StorySteps.to_talk_where(named, has_hero), "第 1 話に、名前の入る会話が無い")
+	while with_default.index < named.index:
+		with_default.advance()
 	var before: Array[TalkScene.Line] = with_default.data().lines
 	var after: Array[TalkScene.Line] = named.data().lines
 	var swapped := 0
@@ -71,7 +75,7 @@ func test_the_name_reaches_talk_lines_cues_and_lost_lines() -> void:
 		assert_eq(after[i].text, before[i].text.replace("ハーデン", "ノエル"))
 		assert_eq(after[i].name, before[i].name.replace("ハーデン", "ノエル"))
 		swapped += 1 if [after[i].name, after[i].text] != [before[i].name, before[i].text] else 0
-	assert_true(swapped >= 2, "第 1 話の最初の会話で、名前が替わる行が少ない（%d）" % swapped)
+	assert_true(swapped >= 2, "第 1 話の、名前の入る最初の会話で、名前が替わる行が少ない（%d）" % swapped)
 	while named.scene() != &"battle":
 		named.advance()
 	var battle: RefCounted = named.data()
