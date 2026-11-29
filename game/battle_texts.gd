@@ -77,6 +77,11 @@ static func card_guide(to_spot: bool) -> Array[Dictionary]:
 	return [KeyMarks.phrase(Text.t("battle.guide.spot" if to_spot else "battle.guide.target")), _right_click("battle.guide.back" if to_spot else "battle.guide.cancel")]
 
 
+## 構えを選んでいる途中の案内（捨てる札を選んだあとなら、構える兵を選ぶ段）。
+static func brace_guide(to_unit: bool) -> Array[Dictionary]:
+	return [KeyMarks.phrase(Text.t("battle.guide.brace_unit" if to_unit else "battle.guide.brace_card")), _right_click("battle.guide.back" if to_unit else "battle.guide.cancel")]
+
+
 ## 見ている駒の範囲の色の印: 動ける範囲と、相手の駒なら次の番に攻撃が届く範囲、留めた範囲があればその枠。
 static func _seen_ranges(battle: Battle, seen: Unit, pinned: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = [_mark(&"reach", "battle.guide.move")]

@@ -4,13 +4,27 @@ extends "res://game/battle_hud/hud_info_panel.gd"
 
 ## 手札の札が押された（index は手札の何枚目か）。
 signal card_pressed(index: int)
+## 構えのボタンが押された（札を 1 枚捨てて、味方 1 体に構えを付ける。docs/hand-cards.md）。
+signal brace_pressed
+
+## 構えのボタンの状態（set_hand の brace）。
+enum Brace {
+	OFF,  ## 押せない（相手の番、この番にもう構えた、手札が無い）
+	READY,  ## 押せる
+	ON,  ## 押した（捨てる札か、構える兵を選んでいる途中）
+}
 
 ## 帯と、札 1 枚ぶんの欄と、説明の枠の大きさ（px）。枚数や文で変えない。
-## 札の欄の数（番の途中は何枚でも持てる。超えたぶんは、次の PR で重ねて出す）。
+## 札の欄の数。番の途中は何枚でも持てる（docs/hand-cards.md）。超えたら、欄の右の送るボタンで次の 5 枚を出す。
 const HAND_SLOTS := 5
 const HAND_SLOT_SIZE := Vector2(92.0, 50.0)
 const HAND_SIDE_WIDTH := 78.0
-const HAND_SIZE := Vector2(HAND_SIDE_WIDTH * 2.0 + HAND_SLOT_SIZE.x * HAND_SLOTS + 6.0 * (HAND_SLOTS + 1) + 20.0, HAND_SLOT_SIZE.y + 14.0)
+## 送るボタンと、構えのボタンの幅。
+const HAND_PAGE_WIDTH := 34.0
+const HAND_BRACE_WIDTH := 64.0
+const HAND_SIZE := Vector2(
+	HAND_SIDE_WIDTH * 2.0 + HAND_SLOT_SIZE.x * HAND_SLOTS + HAND_PAGE_WIDTH + HAND_BRACE_WIDTH + 6.0 * (HAND_SLOTS + 3) + 20.0, HAND_SLOT_SIZE.y + 14.0
+)
 const HAND_NOTE_SIZE := Vector2(HAND_SIZE.x, 84.0)
 const HAND_GAP := 6.0
 const HAND_FONT := 16
@@ -28,6 +42,12 @@ var _hand_note_body: Label
 ## 欄ごとの札の中身（set_hand が受け取ったもの）。
 var _hand_cards: Array[Dictionary] = []
 var _hand_hover := -1
+## いま出している 5 枚の組（0 から。手札が HAND_SLOTS より多いときだけ送る）。
+var _hand_page := 0
+var _hand_page_button: Button
+## set_hand に渡された、札のほかの値（送るときに描き直す）。
+var _hand_args: Array = [0, 0, Unit.Side.PLAYER1, 0, Brace.OFF]
+var _hand_brace: Button
 
 
 ## 札の種類の色（欄の上の線）: 盤の駒を動かす札は水色、手札と山を動かす札は緑、1 回きりの一手は金。
@@ -65,7 +85,7 @@ func _build_hand() -> void:
 		slot.clip_text = true
 		slot.add_theme_font_override("font", UiTheme.FONT_BOLD)
 		slot.add_theme_font_size_override("font_size", HAND_FONT)
-		slot.pressed.connect(card_pressed.emit.bind(index))
+		slot.pressed.connect(func() -> void: card_pressed.emit(_hand_page * HAND_SLOTS + index))
 		slot.mouse_entered.connect(_hover_hand.bind(index))
 		slot.mouse_exited.connect(_hover_hand.bind(-1))
 		row.add_child(slot)
@@ -79,7 +99,22 @@ func _build_hand() -> void:
 		slot.add_child(stripe)
 		_hand_slots.append(slot)
 		_hand_stripes.append(stripe)
+	_hand_page_button = Button.new()
+	_hand_page_button.custom_minimum_size = Vector2(HAND_PAGE_WIDTH, HAND_SLOT_SIZE.y)
+	_hand_page_button.focus_mode = Control.FOCUS_NONE
+	_hand_page_button.add_theme_font_size_override("font_size", HAND_FONT_SMALL - 1)
+	_hand_page_button.pressed.connect(turn_hand_page)
+	row.add_child(_hand_page_button)
 	_hand_foe = _hand_side_label(row, "")
+	_hand_brace = Button.new()
+	_hand_brace.text = Text.t("battle.hand.brace")
+	_hand_brace.custom_minimum_size = Vector2(HAND_BRACE_WIDTH, HAND_SLOT_SIZE.y)
+	_hand_brace.focus_mode = Control.FOCUS_NONE
+	_hand_brace.add_theme_font_override("font", UiTheme.FONT_BOLD)
+	_hand_brace.add_theme_font_size_override("font_size", HAND_FONT - 1)
+	_hand_brace.tooltip_text = Text.t("battle.hand.brace.tooltip", {"guard": Hand.BRACE_GUARD})
+	_hand_brace.pressed.connect(brace_pressed.emit)
+	row.add_child(_hand_brace)
 
 	_hand_note = _panel(COLOR_PANEL_SOLID)
 	_hand_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -115,7 +150,7 @@ func _build_hand() -> void:
 	column.add_child(_hand_note_body)
 
 
-## 帯の端の欄（左は「手札」と山の残り、右は相手の枚数）。2 行。幅は決まっている。
+## 帯の端の欄（左は「手札」と山・捨て札の残り、右は相手の枚数）。幅は決まっている。
 func _hand_side_label(row: HBoxContainer, text: String) -> Label:
 	var label := _label(HAND_FONT_SMALL)
 	label.text = text
@@ -128,24 +163,35 @@ func _hand_side_label(row: HBoxContainer, text: String) -> Label:
 	return label
 
 
-## 手札の帯を出す。shown が偽なら隠す（手札の無い対戦）。cards は札ごとの辞書の列（引いた順。HAND_SLOTS 枚まで）:
+## 手札の帯を出す。shown が偽なら隠す（手札の無い対戦）。cards は札ごとの辞書の列（手に入れた順。何枚でも。5 枚ずつ送って出す）:
 ## card（Card.Id）、usable（押せるか）、off（押せない理由の短い文。押せれば空）、chosen（相手を選んでいる途中の札か）、
-## confirming（もう一度押すと使う札か）。pile は山の残り、foe は相手の手札の枚数。side は手札の持ち主（帯の縁を、その陣営の色にする）。
-func set_hand(shown: bool, cards: Array[Dictionary] = [], pile := 0, foe := 0, side := Unit.Side.PLAYER1) -> void:
+## confirming（もう一度押すと使う札か）。pile は山の残り、foe は相手の手札の枚数、discards は捨て札の枚数。side は手札の持ち主（帯の縁を、その陣営の色にする）。
+## brace は構えのボタンの状態（Brace）。
+func set_hand(shown: bool, cards: Array[Dictionary] = [], pile := 0, foe := 0, side := Unit.Side.PLAYER1, discards := 0, brace := Brace.OFF) -> void:
 	_hand_panel.visible = shown
 	(_hand_panel.get_theme_stylebox("panel") as StyleBoxFlat).border_color = _side_color(side).lerp(Palette.BORDER, 0.35)
 	bottom_reserved = HAND_SIZE.y + HAND_GAP if shown else 0.0
 	_ult_panel.offset_top = -BOTTOM_BAR_HEIGHT - 8.0 - bottom_reserved
 	_ult_panel.offset_bottom = _ult_panel.offset_top
 	_hand_cards = cards
+	_hand_args = [pile, foe, side, discards, brace]
 	if not shown:
 		_hand_note.visible = false
 		return
-	_hand_pile.text = "%s\n%s" % [Text.t("battle.hand.title"), Text.t("battle.hand.pile", {"count": pile})]
+	_hand_pile.text = "%s\n%s" % [Text.t("battle.hand.pile", {"count": pile}), Text.t("battle.hand.discards", {"count": discards})]
 	_hand_foe.text = Text.t("battle.hand.foe", {"count": foe})
-	for index in HAND_SLOTS:
-		var slot := _hand_slots[index]
-		var stripe := _hand_stripes[index]
+	var pages := maxi(1, ceili(float(cards.size()) / HAND_SLOTS))
+	_hand_page = mini(_hand_page, pages - 1)
+	_hand_page_button.disabled = pages <= 1
+	_hand_page_button.text = "▶\n%d/%d" % [_hand_page + 1, pages] if pages > 1 else ""
+	_hand_brace.disabled = brace == Brace.OFF
+	_hand_brace.set_meta(&"on", brace == Brace.ON)
+	_style_hand_slot(_hand_brace, Palette.CHOSEN if brace == Brace.ON else (Palette.RAISED if brace == Brace.READY else Palette.PANEL),
+		Palette.ACCENT if brace == Brace.ON else Palette.BORDER, 2 if brace == Brace.ON else 1)
+	for slot_index in HAND_SLOTS:
+		var index := _hand_page * HAND_SLOTS + slot_index
+		var slot := _hand_slots[slot_index]
+		var stripe := _hand_stripes[slot_index]
 		if index >= cards.size():
 			slot.text = ""
 			slot.disabled = true
@@ -185,9 +231,18 @@ func _hover_hand(index: int) -> void:
 	_show_hand_note()
 
 
+## 手札を次の 5 枚へ送る（最後の組なら最初へ）。
+func turn_hand_page() -> void:
+	var pages := maxi(1, ceili(float(_hand_cards.size()) / HAND_SLOTS))
+	_hand_page = (_hand_page + 1) % pages
+	_hover_hand(-1)
+	set_hand(_hand_panel.visible, _hand_cards, _hand_args[0], _hand_args[1], _hand_args[2], _hand_args[3], _hand_args[4])
+
+
 ## 札の説明: マウスを乗せている間だけ出す（相手を選んでいる間は、盤と予測のパネルを隠さない）。
 func _show_hand_note() -> void:
-	var index := _hand_hover if _hand_hover < _hand_cards.size() else -1
+	var index := _hand_page * HAND_SLOTS + _hand_hover if _hand_hover >= 0 else -1
+	index = index if index < _hand_cards.size() else -1
 	_hand_note.visible = _hand_panel.visible and index >= 0
 	if index < 0:
 		return
@@ -241,9 +296,23 @@ func hand_side_texts() -> Array[String]:
 	return [_hand_pile.text, _hand_foe.text]
 
 
-## 手札の札を押す（クリックと同じ道）。押せれば真。検査用。
+## 手札の札を押す（クリックと同じ道。index はいま出している 5 枚の何枚目か）。押せれば真。検査用。
 func press_hand(index: int) -> bool:
 	if not _hand_panel.visible or index < 0 or index >= HAND_SLOTS or _hand_slots[index].disabled:
 		return false
 	_hand_slots[index].pressed.emit()
 	return true
+
+
+## いま出している 5 枚の組（0 から）と、送るボタンが押せるか。検査用。
+func hand_page() -> int:
+	return _hand_page
+
+
+func hand_can_turn() -> bool:
+	return not _hand_page_button.disabled
+
+
+## 構えのボタンが押せるか、押した状態か。検査用。
+func brace_state() -> Array[bool]:
+	return [not _hand_brace.disabled, bool(_hand_brace.get_meta(&"on", false))]

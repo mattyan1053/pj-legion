@@ -309,6 +309,54 @@ func _scene_hand_shove() -> bool:
 	return _scene.chosen_card() == Card.Id.SHOVE and _scene.forecast_text() != ""
 
 
+func _scene_hand_many() -> bool:
+	var index := _hand_battle(func(card: int) -> bool: return card >= 0)
+	if index < 0:
+		return false
+	for card: int in [Card.Id.RESTOCK, Card.Id.FLOOD, Card.Id.KEEP, Card.Id.SURGE]:
+		_battle.hands[Unit.Side.PLAYER1].append(card)  # 札で引いた形（撮るためだけ）
+	_show()
+	_scene.hover_hand(2)
+	return _scene.hand_can_turn()
+
+
+func _scene_hand_brace() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	_scene.press_brace()
+	_scene.press_card(0)
+	var cells := Hand.brace_targets(_battle)
+	if not cells.is_empty():
+		_scene.focus_camera(cells[cells.size() / 2])
+	return _scene.is_bracing() and _scene.chosen_card() != -1
+
+
+func _scene_hand_discard() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	while Hand.of(_battle, Unit.Side.PLAYER1).size() <= Hand.KEEP + 1:
+		_battle.hands[Unit.Side.PLAYER1].append(Card.pool()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
+	_show()
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	var window: Control = _scene.discard_window()
+	window.toggle(0)
+	return window.visible
+
+
+func _scene_hand_pile() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	var side := Unit.Side.PLAYER1
+	_battle.discards[side].append_array(_battle.piles[side])  # 撮るためだけ: 山を空にして、番の始めに選ぶ形にする
+	_battle.piles[side] = []
+	_battle.pile_choice = side
+	_show()
+	_scene.call(&"_open_pile_choice")
+	return _scene.pile_window().visible
+
+
 func _scene_hand_foe() -> bool:
 	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
 	if not _advance(func() -> bool: return _battle.turn >= 4 and _battle.phase == Unit.Side.PLAYER2 and not Hand.of(_battle, Unit.Side.PLAYER2).is_empty()):

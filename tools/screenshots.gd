@@ -11,6 +11,14 @@ extends "res://tools/shots/story_after_scenes.gd"
 ## ここは、場面の一覧と、撮る流れ（場面ごとに状態を戻し、作り、撮る）だけ。場面を作る道具は tools/shots/shot_base.gd。
 
 
+const ToolArgs := preload("res://tools/tool_args.gd")
+## 読む引数（`--` のあと）。値を取らないもの（--frames は app.gd の枠の見張りの洗い出し）と、次の引数を値に取るもの
+## （--size は screen_size.gd、--unit-look は app.gd が読む）。--size は --size=幅x高さ とつないでも読む（JOINED）。ほかの引数は打ち間違いとして止める。
+const FLAGS: Array[String] = ["--dry-run", "--frame-time", "--no-effects", "--frames"]
+const VALUED: Array[String] = ["--shots", "--out", "--size", "--unit-look"]
+const JOINED: Array[String] = ["--size"]
+
+
 ## 場面の名前 -> 説明（撮る順）。
 const SCENES := {
 	"title": "タイトルの場面（起動した直後）",
@@ -95,6 +103,10 @@ const SCENES := {
 	"hand": "手札が入の対戦で、自分の番に、手札の札にマウスを乗せて効果を読んでいる",
 	"hand_target": "手札の札を押して、相手の兵を選んでいる（選べる兵のマスが塗られる）",
 	"hand_shove": "手札の「押し出し」で敵の兵を選び、動かす先のマスを選んでいる",
+	"hand_many": "手札が 5 枚を超えたところ（帯の右の送るボタンで、6 枚目からを出せる。左に山と捨て札の残り）",
+	"hand_brace": "手札の帯の「構え」を押し、捨てる札を選んで、構える兵を選んでいる（選べる味方のマスが塗られる）",
+	"hand_discard": "手札が 3 枚を超えたまま「ターン終了」を押し、捨てる札を選ぶ窓が出たところ（1 枚選んだ）",
+	"hand_pile": "自分の番の始めに山が 0 枚で、「再構築」か「引かない」かを選ぶ窓が出たところ",
 	"hand_foe": "手札が入の対戦で、相手（人）の番に替わったところ（番の人の手札が出る）",
 	"end_confirm": "未行動の駒を残してターン終了を 1 回押し、確かめている（未行動の駒の足元が光る）",
 	"mid_boss": "中ボスを倒して、上の帯に聖遺物が出ている",
@@ -273,6 +285,7 @@ const SCENES := {
 	"story_patrol_knot": "ストーリー: 番外の話「ほつれた野」で、倒れたほつれが結び目を残したあとの人の番（結び目のマスにマウスを乗せたマスの説明）",
 	"story_patrol_needles": "ストーリー: 番外の話「針の峠」の対戦の始め（番人のそばの糸針に寄って、糸針にマウスを乗せた駒の情報）",
 	"story_patrol_big": "ストーリー: 番外の話「針の峠」の対戦の始め（2x2 の骨の大男に寄って、マウスを乗せた駒の情報。「2×2 マス」の札）",
+	"story_patrol_big_sortie": "ストーリー: 番外の話「針の峠」の出撃準備（敵の額の 2x2 の骨の大男に「2×2」、縮図では占めるマス全体の札）",
 	"story_patrol_big_range": "ストーリー: 番外の話「針の峠」で、2x2 の骨の大男を見たところ（動ける範囲と脅威範囲。占めるマスを囲む輪）",
 	"story_patrol_eaters": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸喰いに寄って、糸喰いにマウスを乗せた駒の情報。特性の札）",
 	"story_patrol_spider": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸蜘蛛に寄って、糸蜘蛛にマウスを乗せた駒の情報）",
@@ -296,6 +309,10 @@ const SCENES := {
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	var problems := ToolArgs.problems(args, FLAGS, VALUED, JOINED)
+	if not problems.is_empty():
+		_quit("screenshots: %s" % "。".join(problems), 1)
+		return
 	var shots := _arg(args, "--shots")
 	_out = _arg(args, "--out")
 	_dry_run = args.has("--dry-run")
@@ -351,7 +368,7 @@ func _run() -> void:
 			print("screenshots: 場面 %s を作れた" % name)
 			if _mid_animation and _app.current_id() == SceneFlow.BATTLE:  # 対戦の外の演出なら、対戦の場面はもう木に無い
 				_scene.set_time_scale_base(1.0)
-			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible and not _scene.pile_window().visible:
 				await get_tree().process_frame
 			continue
 		if _mid_animation:
@@ -363,7 +380,7 @@ func _run() -> void:
 			while _scene.is_busy():  # 次の場面を作る前に、再生を終わらせる
 				await get_tree().process_frame
 			continue
-		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible and not _scene.pile_window().visible:
 			await get_tree().process_frame
 		_park_mouse()
 		# システムメニューを開いている間は時間が止まるので、待つのは時間の速さに依らない時計で測る。
@@ -416,6 +433,8 @@ func _reset(seed: int) -> void:
 	_scene.set_opponent(false)  # 撮る間は CPU に番を進めさせない
 	_scene.hover(Vector2i(-1, -1))  # 前の場面で乗せたことにしたマウスを戻す
 	_scene.hover_hand(-1)  # 手札の札に乗せたことも戻す
+	_scene.discard_window().close_window()  # 前の場面（hand_discard）の、捨てる札を選ぶ窓を閉じる
+	_scene.pile_window().close_window()  # 前の場面（hand_pile）の、山が 0 枚の窓を閉じる
 	_scene.hover_menu_item(&"")  # 前の場面（menu_note）でメニューの項目に乗せたことにしたマウスも戻す（残ると予測のパネルが出ない）
 	if _scene.is_threat_shown():
 		_scene.toggle_threat()  # 前の場面で出した、敵の全員の脅威範囲を消す

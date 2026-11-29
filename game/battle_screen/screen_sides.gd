@@ -207,10 +207,9 @@ func _do_all(actions: Array[BattleAction]) -> bool:
 	return accepted
 
 
-## 番の始めに山が 0 枚のとき、人に再構築するかを選ばせる。いまは CPU と同じ選び方で選ぶ（選ぶ窓は、対戦の画面の PR で）。
+## 番の始めに山が 0 枚のとき、人に再構築するかを選ばせる（窓。中身は screen_overlays.gd）。
 func _open_pile_choice() -> void:
-	if battle.pile_choice != -1 and not is_busy():
-		_do(CpuCards.choose_pile(battle))
+	pass
 
 
 ## CPU の番なら、CPU の行動を 1 つずつ、人の操作と同じ入口（_do）に流す。番が終わるか、決着するか、相手を人に切り替えるまで続ける。
