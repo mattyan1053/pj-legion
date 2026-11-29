@@ -175,3 +175,24 @@ func test_a_big_monster_joins_whole() -> void:
 		assert_true(Terrain.is_walkable(battle.board.terrain_at(cell)), "岩（2,1）に掛からない: %s" % cell)
 		assert_eq(battle.unit_at(cell), crab)
 	assert_eq(crab.max_hp(), UnitKind.max_hp(UnitKind.Id.CRAB) * Footprint.HP_PERCENT_2 / 100, "大きさの能力値")
+
+
+## 書いたマスが塞がっていて、いちばん近い空きマスが本陣でも、本陣には降りない（敵の本陣に降りて、すぐ占拠を始めない）。大きい駒も同じ。
+func test_a_shifted_unit_never_lands_on_a_headquarters() -> void:
+	var battle := Maps.battle(ROWS)
+	battle.board.hq_cells = [Vector2i(0, 3), Vector2i(7, 0)] as Array[Vector2i]
+	battle.add_unit(UnitKind.Id.KING, P1, Vector2i(3, 3))
+	battle.add_unit(UnitKind.Id.KING, P2, Vector2i(5, 0))
+	battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(1, 3))
+	battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(1, 2))
+	battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(2, 3))
+	var landed := Reinforcement.landing_cell(battle, Vector2i(1, 3))
+	assert_false(battle.board.hq_cells.has(landed), "本陣に降りた: %s" % landed)
+	assert_eq(Combat.distance(landed, Vector2i(1, 3)), 2, "本陣のほかで、いちばん近いマス")
+	# 大きい駒: 書いたマスは塞がっていて、近いところで占めるマスが本陣に掛かる左上を選ばない。
+	var big := Reinforcement.landing_cell(battle, Vector2i(6, 0), 2)
+	assert_ne(big, Board.NO_CELL)
+	for at in Footprint.cells(big, 2):
+		assert_false(battle.board.hq_cells.has(at), "大きい駒が本陣に掛かった: %s" % big)
+	# 書いたマスが本陣でも、本陣には置かない。
+	assert_false(battle.board.hq_cells.has(Reinforcement.landing_cell(battle, Vector2i(7, 0))), "書いたマスが本陣")

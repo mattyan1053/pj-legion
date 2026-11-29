@@ -115,7 +115,7 @@ func _queue_reinforcement_battle() -> void:
 	var blocker := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 0))
 	battle.reinforcements.append(
 		Reinforcement.new(Unit.Side.PLAYER2, Moment.Kind.TURN, 1)
-			.add(UnitKind.Id.PALADIN, Vector2i(5, 0))
+			.add(UnitKind.Id.PALADIN, Vector2i(5, 1))
 			.add(UnitKind.Id.SORCERER, blocker.cell)
 	)
 	_scripted.append(func() -> void:
@@ -127,7 +127,8 @@ func _queue_reinforcement_battle() -> void:
 		_expect(_scene.announced_joins() == [0], "増援の帯を出さなかった: %s" % [_scene.announced_joins()])
 		var joined := battle.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING)
 		_expect(joined.size() == 2, "増援が加わらなかった: %d 体" % joined.size())
-		_expect(battle.unit_at(Vector2i(5, 0)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")
+		_expect(battle.unit_at(Vector2i(5, 1)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")
+		_expect(battle.unit_at(Vector2i(5, 0)) == null, "増援が本陣に降りた")
 		_expect(_scene.played.get(UnitJoinedEvent, 0) == 2, "増援の出来事を再生しなかった"))
 
 
