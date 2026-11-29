@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 const Names := preload("res://game/names.gd")
 const Story := preload("res://game/story.gd")
 const SaveStore := preload("res://game/save_store.gd")
+const StorySteps := preload("res://tests/support/story_steps.gd")
 
 var _dir := ""
 
@@ -130,6 +131,7 @@ func test_a_saved_squad_with_a_kind_the_campaign_cannot_hire_does_not_stop_loadi
 	var sortie := preload("res://game/sortie_screen.gd").new()
 	sortie.context = context
 	context.run = context.story.run_now(_episode(&"ridge_hold"))
+	StorySteps.to_sortie(context.run)
 	context.scene = Story.SORTIE
 	var root := Node.new()
 	root.add_child(sortie)

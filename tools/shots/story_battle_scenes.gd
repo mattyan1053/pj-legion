@@ -522,6 +522,18 @@ func _scene_story_after_place() -> bool:
 func _scene_story_next_choice() -> bool:
 	if not await _scene_story_after():
 		return false
+	# 「次の話へ」を選ばせるのは、話の最後の会話（対戦のあとに場面がいくつあっても、そこまで送る）。
+	for i in 20:
+		if _app.current_id() != SceneFlow.TALK or _app.current_scene().talk.closes:
+			break
+		var passing: Node = _app.current_scene()
+		passing.press_skip()
+		if passing.is_asking():
+			passing.press_option(0)
+			passing.press_skip()
+		await _app.scene_changed
+	if _app.current_id() != SceneFlow.TALK:
+		return false
 	var talk: Node = _app.current_scene()
 	for i: int in talk.line_count() + 1:
 		if talk.is_choosing():
