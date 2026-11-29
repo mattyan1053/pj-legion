@@ -155,3 +155,13 @@ static func king_of(battle: Battle, side: Unit.Side) -> Unit:
 		if unit.side == side and unit.kind == UnitKind.Id.KING:
 			return unit
 	return null
+
+
+## ログの行に関わった駒（unit_ids）の、いまのマス。大きい魔物は占めるマス全部。もう盤にいない駒は飛ばす。
+static func unit_cells(battle: Battle, unit_ids: Array[int]) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for unit_id in unit_ids:
+		var unit := battle.unit_by_id(unit_id)
+		if unit != null:
+			cells.append_array(unit.cells())
+	return cells
