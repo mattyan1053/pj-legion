@@ -30,6 +30,7 @@ wins = hq_captured
 # → カットシーン（その夜）→ 夜の会話（選択肢）→ 最後の報告 → 締めのカットシーン。
 [talk 六日目の朝]
 place = boulder_pass
+look = mess_yard
 music = talk
 > 6 日目の朝。演習は、今日で終わる。
 ドーソン: 少尉、今日の稽古は旗です。教導隊の旗を、引き倒してもらいます。
@@ -152,7 +153,7 @@ music = talk_calm
 
 [talk 最後の報告]
 place = drill_field
-look = crystal_night
+look = garrison_night
 music = talk_calm
 > 夜更け。教官室の灯りの下で、少尉は 6 日目の報告を書いた。
 ドーソン: まだ書いてましたか。最後の報告ですな。
