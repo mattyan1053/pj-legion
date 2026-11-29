@@ -777,7 +777,7 @@ attack レオ 骸骨 20
 | MILITARY | ドーソン | 男 | 曹長。兵から 20 年たたき上げた古参。ハーデンの部下で、演習では教官。本編では隊の盾 | `shield_trooper evolved dawson` |
 | MILITARY | ノエ | 女 | 先月入隊した新兵の狙撃手 | `sniper noe` |
 | MILITARY | マルタ | 女 | 衛生兵。ドーソンと 20 年の古なじみ | `medic marta` |
-| MILITARY | ピップ | 男 | 斥候。本編 1 話のあとで合流 | `commando pip` |
+| MILITARY | ピップ | 男 | 斥候。本編 7 話で合流 | `commando pip` |
 | FANTASY | イェルダ | 女 | **遊ぶ人の将。** なりたての騎士長。ウルの弟子。MILITARY の物語では尾根の敵 | `paladin evolved crown yelda`（将の姿のハーデンと見分けるため、どちらの物語でも。将なので、将の印を付ける） |
 | FANTASY | ウル | 男 | 老いた導師。イェルダの師匠で、演習の教え手。本編でも隊にいる | `priest evolved ul` |
 | FANTASY | ティオ | 男 | 見習いを終えたばかりのソーサラー。隊のいちばん年下 | `sorcerer tio` |
