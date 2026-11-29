@@ -4,7 +4,8 @@
 `rules/actions/end_phase_action.gd`（番の終わりに捨てる札）、`rules/events/card_drawn_event.gd`・`card_played_event.gd`・`card_discarded_event.gd`・`pile_shuffled_event.gd`・`hand_damaged_event.gd`・`pile_choice_offered_event.gd`・`skill_sealed_event.gd`・`unit_pushed_event.gd`、
 `rules/deck.gd`（`Deck.cards`。部隊の山）、`rules/cpu/cpu_cards.gd`（CPU）、`game/random_squad.gd`（ランダム編成の山）、
 `game/battle_hud/hud_hand.gd`（手札の帯）、`game/battle_screen/screen_input.gd` の `press_card`。
-テスト: `tests/rules/test_hand.gd`、`tests/rules/test_damage_order.gd`（構えの段）、`tests/game/test_steady_frames.gd`（帯の大きさ）、自動の対戦の場面 `hand`（`game/autoplay/board_checks.gd`）。
+テスト: `tests/rules/test_hand.gd`、`tests/rules/test_damage_order.gd`（構えの段）、`tests/game/test_steady_frames.gd`（帯の大きさ）、`tests/game/test_battle_record.gd`（リプレイ）、
+`tests/tools/test_cpu_match.gd`（使った札の数え）、自動の対戦の場面 `hand`（`game/autoplay/board_checks.gd`）と、部隊編成の「おまかせ」（`game/autoplay/title_checks.gd`）。
 
 人間の決め（Issue #47 の 11/29）: 手札を入れる。1 ターンに 1 枚の縛りは外す（ためて一気に使える）。ターンの終わりの手札は 3 枚まで（超えたら選んで捨てる）。
 山は部隊編成で組む（21 種から各 1 枚、7 枚）。山が尽きて引くときはペナルティ。相手に引かせて山を切らせる札も（そのぶん相手の手札は増える）。
@@ -109,8 +110,8 @@
 決め方（数字は `docs/cpu-ai.md` の「いまの集計」の「手札」。CPU どうしの実測）:
 
 - 持っていられる 3 枚・構えの -1 は、人間の案のまま。始めの 3 枚と番ごとの 1 枚は、山 7 枚が対戦の半ば（7〜8 ターン）で尽きて、「山が尽きたとき」の選択が 1 局に何度か起きる量。
-- 山が尽きたときの形は、2 つの案を 216 局ずつ比べて、選ぶ割合の分かれるほうを採った（将 5 / 将のほかの全員 3。もう 1 つの案「引かない = ランダムな味方 3 体に 5」は、引かないが 25% まで減った）。
-- 残響は、捨て札 1 枚あたり 2 では、山に入れた部隊が勝ちすぎた（864 局で 57.8%）。1 にした（同じ種で 61.4 → 55.6%）。
+- 山が尽きたときの形は、2 つの案を比べて、どちらを選ぶかが分かれるほうを採った（将 5 / 将のほかの全員 3。もう 1 つの案「引かない = ランダムな味方 3 体に 5」は、引かないがほとんど選ばれなかった）。
+- 残響は、捨て札 1 枚あたり 2 では、山に入れた部隊が勝ちすぎた。1 にすると、めやすの中に入った。
 - 手札を入れても、先手と MILITARY の勝率はめやす（45〜55%）の中。決着が 1〜2 ターン早くなり、将の撃破で終わる局が増える。
 
 ## CPU
@@ -134,7 +135,7 @@
 
 ## 部隊編成
 
-対戦用の部隊の組む画面の「山」の欄と、21 種から選ぶ窓（`docs/deck-screen.md` の「手札の山」）。ストーリー用の部隊には出さない。
+対戦用の部隊の組む画面の「山」の欄と、21 種から選ぶ窓（`game/card_pile_window.gd`。`docs/deck-screen.md` の「手札の山」）。ストーリー用の部隊には出さない。
 
 ## 画面
 

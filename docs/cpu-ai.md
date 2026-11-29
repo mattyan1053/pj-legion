@@ -1,10 +1,12 @@
 # CPU の思考
 
 コード: `rules/cpu_player.gd`（思考の流れ）と、それが継ぐ `rules/cpu/cpu_player_base.gd`（調整値と状態、歩数の表）・`rules/cpu/cpu_threats.gd`（危険なマス）・
-`rules/cpu/cpu_outcome_value.gd`（行動の結果の価値）・`rules/cpu/cpu_position_value.gd`（位置の価値と目標）、`rules/cpu_deck.gd`（CPU の編成）、
+`rules/cpu/cpu_outcome_value.gd`（行動の結果の価値）・`rules/cpu/cpu_position_value.gd`（位置の価値と目標）、
+`rules/cpu/cpu_skill_estimate.gd`（`CpuSkillEstimate`。スキルごとの見積もりの土台。スキルごとのファイルは `rules/cpu/<スキル>_cpu.gd`）、`rules/cpu/win_conditions_cpu.gd`（`CpuWinPlan`。勝ちの条件）、
+`rules/cpu/cpu_cards.gd`（`CpuCards`。手札）、`rules/cpu_deck.gd`（CPU の編成）、
 `tools/cpu_match.gd`（CPU どうしの 1 局）、`tools/cpu_matches.gd`（何局も回す集計。集計の 1 行ぶんは `tools/cpu_tally.gd`、引数と道具は `tools/cpu_matches_base.gd`）。
-テスト: `tests/rules/test_cpu_player.gd`、`tests/rules/test_cpu_danger.gd`（危険の見積もり）、`tests/rules/test_cpu_deck.gd`、
-`tests/tools/test_cpu_match.gd`。スキルごとの使い方のテストは、そのスキルのテスト（`tests/rules/skills/`）。
+テスト: `tests/rules/test_cpu_player.gd`、`tests/rules/test_cpu_danger.gd`（危険の見積もり）、`tests/rules/test_cpu_deck.gd`、`tests/rules/test_cpu_relic_hunt.gd`（中ボスを狩るか）、
+`tests/tools/test_cpu_match.gd`。手札の CPU は `tests/rules/test_hand.gd`、大きい駒と増援の先読みは `tests/rules/test_big_monsters.gd`・`tests/rules/test_reinforcement_lookahead.gd`。スキルごとの使い方のテストは、そのスキルのテスト（`tests/rules/skills/`）。
 
 CPU は 1 人のプレイヤーとして、移動・攻撃・樽の攻撃・盾の攻撃・回復・スキル・必殺技・進化先の選択・ターン終了を自分で選び、対戦を最後まで進める。
 中ボスを狩って聖遺物を取るかどうかも、自分で決める（`docs/relic-buff.md` の「CPU」）。
@@ -283,6 +285,13 @@ CPU の側には書かない。集中砲火と誓いの「このターンに攻�
 
 駒の番号 + ターンの偶奇で、A・B を選び分ける（どちらの型も盤に出るように）。
 
+## 手札・大きい駒・増援
+
+- 手札（選べる決まり `hand`）: 札を使うか、番の終わりに何を捨てるか、山が尽きたときにどちらを選ぶか、山に何を組むかは、`CpuCards` が札ごとの単純な決まりで選ぶ（複製の上で読み比べない）。`docs/hand-cards.md` の「CPU」。
+  危険の見積もりは、相手の手札を数えない（`docs/threat-range.md`）。
+- 大きい駒（`docs/big-monsters.md`）: 射程と危険は、占めるマスのいちばん近いマスどうしで数える（`docs/big-monsters.md` の「脅威範囲と CPU」）。大きい駒のための判断はほかに無い。
+- 増援（`docs/reinforcements.md`）: 加わった兵は、ほかの兵と同じに動かす。加わる前の兵を当てにした手は打たない。
+
 ## CPU の編成と、CPU の軍
 
 `CpuDeck.build(軍)` が、その軍のロスターと予算（`docs/player-loadout.md`）に収まる編成を作る。乱数は使わない。
@@ -291,6 +300,7 @@ CPU の側には書かない。集中砲火と誓いの「このターンに攻�
 2. 予算と数の上限が許すかぎり、前衛、後衛、奇襲の順にもう 1 体ずつ足す。
 3. 余った予算で、前衛にアイアンシールド、奇襲にスピードブーツを 1 個ずつ順に配る。
 4. 軍略を選ぶ（上の「軍略」）（決まりで選べない軍略なら、決まりの選び方 `DeckRules.trait_for`。ストーリーで、まだ教わっていない軍略）。誓いなら、前衛と後衛、前衛と奇襲、奇襲と後衛、後衛どうし、前衛どうしの順に、そろう組から 2 組まで結ぶ（`OATH_PLAN`。回復役は結ばない）。
+5. 手札の山を組む（`CpuCards.choose_cards`。`docs/hand-cards.md` の「CPU」）。
 
 | 軍 | 編成 | コスト |
 | --- | --- | --- |
@@ -355,7 +365,7 @@ CPU の手を直したときの前後や、決まった編成の相性を見る�
 | `--budget=22,18` | 予算を MILITARY・FANTASY の順に置き換える（測るためだけ。CPU の編成もランダムの部隊も、この予算で組む）。予算の差がどれだけ効いているかを確かめる |
 | `--without=sniper` | 両軍のロスターから、その種類の駒を抜く（`UnitKind.Id` の名前を小文字で。`,` で並べられる）。CPU の編成も、ランダムの部隊も、抜いたロスターから組む。ある駒が釣り合いを動かしているかを確かめる |
 | `--traits=random` | 軍略（`docs/troop-traits.md`）を置き換える（測るためだけ）。`none` で両軍とも無し、`random` で局ごとに種で決まる 1 つ（その軍の 3 つから）、鍵を並べる（`focus,vengeance`）とその軍の鍵の軍略。付けなければ、部隊が選んだ軍略（CPU の編成もランダムの部隊も `CpuDeck.choose_trait`）。誓いになった部隊は CPU の決め方で結ぶ。`--episode` では `army`（軍の陣営に、その軍の既定の軍略を持たせる。話に軍略を入れたら、を測る）か、鍵 1 つ（`--traits=ranks`。人の側の部隊をその軍略にする。人が選びうる軍略ごとの勝率を測る。自分で部隊を選ぶ話で、その話までに教わった軍略だけ。誓いは CPU の決め方で結ぶ）。`none`・`random` は `--episode` では使えない |
-| `--rules=seam` | 選べる決まり（`OptionalRules` の名前。`stronghold` = 拠点、`seam` = 縫い目の様子のランダム。`,` で並べられる。`docs/match-setup.md` の「選べる決まり」）をそれだけ入にして回す。`none` で全部切。付けなければ、対戦モードの既定（拠点あり・縫い目の様子はランダム。話の `--episode` は切で、話のファイルの様子だけ）。縫い目の様子のある局があれば、札ごとの集計と `--list=1` の `SIGNS` の行も出す。砲台は決まりでなく、マップの物（`docs/map-objects.md` の「砲台」） |
+| `--rules=seam` | 選べる決まり（`OptionalRules` の名前。`stronghold` = 拠点、`seam` = 縫い目の様子のランダム。`,` で並べられる。`docs/match-setup.md` の「選べる決まり」）をそれだけ入にして回す。`none` で全部切、`default`（付けないのと同じ）で、対戦モードの既定（拠点あり・縫い目の様子はランダム。手札は切。話の `--episode` は切で、話のファイルの様子だけ）。縫い目の様子のある局があれば、札ごとの集計と `--list=1` の `SIGNS` の行も出す。砲台は決まりでなく、マップの物（`docs/map-objects.md` の「砲台」） |
 | `--stronghold=列,行` | 拠点を、盤の決めた場所の代わりにそのマスに置いて回す（拠点が入の対戦だけ。置き場所の候補を比べる）。`lean:K` なら、道のりの寄せ K（`Board.stronghold_lean`。先手の本陣からの道のり - 後手の本陣からの道のり の、ねらう値）で選ぶ |
 | `--signs=haze,brim` | 縫い目の様子を、めくらずにその札（`Seam.KEYS` の鍵。2 つまで）に決めて回す。`none` なら様子を付けない。盤で効かない札でも付ける（測るためだけ。様子ごとの片寄りを、様子を固定して部隊を変えて測る） |
 | `--map=パス` | 手で作ったマップの形を、ファイル（マップのファイルの書式か、文字の格子の行だけを並べたテキスト。`docs/hand-map.md`）から読んで回す。`game/maps/` に足す前の試しの形を測る。`--stage` より優先する |
@@ -427,8 +437,6 @@ CPU の手を直したときの前後や、決まった編成の相性を見る�
 札ごと（1 軍・1 局あたりの使った・捨てた枚数（捨てたは番の終わりと構え）。使った部隊・山に入れた部隊は、部隊のうちの割合と、その勝率（決着した局）。
 `--squads=random` の山は種で決まる 7 枚。「CPU が選ぶ」は、CPU の組み方（`CpuCards.choose_cards`）が山に入れる割合。CPU の組み方は乱数を使わないので、0% か 100%）:
 
-| 札 | 使った | 捨てた | 使った部隊 | その勝率 | 山に入れた部隊 | その勝率 | CPU が選ぶ |
-| --- | --- | --- | --- | --- | --- | --- | --- |
 | 札 | 使った（1 軍・1 局） | 捨てた | 使った部隊 | その勝率 | 山に入れた部隊 | その勝率 | CPU が選ぶ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 押し出し（`SHOVE`） | 0.88 | 0.10 | 32.1% | 49.7% | 33.0% | 49.8% | 100.0% |
