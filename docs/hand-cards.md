@@ -1,7 +1,7 @@
 # 手札
 
-コード: `rules/card.gd`（`Card`。札の種類と調整値）、`rules/hand.gd`（`Hand`。配る・引く・使う・捨てる・構え・山切れ）、`rules/actions/play_card_action.gd`、`rules/actions/brace_action.gd`、
-`rules/actions/end_phase_action.gd`（番の終わりに捨てる札）、`rules/events/card_drawn_event.gd`・`card_played_event.gd`・`card_discarded_event.gd`・`pile_shuffled_event.gd`・`pile_out_damaged_event.gd`・`skill_sealed_event.gd`・`unit_pushed_event.gd`、
+コード: `rules/card.gd`（`Card`。札の種類と調整値）、`rules/hand.gd`（`Hand`。配る・引く・使う・捨てる・構え・山切れ）、`rules/actions/play_card_action.gd`、`rules/actions/brace_action.gd`、`rules/actions/pile_choice_action.gd`、
+`rules/actions/end_phase_action.gd`（番の終わりに捨てる札）、`rules/events/card_drawn_event.gd`・`card_played_event.gd`・`card_discarded_event.gd`・`pile_shuffled_event.gd`・`hand_damaged_event.gd`・`pile_choice_offered_event.gd`・`skill_sealed_event.gd`・`unit_pushed_event.gd`、
 `rules/deck.gd`（`Deck.cards`。部隊の山）、`rules/cpu/cpu_cards.gd`（CPU）、`game/random_squad.gd`（ランダム編成の山）、
 `game/battle_hud/hud_hand.gd`（手札の帯）、`game/battle_screen/screen_input.gd` の `press_card`。
 テスト: `tests/rules/test_hand.gd`、`tests/rules/test_damage_order.gd`（構えの段）、`tests/game/test_steady_frames.gd`（帯の大きさ）、自動の対戦の場面 `hand`（`game/autoplay/board_checks.gd`）。
