@@ -1,7 +1,7 @@
 # 増援（戦闘の途中から加わる兵）
 
 コード: `rules/reinforcement.gd`（`Reinforcement`）、`rules/moment.gd`（きっかけ `Moment`）、`rules/events/unit_joined_event.gd`（`UnitJoinedEvent`）。
-テスト: `tests/rules/test_reinforcement.gd`、先読み（予測・脅威範囲・CPU）との関わりは `tests/rules/test_reinforcement_lookahead.gd`。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
+テスト: `tests/rules/test_reinforcement.gd`、先読み（予測・脅威範囲・CPU）との関わりは `tests/rules/test_reinforcement_lookahead.gd`、話のファイルの `[join]` は `tests/game/test_episode_joins.gd`（`game/episode/episode_joins.gd`）。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
 
 人間の案「戦闘の途中から参戦する味方や敵兵がいたりして、参戦と同時に喋るとかあってもいいなあ」（Issue #49）から。
 ストーリーの話のための仕組みで、対戦モードは使わない（`Scenario.versus`・`on_map` は組を持たない）。
@@ -9,8 +9,8 @@
 ## いまの仕様
 
 - 戦いの定義（`Scenario.reinforcements`。`docs/scenario.md`）が、加わる兵の**組**の列を持つ。対戦を作るとき、対戦（`Battle.reinforcements`）へ渡す。
-  組は、加わる陣営（プレイヤー1 か 2）・きっかけ・兵の列（種類、置くマス、持ち物、始めのレベルと経験値）・行動済みで加わるか、を持つ。
-- **加わるのは、加わる陣営のフェーズの始め**（`EndPhaseAction`。泉・軍略・盤の上の効果・状態・クールダウン・ゲージのあと、フェーズの始めの最後）。
+  組は、加わる陣営（プレイヤー1 か 2）・きっかけ・兵の列（種類、置くマス、持ち物、始めのレベルと経験値、大きさ。大きい駒は `docs/big-monsters.md`）・行動済みで加わるか、を持つ。
+- **加わるのは、加わる陣営のフェーズの始め**（`EndPhaseAction`。泉・軍略・盤の上の効果・状態・クールダウン・ゲージのあと、手札を引く前。`docs/turn-phase.md`）。
   きっかけはそこで見て、満たしていれば加わる。1 つの組は 1 度だけ。
   ターン 1 のプレイヤー1 の番は対戦の始めでフェーズの始めが無いので、その番には加わらない（話のファイルの検査が弾く。`docs/story.md`）。
 
@@ -24,7 +24,7 @@
   違うのは見る時だけ: 台詞は行動ごとに見て、初めて満たした行動のあとに出し、増援は加わる陣営のフェーズの始めに見る。
   だから「味方が倒れたら増援と台詞」を同じ `fallen ally` で書くと、台詞は倒れた行動のあと、増援は次の味方の番の始め。
   増援は盤の状態を変えるので、表はルールに置く。
-- 兵は書いた順に、書いたマスへ置く。**マスが塞がっていれば**（兵がいる、入れない地形、樽・泉・盾がある、本陣のマス）、置けるマス（本陣のマスは除く。大きい駒は占めるマスのどれも本陣に掛からない）のうち**いちばん近いマス**
+- 兵は書いた順に、書いたマス（大きい駒は左上のマス）へ置く。**マスが塞がっていれば**（兵がいる、入れない地形、樽・泉・盾がある、本陣のマス）、置けるマス（本陣のマスは除く。大きい駒は占めるマスのどれも本陣に掛からない）のうち**いちばん近いマス**
   （上下左右の歩数。同じなら上の行、左の列。`Reinforcement.landing_cell`）へ。前の兵がずれて入ったマスも塞がったマスに数える。置けるマスが盤に無い兵は飛ばす。
 - 置いた兵ごとに `UnitJoinedEvent`（組の順、組の中は書いた順）。湧いた兵の出来事（`UnitSpawnedEvent`）の子で、どの組か（`group`）・書いたマス（`wanted_cell`）・レベルを足す。
   親として読む所（戦績、予測、CPU、再生の盤、中立の再生の場面分け）は、湧いた兵と同じに扱う。

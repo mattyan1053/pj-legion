@@ -3,8 +3,8 @@
 コード: `game/text.gd`（表を引く）、`game/names.gd`（ゲームの中のものの名前と説明）、`game/text/*.csv`（表）。
 テスト: `tests/game/test_text.gd`（鍵の抜け、使われていない鍵、直書きの見張り）、`tests/game/test_names.gd`。
 
-画面に出す文を、コードに直書きせず、**鍵 → 文の表**に置く（Issue #49 の、人間の「セリフとかがコードに埋め込まれているように見える」から）。
-日本語 1 つだけだが、文を 1 か所で読んで直せるようにするため。言葉の決まりは `docs/wording.md`。
+画面に出す文を、コードに直書きせず、**鍵 → 文の表**に置く。
+日本語 1 つだけだが、文を 1 か所で読んで直せるようにするため（コードに埋め込まれた文は、読む人にも直す人にも見つけにくい）。言葉の決まりは `docs/wording.md`。
 
 ## 表
 
@@ -19,11 +19,11 @@
 | ファイル | 中身 |
 | --- | --- |
 | `common.csv` | どの画面でも使う形（括弧、「・」「、」のつなぎ、マスの座標、キーの印の名前 `common.key`） |
-| `names.csv` | ゲームの中のものの名前と説明（陣営、軍、役割、能力、特性、盤の上の効果、駒、進化先、持ち物、スキル、必殺技、状態、聖遺物、マップ） |
-| `battle.csv` | 対戦の画面（上の帯 `battle.hud`、下の帯の案内 `battle.guide`、駒のそばのメニュー `battle.menu`、マスの説明 `battle.cell`、予測 `battle.forecast`、勝ち方 `battle.goal`、ログ `battle.log`、盤の上の文字 `battle.pop`、知らせ `battle.banner`）、決着の画面 `result`、戦績 `stats` |
-| `menus.csv` | タイトル `title`、システムメニュー `menu`、オプション `settings`、マップ選択 `stage`、対戦モードの盤の説明 `field`、対戦設定 `setup`、初期位置の駒の欄 `deploy`、クレジット `credits` |
+| `names.csv` | ゲームの中のものの名前と説明（陣営、軍、役割、能力、特性、盤の上の効果、駒、進化先、持ち物、スキル、必殺技、状態、聖遺物、マップ、手札の札 `card`、縫い目の札 `sign`） |
+| `battle.csv` | 対戦の画面（上の帯 `battle.hud`、下の帯の案内 `battle.guide`、駒のそばのメニュー `battle.menu`、マスの説明 `battle.cell`、予測 `battle.forecast`、勝ち方 `battle.goal`、ログ `battle.log`、盤の上の文字 `battle.pop`、知らせ `battle.banner`、手札と山・捨て札 `battle.hand`・`battle.pile`・`battle.discard`、リプレイの帯 `battle.replay`）、決着の画面 `result`、戦績 `stats` |
+| `menus.csv` | タイトル `title`、システムメニュー `menu`、オプション `settings`、マップ選択 `map_select`、対戦モードの盤の説明 `field`、対戦設定 `setup`、初期位置の駒の欄 `deploy`、クレジット `credits` |
 | `deck.csv` | 部隊編成 `deck`（一覧、組む画面、出せない理由 `deck.problem`、読めなかった部隊 `deck.load`） |
-| `story.csv` | セーブデータ選択 `slots`、物語を選ぶ・話の一覧 `story`、出撃準備 `sortie`、会話の場面 `talk`、解放の知らせ `story.news` |
+| `story.csv` | セーブデータ選択 `slots`、物語を選ぶ・話の一覧 `story`、出撃準備 `sortie`、会話の場面 `talk`、解放の知らせ `story.news`、主人公の名前を聞く窓 `hero` |
 
 ## 鍵の名付け
 

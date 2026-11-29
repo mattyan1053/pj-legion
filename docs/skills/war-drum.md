@@ -8,6 +8,7 @@
 ## いまの仕様
 
 - **自分から 3 マス（`WarDrumSkill.RADIUS`。マンハッタン距離）以内の味方（自分は除く）に、突撃を付ける。**
+- 大きい鼓手は、占めるマス全体から 3 マスを測る（`docs/big-monsters.md`）。
 - 突撃は、MILITARY の必殺技の総員突撃と同じ状態（移動力と攻撃力が上がる。`docs/tactical-ult.md`、`docs/unit-statuses.md`）。
   次の自分の番の始めに外れる（`WarDrumSkill.ASSAULT_TURNS`）。
 - 対象は自分のマス。動く前でも、動いたあとでも使える。

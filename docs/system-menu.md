@@ -1,7 +1,7 @@
 # システムメニューとオプション
 
 コード: `game/app.gd`（開く・並べる項目）、`game/system_menu.gd`（メニュー）、`game/settings_panel.gd`（オプションの画面）、`game/settings.gd`（設定の項目と値）、
-`game/save_store.gd`（取っておく仕組み）、`game/overlay_stack.gd`（重なる画面の積み上げ）。対戦の場面のつなぎは `game/battle_screen.gd` の「システムメニューと設定」。
+`game/save_store.gd`（取っておく仕組み）、`game/overlay_stack.gd`（重なる画面の積み上げ）、`game/speaker_icon.gd`（音量の行の、消す・戻すの印）。対戦の場面のつなぎは `game/battle_screen.gd` の「システムメニューと設定」。
 テスト: `tests/game/test_settings.gd`、`tests/game/test_settings_panel.gd`、`tests/game/test_system_menu.gd`、`tests/game/test_overlay_stack.gd`、`tests/game/test_orbit_camera.gd`、自動の対戦（`game/autoplay/setup_checks.gd` の `_queue_system_menu_scene`）。
 
 ## 開き方
@@ -63,7 +63,7 @@
 | 兵の縁取り | 画面 | オフ / オン | オフ | 盤の兵と会話の姿に暗い縁を付ける（`docs/battle-view.md` の「兵の縁取り」）。**次の画面から替わる** |
 
 - 消す・戻すは、音量の行の対の項目（`ITEMS` の `mute` と `paired`。`music_muted`・`effects_muted`）で、自分の行は作らない。行の「初期値に戻す」は、音量と消すの両方を戻す。
-  前の版の設定の「音を消す」（`mute`。全体を消す）は、両方を消した形に読み替える（`settings.gd` の `_migrate`。Issue #46 の 11/29「『音を消す』に対して ON だと音が消えるの分かりづらい」）。
+  前の版の設定の「音を消す」（`mute`。全体を消す）は、両方を消した形に読み替える（`settings.gd` の `_migrate`）。「音を消す」の オン・オフより、スピーカーの印のほうが、押すと何が起きるか分かる。
 - 項目は `settings.gd` の `ITEMS` に並べ、画面はそれだけを見て行を作る。**項目を足すのは、`ITEMS` に 1 つ足し、効かせる側（操作と再生は `battle_screen/screen_overlays.gd` の `_apply_settings`、音は `sound.gd` の `apply_settings`）に 1 行足すだけ。**
   種類は、スライダー（整数の範囲と刻み）、オン・オフ、選択肢。オン・オフも、押されているほうが色で分かるボタンを 2 つ並べる。
 - 行の幅は中身で変えない。選ぶボタンの数や言葉が違っても、右の「初期値に戻す」は縦にそろう（選ぶボタンの行は、スライダーの値の欄のぶんもボタンに回す。

@@ -100,9 +100,9 @@
 
 **スキルのクールダウンも、同じ数え方（持ち主のフェーズの始めに 1 減る）**（`docs/active-skills.md`）。
 
-フェーズの始めに起きることの順は、`PhaseStartedEvent`、回復の泉、再生の特性（`docs/turn-phase.md`）、聖域の回復、
+フェーズの始めに起きることの順は、`PhaseStartedEvent`、回復の泉、再生の特性、軍略（`docs/turn-phase.md`）、聖域の回復、
 効果の残りが減る（`FieldEffectTickedEvent`。0 になったものは、かわりに `FieldEffectRemovedEvent`（`EXPIRED`））、
-駒に付いている状態の期限（`docs/unit-statuses.md`）、スキルのクールダウン。
+駒に付いている状態の期限（`docs/unit-statuses.md`）、スキルのクールダウン、そのあとは `docs/turn-phase.md`。
 同じフェーズの始めの効果どうしは、効果の番号の順。
 
 ## イベント
@@ -113,7 +113,7 @@
 | `BarricadePlacedEvent` | 盾。置いたときの耐久力（`durability`） |
 | `AreaEffectPlacedEvent` | 煙幕・聖域。置いたときの残りのターン数（`turns_left`） |
 | `FieldEffectTickedEvent` | 残りのターン数が減った（効果の番号、あとの残り） |
-| `FieldEffectRemovedEvent` | 消えた（効果の番号、種類、マス、理由 `EXPIRED` / `DESTROYED`） |
+| `FieldEffectRemovedEvent` | 消えた（効果の番号、種類、マス、理由 `EXPIRED` / `DESTROYED` / `DISPELLED`（手札の札の撤去）。結び目の `UNTIED`・`REFORMED` は `docs/monsters.md`） |
 | `BarricadeDamagedEvent` | 盾が攻撃で削れた（攻撃した駒、盾、マス、減った量、あとの耐久力） |
 | `SmokeBlockedEvent` | 攻撃が煙幕に阻まれた（攻撃した駒、相手、煙幕） |
 | `SanctuaryHealedEvent` | 聖域で回復した（`UnitHealedEvent`。聖域の番号） |
