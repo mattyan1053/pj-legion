@@ -1,6 +1,7 @@
 extends "res://tests/base_test.gd"
 ## 会話の場面（game/talk_screen.gd）。
 
+const Text := preload("res://game/text.gd")
 const TalkScreen := preload("res://game/talk_screen.gd")
 const Story := preload("res://game/story.gd")
 const Episode := preload("res://game/episode.gd")
@@ -306,8 +307,13 @@ func test_log_and_skip_sit_in_the_same_corner_in_every_kind_of_scene() -> void:
 			corner = screen.corner_rect()
 		assert_eq(screen.corner_rect(), corner, "右上の角が、場面で動く")
 		assert_true(screen.corner_rect().encloses(screen.buttons_rect()), "ボタンが角からはみ出す")
-		var hint: Rect2 = (screen._log_hint.get_parent() as Control).get_global_rect()
-		assert_true(hint.has_area() and screen.corner_rect().encloses(hint) and not hint.intersects(screen.buttons_rect()), "ホイールの案内が、角からはみ出すかボタンに掛かる: %s" % hint)
+		# 操作の案内（ホイールでログも）は、文の枠の右下だけ。角にはボタンだけ。
+		assert_true(screen.bottom_rect().encloses(screen._hint.get_global_rect()), "操作の案内が、文の枠の中に無い: %s" % screen._hint.get_global_rect())
+		assert_true(screen._hint.get_global_rect().end.x > screen.bottom_rect().get_center().x, "操作の案内が、文の枠の右に寄っていない")
+		assert_false(screen._hint.get_global_rect().intersects(corner), "操作の案内が、右上の角に掛かる")
+		for node in screen._corner.get_children():
+			assert_true(node is Button, "右上の角に、ボタンでないものがある: %s" % node)
+		assert_true(Text.t("talk.guide.log") in screen._hint.parts_text(), "文の右下の案内に、ホイールでログが無い: %s" % screen._hint.parts_text())
 		assert_true(screen.log_button_rect().position.distance_to(battle_log.position) < 0.6 and screen.log_button_rect().size == battle_log.size,
 			"「ログ」が、対戦の帯の「ログ」と同じ所に無い: %s / %s" % [screen.log_button_rect(), battle_log])
 		assert_true(corner.position.y >= 0.0 and corner.end.y <= SystemMenu.BAND_HEIGHT and corner.end.x <= view.end.x - SystemMenu.CORNER_BUTTON_SIZE.x - SystemMenu.CORNER_MARGIN,
