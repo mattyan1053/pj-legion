@@ -3,6 +3,7 @@ extends "res://tests/base_test.gd"
 
 const ToolArgs := preload("res://tools/tool_args.gd")
 const Screenshots := preload("res://tools/screenshots.gd")
+const ScreenSize := preload("res://game/screen_size.gd")
 
 
 func test_known_arguments_pass_and_typos_stop() -> void:
@@ -16,3 +17,9 @@ func test_known_arguments_pass_and_typos_stop() -> void:
 	assert_eq(ToolArgs.problems(PackedStringArray(["--shots", "--dry-run"]), Screenshots.FLAGS, Screenshots.VALUED).size(), 1, "値の代わりに次の引数")
 	assert_eq(ToolArgs.problems(PackedStringArray(["--shots", "title", "--dryrun"]), Screenshots.FLAGS, Screenshots.VALUED).size(), 1, "撮る道具の打ち間違い")
 	assert_eq(ToolArgs.problems(PackedStringArray(["--shots", "title", "extra"]), Screenshots.FLAGS, Screenshots.VALUED).size(), 1, "名前の無い余りの引数")
+	# --size は --size=幅x高さ とつないでも読む（screen_size.gd）。つないで読まない引数は、つなぐと打ち間違い。
+	var joined := PackedStringArray(["--shots", "title", "--dry-run", "--size=1920x1080"])
+	assert_eq(ToolArgs.problems(joined, Screenshots.FLAGS, Screenshots.VALUED, Screenshots.JOINED), [] as Array[String], "--size=幅x高さ")
+	assert_eq(ScreenSize.requested(joined), Vector2i(1920, 1080), "つないだ形を、画面の大きさが読む")
+	assert_eq(ToolArgs.problems(PackedStringArray(["--size="]), Screenshots.FLAGS, Screenshots.VALUED, Screenshots.JOINED).size(), 1, "つないだ値が空")
+	assert_eq(ToolArgs.problems(PackedStringArray(["--shots=title"]), Screenshots.FLAGS, Screenshots.VALUED, Screenshots.JOINED).size(), 1, "--shots はつながない")
