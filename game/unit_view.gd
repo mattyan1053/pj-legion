@@ -74,6 +74,7 @@ func setup(kind: UnitKind.Id, team_color: Color, hp: int, max_hp: int, look := &
 	var shown_look := look if (kind == UnitKind.Id.KING and UnitLooks.KING_LOOKS.has(look)) or UnitLooks.PERSONS.has(look) else &""
 	_body = looks.build(kind, team_color, shown_look, global_position if is_inside_tree() else position)
 	_body.view = self
+	_body.stride = footprint
 	_pivot.add_child(_body)
 	_height = _body.body_height
 	PieceStyle.add_outline(_body)
