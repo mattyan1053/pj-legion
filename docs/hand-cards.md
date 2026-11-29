@@ -139,7 +139,7 @@
 
 ## 画面
 
-コード: `game/battle_hud/hud_hand.gd`（帯）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/pile_choice_window.gd`（山が 0 枚のときに選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、
+コード: `game/battle_hud/hud_hand.gd`（帯）、`game/card_looks.gd`（札の種類の色・札のボタンの枠・説明の枠。帯と 2 つの窓が使う）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/pile_choice_window.gd`（山が 0 枚のときに選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、
 `game/battle_screen/screen_refresh.gd`（`_refresh_hand`）、`game/battle_ui_state.gd`（`card`・`card_target`・`bracing`）。
 
 - **対戦設定**に「手札」の行（あり・なし）。
@@ -166,7 +166,8 @@
 
 1. `rules/card.gd`: `Id` に 1 つ（種類ごとのまとまりの中。`kind_of` は並びで分ける）、`aim`（相手の選び方）、`aims_at_foe`、`summary_args`。
 2. `rules/hand.gd`: `_suits`（選べる兵）・`spots`（動かす先）・`can_play`（相手を選ばない札の条件）と `play`（効果）。回復は置かない（回復役と重なる）。状態は `Statuses.add`（`docs/unit-statuses.md` の「状態を足すとき」）。
+   `tests/rules/test_card_coverage.gd` の `_scene` に、その札の使える場面を 1 つ足す（足さないと落ちる。その場面で使えないか、使っても何も変わらなければ落ちる）。
 3. 文: `game/text/names.csv` の `card.<鍵>` と `card.<鍵>.summary`（1 文。倒置にしない。`docs/wording.md`）。
-4. CPU: `rules/cpu/cpu_cards.gd` の `RANK` と `_choose`。足さないと、CPU はその札を使わない（検査は落ちない）。山を組むときに選ぶかは `_fits`。
+4. CPU: `rules/cpu/cpu_cards.gd` の `RANK` と `_choose`。`RANK` に足さないと検査が落ちる（`tests/rules/test_hand.gd` の `test_the_cpu_ranks_every_card_once`）。`_choose` に足さないと、CPU はその札を使わない（検査は落ちない）。山を組むときに選ぶかは `_fits`。
 5. 新しい出来事が要るなら `docs/battle.md` の「出来事を 1 つ足すとき」。
 6. 札の数が 21 から変わるなら、`tests/rules/test_hand.gd` の数と、ここの表。

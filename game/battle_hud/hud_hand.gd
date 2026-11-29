@@ -2,6 +2,8 @@ extends "res://game/battle_hud/hud_info_panel.gd"
 ## 対戦の画面の手札の帯（試しの決まり OptionalRules.HAND。docs/hand-cards.md の「画面」）。下の帯のすぐ上、情報の枠の右。
 ## 札の欄は HAND_SLOTS 個で、枚数が変わっても帯の大きさは同じ（空の欄が残る）。札にマウスを乗せると、名前と効果の 1 文を帯の上に出す。
 
+const CardLooks := preload("res://game/card_looks.gd")
+
 ## 手札の札が押された（index は手札の何枚目か）。
 signal card_pressed(index: int)
 ## 構えのボタンが押された（札を 1 枚捨てて、味方 1 体に構えを付ける。docs/hand-cards.md）。
@@ -48,16 +50,6 @@ var _hand_page_button: Button
 ## set_hand に渡された、札のほかの値（送るときに描き直す）。
 var _hand_args: Array = [0, 0, Unit.Side.PLAYER1, 0, Brace.OFF]
 var _hand_brace: Button
-
-
-## 札の種類の色（欄の上の線）: 盤の駒を動かす札は水色、手札と山を動かす札は緑、1 回きりの一手は金。
-static func card_color(card: int) -> Color:
-	match Card.kind_of(card as Card.Id):
-		Card.Kind.BOARD:
-			return Palette.INFO
-		Card.Kind.DECK:
-			return Palette.GOOD
-	return Palette.ACCENT
 
 
 func _build_hand() -> void:
@@ -205,7 +197,7 @@ func set_hand(shown: bool, cards: Array[Dictionary] = [], pile := 0, foe := 0, s
 		slot.add_theme_font_size_override("font_size", HAND_FONT_SMALL - 2 if card["confirming"] else HAND_FONT)
 		slot.disabled = not usable
 		stripe.visible = true
-		stripe.color = card_color(card["card"]) if usable else Color(card_color(card["card"]), 0.3)
+		stripe.color = CardLooks.card_color(card["card"]) if usable else Color(CardLooks.card_color(card["card"]), 0.3)
 		if chosen:
 			_style_hand_slot(slot, Palette.CHOSEN, Palette.ACCENT, 2)
 		elif usable:
@@ -247,10 +239,8 @@ func _show_hand_note() -> void:
 	if index < 0:
 		return
 	var card: Dictionary = _hand_cards[index]
-	_hand_note_title.text = Names.card(card["card"])
-	_hand_note_title.add_theme_color_override("font_color", card_color(card["card"]))
+	CardLooks.show_note(_hand_note_title, _hand_note_body, card["card"])
 	_hand_note_state.text = card["off"]
-	_hand_note_body.text = Names.card_summary(card["card"])
 
 
 ## 手札の札にマウスを乗せたことにする（-1 で離す）。検査とスクリーンショットの道具用。
@@ -290,10 +280,6 @@ func hand_note_text() -> String:
 ## 札の説明の文が、枠の行の数に収まらずに切れているか。検査用。
 func hand_note_cut() -> bool:
 	return _hand_note_body.get_line_count() > _hand_note_body.max_lines_visible
-
-
-func hand_side_texts() -> Array[String]:
-	return [_hand_pile.text, _hand_foe.text]
 
 
 ## 手札の札を押す（クリックと同じ道。index はいま出している 5 枚の何枚目か）。押せれば真。検査用。

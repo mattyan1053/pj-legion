@@ -10,26 +10,29 @@ func _position_value(unit: Unit, cell: Vector2i, ignored_id: int, acting: bool) 
 	var value := -_goal_weight * maxi(0, steps - _goal_reach)
 	if _stand_off:
 		value += STAND_OFF_VALUE * mini(steps, _goal_reach)
-	if cell == _foe_hq and (unit.kind != UnitKind.Id.KING or _lone_king):
+	var on_foe_hq := _foe_hq != Board.NO_CELL and Footprint.covers(cell, unit.size, _foe_hq)
+	var on_my_hq := _my_hq != Board.NO_CELL and Footprint.covers(cell, unit.size, _my_hq)
+	if on_foe_hq and (unit.kind != UnitKind.Id.KING or _lone_king):
 		if UnitKind.role(unit.kind) != UnitKind.Role.HEALER:
 			value += HQ_VALUE_RAIDER if UnitKind.role(unit.kind) == UnitKind.Role.RAIDER else HQ_VALUE_OTHER
 		if unit.cell == cell:
 			value += HQ_HOLD_VALUE * _battle.capture_turns[_me]
-	if cell == _my_hq and _hq_in_danger and UnitKind.role(unit.kind) != UnitKind.Role.RAIDER:
+	if on_my_hq and _hq_in_danger and UnitKind.role(unit.kind) != UnitKind.Role.RAIDER:
 		value += HQ_GUARD_VALUE * (1.0 - _bold)
-	if cell == _my_hq and _keeps_hq and unit.kind == UnitKind.Id.KING and not _lone_king and _threat_at(unit, cell, ignored_id) * 2 < unit.hp:
+	if on_my_hq and _keeps_hq and unit.kind == UnitKind.Id.KING and not _lone_king and _threat_at(unit, cell, ignored_id) * 2 < unit.hp:
 		value += KING_HQ_VALUE
 	if not _support.is_empty():
 		var apart := _FAR
 		for friend_cell in _support:
-			apart = mini(apart, Combat.distance(cell, friend_cell))
+			apart = mini(apart, Footprint.gap(cell, unit.size, friend_cell, 1))
 		value -= ISOLATION_WEIGHT * maxi(0, apart - SUPPORT_DISTANCE)
 	value += _battery_pull(unit, cell)
-	if cell == _board.stronghold_cell and _takes_stronghold and Stronghold.counts(unit) and UnitKind.role(unit.kind) != UnitKind.Role.HEALER:
+	var stronghold := _board.stronghold_cell
+	if stronghold != Board.NO_CELL and Footprint.covers(cell, unit.size, stronghold) and _takes_stronghold and Stronghold.counts(unit) and UnitKind.role(unit.kind) != UnitKind.Role.HEALER:
 		value += STRONGHOLD_VALUE
 		if unit.cell == cell:
 			value += STRONGHOLD_HOLD_VALUE * _battle.stronghold_holds[_me]
-	elif _takes_stronghold and not _breaking_stall and Combat.distance(cell, _board.stronghold_cell) <= Stronghold.CONTEST_RADIUS:
+	elif _takes_stronghold and not _breaking_stall and Footprint.gap(cell, unit.size, stronghold, 1) <= Stronghold.CONTEST_RADIUS:
 		var holder := _battle.unit_at(_board.stronghold_cell)
 		if holder != null and holder.side == _foe and Stronghold.counts(holder):
 			value += STRONGHOLD_BLOCK_VALUE
@@ -57,7 +60,7 @@ func _battery_pull(unit: Unit, cell: Vector2i) -> float:
 		var holder := _battle.unit_at(battery)
 		if holder != null and holder != unit:
 			continue
-		var steps := _steps_from(battery)[cell.y * _board.size.x + cell.x]
+		var steps := _steps_from(battery, unit.size)[cell.y * _board.size.x + cell.x]
 		if steps > BATTERY_STEPS:
 			continue
 		var watched := false
@@ -91,6 +94,7 @@ func _set_goal(unit: Unit) -> void:
 	_lethal_penalty = style[_LETHAL]
 	_stand_off = role == UnitKind.Role.REARGUARD
 	_support = []
+	_goal_unit = null
 	var goal := _my_hq if _my_hq != Board.NO_CELL else unit.cell
 	_goal_reach = 0
 	if unit.kind == UnitKind.Id.KING and not _lone_king:
@@ -99,6 +103,7 @@ func _set_goal(unit: Unit) -> void:
 		# 守る側: 本陣の近くに入った敵だけを追い、ほかは本陣のそばで待つ。
 		var enemy := _enemy_to_hold_off(unit)
 		if enemy != null:
+			_goal_unit = enemy
 			goal = enemy.cell
 			_goal_reach = unit.attack_range()
 		else:
@@ -108,7 +113,8 @@ func _set_goal(unit: Unit) -> void:
 		and not (role == UnitKind.Role.RAIDER and _can_raid_hq(unit))
 	):
 		# 攻める側で、残りのターンが少ない: 敵の将へ向かう。
-		goal = _foe_king().cell
+		_goal_unit = _foe_king()
+		goal = _goal_unit.cell
 		_goal_reach = unit.attack_range()
 	elif role == UnitKind.Role.RAIDER:
 		var prey := _prey(unit)
@@ -118,9 +124,11 @@ func _set_goal(unit: Unit) -> void:
 		if _can_raid_hq(unit):
 			goal = _foe_hq
 		elif boss != null:
+			_goal_unit = boss
 			goal = boss.cell
 			_goal_reach = unit.attack_range()
 		elif prey != null:
+			_goal_unit = prey
 			goal = prey.cell
 			_goal_reach = unit.attack_range()
 			for other in _battle.units:
@@ -129,6 +137,7 @@ func _set_goal(unit: Unit) -> void:
 	elif role == UnitKind.Role.HEALER:
 		var friend := _friend_to_follow(unit)
 		if friend != null:
+			_goal_unit = friend
 			goal = friend.cell
 			_goal_reach = unit.attack_range()
 	else:
@@ -137,9 +146,11 @@ func _set_goal(unit: Unit) -> void:
 		if boss == null and role == UnitKind.Role.REARGUARD:
 			boss = _boss_to_steal(unit)
 		if boss != null:
+			_goal_unit = boss
 			goal = boss.cell
 			_goal_reach = unit.attack_range()
 		elif enemy != null:
+			_goal_unit = enemy
 			goal = enemy.cell
 			_goal_reach = unit.attack_range()
 	if _takes_stronghold and unit.kind != UnitKind.Id.KING and role != UnitKind.Role.HEALER:
@@ -149,10 +160,12 @@ func _set_goal(unit: Unit) -> void:
 		_idle_danger_weight = minf(_danger_weight, _idle_danger_weight)
 		var holder := _battle.unit_at(_board.stronghold_cell)
 		if holder != null and holder.side == _foe and Stronghold.counts(holder):
+			_goal_unit = holder
 			goal = holder.cell
 			_goal_reach = unit.attack_range()
 			_stand_off = false
 		elif unit.id == _stronghold_taker:
+			_goal_unit = null
 			goal = _board.stronghold_cell
 			_goal_reach = 0
 			_stand_off = false
@@ -163,9 +176,10 @@ func _set_goal(unit: Unit) -> void:
 	if _foe_hq != Board.NO_CELL and role != UnitKind.Role.HEALER and not _foes_left() and (unit.kind != UnitKind.Id.KING or _lone_king) and not _slays_bosses:
 		# 相手の駒が残っていなくても終わらない（占拠でしか勝てない）: 追う敵がいないので、敵の本陣へ向かう。
 		# 中ボスの撃破で勝つ戦いは、中ボスへ（_break_stall）。
+		_goal_unit = null
 		goal = _foe_hq
 		_goal_reach = 0
-	_goal_steps = _steps_from(goal)
+	_goal_steps = _steps_from(goal, unit.size, _goal_unit.size if _goal_unit != null else 1)
 
 
 ## 長引いた（STALL_TURN から）ときの目標。拠点の受け持ちのほかの戦う駒は、敵の将を攻撃できるところまで
@@ -178,6 +192,7 @@ func _break_stall(unit: Unit, role: UnitKind.Role, goal: Vector2i) -> Vector2i:
 			return goal
 		_goal_reach = 0
 		_goal_weight *= STALL_GOAL_RATE
+		_goal_unit = null
 		return _foe_hq
 	var king := _foe_king()
 	if king == null and _slays_bosses:
@@ -195,6 +210,7 @@ func _break_stall(unit: Unit, role: UnitKind.Role, goal: Vector2i) -> Vector2i:
 	_breaking_stall = true
 	_stand_off = false
 	_support = []
+	_goal_unit = king
 	return king.cell
 
 
@@ -206,10 +222,10 @@ func _enemy_to_hold_off(unit: Unit) -> Unit:
 	var best: Unit = null
 	var best_key := Vector2i(_FAR, _FAR)
 	for other in _battle.units:
-		if other.side != _foe or Combat.distance(other.cell, _my_hq) > CpuWinPlan.HOLD_RADIUS:
+		if other.side != _foe or Footprint.gap(other.cell, other.size, _my_hq, 1) > CpuWinPlan.HOLD_RADIUS:
 			continue
-		var intruder := Combat.distance(other.cell, _my_hq) <= DEFENSE_RADIUS
-		var key := Vector2i(0 if intruder else 1, Combat.distance(unit.cell, other.cell))
+		var intruder := Footprint.gap(other.cell, other.size, _my_hq, 1) <= DEFENSE_RADIUS
+		var key := Vector2i(0 if intruder else 1, unit.gap_to(other))
 		if key < best_key:
 			best = other
 			best_key = key
@@ -254,19 +270,17 @@ func _has_fighters() -> bool:
 func _can_raid_hq(unit: Unit) -> bool:
 	if _foe_hq == Board.NO_CELL:
 		return false
-	if unit.cell == _foe_hq:
+	if unit.covers(_foe_hq):
 		return true
 	if _battle.unit_at(_foe_hq) != null:
 		return false
-	if _steps_from(_foe_hq)[unit.cell.y * _board.size.x + unit.cell.x] > RAID_STEPS:
+	if _steps_from(_foe_hq, unit.size)[unit.cell.y * _board.size.x + unit.cell.x] > RAID_STEPS:
 		return false
 	return _threat_at(unit, _foe_hq, 0) < unit.hp
 
 
 ## 奇襲が狙う敵。やわらかい駒（後衛・回復）を先に、次に奇襲、最後に前衛と将。同じなら、歩数の近いもの。
 func _prey(unit: Unit) -> Unit:
-	var from := _steps_from(unit.cell)
-	var width := _board.size.x
 	var best: Unit = null
 	var best_key := Vector2i(_FAR, _FAR)
 	for other in _battle.units:
@@ -279,7 +293,7 @@ func _prey(unit: Unit) -> Unit:
 			UnitKind.Role.RAIDER:
 				rank = 1
 		# 駒のいるマスは歩数の表で通れるので、そのマスまでの歩数で測る。
-		var key := Vector2i(rank, from[other.cell.y * width + other.cell.x])
+		var key := Vector2i(rank, _steps_between(unit, other))
 		if key < best_key:
 			best = other
 			best_key = key
@@ -293,8 +307,8 @@ func _enemy_to_chase(unit: Unit) -> Unit:
 	for other in _battle.units:
 		if other.side != _foe:
 			continue
-		var intruder := _my_hq != Board.NO_CELL and Combat.distance(other.cell, _my_hq) <= DEFENSE_RADIUS
-		var key := Vector2i(0 if intruder else 1, Combat.distance(unit.cell, other.cell) - _poacher_pull(unit, other))
+		var intruder := _my_hq != Board.NO_CELL and Footprint.gap(other.cell, other.size, _my_hq, 1) <= DEFENSE_RADIUS
+		var key := Vector2i(0 if intruder else 1, unit.gap_to(other) - _poacher_pull(unit, other))
 		if key < best_key:
 			best = other
 			best_key = key
@@ -306,15 +320,13 @@ func _poacher_pull(unit: Unit, foe: Unit) -> int:
 	_build_hunts()
 	for boss_id in _rival_hunts:
 		var boss := _battle.unit_by_id(boss_id)
-		if Combat.distance(foe.cell, boss.cell) <= HUNT_RIVAL_RADIUS and Combat.distance(unit.cell, boss.cell) <= DENY_RADIUS:
+		if foe.gap_to(boss) <= HUNT_RIVAL_RADIUS and unit.gap_to(boss) <= DENY_RADIUS:
 			return DENY_PULL
 	return 0
 
 
 ## 回復役がついて行く味方。
 func _friend_to_follow(unit: Unit) -> Unit:
-	var from := _steps_from(unit.cell)
-	var width := _board.size.x
 	var wounded: Unit = null
 	var wounded_rate := 1.0
 	var nearest: Unit = null
@@ -323,7 +335,7 @@ func _friend_to_follow(unit: Unit) -> Unit:
 	for other in _battle.units:
 		if other.side != _me or other == unit:
 			continue
-		var steps := from[other.cell.y * width + other.cell.x]
+		var steps := _steps_between(unit, other)
 		var rate := float(other.hp) / other.max_hp()
 		if rate < wounded_rate and steps <= HEALER_SEARCH_STEPS:
 			wounded = other
@@ -349,12 +361,11 @@ func _choose_stronghold_taker() -> void:
 	if holder != null and holder.side == _me and Stronghold.counts(holder):
 		_stronghold_taker = holder.id
 		return
-	var steps := _steps_from(cell)
 	var best := _FAR
 	for other in _battle.units:
 		if other.side != _me or other.kind == UnitKind.Id.KING or UnitKind.role(other.kind) == UnitKind.Role.HEALER:
 			continue
-		var far := steps[other.cell.y * _board.size.x + other.cell.x]
+		var far := _steps_from(cell, other.size)[other.cell.y * _board.size.x + other.cell.x]
 		if far >= 0 and far < best:
 			best = far
 			_stronghold_taker = other.id
