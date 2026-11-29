@@ -50,6 +50,20 @@ static func reachable_portals(battle: Battle, unit: Unit) -> Dictionary:
 	return result
 
 
+## その駒が cell へ通常の移動で動いたら、そこから攻撃できる相手（動けないマス・巡航でしか届かないマスでは空）。
+## 動く前に、行き先にマウスを乗せたときの「ここからなら撃てる」の印に使う。
+static func attack_targets_from(battle: Battle, unit: Unit, cell: Vector2i) -> Array[Unit]:
+	var result: Array[Unit] = []
+	if unit == null or not battle.options(unit.id).move_cells.has(cell):
+		return result
+	var probe := battle.clone()
+	if not probe.apply(MoveAction.new(unit.id, cell, false)).accepted:
+		return result
+	for target_id in probe.options(unit.id).attack_target_ids:
+		result.append(battle.unit_by_id(target_id))
+	return result
+
+
 ## その駒がいまの位置から攻撃できる相手（行動できない駒・巡航で動いた駒では空）。
 static func attack_targets(battle: Battle, unit: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []

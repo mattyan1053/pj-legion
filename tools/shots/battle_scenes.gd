@@ -304,3 +304,42 @@ func _scene_threat_mix_twin_springs() -> bool:
 	return await _threat_mix(VersusFields.TWIN_SPRINGS)
 
 
+
+
+## スナイパーを、壁を挟んで相手から 5 マスに置いて選び、壁の手前の行き先（相手まで 2 マス）にマウスを乗せる。
+func _scene_move_hover_target() -> bool:
+	var sniper: Unit = null
+	for unit in _own_units():
+		if unit.kind == UnitKind.Id.SNIPER:
+			sniper = unit
+	var foe: Unit = null
+	for unit in _battle.units:
+		if unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING:
+			foe = unit
+	if sniper == null or foe == null:
+		return false
+	var board := _battle.board
+	for y in board.size.y:
+		for x in board.size.x:
+			var wall := Vector2i(x, y)
+			if board.terrain_at(wall) != Terrain.Type.OBSTACLE or not _open(wall + Vector2i(1, 0)):
+				continue
+			var lane := true
+			for step in range(1, 5):
+				lane = lane and _open(wall - Vector2i(step, 0))
+			if not lane:
+				continue
+			sniper.cell = wall - Vector2i(4, 0)
+			foe.cell = wall + Vector2i(1, 0)
+			_show()
+			_scene.click_cell(sniper.cell)
+			_scene.focus_camera(wall)
+			_scene.hover(wall - Vector2i(1, 0))
+			return Queries.attack_targets(_battle, sniper).is_empty() \
+				and Queries.attack_targets_from(_battle, sniper, wall - Vector2i(1, 0)).has(foe)
+	return false
+
+
+func _open(cell: Vector2i) -> bool:
+	return _battle.board.in_bounds(cell) and Terrain.is_walkable(_battle.board.terrain_at(cell)) \
+		and _battle.unit_at(cell) == null and _battle.board.object_at(cell) == MapObject.Type.NONE
