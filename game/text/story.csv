@@ -30,6 +30,7 @@ sortie.go,出撃
 sortie.level,Lv{level}
 sortie.face.level,{unit} Lv{level}
 sortie.join,増援
+sortie.size,{size}×{size}
 sortie.join.turn,ターン {turn} に加わる
 sortie.join.fallen_ally,味方が倒れると加わる
 sortie.join.fallen_enemy,敵が倒れると加わる

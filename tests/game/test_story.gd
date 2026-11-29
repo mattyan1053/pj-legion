@@ -691,6 +691,32 @@ func test_the_sortie_shows_start_levels_above_one() -> void:
 	root.free()
 
 
+## 大きい魔物（「針の峠」の 2x2 の骸骨重兵）は、出撃準備の敵の額に「2×2」、乗せると「2×2 マス」。縮図では占めるマス全体の札。
+func test_the_sortie_shows_big_monsters_as_big() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	var episode: RefCounted = _episode(&"patrol_needles")
+	for campaign: RefCounted in Story.campaigns():
+		if campaign.episodes.has(episode):
+			context.story.choose_campaign(campaign)
+	context.run = context.story.run_now(episode)
+	context.scene = Story.SORTIE
+	var sortie := preload("res://game/sortie_screen.gd").new()
+	sortie.context = context
+	var root := Node.new()
+	root.add_child(sortie)
+	sortie._ready()  # 木に入れずに組み立てる（root は SceneTree の外）
+	var size_line := Text.t("battle.hud.size", {"size": 2})
+	var tips := sortie.face_tips(Unit.Side.PLAYER2)
+	var brute := tips.filter(func(tip: String) -> bool: return tip.begins_with(Names.kind(UnitKind.Id.SKELETON_BRUTE)))
+	assert_eq(brute.size(), 1, "骸骨重兵の額: %s" % [tips])
+	assert_true(brute[0].contains(size_line), brute[0])
+	assert_eq(tips.filter(func(tip: String) -> bool: return tip.contains(size_line)).size(), 1, "1 マスの駒には出さない")
+	var marks: Array[Rect2i] = sortie._deploy.big_marks()
+	assert_eq(marks.size(), 1)
+	assert_eq(marks[0].size, Vector2i(2, 2))
+	root.free()
+
+
 ## 出撃準備の勝利条件の欄は、対戦の始めの「対戦ルール」と同じ札（rule_card.gd）を、話の勝ちの条件の数だけ 1 列に並べる。
 ## 守り切る話は、守り切る・将の撃破・本陣の占拠の 3 枚。どの話も札は GOAL_CARDS 枚までで、右の欄の幅に収まる。
 func test_the_sortie_shows_the_goals_as_rule_cards() -> void:

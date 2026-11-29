@@ -65,7 +65,7 @@ func _fill_faces(faces: Container, deck: Deck, side: Unit.Side, levels: Array) -
 		faces.add_child(_face(UnitKind.Id.KING, [], side, deck.army, 1, look))
 	for i in deck.entries.size():
 		var level: int = levels[i] if i < levels.size() else 1
-		faces.add_child(_face(deck.entries[i].kind, deck.entries[i].equipment, side, deck.army, level))
+		faces.add_child(_face(deck.entries[i].kind, deck.entries[i].equipment, side, deck.army, level, &"", deck.entries[i].size))
 	_add_join_faces(faces, side, deck.army)
 
 
@@ -81,7 +81,8 @@ func _add_join_faces(faces: Container, side: Unit.Side, army: UnitKind.Army) -> 
 			var row: Array = join["rows"][i]
 			var items: Array[Equipment.Id] = []
 			items.assign(row[1])
-			var face := _face(row[0], items, side, army, join["growth"][i][0])
+			var size: int = join["sizes"][i] if i < join["sizes"].size() else 1
+			var face := _face(row[0], items, side, army, join["growth"][i][0], &"", size)
 			face.modulate = Color(1.0, 1.0, 1.0, JOIN_FACE_ALPHA)
 			face.tooltip_text = join_when_text(join) + "\n" + face.tooltip_text
 			var tag := _text(12, COLOR_ACCENT)
@@ -104,13 +105,15 @@ static func join_when_text(join: Dictionary) -> String:
 	return Text.t("sortie.join.king_ally" if join["value"] == 0 else "sortie.join.king_enemy")
 
 
-func _face(kind: UnitKind.Id, equipment: Array[Equipment.Id], side: Unit.Side, army: UnitKind.Army, level: int, look := &"") -> Control:
+## size は占めるマスの大きさ（大きい魔物。docs/big-monsters.md）。2 以上なら、額の左下に「2×2」、乗せると出る文に「2×2 マス」。
+func _face(kind: UnitKind.Id, equipment: Array[Equipment.Id], side: Unit.Side, army: UnitKind.Army, level: int, look := &"", size := 1) -> Control:
 	# 額（役割の印つき。縁は陣営の色）と、その下の持ち物の印。全体を押すと詳しい説明、乗せると名前と持ち物。
 	var face := VBoxContainer.new()
 	face.add_theme_constant_override("separation", 2)
 	face.mouse_filter = Control.MOUSE_FILTER_STOP
 	face.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	face.tooltip_text = _face_tip(kind, equipment, level)
+	face.tooltip_text = _face_tip(kind, equipment, level, size)
+	face.set_meta(&"size", size)
 	face.set_meta(&"detail", [kind, equipment, side, army, level, look])
 	face.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -139,12 +142,23 @@ func _face(kind: UnitKind.Id, equipment: Array[Equipment.Id], side: Unit.Side, a
 		tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
 		tag.offset_left = 3.0
 		frame.add_child(tag)
+	if size > 1:
+		# 大きい魔物は、額の左下に占めるマスの形（右下は役割の印、左上はレベル、右上は増援の札）。
+		var mark := _text(13, COLOR_ACCENT)
+		mark.text = Text.t("sortie.size", {"size": size})
+		mark.add_theme_constant_override("outline_size", 4)
+		mark.add_theme_color_override("font_outline_color", Palette.OUTLINE)
+		mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+		mark.offset_left = 3.0
+		frame.add_child(mark)
 	return face
 
 
-## 額に乗せると出る文: 名前（始めのレベルが 1 でなければレベルも）、持ち物、「クリック: 詳細」。
-static func _face_tip(kind: UnitKind.Id, equipment: Array[Equipment.Id], level: int) -> String:
+## 額に乗せると出る文: 名前（始めのレベルが 1 でなければレベルも）、大きい魔物なら「2×2 マス」、持ち物、「クリック: 詳細」。
+static func _face_tip(kind: UnitKind.Id, equipment: Array[Equipment.Id], level: int, size := 1) -> String:
 	var lines: Array[String] = [Names.kind(kind) if level <= 1 else Text.t("sortie.face.level", {"unit": Names.kind(kind), "level": level})]
+	if size > 1:
+		lines.append(Text.t("battle.hud.size", {"size": size}))
 	if not equipment.is_empty():
 		lines.append(BattleHud.equipment_text(equipment))
 	lines.append(Text.t("deck.detail.click"))
