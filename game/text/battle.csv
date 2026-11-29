@@ -73,6 +73,7 @@ battle.log.boss_fell,{place}の{boss}が倒れた
 battle.log.boss_slain,{side}が{place}の{boss}を倒した
 battle.log.relic,{side}が聖遺物「{relic}」を手に入れた（{effect}）
 battle.log.spawned,{unit}が {cell} に湧いた
+battle.log.joined,{unit}が {cell} に駆けつけた
 battle.log.appeared,{unit}が {cell} に現れた
 battle.log.spawned_many,{unit}が {count} 体湧いた: {cells}
 battle.log.appeared_many,{unit}が {count} 体現れた: {cells}

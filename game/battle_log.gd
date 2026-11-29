@@ -65,6 +65,7 @@ static func readers() -> Dictionary:
 		MidBossDefeatedEvent: &"_read_mid_boss_defeated",
 		RelicGainedEvent: &"_read_relic_gained",
 		UnitSpawnedEvent: &"_read_spawned",
+		UnitJoinedEvent: &"_read_joined",
 		LevelUpEvent: &"_read_level_up",
 		UnitEvolvedEvent: &"_read_evolved",
 		CaptureProgressEvent: &"_read_capture",
@@ -94,7 +95,7 @@ func feed(event: BattleEvent) -> void:
 		push_error("ログに読み方の無いイベント: %s" % kind.resource_path)
 		return
 	call(method, event)
-	if not event is UnitSpawnedEvent:
+	if not event is UnitSpawnedEvent or event is UnitJoinedEvent:
 		_spawn_kind = -1
 	_undoing = event is MoveUndoneEvent or (_undoing and (event is CaptureProgressEvent or event is StatusAppliedEvent))
 

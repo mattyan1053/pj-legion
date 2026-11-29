@@ -182,6 +182,7 @@ static func event_players() -> Dictionary:
 		MidBossDefeatedEvent: &"_play_mid_boss_defeated",
 		RelicGainedEvent: &"_play_relic_gained",
 		UnitSpawnedEvent: &"_play_spawned",
+		UnitJoinedEvent: &"_play_joined",
 		BarrelExplodedEvent: &"_play_barrel_exploded",
 		BarricadePlacedEvent: &"_play_field_effect_placed",
 		AreaEffectPlacedEvent: &"_play_field_effect_placed",

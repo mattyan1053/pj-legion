@@ -226,6 +226,11 @@ func _play_defeated(event: UnitDefeatedEvent) -> void:
 	await view.play_death()
 
 
+## 増援の兵が加わった（Reinforcement）。いまは湧いた兵と同じに見せる。
+func _play_joined(event: UnitJoinedEvent) -> void:
+	await _play_spawned(event)
+
+
 ## 中立の駒が結晶泉に湧いた（中ボスが現れた。骨起こしで骸骨兵が起きた）。光とともに、小さい形から大きくする。
 ## 行動済みで現れた駒（骨起こし）は、行動済みの姿で置く。
 func _play_spawned(event: UnitSpawnedEvent) -> void:

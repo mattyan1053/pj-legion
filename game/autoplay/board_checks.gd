@@ -99,6 +99,26 @@ func _queue_capture_scene() -> void:
 		_expect(_scene.stronghold_flag_rate() > 0.0, "確保が進んでも、旗が竿を上らない"))
 
 
+## 相手の番の始めに、増援の 2 体が加わる（1 体は、置くマスに自分の兵がいて、近い空きマスへずれる）。
+func _queue_reinforcement_scene() -> void:
+	var battle := Battle.new(_small_board(Vector2i(6, 4)))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(5, 3))
+	var blocker := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 0))
+	battle.reinforcements.append(
+		Reinforcement.new(Unit.Side.PLAYER2, Reinforcement.Trigger.TURN, 1)
+			.add(UnitKind.Id.PALADIN, Vector2i(5, 0))
+			.add(UnitKind.Id.SORCERER, blocker.cell)
+	)
+	_scripted.append(func() -> void: _scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(_end_turn)
+	_scripted.append(func() -> void:
+		var joined := battle.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING)
+		_expect(joined.size() == 2, "増援が加わらなかった: %d 体" % joined.size())
+		_expect(battle.unit_at(Vector2i(5, 0)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")
+		_expect(_scene.played.get(UnitJoinedEvent, 0) == 2, "増援の出来事を再生しなかった"))
+
+
 ## 樽を攻撃して爆発させ、両方の将を巻き込んで引き分けにする。
 func _queue_barrel_draw_scene() -> void:
 	var board := _small_board(Vector2i(7, 5))
