@@ -94,7 +94,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 		match scene.kind:
 			Episode.StoryScene.Kind.SORTIE:
 				# 出撃準備で、battle の人の部隊を選び直す。曲は、直前の会話の場面の曲を続ける（話の頭の出撃準備は、場面の表の曲）。
-				run.add(SORTIE, {"episode": episode, "battle": battle, "music": playing})
+				run.add(SORTIE, SortieScene.make(episode, battle, playing))
 			Episode.StoryScene.Kind.BATTLE:
 				run.add(BATTLE, battle)
 				fought = true
@@ -154,7 +154,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 ## back_label は編成の「戻る」の文字の鍵。
 static func deck_run(of_campaign: Campaign, back_to: StringName, back_label: String) -> Run:
 	var detour := Run.new()
-	detour.add(SceneFlow.DECKS, {"rules": of_campaign.rules_id, "back_label": back_label})
+	detour.add(SceneFlow.DECKS, DeckDetour.make(of_campaign.rules_id, back_label))
 	detour.add(back_to)
 	return detour
 

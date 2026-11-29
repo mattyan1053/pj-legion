@@ -4,6 +4,7 @@ extends Node
 
 
 const Text := preload("res://game/text.gd")
+const DeckDetour := preload("res://game/deck_detour.gd")
 const CardKeys := preload("res://game/card_keys.gd")
 const Names := preload("res://game/names.gd")
 const Palette := preload("res://game/ui_palette.gd")
@@ -115,8 +116,8 @@ var _list_selected := ""
 ## 一覧の見出しの横の、どの決まりの一覧か（「対戦用」か物語の名前）。切り替えのボタンは置かない（寄り道で開くので、決まりは開いたもとが決める）。
 var _mode_label: Label
 var _back_button: Button
-## 流れの中で置かれたときに渡されたもの（{"rules": 決まりの名前, "back_label": 戻るボタンの文字}）。流れの外なら空。
-var _detour := {}
+## 流れの中で置かれたときに渡されたもの（deck_detour.gd。決まりの名前、戻るボタンの文字、対戦用なら組む側）。流れの外なら null。
+var _detour: DeckDetour
 ## 寄り道の間に、最後に取っておいた部隊の id。
 var _saved_in_detour := ""
 

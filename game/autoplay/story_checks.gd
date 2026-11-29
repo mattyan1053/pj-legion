@@ -254,7 +254,7 @@ func _check_story_talk(talk: Node, scene: RefCounted, last: bool, app: Node, epi
 	if _on_board(scene) and not shared.get("survivors_seen", false):
 		# 背景の盤に、勝ったときに生き残っていた駒が立つ（対戦のあとの、盤の前の最初の会話）。
 		shared["survivors_seen"] = true
-		var ended: Battle = app.context.run.data()["battle"].ended_battle
+		var ended: Battle = app.context.run.data().battle.ended_battle
 		var survivors := ended.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER1).size() if ended != null else -1
 		_expect(talk.backdrop_units()[0] == survivors, "あとの会話の背景に、生き残った味方が立たない: %s / %d" % [talk.backdrop_units(), survivors])
 	if not last or scene.cut or scene.board_cut != null or _branches(scene):
