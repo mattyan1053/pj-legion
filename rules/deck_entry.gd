@@ -5,6 +5,8 @@ extends RefCounted
 var kind: UnitKind.Id
 ## 持たせた装備。同じものを重ねて持てる。持たせた順に並ぶ。
 var equipment: Array[Equipment.Id] = []
+## 占めるマスの大きさ（1・2・3。大きい魔物。docs/big-monsters.md）。ストーリーの話の決め打ちの敵だけが 1 でない。
+var size := 1
 
 
 func _init(entry_kind: UnitKind.Id) -> void:

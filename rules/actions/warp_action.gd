@@ -22,7 +22,7 @@ func is_valid(battle: Battle) -> bool:
 	var unit := battle.unit_by_id(unit_id)
 	if not battle.can_act(unit) or unit.move_locked or unit.just_warped:
 		return false
-	if unit.is_rooted():
+	if unit.is_rooted() or unit.size > 1:  # 大きい駒は転移しない（docs/big-monsters.md）
 		return false
 	if battle.portal_exit(unit.cell) == Board.NO_CELL:
 		return false

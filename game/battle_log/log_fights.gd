@@ -126,9 +126,14 @@ func _read_card_discarded(event: CardDiscardedEvent) -> void:
 	_line(Text.t(key, {"side": Names.side_word(event.side), "card": Names.card(event.card), "count": event.hand_size}), event.side)
 
 
+## 番の始めに山が 0 枚だった。
+func _read_pile_choice_offered(event: PileChoiceOfferedEvent) -> void:
+	_line(Text.t("battle.log.pile_empty", {"side": Names.side_word(event.side)}), event.side)
+
+
 ## 捨て札が山に戻った。
 func _read_pile_shuffled(event: PileShuffledEvent) -> void:
-	var key := "battle.log.pile_out" if event.reason == PileShuffledEvent.Reason.PILE_OUT else "battle.log.pile_recycled"
+	var key := "battle.log.pile_rebuilt" if event.reason == PileShuffledEvent.Reason.REBUILD else "battle.log.pile_recycled"
 	_detail(Text.t(key, {"side": Names.side_word(event.side), "count": event.pile_size}), event.side)
 
 

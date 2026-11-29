@@ -47,6 +47,8 @@ func danger(battle: Battle, unit_id: int, cell: Vector2i) -> int:
 
 
 func _decide() -> BattleAction:
+	if _battle.pile_choice != -1:
+		return CpuCards.choose_pile(_battle)  # 番の始めに山が 0 枚（手札。docs/hand-cards.md）
 	var evolving := _battle.evolving_unit()
 	if evolving != null:
 		return _choose_evolution(evolving)
@@ -109,6 +111,8 @@ static func _reach(battle: Battle, unit: Unit) -> Array[Dictionary]:
 
 ## 考えた行動が受け付けられなかったときの逃げ道（ふつうは通らない）。待機できる駒を待機させ、いなければフェーズを終える。
 func _fallback(battle: Battle) -> BattleAction:
+	if battle.pile_choice != -1:
+		return CpuCards.choose_pile(battle)
 	var evolving := battle.evolving_unit()
 	if evolving != null:
 		return battle.options(evolving.id).actions()[0]
@@ -426,7 +430,7 @@ func _candidates(unit: Unit, cells: Dictionary[Vector2i, float]) -> Array[Array]
 	var healer := UnitKind.role(unit.kind) == UnitKind.Role.HEALER
 	var attacks: Array[Array] = []
 	for other in _battle.units:
-		if other == unit or not _in_reach(unit, cells, other.cell):
+		if other == unit or not _in_reach(unit, cells, other.cell, other.size):
 			continue
 		if healer and other.side == _me:
 			if other.hp < other.max_hp():
@@ -448,10 +452,15 @@ func _candidates(unit: Unit, cells: Dictionary[Vector2i, float]) -> Array[Array]
 	return result
 
 
-## cells のどれかから、at が射程の歩数の中にあるか。
-func _in_reach(unit: Unit, cells: Dictionary[Vector2i, float], at: Vector2i) -> bool:
+## cells のどれかから、at が射程の歩数の中にあるか。大きい駒（unit か、左上 at の大きさ at_size のもの）は、いちばん近いマスどうしで測る。
+func _in_reach(unit: Unit, cells: Dictionary[Vector2i, float], at: Vector2i, at_size := 1) -> bool:
+	if unit.size == 1 and at_size == 1:
+		for cell in cells:
+			if Combat.distance(cell, at) <= _reach_from(unit, cell):
+				return true
+		return false
 	for cell in cells:
-		if Combat.distance(cell, at) <= _reach_from(unit, cell):
+		if Footprint.gap(cell, unit.size, at, at_size) <= _reach_from(unit, cell):
 			return true
 	return false
 
@@ -474,17 +483,20 @@ func _best_cell_in_reach(
 	var healing := UnitKind.role(unit.kind) == UnitKind.Role.HEALER and target != null and target.side == _me
 	var best := Board.NO_CELL
 	var best_value := -INF
+	var at_size := target.size if target != null else 1
 	for cell in cells:
 		var reach := _reach_from(unit, cell)
 		if healing:
-			if Combat.distance(cell, at) > reach:
+			if Footprint.gap(cell, unit.size, at, at_size) > reach:
 				continue
-		elif not Combat.reaches(_battle, cell, at, reach):
+		elif not Combat.reaches_from(_battle, cell, unit.size, at, at_size, reach):
 			continue
-		elif target != null and FieldEffects.smoke_covering(_battle, cell, target) != null:
+		elif target != null and FieldEffects.smoke_covering(
+			_battle, Footprint.nearest(cell, unit.size, at, at_size), target, Footprint.nearest(at, at_size, cell, unit.size)
+		) != null:
 			continue
 		var value := _position_value(unit, cell, ignored_id, true)
-		if avoid_blast and maxi(absi(cell.x - at.x), absi(cell.y - at.y)) <= 1:
+		if avoid_blast and (Footprint.touches(cell, unit.size, at, 1) or Footprint.covers(cell, unit.size, at)):
 			value -= WIN_VALUE
 		if value > best_value:
 			best = cell

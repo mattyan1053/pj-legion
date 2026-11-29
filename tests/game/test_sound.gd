@@ -5,6 +5,8 @@ extends "res://tests/base_test.gd"
 const Sound := preload("res://game/sound.gd")
 const Catalog := preload("res://game/sound_catalog.gd")
 const SceneFlow := preload("res://game/scene_flow.gd")
+const SortieScene := preload("res://game/sortie_scene.gd")
+const DeckDetour := preload("res://game/deck_detour.gd")
 const Settings := preload("res://game/settings.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const BattleScreen := preload("res://game/battle_screen.gd")
@@ -169,9 +171,10 @@ func test_battle_music_is_quieter_under_talk() -> void:
 
 func test_music_for_falls_back_to_the_scene_table() -> void:
 	assert_eq(SceneFlow.music_for(SceneFlow.TITLE, null), &"title")
-	assert_eq(SceneFlow.music_for(SceneFlow.TALK, {"music": &""}), &"talk", "空の名前なら、場面の表の曲")
-	assert_eq(SceneFlow.music_for(SceneFlow.TALK, {"music": &"battle_tense"}), &"battle_tense")
-	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, {"episode": null}), &"menu", "曲を決めない渡すもの")
+	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, SortieScene.make(null, null)), &"menu", "空の名前なら、場面の表の曲")
+	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, SortieScene.make(null, null, &"battle_tense")), &"battle_tense")
+	assert_eq(SceneFlow.music_for(SceneFlow.DECKS, DeckDetour.make(DeckRules.VERSUS, "setup.back", Unit.Side.PLAYER1, &"talk_calm")), &"talk_calm")
+	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, {"music": &"battle_tense"}), &"menu", "鍵で読む辞書は、曲を決めない")
 
 
 func test_new_board_with_another_look_changes_the_music() -> void:
@@ -470,7 +473,7 @@ static func _tracks_through(run: RefCounted, detour := false) -> Array:
 		heard.append([scene, SceneFlow.music_for(scene, run.data())])
 		if detour and scene == SceneFlow.SORTIE:
 			# 出撃準備の「部隊編成」と同じ差し込み方（sortie_choice.gd の press_edit_decks）。
-			run.insert(SceneFlow.DECKS, {"music": (run.data() as Dictionary).get("music", &"")})
+			run.insert(SceneFlow.DECKS, DeckDetour.make(DeckRules.VERSUS, "sortie.back", Unit.Side.PLAYER1, run.data().track))
 			heard.append([run.scene(), SceneFlow.music_for(run.scene(), run.data())])
 			run.advance()
 			heard.append([run.scene(), SceneFlow.music_for(run.scene(), run.data())])
