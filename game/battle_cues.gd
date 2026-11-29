@@ -7,9 +7,10 @@ extends RefCounted
 ## 決着した行動のあとは、何も出さない（決着の画面と重ねない）。
 
 ## きっかけ（[cues] の行の先頭）。
-const TURN := &"turn"  ## 値 = ターン N。人の番（プレイヤー1 のフェーズ）の始め
-const KING_HALF := &"king_half"  ## 値 = 陣営（0 か 1）。その陣営の将の HP が半分を切った
-const FALLEN := &"fallen"  ## 値 = 陣営（0 か 1）。その陣営の駒（将を除く）が初めて倒れた
+## TURN・KING_HALF・FALLEN は、増援と同じ表（rules/moment.gd の Moment）。満たした行動のあとに 1 度出す。
+const TURN := Moment.TURN_WORD  ## 値 = ターン N。人の番（プレイヤー1 のフェーズ）の始め
+const KING_HALF := Moment.KING_HALF_WORD  ## 値 = 陣営（0 か 1）。その陣営の将の HP が半分を切った
+const FALLEN := Moment.FALLEN_WORD  ## 値 = 陣営（0 か 1）。その陣営の駒（将を除く）が初めて倒れた
 const ULT_READY := &"ult_ready"  ## 値 = 陣営（0 か 1）。その陣営の必殺技のゲージがたまった（UltReadyEvent）
 const RELIC := &"relic"  ## 値 = 陣営（0 か 1）。その陣営が聖遺物を受け取った（中ボスを倒した。RelicGainedEvent）
 const TRAIT := &"trait"  ## 値 = 陣営（0 か 1）。その陣営の軍略が初めて効いた（TraitTriggeredEvent か、補給線の SupplyHealedEvent）
@@ -67,15 +68,15 @@ func is_empty() -> bool:
 
 ## 対戦の始めに出す台詞（ターン 1 の人の番の始め）。
 func on_start(battle: Battle) -> Array[Line]:
-	return _take(battle, [], true)
+	return _take(battle, [])
 
 
 ## 行動 1 つのあとに出す台詞。events はその行動でルールが返した出来事の列。
 func on_events(battle: Battle, events: Array[BattleEvent]) -> Array[Line]:
-	return _take(battle, events, false)
+	return _take(battle, events)
 
 
-func _take(battle: Battle, events: Array[BattleEvent], at_start: bool) -> Array[Line]:
+func _take(battle: Battle, events: Array[BattleEvent]) -> Array[Line]:
 	var lines: Array[Line] = []
 	if battle == null or battle.is_over():
 		return lines
@@ -83,27 +84,16 @@ func _take(battle: Battle, events: Array[BattleEvent], at_start: bool) -> Array[
 		if _said.has(i):
 			continue
 		var cue := _cues[i]
-		if _fires(battle, events, at_start, cue.trigger, cue.value):
+		if _fires(battle, events, cue.trigger, cue.value):
 			_said[i] = true
 			lines.append(line_of(cue.line, _names, _figures, hero))
 	return lines
 
 
-func _fires(battle: Battle, events: Array[BattleEvent], at_start: bool, kind: StringName, value: int) -> bool:
+func _fires(battle: Battle, events: Array[BattleEvent], kind: StringName, value: int) -> bool:
+	if Moment.WORDS.has(kind):
+		return Moment.is_met(battle, Moment.WORDS[kind], value)
 	match kind:
-		TURN:
-			if at_start:
-				return battle.turn == value and battle.phase == Unit.Side.PLAYER1
-			return events.any(func(e: BattleEvent) -> bool:
-				return e is PhaseStartedEvent and e.turn == value and e.side == Unit.Side.PLAYER1)
-		KING_HALF:
-			for unit in battle.units:
-				if unit.kind == UnitKind.Id.KING and unit.side == value:
-					return unit.hp * 2 < unit.max_hp()
-			return false
-		FALLEN:
-			return events.any(func(e: BattleEvent) -> bool:
-				return e is UnitDefeatedEvent and e.side == value and e.kind != UnitKind.Id.KING)
 		ULT_READY:
 			return events.any(func(e: BattleEvent) -> bool: return e is UltReadyEvent and e.side == value)
 		JOINED:
