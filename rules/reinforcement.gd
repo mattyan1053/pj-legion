@@ -85,7 +85,11 @@ static func landing_cell(battle: Battle, wanted: Vector2i, size := 1) -> Vector2
 	return best
 
 
+## 本陣のマスには降りない（敵の本陣に降りて、そのまま占拠を始めないように。大きい駒は、占めるマスのどれも）。
 static func _is_free(battle: Battle, cell: Vector2i, size := 1) -> bool:
+	for at in Footprint.cells(cell, size):
+		if battle.board.hq_cells.has(at):
+			return false
 	if size > 1:
 		return battle.can_place(cell, size)
 	return battle.board.in_bounds(cell) and battle.board.is_walkable(cell) and battle.unit_at(cell) == null
