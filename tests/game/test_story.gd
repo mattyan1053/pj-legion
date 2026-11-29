@@ -450,23 +450,28 @@ func test_campaigns_unlock_only_their_own_army() -> void:
 
 
 func test_first_clear_tells_the_unlocked_kinds_at_the_end_of_the_talk() -> void:
-	var episode: RefCounted = _episode(&"drill_medic")  # 衛生兵が増える
+	var episode: RefCounted = _episode(&"drill_medic")  # 衛生兵が増える（場面の節で書いた話。会話の場面がいくつもある）
 	var story := Story.new()
 	var run := story.run_now(episode)
-	run.advance()
-	assert_eq(run.data().lines.size(), episode.before.size(), "前の会話には知らせを出さない")
-	run.advance()
-	assert_eq(run.data().human_deck.rules.id, Story.military().rules_id, "いま雇える駒で組んだ既定の編成")
-	run.advance()
+	var news: int = Story.starting().news_of(episode).size()
+	assert_true(news > 0)
+	var notices := func(now: RefCounted) -> int:  # ラムダは外の変数を値で持つので、流れは渡す
+		return now.data().lines.filter(func(line: TalkScene.Line) -> bool: return line.side == Story.NOTICE_SIDE).size()
+	while run.index < run.size() - 1:
+		if run.scene() == &"talk":
+			assert_eq(notices.call(run), 0, "最後の場面より前の会話には知らせを出さない")
+		elif run.scene() == &"battle":
+			assert_eq(run.data().human_deck.rules.id, Story.military().rules_id, "いま雇える駒で組んだ既定の編成")
+		run.advance()
 	var lines: Array[TalkScene.Line] = run.data().lines
-	assert_eq(lines.size(), episode.after.size() + Story.starting().news_of(episode).size())
+	assert_eq(notices.call(run), news, "知らせは、最後の会話の終わりに")
 	assert_eq(lines[-1].side, Story.NOTICE_SIDE)
 	assert_true(lines[-1].text.contains(Names.kind(episode.unlock_kinds[0])), lines[-1].text)
 	story.clear(episode.id)
 	run = story.run_now(episode)
-	for i in 3:
+	while run.index < run.size() - 1:
 		run.advance()
-	assert_eq(run.data().lines.size(), episode.after.size(), "クリア済みの話を遊び直しても、知らせは出さない")
+	assert_eq(notices.call(run), 0, "クリア済みの話を遊び直しても、知らせは出さない")
 
 
 func test_episode_deploy_cells_place_the_enemy_there() -> void:
