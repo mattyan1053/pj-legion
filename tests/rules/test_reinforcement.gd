@@ -112,6 +112,14 @@ func test_level_and_equipment_carry_over() -> void:
 	assert_eq(joined[0].level, 2)
 	assert_eq(unit.equipment, [Equipment.Id.IRON_SHIELD] as Array[Equipment.Id])
 	assert_eq(joined[0].hp, unit.max_hp())
+	# 出来事を読む所も、始めのレベルを写す（戦績、再生の盤）。
+	var stats := BattleStats.new(battle)
+	stats.feed(joined[0])
+	assert_eq(stats.units[unit.id].level, 2)
+	var replay: RefCounted = preload("res://game/replay_board.gd").of(battle)
+	replay.pieces.erase(unit.id)
+	replay.feed(joined[0])
+	assert_eq(replay.pieces[unit.id].level, 2)
 
 
 func test_waiting_units_are_not_on_the_board() -> void:
