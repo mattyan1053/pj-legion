@@ -334,13 +334,14 @@ func test_the_reading_bookmark_resumes_the_episode_at_that_scene() -> void:
 	var at: int = run.index
 	var scene: int = run.data().scene_index
 	assert_true(scene > 0 and story.enter_scene(run.scene(), run.data()), "話の会話の場面を始めたら、覚える")
-	assert_eq(story.reading(), {"episode": String(episode.id), "scene": scene})
+	var part: String = run.data().scene_part
+	assert_eq(story.reading(), {"episode": String(episode.id), "scene": scene, "part": part}, "場面の番号と名前を覚える")
 	assert_false(story.enter_scene(Story.SORTIE, {}), "会話でない場面は覚えない")
 	var again := Story.new()
 	again.store = _store()
 	again.load_saved()
 	again.choose_campaign(Story.military())
-	assert_eq(again.reading(), {"episode": String(episode.id), "scene": scene}, "書いて読み戻せる")
+	assert_eq(again.reading(), {"episode": String(episode.id), "scene": scene, "part": part}, "書いて読み戻せる")
 	var resumed: RefCounted = again.run_now(episode)
 	assert_eq([resumed.index, resumed.data().scene_index], [at, scene], "その場面から始まる")
 	resumed.back()
@@ -357,7 +358,7 @@ func test_the_reading_bookmark_resumes_the_episode_at_that_scene() -> void:
 			before_battle = sortie_run.data()
 		sortie_run.advance()
 	assert_true(before_battle != null, "第 1 話は、出撃準備のあとに会話がある")
-	again.mark_reading(episode.id, before_battle.scene_index)
+	again.mark_reading(episode.id, before_battle.scene_index, before_battle.scene_part)
 	var through: RefCounted = again.run_now(episode)
 	assert_eq([through.index, through.scene()], [sortie_at, Story.SORTIE], "出撃準備から通す")
 	through.advance()
@@ -370,3 +371,77 @@ func test_the_reading_bookmark_resumes_the_episode_at_that_scene() -> void:
 	again.clear_reading()
 	assert_eq(again.reading(), {}, "読み終えたら消す")
 	_cleanup()
+
+
+## しおりと話のファイルの書き直し: 話の本物のファイルの頭に場面を 1 つ足して読み直すと、場面の番号は 1 つずれる。
+## しおりは名前で同じ場面を探して、そこから始める（番号だけなら、ずれた別の場面から始まる）。その場面を消した話なら、頭から。
+## 名前の無い古いしおり（場面の名前を覚える前の作り）は、番号だけで決める。
+func test_the_reading_bookmark_follows_its_scene_when_the_episode_file_is_rewritten() -> void:
+	var Episode: GDScript = load("res://game/episode.gd")
+	var episode: RefCounted = _episode(&"barrow_knight")
+	var story := Story.new()
+	story.store = _store()
+	story.load_saved()
+	story.choose_campaign(Story.military())
+	# 対戦のあとの会話（[talk 留めていた者]）まで進めて、アプリと同じく場面を始めたと伝える。
+	var run: RefCounted = story.run_now(episode)
+	while not (run.scene() == Story.TALK and run.data().scene_part == "talk 留めていた者"):
+		run.advance()
+	assert_true(story.enter_scene(run.scene(), run.data()))
+	var bookmark: Dictionary = story.reading().duplicate()
+	# 話のファイルを書き直す: 頭（出撃準備の前）に会話の場面を 1 つ足す。
+	var text := FileAccess.get_file_as_string(episode.path)
+	assert_true(text.contains("\n[sortie]\n"), "墓守の話は、出撃準備から始まる")
+	var moved: RefCounted = Episode.parse(text.replace("\n[sortie]\n", "\n[talk 朝]\nmusic = talk_calm\nハーデン: 朝だ。\n\n[sortie]\n"), episode.path)
+	assert_eq(moved.id, episode.id, "同じ話")
+	var moved_run: RefCounted = Story.run_of(moved, null)
+	var moved_at := -1
+	for step: int in moved_run.size():
+		var data: Variant = moved_run.data_at(step)
+		if data is Story.TalkScene and data.scene_part == "talk 留めていた者":
+			moved_at = step
+			assert_eq(data.scene_index, bookmark["scene"] + 1, "場面を足すと、番号は 1 つずれる")
+	assert_true(story.resume_reading(moved_run, moved), "続きから始める")
+	assert_eq([moved_run.index, moved_run.data().scene_part], [moved_at, "talk 留めていた者"], "ずれた先の、同じ名前の場面から始まる")
+	# 番号だけのしおり（名前の無い古いしおり）なら、ずれた別の場面から始まる（前の作りのふるまい。名前を覚える理由）。
+	story.mark_reading(episode.id, bookmark["scene"])
+	var by_number: RefCounted = Story.run_of(moved, null)
+	story.resume_reading(by_number, moved)
+	assert_ne(by_number.data().scene_part, "talk 留めていた者", "番号だけなら、別の場面")
+	# その場面が無くなった話: 同じ名前の場面が無ければ、頭から。
+	story.mark_reading(episode.id, bookmark["scene"], "talk 消えた場面")
+	var gone: RefCounted = Story.run_of(moved, null)
+	assert_false(story.resume_reading(gone, moved), "同じ名前の場面が無ければ、続きから始めない")
+	assert_eq(gone.index, 0, "話の頭から")
+	# 出撃準備のあと・対戦の前の場面（[talk 墓守]）は、ずれても出撃準備から通す。
+	var before_battle := -1
+	var sortie_at := -1
+	for step: int in moved_run.size():
+		if moved_run.scene_at(step) == Story.SORTIE:
+			sortie_at = step
+		elif moved_run.data_at(step) is Story.TalkScene and moved_run.data_at(step).scene_part == "talk 墓守":
+			before_battle = step
+	story.mark_reading(episode.id, 1, "talk 墓守")
+	var through: RefCounted = Story.run_of(moved, null)
+	assert_true(story.resume_reading(through, moved))
+	assert_eq([through.index, through.scene()], [sortie_at, Story.SORTIE], "出撃準備から通す")
+	through.advance()
+	assert_eq(through.index, before_battle, "出撃準備のあとは、同じ名前の場面へ")
+	# 話を書き直していなければ、名前の無いしおりも、前と同じ番号の場面から。
+	story.mark_reading(episode.id, bookmark["scene"])
+	assert_eq(story.run_now(episode).data().scene_part, "talk 留めていた者", "名前の無いしおりは、番号の場面から")
+	_cleanup()
+
+
+## 場面の名前を覚える前の作りのセーブ（版 5、しおりに名前が無い）と、しおりの欄の無い古い版（4）を読む。
+func test_old_saves_read_the_reading_bookmark_without_a_scene_name() -> void:
+	var story := Story.new()
+	story.load_data({"campaigns": {"military": {"cleared": [], "reading": {"episode": "ridge_path", "scene": 3}}}}, 5)
+	story.choose_campaign(Story.military())
+	assert_eq(story.reading(), {"episode": "ridge_path", "scene": 3}, "名前の無いしおりは、番号だけ")
+	story.load_data({"campaigns": {"military": {"cleared": [], "reading": {"episode": "ridge_path", "scene": 3, "part": "after"}}}}, 5)
+	assert_eq(story.reading(), {"episode": "ridge_path", "scene": 3, "part": "after"}, "名前のあるしおり")
+	story.load_data({"campaigns": {"military": {"cleared": [], "reading": {"episode": "ridge_path", "scene": 3, "part": 7}}}}, 5)
+	assert_eq(story.reading(), {"episode": "ridge_path", "scene": 3}, "形の悪い名前は読み捨てる")
+	story.load_data({"campaigns": {"military": {"cleared": ["ridge_path"]}}}, 4)
+	assert_eq(story.reading(), {}, "しおりの欄の無い古い版は、しおり無し")
