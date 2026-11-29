@@ -440,6 +440,73 @@ func _queue_traits_scene() -> void:
 		_scene.click_cell(trooper.cell))
 
 
+## 手札（docs/hand-cards.md）。封印を選んで敵に使い（予測が出る）、押し出しを 2 段（敵 → 動かす先）で使い、
+## 補充で山切れ（捨て札が山に戻り、将がダメージ）を起こし、持っていられる枚数を超えたまま番を終えて捨てる。帯の大きさは、枚数が変わっても同じ。
+func _queue_hand_scene() -> void:
+	var board := _small_board(Vector2i(7, 3))
+	var battle := Battle.new(board)
+	var king := battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 2))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(6, 0))
+	battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 0))
+	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 1))
+	var paladin := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
+	battle.hand_on = true
+	battle.hands = [[Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN], []]
+	battle.piles = [[], [Card.Id.SNARE]]
+	battle.discards = [[Card.Id.PULL], []]
+	var played: Script = CardPlayedEvent
+	var drawn: Script = CardDrawnEvent
+	var sealed: Script = SkillSealedEvent
+	var pushed: Script = UnitPushedEvent
+	var shuffled: Script = PileShuffledEvent
+	var pile_out: Script = PileOutDamagedEvent
+	var discarded: Script = CardDiscardedEvent
+	var frame := [Rect2()]
+
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void:
+		frame[0] = _scene.hand_rect()
+		_expect(frame[0].has_area(), "手札の帯が出ない")
+		_expect(_scene.hand_texts().slice(0, 2) == [Names.card(Card.Id.SEAL), Names.card(Card.Id.SHOVE)], "手札の帯の札が違う: %s" % [_scene.hand_texts()])
+		_expect(_scene.hand_usable().slice(0, 2) == [true, true], "使える札が押せない: %s" % [_scene.hand_usable()])
+		_scene.hover_hand(0)
+		_expect(_scene.hand_note_text().contains(Names.card_summary(Card.Id.SEAL)), "札に乗せても、効果の文が出ない: %s" % _scene.hand_note_text())
+		_scene.hover_hand(-1)
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(_scene.chosen_card() == Card.Id.SEAL, "札を押しても、相手を選び始めない")
+		_expect(_scene.painted_color(paladin.cell) != Color.TRANSPARENT, "札の相手のマスを塗っていない")
+		_scene.click_cell(paladin.cell))
+	_scripted.append(func() -> void:
+		_expect(paladin.skill_cooldown == Card.SEAL_TURNS, "封印でクールダウンが増えなかった")
+		_expect(_scene.played.get(played, 0) == 1 and _scene.played.get(sealed, 0) == 1, "札を使ったこと・封印を再生しなかった")
+		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void: _scene.click_cell(paladin.cell))
+	_scripted.append(func() -> void:
+		_expect(_scene.chosen_card() == Card.Id.SHOVE and _scene.painted_color(Vector2i(4, 0)) != Color.TRANSPARENT, "押し出しの動かす先を塗っていない")
+		_scene.click_cell(Vector2i(4, 0)))
+	_scripted.append(func() -> void:
+		_expect(paladin.cell == Vector2i(4, 0), "押し出しで動かなかった")
+		_expect(_scene.view_cells()[paladin.id] == Vector2i(4, 0), "押し出された兵の見た目が、動いていない")
+		_expect(_scene.played.get(pushed, 0) == 1, "押し出しを再生しなかった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_scene.pass_confirm_guard()
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(_scene.played.get(shuffled, 0) == 1 and _scene.played.get(pile_out, 0) == 1, "山切れを再生しなかった")
+		_expect(king.hp == king.max_hp() - Hand.PILE_OUT_DAMAGE, "山切れで将がダメージを受けなかった")
+		_expect(Hand.of(battle, Unit.Side.PLAYER1).size() == 4, "補充で引いていない: %s" % [Hand.of(battle, Unit.Side.PLAYER1)])
+		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった"))
+	_scripted.append(_end_turn)
+	_scripted.append(func() -> void:
+		_expect(_scene.played.get(discarded, 0) == 1 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
+		_expect(_scene.played.get(drawn, 0) >= 3 and Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "後手が、番の始めに札を引かなかった"))
+
+
 ## 倒れると何か起きる魔物（docs/monsters.md）。スナイパーが骸骨旗手を倒し（隣の骸骨兵が奮起）、もう 1 体がほつれを倒し（結び目が残る）、
 ## 3 体目が糸喰いを倒す（弾けて、隣の骸骨兵を巻き込む）。
 func _queue_monster_falls_scene() -> void:

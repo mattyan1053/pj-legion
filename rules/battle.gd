@@ -71,6 +71,17 @@ var signs: Array[int] = []
 ## 真の陣営の駒は、番人を攻撃の相手にできず、その陣営が起こした爆発・弾ける糸は番人に当たらない（spares）。
 var spares_bosses: Array[bool] = [false, false]
 
+## 手札（選べる決まり OptionalRules.HAND。docs/hand-cards.md）が入か。入にするのは Hand.arm だけ。
+var hand_on := false
+## プレイヤーごとの手札（Card.Id の並び。手に入れた順）、札の山（並びの最後が、次に引く札）、捨て札（最後がいちばん上）。
+## 添字がプレイヤー番号。配る・引く・使う・捨てるのは Hand だけ。
+var hands: Array[Array] = [[], []]
+var piles: Array[Array] = [[], []]
+var discards: Array[Array] = [[], []]
+## プレイヤーごとの、この番に温存で増えた、番を終えるときに持っていられる枚数と、この番に札を捨てて構えた回数（自分の番の始めに 0 に戻る）。
+var keep_bonus: Array[int] = [0, 0]
+var braces: Array[int] = [0, 0]
+
 ## ルールが使う、ただ 1 つの乱数。ほかの乱数を使うと、シードを固定しても結果がそろわない。
 var rng := RandomNumberGenerator.new()
 

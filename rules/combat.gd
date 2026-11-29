@@ -141,12 +141,16 @@ static func hit_from(battle: Battle, attacker: Unit, from: Vector2i, power: int,
 	var spores := Monsters.spore_penalty(battle, attacker, from, target, at) if amount > 0 else 0  # 隊列で 0 になったら、胞子は引くものが無い
 	if spores > 0:
 		amount = maxi(0, amount - spores)
+	var brace := Hand.brace_guard(target) if amount > 0 else 0  # 構え（手札の札を捨てて付ける）。0 より下にはならない
+	if brace > 0:
+		amount = maxi(0, amount - brace)
 	var result := Hit.resolve(attacker, target, amount, UnitDamagedEvent.Cause.ATTACK)
 	if result.blocked_by == -1:
 		result.traits = boosts  # バリアに防がれたら、軍略の増減も出さない
 	result.critical = Statuses.critical_percent(attacker) != Status.NORMAL_PERCENT
 	result.forest = forest
 	result.spores = spores > 0 and result.blocked_by == -1
+	result.braced = brace > 0 and result.blocked_by == -1
 	return result
 
 

@@ -359,3 +359,17 @@ func test_episode_trait_override_takes_only_a_taught_trait() -> void:
 	assert_eq(problems.size(), 2, str(problems))
 	var deck: Deck = tool._episode_squad(episode, true, 5, Traits.Id.FOCUS)
 	assert_eq(StoryBattle.new(episode, deck).scenario().traits[Unit.Side.PLAYER1], Traits.Id.FOCUS)
+
+func test_tool_counts_the_cards_each_side_played() -> void:
+	# 手札が入の対戦（docs/hand-cards.md）: 使った札を陣営ごとに数え、--list=1 の CARDS の行にする。
+	var outcome := CpuMatch.Outcome.new()
+	var battle := Battle.new(Board.new(Vector2i(3, 3)))
+	for card: Card.Id in [Card.Id.SNARE, Card.Id.SHOVE, Card.Id.SNARE]:
+		CpuMatch._count(outcome, CardPlayedEvent.new(Unit.Side.PLAYER2, card, 0, Board.NO_CELL, Board.NO_CELL, 2), battle, Unit.Side.PLAYER2)
+	CpuMatch._count(outcome, CardDiscardedEvent.new(Unit.Side.PLAYER1, Card.Id.PULL, CardDiscardedEvent.Reason.BRACE, 1, 1), battle, Unit.Side.PLAYER1)
+	assert_eq(outcome.cards, [{}, {Card.Id.SNARE: 2, Card.Id.SHOVE: 1}] as Array[Dictionary])
+	assert_eq(outcome.discarded, [{Card.Id.PULL: 1}, {}] as Array[Dictionary])
+	assert_eq(outcome.braces, [1, 0] as Array[int])
+	var tool := load("res://tools/cpu_matches.gd")
+	assert_eq(tool._cards_text(outcome.cards[1]), "shove:1,snare:2")
+	assert_eq(tool._cards_text(outcome.cards[0]), "-")

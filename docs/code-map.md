@@ -79,6 +79,7 @@
 | 必殺技 | `docs/tactical-ult.md` の「必殺技を足すとき」 |
 | 出来事 | `docs/battle.md` の「出来事を 1 つ足すとき」（読む所 8 つの足し忘れは見張りが拾う） |
 | 回復の原因 | `docs/battle.md` の「回復を 1 つ足すとき」（戦績で数えるかは `tests/rules/test_battle_stats.gd` の `HEAL_COUNTED`） |
+| 手札の札 | `docs/hand-cards.md` の「札を足すとき」 |
 | 話・物語 | `docs/story.md` の「話を 1 つ足す」「物語を 1 つ足す」 |
 | 話の場面の型（カットシーンのようなもの） | `docs/story.md` の「場面の型を 1 つ足すとき」 |
 | 盤のカットシーンの台本の行 | `docs/story.md` の「台本の行を 1 つ足すとき」 |
