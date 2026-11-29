@@ -227,8 +227,8 @@ func press_edit_decks() -> void:
 	context.story.choose_squad(_chosen)
 	# 曲は、出撃準備の曲（話の途中なら、直前の会話の曲）を続ける。
 	var given: Variant = context.run.data()
-	var track: StringName = (given as Dictionary).get("music", &"") if given is Dictionary else &""
-	context.run.insert(DECKS, {"rules": context.story.campaign.rules_id, "back_label": "sortie.back", "music": track})
+	var track: StringName = given.track if given is SortieScene else &""
+	context.run.insert(DECKS, DeckDetour.make(context.story.campaign.rules_id, "sortie.back", Unit.Side.PLAYER1, track))
 	context.start_run(context.run)
 
 
