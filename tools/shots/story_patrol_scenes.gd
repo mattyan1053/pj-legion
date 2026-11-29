@@ -336,3 +336,30 @@ func _scene_story_patrol_burst() -> bool:
 	await get_tree().create_timer(BURST_AFTER).timeout
 	_mid_animation = true
 	return true
+
+
+## 「迎えを待つ谷」で、2x2 の殻蟹が増援で加わり、盤の左の端の外から歩いて入るところ（wait 秒たった、歩いている途中）。
+func _patrol_big_join(wait: float) -> bool:
+	if not await _patrol_battle(4):
+		return false
+	_scene.hide_notice()
+	var battle: Battle = _scene.battle
+	var group: Reinforcement = battle.reinforcements[0]
+	battle.turn = group.value
+	var events := Reinforcement.start_phase(battle, group.side)
+	if events.is_empty():
+		return false
+	_park_mouse()
+	_scene.set_time_scale_base(SLOW_MOTION)
+	_scene.play_events(events)
+	await get_tree().create_timer(wait).timeout
+	_mid_animation = true
+	return true
+
+
+func _scene_story_patrol_big_join() -> bool:
+	return await _patrol_big_join(0.4)
+
+
+func _scene_story_patrol_big_join_in() -> bool:
+	return await _patrol_big_join(1.4)
