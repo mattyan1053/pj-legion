@@ -102,7 +102,8 @@ name = ヴァルト少佐の隊
 short = 少佐の隊
 army = military
 trait = ranks
-unit = shield_trooper + iron_shield
+unit = shield_trooper + iron_shield, level 2
 unit = sniper
 unit = sniper
 unit = medic
+# 盾はレベル 2 から始まる。人の側の軍略を教わった軍略から選ぶようにして（#572）、人の側が勝ちすぎた（部隊を変えて 192 局で 90.1 → 87.5%。まだめやすの上）。
