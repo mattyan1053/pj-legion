@@ -100,7 +100,7 @@ static func holds(battle: Battle, player: Unit.Side) -> bool:
 static func contested(battle: Battle, player: Unit.Side) -> bool:
 	var cell := battle.board.stronghold_cell
 	for unit in battle.units:
-		if unit.side == (1 - player) and Combat.distance(unit.cell, cell) <= CONTEST_RADIUS:
+		if unit.side == (1 - player) and Footprint.gap(unit.cell, unit.size, cell, 1) <= CONTEST_RADIUS:
 			return true
 	return false
 

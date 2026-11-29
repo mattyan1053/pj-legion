@@ -58,7 +58,7 @@ static func _can_land(battle: Battle, unit: Unit, cell: Vector2i) -> bool:
 	if not battle.board.is_walkable(cell):
 		return false
 	var occupant := battle.unit_at(cell)
-	return occupant == null or unit.is_enemy_of(occupant)
+	return occupant == null or (unit.is_enemy_of(occupant) and occupant.size == 1)  # 大きい駒とは入れ替わらない
 
 
 func apply(battle: Battle, unit: Unit, target: Vector2i) -> Array[BattleEvent]:
