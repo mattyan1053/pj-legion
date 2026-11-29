@@ -473,7 +473,8 @@ func test_sortie_shows_three_squads_and_scrolls_by_a_row() -> void:
 	# 中身は文で並べず額で並べる: 額の下に持ち物の印（持ち物の数だけ）、名前と持ち物は額に乗せると出る。
 	sortie.choose(heavy_saved.id)
 	await settle(sortie)
-	assert_eq(sortie.face_item_marks(Unit.Side.PLAYER1), [0, 1, 1, 1, 1, 1, 1] as Array[int], "持ち物の印")
+	# 後ろの 2 つは、この話の増援（[join 先駆け]。盾持ち + アイアンシールド、スナイパー）の薄い額。
+	assert_eq(sortie.face_item_marks(Unit.Side.PLAYER1), [0, 1, 1, 1, 1, 1, 1, 1, 0] as Array[int], "持ち物の印")
 	assert_true(sortie.face_tips(Unit.Side.PLAYER1)[1].contains(Names.item(Equipment.Id.IRON_SHIELD)), "額に乗せると、持ち物が出る: %s" % sortie.face_tips(Unit.Side.PLAYER1)[1])
 	assert_eq(sortie.frame_rects(), rects, "持ち物の多い部隊を選んでも、枠は動かない")
 	sortie.choose(SortieScreen.DEFAULT_ID)
