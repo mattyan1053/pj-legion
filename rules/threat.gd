@@ -196,6 +196,11 @@ static func _player(sim: Battle, unit: Unit, map: Map) -> void:
 	for cell in first:
 		if shot.has(cell):
 			starts.append(cell)
+		elif unit.size > 1:  # 大きい駒は、占めるマスのどれかに注射が届けばよい（AdrenalineShotSkill は、いちばん近いマスまでの距離で見る）
+			for at in unit.cells_at(cell):
+				if shot.has(at):
+					starts.append(cell)
+					break
 	if not starts.is_empty():
 		_action(sim, unit, _stops(sim, unit, starts), true, map)
 

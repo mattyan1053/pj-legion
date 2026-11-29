@@ -203,6 +203,32 @@ func test_forest_counts_on_the_struck_cell() -> void:
 	assert_true(Combat.hit(battle, right, brute).forest, "当たるマス（2,1）は森")
 
 
+func test_smoke_on_the_far_cell_does_not_stop_a_near_attack_nor_its_experience() -> void:
+	var battle := _battle()
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(4, 2), [], 2)
+	var smoke := FieldEffect.new(FieldEffect.Type.SMOKE, P2, Vector2i(4, 2), [Vector2i(4, 2)])
+	smoke.turns_left = 2
+	battle.board.add_field_effect(smoke)
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(5, 6))  # いちばん近いマス（5,3）は煙幕の外
+	assert_eq(Combat.hit(battle, sniper, brute).smoke, null)
+	assert_eq(Growth.attack_experience(battle, sniper, brute), Growth.HIT_EXPERIENCE)
+	var far := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(4, 0))  # いちばん近いマス（4,2）が煙幕の中
+	assert_ne(Combat.hit(battle, far, brute).smoke, null)
+	assert_eq(Growth.attack_experience(battle, far, brute), 0)
+
+
+func test_threat_counts_a_shot_that_reaches_any_cell_of_a_big_ally() -> void:
+	var battle := _battle()
+	battle.phase = P1
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(0, 0), [], 2)  # 移動力 2
+	var medic := battle.add_unit(UnitKind.Id.MEDIC, P2, Vector2i(4, 0))  # 射程 1
+	medic.growth_bonus[Unit.Stat.MOVE_RANGE] = -10  # 動かない
+	# 左上 (2,0) に止まると、右の列 (3,0) に注射が届く（左上には届かない）。そこから、もう一度の移動と攻撃。
+	var map := Threat.of(battle, brute.id)
+	assert_true(map.has(Vector2i(5, 2)), "注射のあとの、もう一度の行動で届くマス")
+	assert_true(brute.size == 2)
+
+
 # ---- 範囲は 1 回だけ ----
 
 

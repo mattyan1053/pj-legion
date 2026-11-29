@@ -567,3 +567,24 @@ func test_campaign_cards_hold_any_number_of_faces() -> void:
 		assert_eq(CampaignList.faces_shown(row), mini(count + 1, CampaignList.FACES_MAX))
 		row.free()
 		crowded.starting_kinds.append(UnitKind.Id.SNIPER)
+
+
+## 部隊編成の山の窓（docs/hand-cards.md）: どの札の名前も札に収まり、どの札の効果の文も説明の枠の 1 行に収まる。窓の板は決まった大きさ。
+func test_pile_window_fits_every_card() -> void:
+	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
+	UiTheme.install()
+	var font: Font = UiTheme.FONT_BODY
+	for id: int in Card.pool():
+		assert_true(font.get_string_size(Names.card(id), HORIZONTAL_ALIGNMENT_LEFT, -1, CardPileWindow.CARD_FONT).x <= CardPileWindow.CARD_SIZE.x - 16.0,
+			"山の窓の札に名前が収まらない: %s" % Names.card(id))
+	var window: Control = CardPileWindow.new()
+	window.setup(null)
+	var deck := CpuDeck.build(UnitKind.Army.MILITARY)
+	window.open_for(deck)
+	await settle(window)
+	var panel: Control = window.window_panel()
+	assert_eq(panel.size, CardPileWindow.SIZE, "窓の板の大きさ")
+	for id: int in Card.pool():
+		window.hover(id)
+		assert_true(window.note_fits(id), "説明の枠に、札の文が収まらない: %s" % Names.card_summary(id))
+	window.free()
