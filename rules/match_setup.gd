@@ -195,6 +195,7 @@ func create_battle() -> Battle:
 		Hand.arm(battle, [cards_of(Unit.Side.PLAYER1), cards_of(Unit.Side.PLAYER2)], battle_seed)
 	battle.hold_turns = scenario.hold_turns
 	battle.spares_bosses = scenario.spares_bosses.duplicate()
+	battle.reinforcements = scenario.reinforcements.duplicate()
 	return battle
 
 

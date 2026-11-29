@@ -4,6 +4,7 @@ extends "res://game/story_parts/story_unlocks.gd"
 ## 外からは Story.xxx で呼ぶ（継いだものも、ここの名前で呼べる）。
 
 ## 会話の場面と、対戦の場面と、話の一覧の場面の名前（scene_flow.gd）。
+const StoryTranscript := preload("res://game/story_transcript.gd")
 const TALK := SceneFlow.TALK
 const BATTLE := SceneFlow.BATTLE
 const EPISODE_LIST := SceneFlow.EPISODES
@@ -57,17 +58,24 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 	var fought := false  # 対戦の場面を過ぎたか（会話の背景の盤に、決着したときの駒を立たせる）
 	var last_talk: TalkScene = null
 	var last_music := &""
+	var playing := &""  # いちばん近くに通った会話の場面で鳴る曲（出撃準備がそのまま続ける）
+	# 話の中で読んだ文の控え（会話のログが、前の場面の文も遡れる。docs/story.md の「会話のログ」）。話を抜けたら流れごと捨てる。
+	var transcript := StoryTranscript.new()
+	battle.transcript = transcript
 	for scene in episode.scenes:
 		last_talk = null
 		match scene.kind:
 			Episode.StoryScene.Kind.SORTIE:
-				run.add(SORTIE, {"episode": episode, "battle": battle})  # 出撃準備で、battle の人の部隊を選び直す
+				# 出撃準備で、battle の人の部隊を選び直す。曲は、直前の会話の場面の曲を続ける（話の頭の出撃準備は、場面の表の曲）。
+				run.add(SORTIE, {"episode": episode, "battle": battle, "music": playing})
 			Episode.StoryScene.Kind.BATTLE:
 				run.add(BATTLE, battle)
 				fought = true
 			Episode.StoryScene.Kind.TALK:
 				var talk := talk_of(episode, scene.lines, scene.music, hero)
 				talk.shape = scene.talk_shape()
+				talk.log_heading = scene.name if scene.name != "" else episode.title
+				talk.transcript = transcript
 				match talk.shape:
 					TalkScene.Shape.MAP:
 						if episode.has_battle():
@@ -90,6 +98,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 						talk.look = scene.look if scene.place != null else episode.look
 						talk.looks = person_looks(episode)
 				run.add(TALK, talk, scene.once)
+				playing = SceneFlow.music_for(SceneFlow.TALK, talk)
 				last_talk = talk
 				last_music = scene.music
 	if last_talk != null:
@@ -97,6 +106,8 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 			# カットシーンで終わる話: 知らせは、文の枠のある場面で出す（カットシーンには枠が無い）。知らせだけの会話の場面を、あとに 1 つ足す。
 			# 背景は話の盤（対戦のある話なら、決着したときの兵）。曲は、カットシーンのものを続ける。
 			last_talk = talk_of(episode, [], last_music, hero)
+			last_talk.log_heading = episode.title
+			last_talk.transcript = transcript
 			if episode.has_battle():
 				last_talk.battle = battle
 				last_talk.after = fought

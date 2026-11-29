@@ -70,6 +70,14 @@ var signs: Array[int] = []
 ## プレイヤーごとの、番人（中ボス）を狙わない陣営か（ストーリーの話の [enemy] の spare_boss。docs/scenario.md）。
 ## 真の陣営の駒は、番人を攻撃の相手にできず、その陣営が起こした爆発・弾ける糸は番人に当たらない（spares）。
 var spares_bosses: Array[bool] = [false, false]
+## 戦闘の途中から加わる兵の組（Reinforcement。docs/reinforcements.md）。対戦を作るとき、戦いの定義から渡す。組の中身は変えない（複製と共有する）。
+var reinforcements: Array[Reinforcement] = []
+## もう加わった組（reinforcements の添字）。
+var joined_groups: Array[int] = []
+## 真なら、フェーズの始めに組を加えない（脅威範囲の先読み。まだいない兵を数えない）。
+var holds_reinforcements := false
+## プレイヤーごとの、倒れた将でない兵の数（添字がプレイヤー番号）。増援のきっかけ（倒れた）が読む。
+var fallen_counts: Array[int] = [0, 0]
 
 ## 手札（選べる決まり OptionalRules.HAND。docs/hand-cards.md）が入か。入にするのは Hand.arm だけ。
 var hand_on := false
@@ -97,7 +105,8 @@ func _init(battle_board: Board, rng_seed := 0) -> void:
 ## 駒の番号は元と同じなので、同じ行動をどちらにも渡せる。乱数は元と同じ続きを引く。
 func clone() -> Battle:
 	var copy := Battle.new(board.copy())
-	StateCopy.copy_fields(self, copy, [&"board", &"units", &"rng"])
+	StateCopy.copy_fields(self, copy, [&"board", &"units", &"rng", &"reinforcements"])
+	copy.reinforcements = reinforcements  # 組の中身は変えないので共有する
 	for unit in units:
 		copy.units.append(unit.copy())
 	copy.rng.seed = rng.seed
@@ -136,6 +145,8 @@ func add_unit(
 ## 倒れると何か起きる魔物なら、続けてそのイベント（骸骨旗手の奮起、ほつれの結び目。Monsters.on_defeated）。
 func remove_unit(unit: Unit, by: Unit = null) -> Array[BattleEvent]:
 	units.erase(unit)
+	if unit.side != Unit.Side.NEUTRAL and unit.kind != UnitKind.Id.KING:
+		fallen_counts[unit.side] += 1
 	if acting_unit_id == unit.id:
 		acting_unit_id = 0
 	Ults.charge_defeat(self, unit)

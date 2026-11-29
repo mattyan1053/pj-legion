@@ -263,7 +263,9 @@ func _defeated(event: UnitDefeatedEvent) -> void:
 
 
 func _spawned(event: UnitSpawnedEvent) -> void:
-	_add_piece(event.unit_id, event.side, event.kind, event.cell, event.hp, event.max_hp).acted = event.acted
+	var added := _add_piece(event.unit_id, event.side, event.kind, event.cell, event.hp, event.max_hp)
+	added.acted = event.acted
+	added.level = event.level
 
 
 ## 台本の出来事（カットシーン）: 光を出さずに置いた兵。

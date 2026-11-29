@@ -189,6 +189,13 @@ func _read_spawned(event: UnitSpawnedEvent) -> void:
 	_line(Text.t("battle.log.appeared" if elite else "battle.log.spawned", {"unit": name, "cell": cell_text(event.cell)}), event.side, event.cell, [event.unit_id])
 
 
+## 増援の兵が加わった（Reinforcement）。1 体に 1 行（「青のスナイパーが (3, 0) に駆けつけた」）。
+func _read_joined(event: UnitJoinedEvent) -> void:
+	_group = null
+	_units[event.unit_id] = Known.new(event.kind, event.side, event.cell)
+	_line(Text.t("battle.log.joined", {"unit": unit_name(event.unit_id), "cell": cell_text(event.cell)}), event.side, event.cell, [event.unit_id])
+
+
 func _read_capture(event: CaptureProgressEvent) -> void:
 	_group = null
 	var hq := _board.hq_cells[1 - event.player] if _board.hq_cells.size() == 2 else NO_CELL

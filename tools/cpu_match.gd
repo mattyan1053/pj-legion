@@ -602,6 +602,7 @@ static func skipped_events() -> Array[Script]:
 		UltReadyEvent,
 		UltUsedEvent,
 		UnitSpawnedEvent,
+		UnitJoinedEvent,
 		CaptureProgressEvent,
 		StrongholdProgressEvent,
 		GameWonEvent,
