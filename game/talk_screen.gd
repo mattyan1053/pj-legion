@@ -303,7 +303,20 @@ func _go_to_line(index: int) -> void:
 func open_log() -> void:
 	if _log.is_open() or context.overlays.is_open():
 		return
-	_log.open(_log_lines())
+	_record()
+	_log.open(_transcript().entries())
+
+
+## 話の中で読んだ文の控え（story_transcript.gd）。流れが渡さなかったら（場面だけを置いたとき）、この場面だけの控えを作る。
+func _transcript() -> RefCounted:
+	if talk.transcript == null:
+		talk.transcript = StoryTranscript.new()
+	return talk.transcript
+
+
+## この場面で出した文（いまの文まで。選んだ答えも）を、控えに書く。文を出すたび・答えを選ぶたびに呼ぶ（前の場面の文として、あとの場面のログに残る）。
+func _record() -> void:
+	_transcript().put(talk, talk.log_heading if talk.log_heading != "" else talk.title, _log_lines())
 
 
 ## 会話のログの窓（検査用）。
@@ -441,6 +454,8 @@ func press_option(at: int) -> void:
 		_show_line(_index + 1)
 	else:
 		_answered_last = true  # 最後の行で選んだ: もう選ばせない（行き先の選択の下に、答えの枠を出し直さない）
+		_record()  # 選んだ答えも控えに残す
+
 		_end()
 
 
@@ -619,6 +634,7 @@ func _show_line(index: int) -> void:
 	if context.checking != &"":
 		_shown = _line_length()  # 検査とスクリーンショットは、文を出しきって始める
 	_text.visible_characters = -1 if is_line_shown() else 0
+	_record()
 	_ask_if_due()
 	_ask_name_if_due()
 

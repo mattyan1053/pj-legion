@@ -522,7 +522,8 @@ func _check_talk_log(talk: Node, episode: RefCounted, scene: RefCounted) -> void
 	var expected := []
 	for i in at + 1:
 		expected.append([_speaker_of(episode, rows[i]), rows[i].shown_text()])
-	_expect(log.row_texts() == expected, "会話のログに、これまでの文が並んでいない: %s" % [log.row_texts()])
+	# 前の場面の文も並ぶ（docs/story.md の「会話のログ」）ので、終わりの行が、この場面のいままでの文。
+	_expect(log.row_texts().slice(-expected.size()) == expected, "会話のログに、これまでの文が並んでいない: %s" % [log.row_texts()])
 	var enter := InputEventKey.new()
 	enter.physical_keycode = KEY_ENTER
 	enter.pressed = true
