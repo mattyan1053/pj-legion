@@ -16,6 +16,7 @@ const AppContext := preload("res://game/app_context.gd")
 const TalkScreen := preload("res://game/talk_screen.gd")
 const Catalog := preload("res://game/sound_catalog.gd")
 const Scene := Episode.StoryScene
+const StorySteps := preload("res://tests/support/story_steps.gd")
 
 
 func test_every_episode_has_a_unique_id_and_short_talks() -> void:
@@ -29,8 +30,8 @@ func test_every_episode_has_a_unique_id_and_short_talks() -> void:
 
 
 func test_run_is_sortie_talk_battle_talk_then_the_episode_list() -> void:
-	var episode: RefCounted = _episode(&"gorge_rout")  # [before]・[after] で書いた話
-	var following: RefCounted = Story.military().episodes[Story.military().episodes.find(episode) + 1]
+	var episode: RefCounted = _before_after_episode()
+	var following: RefCounted = Story.episode_after(episode)
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
 	assert_eq(run.scene(), Story.SORTIE, "出撃準備から始める（会話は出撃してから）")
 	assert_eq(run.data().episode, episode)
@@ -66,8 +67,8 @@ func test_every_episode_is_a_list_of_scenes_built_from_its_sections() -> void:
 
 ## 話の流れ（run_of）は、場面の列を順に回すだけ。列を変えれば、流れも変わる（対戦の無い話、会話の場面がいくつもある話）。
 func test_the_run_follows_the_list_of_scenes() -> void:
-	var episode: Episode = _episode(&"gorge_rout")  # [before]・[after] で書いた話
-	var following: RefCounted = Story.military().episodes[Story.military().episodes.find(episode) + 1]
+	var episode: Episode = _before_after_episode()
+	var following: RefCounted = Story.episode_after(episode)
 	var kept := episode.scenes  # 読み込んだ話を借りるので、終わりに戻す
 	var first := Scene.talk("before", episode.before, &"talk")
 	var second := Scene.talk("after", episode.after, &"")
@@ -233,31 +234,42 @@ func test_an_episode_without_a_battle_clears_at_the_end_of_its_last_talk() -> vo
 	talk.free()
 
 
-## 連邦の第 1 話は、場面の節で書いた厚い版: カットシーン → 会話 3 つ（2 つ目に選択肢）→ 出撃準備 → 盤の前の会話 → 対戦 → あとの場面 5 つ。
-func test_the_first_military_episode_runs_its_written_scenes() -> void:
-	var episode: Episode = Story.military().episodes[0]
-	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
-	var seen: Array[StringName] = [run.scene()]
-	assert_true(run.data().shape == TalkScene.Shape.CUT and run.data().color == &"night", "頭はカットシーン")
-	while not run.is_done():
-		var next := run.advance()
-		if not run.is_done():
-			seen.append(next)
-			if seen.size() == 3:
-				assert_true(run.data().lines.any(func(line: TalkScene.Line) -> bool: return line.asks()), "2 つ目の会話に選択肢")
-				assert_true(run.data().shape == TalkScene.Shape.PLACE and run.data().battle == null, "別の場所の会話")
-	var written: Array[StringName] = [&"talk", &"talk", &"talk", &"talk", Story.SORTIE, &"talk", &"battle", &"talk", &"talk", &"talk", &"talk", &"talk"]
-	assert_eq(seen, written, "戦闘のあとも、場面をいくつも（盤の前 → 柵の外 → 峠の駐屯地 → 夜の詰所 → 締めのカットシーン）")
-	assert_eq(episode.choices.keys(), [&"military_first_wish"])
-	# 決着の画面の「部隊変更」で戻る先は出撃準備（前の場面は読み直さない）。
-	run = Story.run_of(episode, Story.default_deck(Story.starting()))
-	for i in 6:
-		run.advance()
-	assert_eq([run.scene(), run.back(), run.advance()], [&"battle", Story.SORTIE, &"battle"])
+## 場面の節で書いた話は、書いた場面の順に通る（カットシーン・盤のカットシーンも会話の場面）。選択肢は、話のどれかの会話の行で問う。
+## 決着の画面の「部隊変更」で戻る先は出撃準備（前の場面は読み直さない）。どの話も、話のファイルの並びどおりに見る（話を書き足しても落ちない）。
+func test_scenes_episodes_run_their_written_scenes() -> void:
+	var Kind := Episode.StoryScene.Kind
+	var names := {Kind.SORTIE: Story.SORTIE, Kind.TALK: &"talk", Kind.BATTLE: &"battle"}
+	var checked := 0
+	for episode: Episode in Story.all_episodes():
+		if not episode.written_as_scenes:
+			continue
+		checked += 1
+		var written: Array[StringName] = []
+		for scene: RefCounted in episode.scenes:
+			written.append(names[scene.kind])
+		var run := Story.run_of(episode, Story.default_deck(Story.starting(Story.campaign_of(episode))))
+		var seen: Array[StringName] = [run.scene()]
+		var asked: Array[StringName] = []
+		while not run.is_done():
+			if run.data() is TalkScene:
+				for line: TalkScene.Line in run.data().lines:
+					if line.asks() and not asked.has(line.choice.name):
+						asked.append(line.choice.name)
+			var next := run.advance()
+			if not run.is_done():
+				seen.append(next)
+		assert_eq(seen, written, "%s: 書いた場面の順に通る" % episode.id)
+		for choice: StringName in episode.choices.keys():
+			assert_true(asked.has(choice), "%s: 選択肢 %s を、どの会話でも問わない" % [episode.id, choice])
+		if written.has(&"battle"):
+			run = Story.run_of(episode, Story.default_deck(Story.starting(Story.campaign_of(episode))))
+			StorySteps.to_scene(run, &"battle")
+			assert_eq([run.back(), run.advance()], [Story.SORTIE, &"battle"], "%s: 対戦から戻る先は出撃準備" % episode.id)
+	assert_true(checked > 0, "場面の節で書いた話が無い")
 
 
 func test_changing_the_squad_after_a_battle_skips_the_talk_before() -> void:
-	var episode: RefCounted = _episode(&"gorge_rout")  # [before]・[after] で書いた話（出撃準備 → 会話 → 対戦 → 会話）
+	var episode: RefCounted = _before_after_episode()  # 出撃準備 → 会話 → 対戦 → 会話
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
 	run.advance()  # 会話（前）
 	run.advance()  # 対戦
@@ -627,6 +639,14 @@ func test_taught_traits_are_told_and_then_chosen() -> void:
 	assert_eq(StoryBattle.trait_of_deck(Story.default_deck(given)), Traits.Id.SUPPLY)
 
 
+## [before]・[after] で書いた話（出撃準備 → 会話 → 対戦 → 会話）。物語の話がみな場面の節で書き直されたら、見本の話（game/story/_template/）。
+func _before_after_episode() -> Episode:
+	for episode: Episode in Story.all_episodes():
+		if not episode.written_as_scenes:
+			return episode
+	return Campaign.load_file("res://game/story/_template/story.txt").episodes[0]
+
+
 ## MILITARY の物語の、id の話。
 func _episode(id: StringName) -> RefCounted:
 	for campaign: RefCounted in Story.campaigns():
@@ -641,8 +661,7 @@ func test_a_fixed_squad_episode_shows_only_its_squad_and_the_lesson_at_the_sorti
 	var context := preload("res://game/app_context.gd").new()
 	context.story.choose_squad("9")
 	context.run = context.story.run_now(_episode(&"drill_sniper"))
-	while context.run.scene() != Story.SORTIE:  # 出撃準備より前に、カットシーンや会話のある話
-		context.run.advance()
+	StorySteps.to_sortie(context.run)  # 出撃準備より前に、カットシーンや会話のある話
 	context.scene = Story.SORTIE
 	var sortie := preload("res://game/sortie_screen.gd").new()
 	sortie.context = context
@@ -667,6 +686,7 @@ func test_the_sortie_names_the_enemy_and_shows_episode_traits() -> void:
 	var before: Array[int] = episode.traits.duplicate()
 	episode.traits[1] = Traits.Id.FOCUS
 	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
 	context.scene = Story.SORTIE
 	var sortie := preload("res://game/sortie_screen.gd").new()
 	sortie.context = context
@@ -686,6 +706,7 @@ func test_the_sortie_shows_start_levels_above_one() -> void:
 	var context := preload("res://game/app_context.gd").new()
 	context.story.choose_campaign(Story.campaigns()[1])
 	context.run = context.story.run_now(_episode(&"trial_evolution"))
+	StorySteps.to_sortie(context.run)
 	context.scene = Story.SORTIE
 	var sortie := preload("res://game/sortie_screen.gd").new()
 	sortie.context = context
@@ -709,6 +730,7 @@ func test_the_sortie_shows_big_monsters_as_big() -> void:
 		if campaign.episodes.has(episode):
 			context.story.choose_campaign(campaign)
 	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
 	context.scene = Story.SORTIE
 	var sortie := preload("res://game/sortie_screen.gd").new()
 	sortie.context = context
@@ -733,6 +755,7 @@ func test_the_sortie_shows_the_goals_as_rule_cards() -> void:
 	var SortieScreen := preload("res://game/sortie_screen.gd")
 	var context := preload("res://game/app_context.gd").new()
 	context.run = context.story.run_now(_episode(&"ridge_hold"))
+	StorySteps.to_sortie(context.run)
 	context.scene = Story.SORTIE
 	var sortie := SortieScreen.new()
 	sortie.context = context

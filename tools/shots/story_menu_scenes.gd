@@ -34,9 +34,10 @@ func _skip_to_sortie() -> bool:
 	return _app.current_id() == SceneFlow.SORTIE
 
 
-## 連邦の第 1 話（場面の節で書いた厚い版）を始めて、会話の場面を index 個（0 から）送ったところ。選ばせる行は 1 つ目の答え。
+## 連邦の第 1 話（場面の節で書いた厚い版）を始めて、会話の場面を、found（会話の画面 -> bool）に合う所まで送ったところ。選ばせる行は 1 つ目の答え。
+## 場面は何番目かで決め打ちしない（話のファイルを書き足しても、同じ場面を引く）。
 ## hero が空でなければ、主人公にその名前を付けておく（札と文の名前が替わる）。
-func _first_episode_scene(index: int, hero := "") -> bool:
+func _first_episode_talk(found: Callable, hero := "") -> bool:
 	_app.context.story.choose_campaign(Story.military())
 	if hero != "":
 		_app.context.story.name_hero(Story.military(), hero)
@@ -44,40 +45,51 @@ func _first_episode_scene(index: int, hero := "") -> bool:
 		return false
 	_app.current_scene().choose(Story.military().episodes[0])
 	await _app.scene_changed
-	for i in index:
+	for i in 40:
 		if _app.current_id() != SceneFlow.TALK:
 			return false
 		var talk: Node = _app.current_scene()
+		if found.call(talk):
+			return true
 		talk.press_skip()
 		if talk.is_asking():
 			talk.press_option(0)
 			talk.press_skip()
 		await _app.scene_changed
-	return _app.current_id() == SceneFlow.TALK
+	return false
+
+
+## 会話の画面 talk の場面に、主人公の話す行があるか。
+static func _hero_speaks(talk: Node) -> bool:
+	return talk.talk.lines.any(func(line: RefCounted) -> bool: return line.hero_line)
+
+
+## 会話の画面 talk を、主人公の話す行まで送る（無ければ最後の行で止まる）。
+static func _to_hero_line(talk: Node) -> void:
+	while not talk._lines[talk.line_index()].hero_line and talk.line_index() < talk.line_count() - 1:
+		talk.press_next()
 
 
 ## 連邦の第 1 話の頭のカットシーン（色の幕の上に、地の文を真ん中に。上下に黒い帯）。
 func _scene_story_cut() -> bool:
-	return await _first_episode_scene(0) and _app.current_scene().is_cut()
+	return await _first_episode_talk(func(talk: Node) -> bool: return talk.is_cut())
 
 
 ## 連邦の第 1 話の、別の場所の会話（峠の駐屯地。背景はその場所の景色で、兵は立たない）。話し手は主人公。
 func _scene_story_place_talk() -> bool:
-	if not await _first_episode_scene(1):
+	if not await _first_episode_talk(func(talk: Node) -> bool: return talk.is_scenery_only() and not talk.is_cut() and _hero_speaks(talk)):
 		return false
 	var talk: Node = _app.current_scene()
-	while talk.line_index() < 2:
-		talk.press_next()
+	_to_hero_line(talk)
 	return not talk.is_cut()
 
 
 ## いちばん長い名前（全角 5 字）を付けた主人公が話している会話（名前の札と、文の中の名前）。
 func _scene_story_long_name_talk() -> bool:
-	if not await _first_episode_scene(1, LONG_HERO):
+	if not await _first_episode_talk(func(talk: Node) -> bool: return not talk.is_cut() and _hero_speaks(talk), LONG_HERO):
 		return false
 	var talk: Node = _app.current_scene()
-	while talk.line_index() < 2:
-		talk.press_next()
+	_to_hero_line(talk)
 	return talk.speaker() == LONG_HERO
 
 
@@ -95,10 +107,15 @@ func _scene_story_long_name_list() -> bool:
 
 ## 連邦の第 1 話の選択肢（問いの行の上に、答えの枠）。
 func _scene_story_choice(hero := "") -> bool:
-	if not await _first_episode_scene(2, hero):
+	var asks := func(talk: Node) -> bool: return talk.talk.lines.any(func(line: RefCounted) -> bool: return line.asks())
+	if not await _first_episode_talk(asks, hero):
 		return false
-	_app.current_scene().press_next()
-	return _app.current_scene().is_asking()
+	var talk: Node = _app.current_scene()
+	for i: int in talk.line_count():
+		if talk.is_asking():
+			break
+		talk.press_next()
+	return talk.is_asking()
 
 
 ## 選択肢を選んだあとの会話のログ（問いのあとに、選んだ答えが 1 行）。
@@ -136,10 +153,11 @@ func _campaign_focused(index: int) -> bool:
 
 ## 話の中で名を問われたときの、主人公の名前の窓（連邦の第 1 話の、峠の駐屯地の会話。既定の名前が入っている）。
 func _scene_story_hero_name() -> bool:
-	if not await _first_episode_scene(1):
+	var names := func(talk: Node) -> bool: return talk.talk.lines.any(func(line: RefCounted) -> bool: return line.naming)
+	if not await _first_episode_talk(names):
 		return false
 	var talk: Node = _app.current_scene()
-	while talk.line_index() < 1:
+	while not talk._lines[talk.line_index()].naming and talk.line_index() < talk.line_count() - 1:
 		talk.press_next()
 	talk.ask_name()
 	return talk.is_naming()
@@ -233,7 +251,7 @@ func _scene_story_fantasy_sortie() -> bool:
 		return false
 	_app.current_scene().choose(_fantasy().episodes[1])
 	await _app.scene_changed
-	if not _at_sortie():
+	if not await _skip_to_sortie():
 		return false
 	return _app.current_scene().is_squad_fixed()
 
