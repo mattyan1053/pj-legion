@@ -108,7 +108,7 @@ func _queue_reinforcement_scene() -> void:
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(5, 3))
 	var blocker := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 0))
 	battle.reinforcements.append(
-		Reinforcement.new(Unit.Side.PLAYER2, Reinforcement.Trigger.TURN, 1)
+		Reinforcement.new(Unit.Side.PLAYER2, Moment.Kind.TURN, 1)
 			.add(UnitKind.Id.PALADIN, Vector2i(5, 0))
 			.add(UnitKind.Id.SORCERER, blocker.cell)
 	)

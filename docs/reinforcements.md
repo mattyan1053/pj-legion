@@ -1,7 +1,7 @@
 # 増援（戦闘の途中から加わる兵）
 
-コード: `rules/reinforcement.gd`（`Reinforcement`）、`rules/events/unit_joined_event.gd`（`UnitJoinedEvent`）。
-テスト: `tests/rules/test_reinforcement.gd`。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
+コード: `rules/reinforcement.gd`（`Reinforcement`）、`rules/moment.gd`（きっかけ `Moment`）、`rules/events/unit_joined_event.gd`（`UnitJoinedEvent`）。
+テスト: `tests/rules/test_reinforcement.gd`、先読み（予測・脅威範囲・CPU）との関わりは `tests/rules/test_reinforcement_lookahead.gd`。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
 
 人間の案「戦闘の途中から参戦する味方や敵兵がいたりして、参戦と同時に喋るとかあってもいいなあ」（Issue #49）から。
 ストーリーの話のための仕組みで、対戦モードは使わない（`Scenario.versus`・`on_map` は組を持たない）。
@@ -14,13 +14,16 @@
   きっかけはそこで見て、満たしていれば加わる。1 つの組は 1 度だけ。
   ターン 1 のプレイヤー1 の番は対戦の始めでフェーズの始めが無いので、その番には加わらない（話のファイルの検査が弾く。`docs/story.md`）。
 
-  | きっかけ（`Reinforcement.Trigger`） | 値 | 加わるとき |
+  | きっかけ（`Moment.Kind`） | 値 | 加わるとき |
   | --- | --- | --- |
   | `TURN` | ターンの数 | そのターン（か、それより後）の、加わる陣営のフェーズの始め |
   | `FALLEN` | 陣営 | その陣営の将でない兵が 1 体でも倒れたあとの、加わる陣営のフェーズの始め（`Battle.fallen_counts`） |
   | `KING_HALF` | 陣営 | その陣営の将の HP が半分を切っているときの、加わる陣営のフェーズの始め |
 
-  きっかけの種類は、対戦の途中の台詞（`[cues]`。`docs/story.md`）と同じ名前にそろえた。台詞と違い、増援は盤の状態を変えるのでルールに置く。
+  **きっかけの表は、対戦の途中の台詞（`[cues]`。`docs/story.md`）と 1 つ**（`Moment`）。`TURN`・`FALLEN`・`KING_HALF` は、どちらも「いまその状態か」（`Moment.is_met`）を見る。
+  違うのは見る時だけ: 台詞は行動ごとに見て、初めて満たした行動のあとに出し、増援は加わる陣営のフェーズの始めに見る。
+  だから「味方が倒れたら増援と台詞」を同じ `fallen ally` で書くと、台詞は倒れた行動のあと、増援は次の味方の番の始め。
+  増援は盤の状態を変えるので、表はルールに置く。
 - 兵は書いた順に、書いたマスへ置く。**マスが塞がっていれば**（兵がいる、入れない地形、樽・泉・盾がある）、置けるマスのうち**いちばん近いマス**
   （上下左右の歩数。同じなら上の行、左の列。`Reinforcement.landing_cell`）へ。前の兵がずれて入ったマスも塞がったマスに数える。置けるマスが盤に無い兵は飛ばす。
 - 置いた兵ごとに `UnitJoinedEvent`（組の順、組の中は書いた順）。湧いた兵の出来事（`UnitSpawnedEvent`）の子で、どの組か（`group`）・書いたマス（`wanted_cell`）・レベルを足す。
@@ -38,3 +41,5 @@
 - 将の撃破・本陣の占拠・守り切る・番人の撃破・拠点: 盤の兵だけで決まるので、変わらない。
 - 脅威範囲（`docs/threat-range.md`）: 先読みの複製では組を加えない（`Battle.holds_reinforcements`）。次の番の始めに加わる兵の射程も、塗らない。
 - CPU: 加わった兵は、ほかの兵と同じに動かす。加わる前の兵を当てにした手は打たない（先読みは脅威範囲と同じ）。
+- 予測（`Forecast`）: 番を終える手を予測すると、複製の上では組が加わる（起きることとして正しい）。元の対戦は変わらない。
+  攻撃・スキル・必殺技の予測（画面の戦闘予測と、CPU が手を比べるとき）は番を終えないので、組は加わらない。
