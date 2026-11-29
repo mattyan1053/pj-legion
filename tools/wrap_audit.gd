@@ -9,9 +9,15 @@ extends SceneTree
 ## 同じものを tests/game/test_wrap_audit.gd が PR ごとの検査で確かめる。
 
 const WrapAudit := preload("res://tools/wrap_audit_lib.gd")
+const ToolArgs := preload("res://tools/tool_args.gd")
 
 
 func _init() -> void:
+	var problems := ToolArgs.problems(OS.get_cmdline_user_args(), ["--story"])
+	if not problems.is_empty():
+		printerr("wrap_audit: %s" % "。".join(problems))
+		quit(2)
+		return
 	var story_only := OS.get_cmdline_user_args().has("--story")
 	var found := WrapAudit.audit_story()
 	for line in found:
