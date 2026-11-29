@@ -6,6 +6,7 @@ const StageLook := preload("res://game/stage_look.gd")
 const Scenery := preload("res://game/scenery.gd")
 const OrbitCamera := preload("res://game/orbit_camera.gd")
 const Maps := preload("res://tests/support/maps.gd")
+const GameMaps := preload("res://game/maps.gd")
 
 const SIZE := Vector2i(30, 30)
 const TEAM_COLORS: Array[Color] = [Color.BLUE, Color.RED]
@@ -141,6 +142,8 @@ func _all_props() -> Array[Dictionary]:
 		var look := StageLook.of(stage)
 		for key: StringName in [StageLook.OBSTACLE_PROPS, StageLook.FOREST_PROPS]:
 			props.append_array(look[key].props)
+			if look[key].has("few"):
+				props.append_array(look[key].few.props)
 		var scenery: Dictionary = look[StageLook.SCENERY]
 		for role: StringName in [StageLook.BIG, StageLook.SMALL, StageLook.SCATTER]:
 			props.append_array(scenery[role])
@@ -177,3 +180,40 @@ func test_mist_brings_the_haze_nearer_but_not_onto_the_board() -> void:
 	# 霞の濃い見た目（MIST）でも、霞は、いちばん引いたカメラから盤の真ん中までの距離より先から始まる。
 	assert_true(StageLook.MIST_BEGIN < StageLook.FOG_BEGIN and StageLook.MIST_END < StageLook.FOG_END)
 	assert_true(StageLook.MIST_BEGIN > OrbitCamera.MAX_DISTANCE, "霞が、引いたカメラと盤の真ん中の間から始まる")
+
+
+func test_night_camps_light_only_a_few_fires() -> void:
+	# 夜の駐屯地・野営の焚き火は、盤の数か所だけ（1 マスに 1 つずつだと「燃える村」に見える）。
+	# マスに混ぜる素材と盤の外の景色には焚き火を入れず、焚き火は few のマスにだけ置く。
+	for look_name: StringName in [StageLook.GARRISON_NIGHT, StageLook.CAMP_NIGHT]:
+		var look := StageLook.of(look_name)
+		var spec: Dictionary = look[StageLook.OBSTACLE_PROPS]
+		var scenery: Dictionary = look[StageLook.SCENERY]
+		var mixed: Array = spec.props.duplicate()
+		for role: StringName in [StageLook.BIG, StageLook.SMALL, StageLook.SCATTER]:
+			mixed.append_array(scenery[role])
+		for prop: Dictionary in mixed:
+			assert_false(prop.has("fire"), "見た目 %s のマスと景色に焚き火が混ざる" % look_name)
+		assert_true(int(spec.few.count) in [1, 2], "見た目 %s の焚き火の数" % look_name)
+		for place: String in ["boulder_pass", "ridge_path"]:
+			var board: Board = (GameMaps.find(place).map as HandMap).make_board()
+			var few := BoardView.few_cells(board, spec)
+			assert_eq(few.size(), int(spec.few.count), "見た目 %s・%s の焚き火の数" % [look_name, place])
+
+
+func test_few_cells_are_near_the_middle_and_apart() -> void:
+	var board := Maps.board([
+		"#.....#",
+		"..#.#..",
+		"#.....#",
+	])
+	var spec := {"style": StageLook.SINGLE, "props": [StageLook.TENT_ON_CELL], "scale": 0.5, "tint": Color.WHITE,
+		"few": {"props": [StageLook.CAMPFIRE_ON_CELL], "count": 2, "apart": 3}}
+	var few := BoardView.few_cells(board, spec)
+	# 真ん中に近い (2, 1) と (4, 1) は 2 歩しか離れないので、2 つ目は離れた隅になる。
+	assert_eq(few.size(), 2)
+	assert_true(few.has(Vector2i(2, 1)), "真ん中に近いマスから選ぶ")
+	assert_false(few.has(Vector2i(4, 1)), "近すぎるマスは選ばない")
+	assert_eq(few[Vector2i(2, 1)].props, [StageLook.CAMPFIRE_ON_CELL])
+	assert_false(few[Vector2i(2, 1)].has("few"))
+	assert_true(BoardView.few_cells(board, {"style": StageLook.SINGLE, "props": []}).is_empty(), "few が無ければ置かない")
