@@ -10,6 +10,7 @@ extends SceneTree
 const UnitView := preload("res://game/unit_view.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
+const ToolArgs := preload("res://tools/tool_args.gd")
 
 ## 写す大きさ（px）。書くのは ICON_SIZE に縮めたもの（縁がなめらかになる）。
 const RENDER_SIZE := 256
@@ -21,6 +22,11 @@ var _out := ""
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
+	var problems := ToolArgs.problems(args, [], ["--out", "--look"])
+	if not problems.is_empty():
+		push_error("unit_icons: %s" % "。".join(problems))
+		quit(1)
+		return
 	var at := args.find("--out")
 	if at != -1 and at + 1 < args.size():
 		_out = args[at + 1]
