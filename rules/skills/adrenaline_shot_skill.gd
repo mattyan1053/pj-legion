@@ -44,7 +44,7 @@ func target_cells(battle: Battle, unit: Unit) -> Array[Vector2i]:
 	for other in battle.units:
 		if other == unit or other.side != unit.side or not other.acted:
 			continue
-		if Combat.distance(unit.cell, other.cell) <= unit.attack_range():
+		if unit.gap_to(other) <= unit.attack_range():
 			result.append(other.cell)
 	return result
 
