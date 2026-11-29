@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## 会話のログの窓（docs/story.md の「会話のログ」）。会話の場面で、これまでに出した文を、話し手の名前の札（陣営の色）と文で並べる。
 ##
-## 何を並べるかは開く側が渡す（会話の行の列。story.gd の talk_of の "lines"）。ここはルールを持たない。
+## 何を並べるかは開く側が渡す（会話の行の列。talk_scene.gd の Line）。ここはルールを持たない。
 ## - 窓の見た目は、ほかの窓と同じ（docs/ui-theme.md の「窓」）: 後ろを幕で沈め、板は PANEL_SOLID、見出しは明朝で真ん中、その下に飾りの線、
 ##   閉じるボタンは下の真ん中。
 ## - 開いている間は、画面の全体を覆って、クリック・ホイール・キーを後ろ（会話）へ通さない。
@@ -12,6 +12,7 @@ const Text := preload("res://game/text.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
+const TalkScene := preload("res://game/talk_scene.gd")
 
 ## 開いた・閉じた。
 signal opened
@@ -25,11 +26,17 @@ const MARGIN_Y := 40.0
 ## 名前の札の幅（名前の長さに依らず、文の頭をそろえる）。
 const PLATE_WIDTH := 150.0
 const NAME_FONT := 16
+## 場面の見出しの字の大きさ（px）。
+const HEADING_FONT := 15
 const TEXT_FONT := 18
 ## 文を折り返す幅（px）: 板の幅から、板の余白（左右 20）、縦のスクロールの棒のぶん（20）、名前の札と間（14）を引いたもの。
 const TEXT_WIDTH := PANEL_WIDTH - 40.0 - 20.0 - PLATE_WIDTH - 14.0
 ## 矢印のキー 1 回で動かす量（px）。PageUp/PageDown は板の見えている高さの 8 割。
 const KEY_STEP := 60.0
+## 1 度に作る行の数（見出しも数える）。長い読み物のログは何百行にもなり、全部を作ると開くのが遅い。
+const CHUNK := 60
+## 上の端からこの量（px）まで遡ったら、古い行を足す。
+const MORE_AT := 80.0
 ## 名前の札の色（0 = 人の軍、1 = 敵の軍、2 = 知らせ。talk_screen.gd の TEAM_COLORS と同じ）。
 const TEAM_COLORS: Array[Color] = [Palette.TEAM_BLUE, Palette.TEAM_RED, Palette.TEXT_OFF]
 const NOTICE_SIDE := 2
@@ -43,8 +50,13 @@ var _rows_box: VBoxContainer
 var _title: Label
 ## 開いている重なる画面の積み上げ（overlay_stack.gd。AppContext.overlays）。
 var _overlays: RefCounted
-## 並べている行の数。
+## 並べている行の数（まだ作っていない古い行も数える）。
 var _count := 0
+## まだ作っていない、古いほうの行と見出し（並べる順）。開くときは新しいほうから CHUNK だけ作り、上の端まで遡ったら足す。
+var _pending: Array = []
+## 字 -> 幅（px。本文の字と、地の文の明朝の字）。
+var _widths_body := {}
+var _widths_heading := {}
 
 
 func setup(overlays: RefCounted) -> void:
@@ -89,6 +101,7 @@ func setup(overlays: RefCounted) -> void:
 	_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows_box.add_theme_constant_override("separation", 10)
 	_scroll.add_child(_rows_box)
+	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -102,20 +115,48 @@ func setup(overlays: RefCounted) -> void:
 	foot.add_child(close_button)
 
 
-## ログを開く。lines は会話の行の列（{"side", "name", "text"}。story.gd の talk_of の "lines"）のうち、これまでに出したもの。
+## ログを開く。lines は、これまでに出した会話の行（talk_scene.gd の Line）と、場面の見出し（String。場面の区切り）の列
+## （story_transcript.gd の entries）。行が増えても板の大きさは変えず、送って遡る。
 func open(lines: Array) -> void:
 	for child in _rows_box.get_children():
 		_rows_box.remove_child(child)
 		child.queue_free()
-	_count = 0
-	for line: Dictionary in lines:
-		_rows_box.add_child(_row(line))
-		_count += 1
+	_count = lines.filter(func(line: Variant) -> bool: return not line is String).size()
+	_pending = lines.duplicate()
+	_build_older(CHUNK)
 	_overlay.visible = true
 	_overlays.open(self)
 	opened.emit()
 	await get_tree().process_frame  # 並べた大きさが決まってから、いちばん下へ
 	scroll_to_end()
+
+
+## まだ作っていない古い行のうち、新しいほうから count 個を作って、上に足す。
+func _build_older(count: int) -> void:
+	var take := mini(count, _pending.size())
+	var older := _pending.slice(_pending.size() - take)
+	_pending.resize(_pending.size() - take)
+	for i in range(older.size() - 1, -1, -1):
+		var line: Variant = older[i]
+		var row := _heading_row(line) if line is String else _row(line)
+		_rows_box.add_child(row)
+		_rows_box.move_child(row, 0)
+
+
+## 上の端の近くまで遡ったら、古い行を足す（見ていた行が動かないよう、足した高さのぶん送り直す）。
+func _on_scrolled(value: float) -> void:
+	if _pending.is_empty() or value > MORE_AT or not is_open():
+		return
+	var before := _rows_box.get_combined_minimum_size().y
+	_build_older(CHUNK)
+	var grown := _rows_box.get_combined_minimum_size().y - before
+	await get_tree().process_frame
+	_scroll.scroll_vertical = int(value + grown)
+
+
+## まだ作っていない古い行の数（検査用）。
+func pending_count() -> int:
+	return _pending.size()
 
 
 func close() -> void:
@@ -135,12 +176,44 @@ func row_count() -> int:
 	return _count
 
 
-## 並べている行の [名前, 文] の列。検査用。
+## 作って並べている行の [名前, 文] の列（見出しは除く。まだ作っていない古い行は入らない）。検査用。
 func row_texts() -> Array:
 	var texts := []
 	for row in _rows_box.get_children():
-		texts.append([row.get_meta(&"name"), row.get_meta(&"text")])
+		if not row.has_meta(&"heading"):
+			texts.append([row.get_meta(&"name"), row.get_meta(&"text")])
 	return texts
+
+
+## 並べている場面の見出しの列（並べた順）。検査用。
+func heading_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for row in _rows_box.get_children():
+		if row.has_meta(&"heading"):
+			texts.append(row.get_meta(&"heading"))
+	return texts
+
+
+## 場面の見出しの行: 明朝の小さめの字を真ん中に、左右に細い線（場面の区切りと分かるように）。
+func _heading_row(heading: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_meta(&"heading", heading)
+	for side in 2:
+		var rule := ColorRect.new()
+		rule.color = Color(Palette.BORDER, 0.6)
+		rule.custom_minimum_size = Vector2(0.0, 1.0)
+		rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(rule)
+		if side == 0:
+			var label := _label(HEADING_FONT, Palette.TEXT_DIM)
+			label.add_theme_font_override("font", UiTheme.FONT_HEADING)
+			label.text = heading
+			row.add_child(label)
+	return row
 
 
 func scroll_max() -> int:
@@ -160,14 +233,14 @@ func panel_rect() -> Rect2:
 	return _panel.get_global_rect()
 
 
-func _row(line: Dictionary) -> Control:
-	var narration := int(line.get("side", 0)) == NARRATION_SIDE
-	var side := clampi(int(line.get("side", 0)), 0, TEAM_COLORS.size() - 1)
+func _row(line: TalkScene.Line) -> Control:
+	var narration := line.is_narration()
+	var side := clampi(line.side, 0, TEAM_COLORS.size() - 1)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_meta(&"name", line.get("name", ""))
-	row.set_meta(&"text", line.get("text", ""))
+	row.set_meta(&"name", line.name)
+	row.set_meta(&"text", line.text)
 	# 名前の札（会話の場面の札と同じ色の決まり。知らせは金）。
 	var plate_style := StyleBoxFlat.new()
 	plate_style.set_corner_radius_all(4)
@@ -192,7 +265,7 @@ func _row(line: Dictionary) -> Control:
 	row.add_child(plate)
 	var name_label := _label(NAME_FONT, Color.WHITE)
 	name_label.add_theme_font_override("font", UiTheme.FONT_BOLD)
-	name_label.text = line.get("name", "")
+	name_label.text = line.name
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.clip_text = true
 	plate.add_child(name_label)
@@ -200,8 +273,12 @@ func _row(line: Dictionary) -> Control:
 	if narration:
 		text.add_theme_font_override("font", UiTheme.FONT_HEADING)
 	var font := UiTheme.FONT_HEADING if narration else UiTheme.FONT_BODY
-	text.text = TextWrap.fold(line.get("text", ""), TEXT_WIDTH,
-		func(character: String) -> float: return font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_FONT).x)
+	# 字の幅は、字ごとに 1 度だけ測って覚える（長い読み物のログは何百行にもなり、1 字ずつ測ると開くのが遅い）。
+	var widths: Dictionary = _widths_heading if narration else _widths_body
+	text.text = TextWrap.fold(line.text, TEXT_WIDTH, func(character: String) -> float:
+		if not widths.has(character):
+			widths[character] = font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_FONT).x
+		return widths[character])
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
 	return row
@@ -246,6 +323,7 @@ func _input(event: InputEvent) -> void:
 		KEY_PAGEDOWN:
 			scroll_to(int(_scroll.scroll_vertical + page))
 		KEY_HOME:
+			_build_older(_pending.size())  # いちばん古い行まで作ってから
 			scroll_to(0)
 		KEY_END:
 			scroll_to_end()

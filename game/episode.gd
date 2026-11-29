@@ -1,4 +1,4 @@
-extends "res://game/episode/episode_scenes.gd"
+extends "res://game/episode/episode_joins.gd"
 ## ストーリーの話 1 つ（docs/story.md の「話のファイル」）。game/story/<物語>/ の 1 ファイルを読んだもの。ノードに依存しない。
 ##
 ## 読むときに、書き間違い（知らないキー、無い駒・装備・マップ・見た目・曲、置けないマス、勝ち方の矛盾、会話の話し手、
@@ -7,7 +7,7 @@ extends "res://game/episode/episode_scenes.gd"
 ##
 ## ここは、読む入口と、節 [episode]・[unlock]。話のファイルの節ごとのファイル（game/episode/）を、次の順に継ぐ:
 ## episode_base.gd（調整値・読んだ値・部隊と曲）→ episode_sides.gd（[ally]・[enemy]）→ episode_talks.gd（[cast]・[before]・[after]・[lost]・[cues]）→
-## episode_scenes.gd（場面の列。[talk 名前]・[sortie]・[battle]）→ ここ。
+## episode_scenes.gd（場面の列。[talk 名前]・[sortie]・[battle]）→ episode_joins.gd（増援。[join 名前]）→ ここ。
 
 
 ## ファイル file_path を読む。
@@ -39,6 +39,7 @@ func _read(file: RefCounted) -> void:
 	_read_cast(file)
 	_read_talks(file)
 	_read_cues(file)
+	_read_joins(file)
 	_check_kingless(file)
 	_check_deploy(file)
 	_build_scenes(file)

@@ -1,4 +1,4 @@
-extends "res://tools/shots/story_cut_scenes.gd"
+extends "res://tools/shots/story_after_scenes.gd"
 ## ゲームの決まった場面を画像に撮る（PR に貼るため）。`-- --shots <場面,…|all> --out <ディレクトリ>` を付けて起動すると、
 ## アプリ（app.gd）が、タイトル → 対戦設定 → 対戦 と人と同じ道で対戦に入ったところで、このノードを足す。
 ## 撮り終えたら終わる。使い方は docs/screenshots.md。
@@ -53,6 +53,7 @@ const SCENES := {
 	"system_quit": "システムメニューで「ゲームを終える」を押して、確かめている",
 	"window_close": "対戦の途中でウィンドウの × を押して、何が残るかを確かめている（対戦モード）",
 	"settings": "システムメニューから開いたオプションの画面（感度を変えたところ）",
+	"settings_muted": "オプションの音の区分で、BGM の音量の行の消すボタンを押したところ（印が × で、スライダーと値が沈む）",
 	"settings_screen": "オプションの画面を下まで送って、区分「画面」（全画面をオンにしたところ）を見せる",
 	"menu_note": "メニューの項目にマウスを乗せて、説明が出ている",
 	"start": "対戦の始め（ターン 1、何も選んでいない。カメラは味方の真ん中の駒）",
@@ -65,6 +66,7 @@ const SCENES := {
 	"menu_attack": "メニューの「攻撃」を押して、相手を選んでいる",
 	"menu_crowd": "駒が固まっているところで出したメニュー",
 	"menu_edge": "盤の端・画面の隅にいる駒のメニュー",
+	"move_hover_target": "スナイパーを選び、壁の手前の行き先にマウスを乗せている（壁の向こうの、そこから撃てる相手が赤い）",
 	"threat": "相手の駒をクリックして見ている（脅威範囲が出ている）",
 	"inspect_moved": "自分の駒を動かしたあと（メニューが出たまま）に、相手の駒を見ている",
 	"threat_all": "自分の駒を選んで、敵の全員の脅威範囲（赤い斜線）を重ねている",
@@ -96,6 +98,7 @@ const SCENES := {
 	"result_detail": "リザルトで「詳しい戦績（両軍）」を開いたところ",
 	"result_victory": "CPU に勝ったときのリザルト（VICTORY）",
 	"result_defeat": "CPU に負けたときのリザルト（DEFEAT）",
+	"replay": "リザルトの「もう一度見る」で、終えた 1 局をターン 4 の頭まで飛ばして止め、相手の兵にマウスを乗せ、脅威範囲を出したところ",
 	"auto_confirm": "自分の番の「おまかせ」を 1 回押して、確かめている（もう一度押すと、残りの駒を CPU が動かしてターンを終える）",
 	"cpu_watch": "相手（CPU）の番の途中。下の帯に「早送り」「スキップ」が出ている（必殺技のボタンの代わり）",
 	"log_closed": "相手（CPU）の番のあと、ログを閉じている（上の帯の「ログ」のボタン）",
@@ -177,7 +180,7 @@ const SCENES := {
 	"story_board_line": "ストーリー: 盤のカットシーン（尾根の待ち伏せ）。ピップが戻って、最初の台詞（盤は止まっている）",
 	"story_board_reply": "ストーリー: 盤のカットシーン（尾根の待ち伏せ）。イェルダの台詞",
 	"story_after_board": "ストーリー: 連邦の第 1 話の、戦闘のあとの 1 つ目の場面（盤の前の会話。生き残った兵が立つ）",
-	"story_after_place": "ストーリー: 連邦の第 1 話の、戦闘のあとの 2 つ目の場面（別の場所の会話。峠の駐屯地の夕暮れ。頭の地の文）",
+	"story_after_place": "ストーリー: 連邦の第 1 話の、戦闘のあとの 2 つ目の場面（別の場所の会話。稽古のあとの峠の駐屯地。頭の地の文）",
 	"story_place_talk": "ストーリー: 連邦の第 1 話の、別の場所の会話（峠の駐屯地の景色。兵は立たない。主人公が話している）",
 	"story_choice": "ストーリー: 連邦の第 1 話の選択肢（問いの行を出したまま、舞台の真ん中に答えの枠。枠は答え 3 つぶんの大きさ）",
 	"story_long_name_talk": "ストーリー: 主人公にいちばん長い名前（全角 5 字）を付けたときの会話（名前の札に収まる。文の中の名前も替わる）",
@@ -195,7 +198,7 @@ const SCENES := {
 	"story_fantasy_main_list": "ストーリー: FANTASY の物語の演習を終え、本編の 1 話目をクリアしたあとの話の一覧（本編のカード、増えた持ち物とコスト上限）",
 	"story_split_sortie": "ストーリー: FANTASY の物語「岩山の合流」の出撃準備（味方が岩山の南と北に分かれて始まる。置けるマスが 2 か所に出る）",
 	"story_split_placed": "ストーリー: 「岩山の合流」の出撃準備で、南の隊の駒を北の置けるマスへ移したところ",
-	"story_split_talk": "ストーリー: 「岩山の合流」の前の会話（北に取り残されたセリスが話している。右は敵の話し手「連邦の伍長」）",
+	"story_split_talk": "ストーリー: 「岩山の合流」の出撃のあとの盤のカットシーン（岩山の北に取り残されたセリスの最初の台詞。連邦の兵が寄せてくる）",
 	"story_split_start": "ストーリー: 「岩山の合流」の対戦の始めを、いちばん引いて見ている（南と北に分かれた味方、北の台地のそばの敵）",
 	"story_quarry_start": "ストーリー: MILITARY の物語の最後の話「縫い目の発破」の対戦の始めを、いちばん引いて見ている（結晶の採掘場。樽の多い盤、正面と西の脇に分かれた味方）",
 	"story_vale_start": "ストーリー: FANTASY の物語の最後の話「墓守の眠り」の対戦の始めを、いちばん引いて見ている（縫い目の谷。ポータルの多い盤、奥に墓守と骨の群れ）",
@@ -214,6 +217,8 @@ const SCENES := {
 	"story_sortie_default": "ストーリー: 出撃準備で、既定の編成を選んでいるところ（第 1 話。解放した駒をまんべんなく、装備は 1 体に 1 つまで）",
 	"decks_story": "部隊編成の「ストーリー用」で組んでいるところ（雇える駒は、いま解放した駒だけ。まだ持たせられない持ち物は「未解放」）",
 	"story_talk_log": "ストーリー: 対戦の前の会話の途中で開いた会話のログ（これまでの文を、話し手の札と文で並べる。ホイールと矢印で遡る）",
+	"story_board_enter": "ストーリー: 盤のカットシーンで、本隊が画面の外（尾根の下）から歩いて入ってくる途中（台本の enter）",
+	"story_log_across": "ストーリー: 前の会話の場面を読み終えて次の場面で開いた会話のログ（前の場面の文が、場面の見出しのあとに並ぶ）",
 	"story_talk": "ストーリー: 話の一覧で選んで始まる、対戦の前の会話（敵の話し手が話している。右の姿が明るく大きく、左の人の軍の話し手は暗く小さい）",
 	"story_talk_drill": "ストーリー: チュートリアルの最初の話の、出撃のあとの盤の前の会話（敵の話し手の教導隊員が話している。左は進化後のシールドトルーパーの曹長）",
 	"story_fantasy_talk": "ストーリー: FANTASY の物語の最初の話の前の会話（人の話し手「導師」。進化後のプリーストの姿）",
@@ -257,6 +262,7 @@ const SCENES := {
 	"story_monster_king": "ストーリー: 将のいる魔物の群れの話（墓守）で、敵の将（骸骨の将の姿。ルールの上では将）にマウスを乗せた駒の情報と、敵の将の途中の台詞（骸骨の将のアイコン）",
 	"story_monster_info": "ストーリー: 魔物の群れの話で、骸骨重兵にマウスを乗せた駒の情報（所属は「魔物」。スキル・持ち物の欄は無い）",
 	"story_patrol_bats": "ストーリー: 番外の話「岩山の蝙蝠」の対戦の始め（大蝙蝠の群れに寄って、大蝙蝠にマウスを乗せた駒の情報。特性の札）",
+	"story_patrol_talk_signs": "ストーリー: 番外の話「ほつれた野」の始めの台詞（左上に勝ち方の札と縫い目の様子の札。途中の台詞の帯と重ならない）",
 	"story_patrol_knot": "ストーリー: 番外の話「ほつれた野」で、倒れたほつれが結び目を残したあとの人の番（結び目のマスにマウスを乗せたマスの説明）",
 	"story_patrol_needles": "ストーリー: 番外の話「針の峠」の対戦の始め（番人のそばの糸針に寄って、糸針にマウスを乗せた駒の情報）",
 	"story_patrol_eaters": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸喰いに寄って、糸喰いにマウスを乗せた駒の情報。特性の札）",
@@ -270,6 +276,9 @@ const SCENES := {
 	"story_patrol_rules_vale": "ストーリー: 番外の 5 話目「迎えを待つ谷」の対戦の始め（対戦ルールの札と上の帯。守り切る 8 ターン）",
 	"story_patrol_crab_far": "ストーリー: 番外の 5 話目で、離れて攻撃する駒が攻撃の相手を選ぶ。届く距離の殻蟹は離れているので狙えない（殻蟹にマウスを乗せる。範囲の色と駒の情報）",
 	"story_patrol_burst": "ストーリー: 番外の 4 話目で、人の駒が糸喰いを倒し、腹の糸が弾けた瞬間（演出の途中。届いたマスの色と「弾けた」）",
+	"story_join_sortie": "ストーリー: 増援のある話（尾根の籠城）の出撃準備（あとから加わる兵の額が、出撃する部隊のあとに薄く並び、「増援」の札）",
+	"story_join_walk": "ストーリー: 増援の兵が盤の外（下の端）から歩いて入った直後（上の真ん中に「〜の増援」の帯）",
+	"story_join_talk": "ストーリー: 増援が加わり、加わったときの台詞が途中の台詞の帯に出ている",
 	"story_battle_talk_hold": "ストーリー: 遊ぶときの対戦の途中の会話（送られるまで盤を止める。帯の右に送りの印、下の帯に「クリック・Enter: 台詞を送る」）",
 	"story_battle_talk": "ストーリー: 対戦の途中の会話（始めに台詞のある最初の話。上の帯のすぐ下の真ん中の、細い帯。対戦は止めない。ログにも残る）",
 	"story_cleared": "ストーリー: 全部の話をクリアしたあとのタイトル（「ストーリー」に済みの印）",
@@ -294,6 +303,10 @@ func _ready() -> void:
 			if not _talk_shot_known(name):
 				_quit("screenshots: 知らない会話の場面: %s（%s）" % [name, TALK_SHOT_USAGE], 1)
 				return
+		elif name.begins_with(AFTER_SHOT):
+			if not _after_shot_known(name):
+				_quit("screenshots: 知らない対戦のあとの場面: %s（%s）" % [name, AFTER_SHOT_USAGE], 1)
+				return
 		elif not SCENES.has(name):
 			_quit("screenshots: 知らない場面: %s（場面: %s）" % [name, ", ".join(SCENES.keys())], 1)
 			return
@@ -313,6 +326,8 @@ func _run() -> void:
 				ok = _scape(name)
 			elif name.begins_with(TALK_SHOT):
 				ok = await _talk_shot(name)
+			elif name.begins_with(AFTER_SHOT):
+				ok = await _after_shot(name)
 			else:
 				ok = await call("_scene_" + name)
 			if ok:
@@ -327,7 +342,7 @@ func _run() -> void:
 			print("screenshots: 場面 %s を作れた" % name)
 			if _mid_animation and _app.current_id() == SceneFlow.BATTLE:  # 対戦の外の演出なら、対戦の場面はもう木に無い
 				_scene.set_time_scale_base(1.0)
-			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
 				await get_tree().process_frame
 			continue
 		if _mid_animation:
@@ -339,7 +354,7 @@ func _run() -> void:
 			while _scene.is_busy():  # 次の場面を作る前に、再生を終わらせる
 				await get_tree().process_frame
 			continue
-		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
 			await get_tree().process_frame
 		_park_mouse()
 		# システムメニューを開いている間は時間が止まるので、待つのは時間の速さに依らない時計で測る。
@@ -378,6 +393,11 @@ func _reset(seed: int) -> void:
 		_app.context.run = null  # 流れ（ストーリーの話）の中の対戦の場面は使わない
 		_app.context.match_choice.cpu_opponent = false
 		await _app.go(SceneFlow.BATTLE)
+		while _app.current_id() != SceneFlow.BATTLE:
+			# 前の場面が、まだ切り替えの途中だった（go は切り替えの間は何もしない）。切り替えが済むのを待って、もう一度。
+			await _app.scene_changed
+			_app.context.run = null
+			await _app.go(SceneFlow.BATTLE)
 	_scene = _app.current_scene()
 	_scene.log_panel().close()
 	_scene.unit_detail().close_detail()

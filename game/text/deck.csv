@@ -73,7 +73,7 @@ deck.load.unknown_unit,未対応の兵（{name}）を除外
 deck.load.unknown_item,未対応の持ち物（{name}）を除外
 deck.load.none,無し
 deck.preview.title,{who}　{army}　コスト {cost} / {budget}
-deck.card.king,本陣に配置
+deck.card.king,本陣から出撃
 deck.sheet.hp,HP
 deck.sheet.hp_value,{hp} / {max}
 deck.sheet.gain,▲ +{amount}

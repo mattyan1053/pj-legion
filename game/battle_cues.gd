@@ -14,6 +14,8 @@ const ULT_READY := &"ult_ready"  ## 値 = 陣営（0 か 1）。その陣営の�
 const RELIC := &"relic"  ## 値 = 陣営（0 か 1）。その陣営が聖遺物を受け取った（中ボスを倒した。RelicGainedEvent）
 const TRAIT := &"trait"  ## 値 = 陣営（0 か 1）。その陣営の軍略が初めて効いた（TraitTriggeredEvent か、補給線の SupplyHealedEvent）
 const KINDS: Array[StringName] = [TURN, KING_HALF, FALLEN, ULT_READY, RELIC, TRAIT]
+## 増援が加わった（値 = 組の番号。Battle.reinforcements の添字）。[cues] には書かない。話の [join 名前] の say から作る（docs/story.md の「増援」）。
+const JOINED := &"joined"
 const TalkCue := preload("res://game/episode/talk_cue.gd")
 
 
@@ -104,6 +106,8 @@ func _fires(battle: Battle, events: Array[BattleEvent], at_start: bool, kind: St
 				return e is UnitDefeatedEvent and e.side == value and e.kind != UnitKind.Id.KING)
 		ULT_READY:
 			return events.any(func(e: BattleEvent) -> bool: return e is UltReadyEvent and e.side == value)
+		JOINED:
+			return events.any(func(e: BattleEvent) -> bool: return e is UnitJoinedEvent and e.group == value)
 		RELIC:
 			return events.any(func(e: BattleEvent) -> bool: return e is RelicGainedEvent and e.side == value)
 		TRAIT:

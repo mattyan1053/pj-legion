@@ -22,6 +22,59 @@ func _until_line(talk: Node) -> void:
 		await get_tree().process_frame
 
 
+## 1 つの話の中で、前の会話の場面を読み終えて次の会話の場面へ進み、ログを開いたところ（前の場面の文が、場面の見出しのあとに並ぶ）。
+## 連邦の話のうち、始めから会話の場面が 2 つ続く最初の話で撮る。
+func _scene_story_log_across() -> bool:
+	var episode: RefCounted = null
+	for each: RefCounted in Story.military().episodes:
+		if each.scenes.size() >= 2 and each.scenes[0].is_talk() and each.scenes[1].is_talk() and each.scenes[0].board_cut == null:
+			episode = each
+			break
+	if episode == null:
+		return false
+	_app.context.story.choose_campaign(Story.military())
+	_app.start_run(_app.context.story.run_now(episode))
+	await _app.scene_changed
+	var first: Node = _app.current_scene()
+	for i in 200:
+		if _app.current_scene() != first:
+			break
+		await _until_line(first)
+		if first.is_asking():
+			first.press_option(0)
+		else:
+			first.press_next()
+		await get_tree().process_frame
+	if _app.current_id() != SceneFlow.TALK or _app.current_scene() == first:
+		return false
+	var talk: Node = _app.current_scene()
+	await _until_line(talk)
+	if not talk.is_line_shown():
+		talk.press_next()
+	talk.open_log()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return talk.talk_log().is_open() and talk.talk_log().heading_texts().size() >= 2
+
+
+## 連邦の「本隊が着く」で、本隊が尾根の下（画面の外）から歩いて上がってくる途中（台本の enter）。
+func _scene_story_board_enter() -> bool:
+	var episode: RefCounted = Story.military().find_episode(&"ridge_hold")
+	var seen := -1
+	for scene: RefCounted in episode.scenes:
+		if scene.is_talk():
+			seen += 1
+			if scene.board_cut != null:
+				break
+	if not await _talk_shot("talk.military.ridge_hold.%d.0" % seen):
+		return false
+	var talk: Node = _app.current_scene()
+	talk.press_next()  # 最初の文のあとの塊（本隊が歩いて入る）を始める
+	await get_tree().create_timer(1.2).timeout
+	_mid_animation = true
+	return talk.is_beat_playing()
+
+
 ## 偵察のピップが、尾根の中ほどの敵の前まで歩いた途中（文の枠は消えている）。
 func _scene_story_board_walk() -> bool:
 	if not await _ridge_ambush_board():
@@ -50,6 +103,15 @@ func _scene_story_board_reply() -> bool:
 	talk.press_next()
 	await _until_line(talk)
 	return talk.line_index() == 1 and talk.speaker() == "イェルダ"
+
+
+## 「岩山の合流」の出撃のあとの盤のカットシーン（岩山の北）。取り残されたセリスの最初の台詞（盤は止まっている）。
+func _scene_story_split_talk() -> bool:
+	if not await _scene_story_split_sortie() or not await _talk_from_sortie():
+		return false
+	var talk: Node = _app.current_scene()
+	await _until_line(talk)
+	return talk.line_index() == 0 and talk.speaker() == "セリス"
 
 
 ## 話の会話の場面を、名前で撮る（SCENES には並べない。`scape.` と同じ）: `talk.<物語の id>.<話の id>.<場面の番号>[.<行の番号>]`。

@@ -14,7 +14,7 @@ story.episodes.back,物語選択へ戻る
 story.episodes.resume,話の一覧へ戻る
 story.episodes.reward_budget,コスト +{amount}
 story.episodes.cleared,クリア済み
-story.episodes.locked,第 {number} 話クリアで開放
+story.episodes.locked,第 {number} 話クリアで解放
 story.episodes.not_cleared,未クリア
 story.episodes.hidden,？？？
 story.open_all.mark,確かめ用: 全部の話を開いている（F5 で戻す）
@@ -29,9 +29,15 @@ sortie.troops,出撃する部隊
 sortie.go,出撃
 sortie.level,Lv{level}
 sortie.face.level,{unit} Lv{level}
+sortie.join,増援
+sortie.join.turn,ターン {turn} に加わる
+sortie.join.fallen_ally,味方が倒れると加わる
+sortie.join.fallen_enemy,敵が倒れると加わる
+sortie.join.king_ally,味方の将の HP が半分を切ると加わる
+sortie.join.king_enemy,敵の将の HP が半分を切ると加わる
 sortie.option.fixed,この話の部隊
 sortie.option.fixed.note,固定
-sortie.option.default,既定の編成
+sortie.option.default,既定の部隊
 sortie.option.saved.note,{count} 体・コスト {cost} / {budget}
 sortie.option,{name}　　{note}
 talk.skip,スキップ
@@ -39,6 +45,7 @@ talk.log,ログ
 talk.log.tooltip,会話のログ（ホイール・L）
 talk.log.title,会話のログ
 talk.log.close,閉じる
+talk.log.battle,対戦
 talk.guide.next,次へ
 talk.guide.back,戻る
 talk.guide.log,ログ
@@ -59,7 +66,7 @@ sortie.option.unplayable,出撃不可: {issue}
 story.news.speaker,知らせ
 story.news.unit,新しい兵種「{unit}」を雇えるようになりました。
 story.news.item,新しい持ち物「{item}」を持たせられるようになりました。効果: {effect}
-story.news.trait,軍略「{name}」を選べるようになりました（{text}）。
+story.news.trait,軍略「{name}」を選べるようになりました。効果: {text}
 story.news.budget,コスト上限が {budget} に上がりました。
 slots.heading,ストーリー
 slots.sub,セーブデータ選択

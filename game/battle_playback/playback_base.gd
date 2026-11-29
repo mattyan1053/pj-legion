@@ -15,12 +15,15 @@ const NeutralPlayback := preload("res://game/neutral_playback.gd")
 const Names := preload("res://game/names.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const ReplayBoard := preload("res://game/replay_board.gd")
+const WalkIn := preload("res://game/walk_in.gd")
 
 
 ## 1 マス歩くのにかける秒数（巡航は速く走る）。中立の駒は、目で追えるよう、ゆっくり歩かせる。
 const STEP_TIME := 0.16
 const CRUISE_STEP_TIME := 0.1
 const NEUTRAL_STEP_TIME := 0.26
+## 増援の兵が盤の外から歩いて入るときの、1 マスの秒数（駆けつける。いつもの歩きより速い）。
+const JOIN_STEP_TIME := 0.12
 ## 曲がり角で向きを替える秒数（1 マスの秒数より長くはしない）。
 const TURN_TIME := 0.08
 ## 中立のフェーズで、攻撃する駒へカメラを寄せてから動き出すまでの秒数と、その駒の場面が終わってから次までの間。
@@ -94,6 +97,10 @@ var _after_skill := false
 ## 見せずに済ませる途中か（相手の番のスキップ）。真の間に再生するものは、見せずに数えてログに食わせるだけ（_settle）。
 ## 決着（GameWonEvent・GameDrawnEvent）だけは、盤の見た目を作り直してから、ふつうに見せる。場面が立て、場面が下ろす。
 var skipping := false
+## 決着（GameWonEvent・GameDrawnEvent）で、リザルトの画面を出すか。リプレイは出さない（終わりは、リプレイの側がリザルトへ戻す）。
+var announce_result := true
+## どちらの陣営の駒も、自分で動かしていない駒として見せるか（リプレイ）。真なら、CPU の番と同じに、カメラが動く駒と攻撃を追う。
+var spectating := false
 ## 見せずに済ませたものがあって、盤の見た目をまだ作り直していないか。
 var _unsynced := false
 ## カットシーン（docs/battle-view.md の「盤のカットシーン」）の、歩く 1 マスの秒数（台本の CutPaceEvent。0 ならいつもの速さ）。
@@ -140,9 +147,10 @@ func after(seconds: float) -> Signal:
 	return timer.timeout
 
 
-## CPU の番を進めている途中で、side が CPU の動かす陣営か（その駒は、自分で動かしていない駒として、カメラが追う）。
+## side の駒を、自分で動かしていない駒として見せるか（カメラが追う）: リプレイの間はどちらの陣営も、
+## CPU の番を進めている途中なら CPU の動かす陣営。
 func _cpu_moving(side: Unit.Side) -> bool:
-	return _ui != null and _ui.cpu_running and side == cpu_side.call()
+	return spectating or (_ui != null and _ui.cpu_running and side == cpu_side.call())
 
 
 func _view(unit_id: int) -> UnitView:
@@ -177,6 +185,7 @@ static func event_players() -> Dictionary:
 		MidBossDefeatedEvent: &"_play_mid_boss_defeated",
 		RelicGainedEvent: &"_play_relic_gained",
 		UnitSpawnedEvent: &"_play_spawned",
+		UnitJoinedEvent: &"_play_joined",
 		BarrelExplodedEvent: &"_play_barrel_exploded",
 		BarricadePlacedEvent: &"_play_field_effect_placed",
 		AreaEffectPlacedEvent: &"_play_field_effect_placed",

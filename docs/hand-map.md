@@ -106,7 +106,7 @@ CPU どうしの実測から分かったこと（数字は `docs/cpu-ai.md` の�
 3. 対戦モードに出すなら:
    - 先に測る。試しの形は `tools/cpu_matches.gd -- --map=<ファイル>` で測れる（`--stage=<鍵>` は対戦モードの一覧にある鍵しか受けない）。
      めやすは `docs/map-select.md` の「選べる盤」と `measure-balance`。
-   - `game/versus_fields.gd` の `FIELDS` に 1 項目（`MAP: "<id>"` と、文の鍵 `field.<id>.tags`・`field.<id>.note`）。外れる盤は `HIDDEN: true`。
+   - `game/versus_fields.gd` に鍵の定数と、`FIELDS` に項目（鍵 `ID`、`MAP: "<id>"`、文の鍵 `field.<id>.tags`・`field.<id>.note`）。長い検査の `--versus-all` も、1 マップ × 決まりの入・切の 2 局ぶん伸びる。外れる盤は `HIDDEN: true`。
    - `game/text/menus.csv` に、その 2 行。
    - 一覧で隣の盤と、見た目の曲が重ならないようにする（`docs/sound.md`）。
 

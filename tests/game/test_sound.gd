@@ -313,9 +313,15 @@ func test_volume_settings_reach_the_buses() -> void:
 	settings.set_value(Settings.EFFECTS_VOLUME, 0)
 	Sound.apply_settings(settings)
 	assert_true(AudioServer.is_bus_mute(effects), "0% は消す")
-	settings.set_value(Settings.MUTE, true)
+	settings.set_value(Settings.EFFECTS_VOLUME, 80)
+	settings.set_value(Settings.MUSIC_MUTED, true)
 	Sound.apply_settings(settings)
-	assert_true(AudioServer.is_bus_mute(master), "音を消すと、全体を消す")
+	assert_true(AudioServer.is_bus_mute(music), "BGM の行で消すと、BGM を消す")
+	assert_false(AudioServer.is_bus_mute(effects) or AudioServer.is_bus_mute(master), "効果音と全体は鳴ったまま")
+	assert_between(AudioServer.get_bus_volume_db(music), -12.1, -11.9, "消しても、音量の値はそのまま")
+	settings.set_value(Settings.EFFECTS_MUTED, true)
+	Sound.apply_settings(settings)
+	assert_true(AudioServer.is_bus_mute(effects), "効果音の行で消すと、効果音を消す")
 	settings.reset_all()
 	Sound.apply_settings(settings)
 	assert_false(AudioServer.is_bus_mute(master))
@@ -330,7 +336,7 @@ func test_volume_settings_are_saved() -> void:
 	settings.set_value(Settings.MASTER_VOLUME, 55)
 	settings.set_value(Settings.MUSIC_VOLUME, 20)
 	settings.set_value(Settings.EFFECTS_VOLUME, 35)
-	settings.set_value(Settings.MUTE, true)
+	settings.set_value(Settings.MUSIC_MUTED, true)
 	assert_true(settings.save())
 	var again := Settings.new()
 	again.store = store
@@ -338,7 +344,8 @@ func test_volume_settings_are_saved() -> void:
 	assert_eq(again.value(Settings.MASTER_VOLUME), 55)
 	assert_eq(again.value(Settings.MUSIC_VOLUME), 20)
 	assert_eq(again.value(Settings.EFFECTS_VOLUME), 35)
-	assert_eq(again.value(Settings.MUTE), true)
+	assert_eq(again.value(Settings.MUSIC_MUTED), true)
+	assert_eq(again.value(Settings.EFFECTS_MUTED), false)
 	for file in DirAccess.get_files_at(store.dir):
 		DirAccess.remove_absolute(store.dir.path_join(file))
 	DirAccess.remove_absolute(store.dir)
@@ -461,3 +468,69 @@ func test_arrangement_picks_the_version_only_in_the_arrangement_set() -> void:
 	settings.set_value(Settings.MUSIC_SET, 0)
 	settings.set_value(Settings.ARRANGEMENT, 0)
 	Sound.apply_settings(settings)
+
+
+## 前の版（1）の設定の「音を消す」（mute。全体を消す）は、BGM と効果音の両方を消した形に読み替える。
+func test_old_mute_setting_turns_into_both_mutes() -> void:
+	var store := SaveStore.new("user://test_sound_old_%d" % (Time.get_ticks_usec() + randi()))
+	assert_true(store.write(Settings.STORE_NAME, 1, {"mute": true, "music_volume": 40}))
+	var settings := Settings.new()
+	settings.store = store
+	settings.load_saved()
+	assert_eq([settings.value(Settings.MUSIC_MUTED), settings.value(Settings.EFFECTS_MUTED), settings.value(Settings.MUSIC_VOLUME)], [true, true, 40])
+	assert_true(settings.save())
+	assert_false((store.read(Settings.STORE_NAME)["data"] as Dictionary).has("mute"), "やめた欄は書き戻さない")
+	assert_true(store.write(Settings.STORE_NAME, 1, {"mute": false}))
+	settings = Settings.new()
+	settings.store = store
+	settings.load_saved()
+	assert_eq([settings.value(Settings.MUSIC_MUTED), settings.value(Settings.EFFECTS_MUTED)], [false, false])
+	for file in DirAccess.get_files_at(store.dir):
+		DirAccess.remove_absolute(store.dir.path_join(file))
+	DirAccess.remove_absolute(store.dir)
+
+
+## 話の流れの場面ごとに鳴る曲の列（[場面, 曲]）。部隊編成へ寄り道したら、出撃準備のあとに [部隊編成, 曲] と、戻った出撃準備を足す。
+static func _tracks_through(run: RefCounted, detour := false) -> Array:
+	var heard := []
+	while not run.is_done():
+		var scene: StringName = run.scene()
+		heard.append([scene, SceneFlow.music_for(scene, run.data())])
+		if detour and scene == SceneFlow.SORTIE:
+			# 出撃準備の「部隊編成」と同じ差し込み方（sortie_choice.gd の press_edit_decks）。
+			run.insert(SceneFlow.DECKS, {"music": (run.data() as Dictionary).get("music", &"")})
+			heard.append([run.scene(), SceneFlow.music_for(run.scene(), run.data())])
+			run.advance()
+			heard.append([run.scene(), SceneFlow.music_for(run.scene(), run.data())])
+		run.advance()
+	return heard
+
+
+## 曲の切り替わりを、流れのとおりに通して見る（Issue #46 の 11/29「読み物のあとの出撃準備で、話の一覧の曲に戻るのは白ける」）。
+## 話の途中の出撃準備は、直前の会話の曲をそのまま続ける（部隊編成へ寄り道して戻っても）。話の頭の出撃準備は、話の一覧と同じ曲。
+func test_story_music_runs_through_the_scenes() -> void:
+	var template: RefCounted = preload("res://game/campaign.gd").load_file("res://game/story/_template/story.txt").episodes[1]
+	var heard := _tracks_through(Story.run_of(template, Story.default_deck(Story.starting())), true)
+	var scenes := heard.map(func(pair: Array) -> StringName: return pair[0])
+	assert_eq(scenes, [SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.SORTIE, SceneFlow.DECKS, SceneFlow.SORTIE,
+		SceneFlow.TALK, SceneFlow.BATTLE, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK], "見本の話の場面の列")
+	for at: int in [4, 5, 6]:
+		assert_eq(heard[at][1], heard[3][1], "出撃準備（と寄り道の部隊編成）は、直前の会話の曲を続ける: %s" % [heard])
+	assert_ne(heard[4][1], SceneFlow.music(SceneFlow.SORTIE), "話の途中の出撃準備は、話の一覧の曲に戻らない")
+	# 全部の話: 出撃準備の曲は、直前の場面が会話ならその曲、話の頭なら場面の表の曲（話の一覧と同じ）。
+	for episode: RefCounted in Story.all_episodes():
+		var through := _tracks_through(Story.run_of(episode, Story.default_deck(Story.starting())), true)
+		for i in through.size():
+			if through[i][0] != SceneFlow.SORTIE and through[i][0] != SceneFlow.DECKS:
+				continue
+			var before: Array = through[i - 1] if i > 0 else []
+			var expected: StringName = before[1] if not before.is_empty() else SceneFlow.music(SceneFlow.SORTIE)
+			assert_eq(through[i][1], expected, "%s: %s の曲（通しの列 %s）" % [episode.id, through[i][0], through])
+			assert_true(Catalog.has_music(through[i][1]), "%s: %s の曲が表にある" % [episode.id, through[i][0]])
+
+
+## 会話の曲を続ける出撃準備・部隊編成でも、対戦の曲は会話と同じく小さく。
+func test_battle_music_carried_into_the_sortie_stays_quiet() -> void:
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"battle_tense"), Catalog.TALK_BATTLE_DB)
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.DECKS, &"battle_tense"), Catalog.TALK_BATTLE_DB)
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"menu"), 0.0)

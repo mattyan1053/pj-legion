@@ -198,11 +198,16 @@ func go(scene: StringName) -> void:
 			push_error("app: 知らない場面: %s" % scene)
 		return
 	_changing = true
+	if scene != SceneFlow.TALK:
+		context.skipping_reading = false  # 読み物をまとめて飛ばすのは、会話の場面が続く間だけ
 	if context.run != null and context.run.scene() != scene:
 		context.run = null  # 流れの外の場面へ出た（タイトルへ戻る、対戦設定へ、など）
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP  # 切り替えの間のクリックは、どの場面にも届かない
 	context.system_menu.close()
 	_track_story_time(scene)
+	# 話の会話の場面を始めた: 読み物の続きとして覚えて、スロットを書く（オートセーブの区切り。docs/save-slots.md）。
+	if context.story != null and context.run != null and context.story.enter_scene(scene, context.run.data()):
+		context.slots.flush_if_started()
 	# 暗転と同じころに、曲もつなぐ。流れが渡すものが曲を決めていれば、その曲（対戦の盤の見た目、話の会話）。
 	var given: Variant = context.run.data() if context.run != null else null
 	var track := SceneFlow.music_for(scene, given)

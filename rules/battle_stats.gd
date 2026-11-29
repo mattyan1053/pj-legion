@@ -183,7 +183,7 @@ func feed(event: BattleEvent) -> void:
 		sides[gained.side].relics.append(gained.relic)
 	elif event is UnitSpawnedEvent:
 		var spawned := event as UnitSpawnedEvent
-		units[spawned.unit_id] = UnitRecord.new(spawned.unit_id, spawned.kind, spawned.side)
+		units[spawned.unit_id] = UnitRecord.new(spawned.unit_id, spawned.kind, spawned.side, spawned.level)
 	elif event is GameWonEvent:
 		var won := event as GameWonEvent
 		winner = won.winner

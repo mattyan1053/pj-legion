@@ -20,12 +20,14 @@ const NOT_SHOWN := [
 	"res://game/autoplay/setup_checks.gd",
 	"res://game/autoplay/cpu_checks.gd",
 	"res://game/autoplay/title_checks.gd",
+	"res://game/autoplay/scene_walk.gd",
 	"res://game/autoplay/story_checks.gd",
 	"res://game/steady_probe.gd",  # 枠の見張りが、動いた枠を知らせる文（開発用）
 	"res://game/autoplay_sweeps.gd",  # 自動の対戦の通しの点検が、くい違いを知らせる文（開発用）
 	"res://game/story_file.gd",  # 話・物語・マップのファイルの書き間違いの文（開発用。ファイルを書く人が読む）
 	"res://game/episode.gd",
 	"res://game/episode/episode_sides.gd",  # 同じく（話のファイルの節ごとに分けたもの）
+	"res://game/episode/episode_joins.gd",  # 同じく
 	"res://game/episode/episode_talks.gd",
 	"res://game/episode/episode_scenes.gd",
 	"res://game/campaign.gd",

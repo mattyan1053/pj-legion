@@ -12,6 +12,8 @@ var hp: int
 var max_hp: int
 ## 行動済みで現れたか（骨起こしで起きた骸骨兵は、そのフェーズには動けない）。見た目は行動済みの姿で置く。
 var acted: bool
+## 現れたときのレベル（増援の兵は始めのレベルから。ほかは 1）。
+var level: int
 
 
 func _init(spawned: Unit) -> void:
@@ -23,3 +25,4 @@ func _init(spawned: Unit) -> void:
 	hp = spawned.hp
 	max_hp = spawned.max_hp()
 	acted = spawned.acted
+	level = spawned.level

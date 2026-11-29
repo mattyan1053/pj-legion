@@ -168,6 +168,7 @@ static func next_phase(battle: Battle, side: Unit.Side) -> Battle:
 	if side == Unit.Side.NEUTRAL or battle.is_over():
 		return null
 	var sim := battle.clone()
+	sim.holds_reinforcements = true  # まだいない増援は数えない
 	for i in 3:
 		var evolving := sim.evolving_unit()
 		if evolving != null:

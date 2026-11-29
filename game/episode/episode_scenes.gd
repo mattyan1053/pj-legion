@@ -22,9 +22,9 @@ func _find_format(file: RefCounted) -> void:
 
 ## 節の名前が、この話に書いてよいものか（知らない節は書き間違い）。
 func _check_sections(file: RefCounted) -> void:
-	var listed: Array = SECTIONS + SCENE_MARKS + ["talk 名前", "cut 名前", "board 名前"]
+	var listed: Array = SECTIONS + SCENE_MARKS + ["talk 名前", "cut 名前", "board 名前", "join 名前"]
 	for section: String in file.sections:
-		var is_talk := _is_scene_section(section) and _scene_name(section) != ""
+		var is_talk := (_is_scene_section(section) or section.begins_with("join ")) and _scene_name(section) != ""
 		if not is_talk and not SECTIONS.has(section) and not SCENE_MARKS.has(section):
 			file.problem(file.sections[section]["line"], "知らない節 [%s]（書けるのは %s）" % [section, ", ".join(listed.map(func(each: String) -> String: return "[%s]" % each))])
 

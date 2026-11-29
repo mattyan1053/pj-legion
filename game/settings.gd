@@ -17,7 +17,7 @@ enum Kind { SLIDER, TOGGLE, CHOICE }
 
 ## save_store.gd で置くまとまりの名前と、中身の形の版（形を変えたら上げ、_migrate に読み替えを足す）。
 const STORE_NAME := "settings"
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 
 const MOUSE_SENSITIVITY := &"mouse_sensitivity"
 const INVERT_VERTICAL_DRAG := &"invert_vertical_drag"
@@ -25,7 +25,8 @@ const CPU_PLAYBACK_SPEED := &"cpu_playback_speed"
 const MASTER_VOLUME := &"master_volume"
 const MUSIC_VOLUME := &"music_volume"
 const EFFECTS_VOLUME := &"effects_volume"
-const MUTE := &"mute"
+const MUSIC_MUTED := &"music_muted"
+const EFFECTS_MUTED := &"effects_muted"
 const MUSIC_SET := &"music_set"
 const ARRANGEMENT := &"arrangement"
 const SHOW_MINIMAP := &"show_minimap"
@@ -39,6 +40,7 @@ const PIECE_OUTLINE := &"piece_outline"
 ## - kind が TOGGLE: オン・オフ（bool）。
 ## - kind が CHOICE: choices（[値, 名前] の列）から 1 つ。
 ## - default: 既定の値。
+## - mute（SLIDER だけ）: その行に置く「消す・戻す」のボタンの項目（TOGGLE）。paired の付いた項目は、自分の行を作らず、その行のボタンになる。
 const ITEMS: Array[Dictionary] = [
 	{
 		"key": MOUSE_SENSITIVITY, "section": "settings.section.control", "label": "settings.mouse_sensitivity",
@@ -63,17 +65,22 @@ const ITEMS: Array[Dictionary] = [
 	{
 		"key": MUSIC_VOLUME, "section": "settings.section.sound", "label": "settings.music_volume",
 		"note": "settings.music_volume.note",
-		"kind": Kind.SLIDER, "min": 0, "max": 100, "step": 5, "unit": "%", "default": 70,
+		"kind": Kind.SLIDER, "min": 0, "max": 100, "step": 5, "unit": "%", "default": 70, "mute": MUSIC_MUTED,
+	},
+	{
+		# BGM の音量の行の、消す・戻すのボタン（音量の値はそのまま）。
+		"key": MUSIC_MUTED, "section": "settings.section.sound", "label": "settings.music_volume",
+		"kind": Kind.TOGGLE, "default": false, "paired": true,
 	},
 	{
 		"key": EFFECTS_VOLUME, "section": "settings.section.sound", "label": "settings.effects_volume",
 		"note": "settings.effects_volume.note",
-		"kind": Kind.SLIDER, "min": 0, "max": 100, "step": 5, "unit": "%", "default": 80,
+		"kind": Kind.SLIDER, "min": 0, "max": 100, "step": 5, "unit": "%", "default": 80, "mute": EFFECTS_MUTED,
 	},
 	{
-		"key": MUTE, "section": "settings.section.sound", "label": "settings.mute",
-		"note": "settings.mute.note",
-		"kind": Kind.TOGGLE, "default": false,
+		# 効果音の音量の行の、消す・戻すのボタン（音量の値はそのまま）。
+		"key": EFFECTS_MUTED, "section": "settings.section.sound", "label": "settings.effects_volume",
+		"kind": Kind.TOGGLE, "default": false, "paired": true,
 	},
 	{
 		# 値は sound_catalog.gd の MUSIC_SETS の番号。聴き比べのための候補の曲（docs/sound.md の「BGM の組」）。
@@ -245,7 +252,14 @@ func save() -> bool:
 	return store != null and store.write(STORE_NAME, SaveFormat.written_version(_read_version, FORMAT_VERSION), to_dict())
 
 
-## 版 version の中身を、いまの形に読み替える。いまは版 1 だけなので、そのまま返す。
+## 版 version の中身を、いまの形に読み替える。
+## - 版 1 → 2: 「音を消す」（mute。全体を消す）をやめ、BGM と効果音の行ごとの消す・戻すにした。mute がオンなら、両方を消した形にする。
 ## 新しい版（この版より後のもので書かれた）でも、知っている名前は読み、知らない名前は残す（from_dict）。
-static func _migrate(_version: int, data: Dictionary) -> Dictionary:
-	return data
+static func _migrate(version: int, data: Dictionary) -> Dictionary:
+	var moved := data.duplicate()
+	if version < 2 and moved.has("mute"):
+		if moved["mute"] is bool and moved["mute"]:
+			moved[String(MUSIC_MUTED)] = true
+			moved[String(EFFECTS_MUTED)] = true
+		moved.erase("mute")
+	return moved

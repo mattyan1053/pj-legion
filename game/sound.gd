@@ -100,12 +100,11 @@ static func ensure_buses() -> void:
 ## 設定の音量を、バスに掛ける。
 static func apply_settings(settings: Settings) -> void:
 	ensure_buses()
-	var muted: bool = settings.value(Settings.MUTE)
 	Catalog.music_set = settings.value(Settings.MUSIC_SET)
 	Catalog.arrangement = settings.value(Settings.ARRANGEMENT)
-	_set_bus(BUS_MASTER, settings.value(Settings.MASTER_VOLUME), muted)
-	_set_bus(BUS_MUSIC, settings.value(Settings.MUSIC_VOLUME), false)
-	_set_bus(BUS_EFFECTS, settings.value(Settings.EFFECTS_VOLUME), false)
+	_set_bus(BUS_MASTER, settings.value(Settings.MASTER_VOLUME), false)
+	_set_bus(BUS_MUSIC, settings.value(Settings.MUSIC_VOLUME), settings.value(Settings.MUSIC_MUTED))
+	_set_bus(BUS_EFFECTS, settings.value(Settings.EFFECTS_VOLUME), settings.value(Settings.EFFECTS_MUTED))
 
 
 ## 音量（0〜100%）を、バスの大きさ（dB）にする。耳に釣り合うよう、割合の 2 乗を掛ける（50% で約 -12 dB）。

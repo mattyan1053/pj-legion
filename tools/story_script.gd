@@ -14,9 +14,18 @@ const Campaign := preload("res://game/campaign.gd")
 const Episode := preload("res://game/episode.gd")
 const StoryBattle := preload("res://game/story_battle.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
+const SortieChoice := preload("res://game/sortie_screen/sortie_choice.gd")
 const WinText := preload("res://game/win_text.gd")
 const Names := preload("res://game/names.gd")
+const TalkScene := preload("res://game/talk_scene.gd")
 
+## 名前のある会話の場面の見出し（会話の場面の型ごと。型を足したら、ここにも足す。tests/game/test_talk_shapes.gd が見る）。
+const SCENE_HEADINGS := {
+	TalkScene.Shape.MAP: "### 場面「%s」",
+	TalkScene.Shape.PLACE: "### 場面「%s」",
+	TalkScene.Shape.CUT: "### カットシーン「%s」",
+	TalkScene.Shape.BOARD_CUT: "### 盤のカットシーン「%s」",
+}
 ## 通しの台本を書き出す所（物語の id が、ファイルの名前）。コミットしない（.gitignore の /build/）。
 const DIR := "res://build/story-script/"
 ## 目次を置く所（GitHub で game/story/ を開くと、下に出る）。
@@ -42,9 +51,10 @@ static func index_text() -> String:
 	lines.append("")
 	lines.append("話の順に並べた目次。会話は、それぞれの話のファイルにそのまま書いてある（ここには写さない）。")
 	lines.append("")
-	lines.append("- `[before]`: 対戦の前の会話。`[after]`: 勝ったあとの会話。`[lost]`: 負けたときの台詞（決着の画面に出す）。1 行が「話し手: 文」（頭が `>` の行は地の文）。")
-	lines.append("- `[cues]`: 対戦の途中の台詞。頭の括弧が出るとき（`(turn 3)` はターン 3 の始め、`(fallen ally)` は味方が初めて倒れたとき、")
-	lines.append("  `(king_half enemy)` は敵の将の HP が半分を切ったとき、`(ult_ready ally)` は必殺技が使えるようになったとき）。")
+	lines.append("- `[before]`: 対戦の前の会話。`[after]`: 勝ったあとの会話。1 行が「話し手: 文」（頭が `>` の行は地の文）。`[lost]`: 負けたときの台詞（決着の画面に出す）。")
+	lines.append("- 場面の節で書く話は、`[talk 名前]`（会話）・`[cut 名前]`（カットシーン）・`[board 名前]`（盤のカットシーン）・`[sortie]`（出撃準備）・`[battle]`（対戦）を、書いた順に通る。")
+	lines.append("- `[cues]`: 対戦の途中の台詞。頭の括弧が出るとき（`(turn 3)` はターン 3 の始め、`(fallen ally)` は味方が初めて倒れたとき、など）。")
+	lines.append("- 書き方の決まり（節・選択肢・条件・長さ）は `docs/story.md` の「話のファイル」と「場面の節」。")
 	lines.append("- 頭の `[episode]` は話の名前・マップ・勝ち方、`[cast]` は話し手（`ally` が遊ぶ人の軍、`enemy` が敵の軍。後ろは会話に立つ姿）。")
 	lines.append("- 「ここから下は、戦いの設定」の線より下は、部隊・初期位置・クリアで増えるもの（書式は `docs/story.md` の「話のファイル」）。")
 	lines.append("- 物語を足すときは、`_template/` のフォルダを写す（`docs/story.md` の「物語を 1 つ足す」）。")
@@ -104,7 +114,7 @@ static func _episode(lines: PackedStringArray, campaign: Campaign, episode: Epis
 	for scene: Episode.StoryScene in episode.scenes:
 		if scene.is_talk():
 			if scene.name != "":
-				lines.append(("### カットシーン「%s」" if scene.cut else "### 盤のカットシーン「%s」" if scene.board_cut != null else "### 場面「%s」") % scene.name)
+				lines.append(SCENE_HEADINGS[scene.talk_shape()] % scene.name)
 			else:
 				lines.append("### 対戦のあと" if fought else "### 対戦の前")
 			lines.append("")
@@ -120,18 +130,24 @@ static func _episode(lines: PackedStringArray, campaign: Campaign, episode: Epis
 	if not news.is_empty():
 		lines.append("クリアで増えるもの:")
 		lines.append("")
-		for row: Dictionary in news:
-			lines.append("- %s" % row["text"])
+		for row: TalkScene.Line in news:
+			lines.append("- %s" % row.text)
 		lines.append("")
 
 
 ## 対戦の場面の、途中の台詞（負けたときの台詞は、台本の読みやすさから、話の最後にまとめる）。
+## 増援（[join 名前]）の台詞は、途中の台詞のあとに、加わる組といつかを添えて並べる。
 static func _battle_lines(lines: PackedStringArray, episode: Episode) -> void:
-	if not episode.cues.is_empty():
+	if not episode.cues.is_empty() or not episode.joins.is_empty():
 		lines.append("### 対戦の途中")
 		lines.append("")
 		for cue: Episode.TalkCue in episode.cues:
 			lines.append("- （%s）**%s**　%s" % [_cue_word(cue), cue.line.speaker_in(episode.speakers), cue.line.shown_text()])
+		for join: Dictionary in episode.joins:
+			var when := SortieChoice.join_when_text(join)
+			lines.append("- （%sの増援「%s」が%s）" % [SIDE_WORDS[join["side"]], join["name"], when])
+			for say: Episode.TalkLine in join["says"]:
+				lines.append("  - **%s**　%s" % [say.speaker_in(episode.speakers), say.shown_text()])
 		lines.append("")
 
 

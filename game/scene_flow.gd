@@ -72,7 +72,7 @@ const SCENES := {
 	TALK: {
 		"script": "res://game/talk_screen.gd",
 		"next": {},  # 流れの中でだけ使う（ストーリーの会話。Run.NEXT で次へ）
-		"music": &"talk",  # ふつうは渡すもの（story.gd の talk_of: 話のファイルの before_music・after_music）が決める
+		"music": &"talk",  # ふつうは渡すもの（talk_scene.gd の music()。話のファイルが場面ごとに選んだ曲）が決める
 	},
 	SORTIE: {
 		"script": "res://game/sortie_screen.gd",
@@ -125,6 +125,7 @@ static func music_for(scene: StringName, given: Variant) -> StringName:
 	return track if track != &"" else music(scene)
 
 
-## 場面 scene で曲 track を鳴らすときの、表の大きさからの差（dB）。会話の場面では、対戦の曲を小さくする（sound_catalog.gd の talk_offset_db）。
+## 場面 scene で曲 track を鳴らすときの、表の大きさからの差（dB）。対戦の場面のほか（会話と、会話の曲を続ける出撃準備・部隊編成）では、
+## 対戦の曲を小さくする（sound_catalog.gd の talk_offset_db）。
 static func music_offset_db(scene: StringName, track: StringName) -> float:
-	return SoundCatalog.talk_offset_db(track) if scene == TALK else 0.0
+	return SoundCatalog.talk_offset_db(track) if scene != BATTLE else 0.0

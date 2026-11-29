@@ -82,7 +82,7 @@ start() {
 # 全部を作ると 5 分ほど掛かるので、いくつかに絞る（全部は、撮る人が tools/screenshots.sh で確かめる）。
 # 2 つのまとまりに分けて並べて回す（どちらも 30 秒ほど）。story_open_all は story_cleared の前に置き、前の場面の状態が残らないことも見る。
 SHOTS_IN_FULL_A="mid_boss,forecast_skill,forecast_defeat,phase_camera,story_open_all,story_cleared"
-SHOTS_IN_FULL_B="skill_fireball,skill_shadow,ult_eruption,result,trait_focus"
+SHOTS_IN_FULL_B="skill_fireball,skill_shadow,ult_eruption,result,trait_focus,after.military.ridge_hold.1.0"
 
 started=$SECONDS
 # 取り込み。前半で素材を取り込み直し、クラスの名前の控えなど（.godot/）を書き終えて、印（loading_editor_layout の DONE）を出す。
@@ -110,7 +110,7 @@ cat "$logs/import.log"
 # TESTS_A と TESTS_B に挙げたファイル（時間の掛かるもの）を別に回し、残りを全部 tests で回す（足したテストが漏れない）。
 # 控えた CPU どうしの 1 局（tests/support/cpu_game.gd）はプロセスごとに 1 回回すので、それを読むファイルは TESTS_A にまとめる。
 # 釣り合いは、終わりに出る「（ファイル）」の秒数を見て直す。
-TESTS_A="test_battle_log.gd,test_replay_board.gd,test_steady_frames.gd,test_cpu_player.gd,test_battle_stats.gd,test_cpu_match.gd,test_hand_map.gd,test_monsters.gd,test_horde.gd,test_seam.gd,test_forecast_matches.gd"
+TESTS_A="test_battle_log.gd,test_battle_record.gd,test_replay_board.gd,test_steady_frames.gd,test_cpu_player.gd,test_battle_stats.gd,test_cpu_match.gd,test_hand_map.gd,test_monsters.gd,test_horde.gd,test_seam.gd,test_forecast_matches.gd"
 TESTS_B="test_seam_view.gd,test_unit_looks.gd,test_unit_motion.gd,test_stronghold.gd,test_board_generator.gd,test_episode_data.gd,test_board_ground.gd"
 start tests -s res://tools/run_tests.gd -- --except="$TESTS_A,$TESTS_B"
 start tests_a -s res://tools/run_tests.gd -- --only="$TESTS_A"
@@ -131,7 +131,9 @@ if [ -n "$full" ]; then
   start tests_long_maps_fantasy -s res://tools/run_tests.gd -- --long-only --only=on_every_map_finish_fantasy_first
   start tests_long_rest -s res://tools/run_tests.gd -- --long-only --except=on_every_map_finish_
   # 通しの点検の長い道（game/autoplay_sweeps.gd。tools/sweep.sh と同じもの）。話を全部と、対戦モードの全部のマップ × 選べる決まりの入・切。
-  start sweep_story --fixed-fps 60 -- --autoplay --story-all
+  # 話は物語を 2 つのまとまりに分ける（--story-part。全部の話を勝ち負けと全部の答えで通すと、1 つでは 3 分を超える）。
+  start sweep_story_1 --fixed-fps 60 -- --autoplay --story-all --story-part=1/2
+  start sweep_story_2 --fixed-fps 60 -- --autoplay --story-all --story-part=2/2
   start sweep_versus --fixed-fps 60 -- --autoplay --versus-all
   start shots_a -- --shots "$SHOTS_IN_FULL_A" --dry-run
   start shots_b -- --shots "$SHOTS_IN_FULL_B" --dry-run
@@ -161,7 +163,7 @@ for name in autoplay autoplay_ui autoplay_ui_wide; do
   fi
 done
 if [ -n "$full" ]; then
-  for name in sweep_story sweep_versus; do
+  for name in sweep_story_1 sweep_story_2 sweep_versus; do
     if ! grep -Fx "autoplay: OK" "$logs/$name.log" >/dev/null; then
       echo "check: 通しの点検の長い道が最後まで進まなかった（$name）" >&2
       exit 1

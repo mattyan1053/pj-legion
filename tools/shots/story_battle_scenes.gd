@@ -328,6 +328,7 @@ func _scene_story_monster_king() -> bool:
 	_aim(KING_FRAME_DISTANCE, KING_FRAME_YAW, 38.0)
 	_scene.hover(king.cell)
 	var episode: RefCounted = Story.military().episodes[number]
+	_scene.hide_notice()  # 対戦ルールの知らせが開いていると、将と台詞に重なる（始めの台詞は、知らせを閉じてから出る）
 	_scene.clear_talk_for_check()
 	_scene.say_for_check([BattleCues.Line.new(1, episode.speakers[1], "眠れぬ者らよ、生きた者を通すな。", episode.figures[1])] as Array[BattleCues.Line])
 	return episode.king_looks[1] != &""
@@ -526,10 +527,7 @@ func _scene_story_item_unlock() -> bool:
 	if episode == null:
 		return false
 	var talk := Story.talk_of(episode, [])
-	for news: Dictionary in Story.unlocked_before(episode).news_of(episode):
-		var line := {"side": Story.NOTICE_SIDE, "name": Story.notice_name()}
-		line.merge(news)
-		talk["lines"].append(line)
+	talk.lines.append_array(Story.unlocked_before(episode).news_of(episode))
 	var run := Run.new()
 	run.exit = SceneFlow.TITLE
 	run.add(Story.TALK, talk)
@@ -576,3 +574,57 @@ func _scene_story_cleared() -> bool:
 			_app.context.story.clear(episode.id)
 	await _app.go(SceneFlow.TITLE)
 	return _app.current_scene().story_label().contains("クリア済み")
+
+
+## 増援（[join 名前]）のある最初の連邦の話の番号。無ければ -1。
+func _join_episode() -> int:
+	for i in Story.military().episodes.size():
+		if not Story.military().episodes[i].joins.is_empty():
+			return i
+	return -1
+
+
+func _scene_story_join_sortie() -> bool:
+	var number := _join_episode()
+	return number >= 0 and await _start_story(number)
+
+
+## 増援の話の対戦を始め、最初の組が加わるターンにして、加わる出来事を再生する。wait 秒たったところで返す（歩いている途中）。
+func _play_join(wait: float) -> bool:
+	var number := _join_episode()
+	if number < 0 or not await _story_battle(number):
+		return false
+	_scene.hide_notice()
+	var battle: Battle = _scene.battle
+	var group: Reinforcement = battle.reinforcements[0]
+	battle.turn = group.value
+	var events := Reinforcement.start_phase(battle, group.side)
+	if events.is_empty():
+		return false
+	_park_mouse()
+	_scene.set_time_scale_base(SLOW_MOTION)
+	_scene.play_events(events)
+	await get_tree().create_timer(wait).timeout
+	return true
+
+
+func _scene_story_join_walk() -> bool:
+	if not await _play_join(0.5):
+		return false
+	_mid_animation = true
+	return true
+
+
+func _scene_story_join_talk() -> bool:
+	if not await _play_join(0.1):
+		return false
+	_scene.set_time_scale_base(1.0)
+	for i in 600:
+		if not _scene.is_busy():
+			break
+		await get_tree().process_frame
+	var episode: RefCounted = Story.military().episodes[_join_episode()]
+	var say: RefCounted = episode.joins[0]["says"][0]
+	_scene.say_for_check([BattleCues.line_of(say, episode.speakers, episode.figures)] as Array[BattleCues.Line])
+	await get_tree().create_timer(0.6).timeout
+	return _scene.talk_line() != null

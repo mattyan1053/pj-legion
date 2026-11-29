@@ -1,15 +1,15 @@
 # 軍略
 
-コード: `rules/traits.gd`（`Traits`）。テスト: `tests/rules/test_traits.gd`、`tests/game/test_steady_frames.gd`（札の大きさ）、`tests/game/test_match_setup_panel.gd`（編成確認）、`tests/game/test_text.gd`（文）、`tests/game/test_deck_library.gd`（保存）。
+コード: `rules/traits.gd`（`Traits`）、`rules/armies.gd`（軍の表の `traits`・`cpu_traits`）。テスト: `tests/rules/test_traits.gd`、`tests/rules/test_cpu_danger.gd`（危険の読み）、`tests/rules/test_damage_order.gd`、`tests/game/test_armies.gd`・`tests/game/test_army_watch.gd`（軍の表）、`tests/game/test_unit_effects.gd`（効果の札）、`tests/game/test_forecast_matches.gd`（予測）、`tests/game/test_steady_frames.gd`（札の大きさ）、`tests/game/test_match_setup_panel.gd`（編成確認）、`tests/game/test_text.gd`（文）、`tests/game/test_deck_library.gd`（保存）。
 画面: `game/deck_screen/deck_editor.gd`（部隊編成の欄）、`game/deck_screen/deck_list.gd`（一覧の行）、`game/deck_preview.gd`（編成確認）、`game/battle_hud/hud_top_bar.gd`（上の帯の札と窓）、`game/unit_view.gd`（`set_trait_mark`）、`game/trait_icon.gd`（印）、`game/trait_tag.gd`（印と名前の札）、`game/trait_card.gd`（対戦中の軍略の窓）、`game/trait_text.gd`（文）、`game/trait_sentence.gd`（文の欄。効果の所だけ色を変える）、
 `game/trait_mark.gd`（盤の、頭の上の札）、`game/trait_pip.gd`（足元の小さな印）、`game/trait_links.gd` と `game/battle_screen/screen_rules_view.gd`（盤の輪、誓いの線、動かす先の印）、
-`game/battle_playback/playback_skills.gd`（効いたときの札）。
+`game/battle_playback/playback_skills.gd`（効いたときの札）、`game/unit_effects.gd`（効果の札）、`game/forecast_text.gd`（予測の文）、`game/battle_log/log_fights.gd`（ログ）。
 
 軍ごとに 3 つある軍略から、**部隊ごとに 1 つ選ぶ**（部隊編成）。その部隊で戦う間、いつも効く。入・切は無い
 （「軍の特徴とするなら、ON/OFF ができたらおかしい」。人間の言葉。Issue #47 の 11/23）。
 対戦の始めの「対戦ルール」には出さない（軍・部隊のものであって、対戦の決まりではない）。デッキ的な要素の 1 つ（Issue #47）。
 
-- 選ばないことはできない。新しい部隊は、その軍の既定（並びの最初）が選ばれている（`Traits.default_of`）。軍略を書いていない取っておいた部隊と、いまは無い軍略（前の騎士領の「単騎」、鍵 `lone`）を選んでいた部隊も既定。
+- 選ばないことはできない。新しい部隊は、その軍の既定（並びの最初）が選ばれている（`Traits.default_of`）。軍略を書いていない取っておいた部隊と、その軍に無い鍵の軍略を選んでいた部隊も既定。
 - 1 つの軍略は、**条件 1 つ・効果 1 つ・数 1 つ**。盤の上の印 1 つで「いま効く相手」が見えるものにする。
 - 「隣」は上下左右の 1 マス（斜めは数えない）。「味方」は同じ陣営の駒（将も数える）。
 - ダメージの増減は**駒の攻撃にだけ**掛かる（`Combat.hit`）。スキルのダメージと樽の爆発、糸喰いが弾けたダメージ（`docs/monsters.md`）には掛からない。糸蜘蛛の攻撃は駒の攻撃なので掛かる。
@@ -19,7 +19,7 @@
 
 画面の名前と文は `game/text/names.csv` の `troop_trait.*`。**文はふつうの語順（条件 → 効果）の 1 文**（「このターン味方が攻撃した敵にダメージ +2」）。鍵の形:
 
-- `troop_trait.<名前>.text`: 1 文。効果の所に `{gain}` を書く（`{medic}` は衛生兵の名前）。`Names.troop_trait_text` が組み立てる。
+- `troop_trait.<名前>.text`: 1 文。効果の所に `{gain}` を書く（`{medic}` は衛生兵、`{paladin}` はパラディンの名前）。`Names.troop_trait_text` が組み立てる。
 - `troop_trait.<名前>.effect`: 効果（数のある所。`{amount}` に調整値）。画面は、文の中のこの所だけ太字で色を変える（`TraitSentence`）。色付けのための印は文に書かない。
 
 | 軍 | 軍略 | 文（画面。太字の所が効果） | 盤の上の印 |
@@ -79,7 +79,7 @@
 選んだ軍略の文（2 行まで。札に乗せている間は、その札のもの。札に別のツールチップは付けない）。
 ストーリー用の部隊の、まだ教わっていない軍略の札は、押せない（薄い）。
 札の名前の字は、いちばん長い名前（「集中砲火」）が札に収まる大きさ（`deck_base.gd` の `TRAIT_NAME_FONT`）。誓いを選んだ部隊だけ、部隊の行に「誓い」のボタンが出る。
-保存は `trait` の鍵（`docs/deck-screen.md` の「取っておく形」）。
+保存は `trait` の鍵（`docs/deck-screen.md` の「取っておく形式」）。
 一覧で選んだ部隊の「軍・駒の数・コスト」の行（コストのゲージの後ろに、印と名前の札。文の欄とゲージの位置は、どの部隊でも同じ）と、
 対戦設定の「編成確認」の見出しの下（印と名前、文。1 行）にも、その軍略を出す
 （`TraitText.of_deck`。CPU の軍略も、対戦の前にここで分かる）。
@@ -95,7 +95,7 @@
   守護のパラディン自身は、別のパラディンと隣り合うときだけ印が付く（決まりのとおり）。
   「ここへ動けば効く」は、**動かす先を選んでいる間だけ**見せる: 選んだ兵の移動範囲のうち、立てば軍略が効くマスに、同じ印を薄く置く
   （`game/trait_links.gd` の `set_spots`。問い合わせは `Traits.guard_at` と `Traits.supplier_at`）。
-  前は、隣り合う兵どうしを太い線で結び、いつも出していた。線が駒の上に被さり、密集すると網になって鬱陶しい（人間の感想。Issue #46 の 11/28）ので、やめた。
+  兵どうしを結ぶ線は使わない。線は兵の上に被さり、密集すると網になる（人間の感想。Issue #46 の 11/28）。
   予測のパネルと駒の情報の札に「守護 被ダメージ -3」が出るので、盤の上は控えめでよい。
 - **誓いの線**（`game/trait_links.gd`）は、誓いを結んだ兵を選んでいる（見ている）間だけ出す。離れた相手が誰かは、線でないと分からないため。
   細く、暗い縁、動かない。駒の後ろに隠れる（駒の上に被せない）。真ん中に小さな菱形の結び目（隣どうしの線は円盤に隠れるので、マスの境に来る結び目が目印）。
@@ -126,7 +126,7 @@
    - **攻撃のダメージに足す**: `attack_boosts` に枝と、効く相手を決める関数（`focus_marked`・`vengeance_marked` と同じ形）。
    - **攻撃のダメージを引く**: `guard_at`（隊列・守護。CPU は動いた先で読む）に枝を足し、`shields` に id を足す。`rules/combat.gd` の `hit` は、受ける側の陣営の軍略に引いた量を書き、「助けられた側」は `shields` で決める。
    - **ターンの始めに効く**: `start_phase`（補給線のほかは、すぐ戻る）。呼ぶのは `rules/actions/end_phase_action.gd`（泉 → 再生 → 軍略 → 盤の上の効果 → 状態 → スキルの順）。
-     新しい出来事が要る。回復なら `SupplyHealedEvent` と同じく `UnitHealedEvent` の子にすると、戦績・予測・CPU の手の価値が、そのまま数える。
+     新しい出来事が要る。回復なら `Mend.give` を通し（`docs/battle.md` の「回復を 1 つ足すとき」）、出来事は `SupplyHealedEvent` と同じく `UnitHealedEvent` の子にすると、戦績・予測・CPU の手の価値が、そのまま数える。
 2. CPU: 危険の読みは、ダメージの解決（`Combat.hit_from`）が軍略の増減を入れるので、書かなくてよい（`attack_boosts` の覚えは `marks` で渡せる形にする）。
    得になる使い方は、`rules/cpu/cpu_position_value.gd` の `_trait_position_value`、
    `rules/cpu/cpu_outcome_value.gd` の `_trait_value`、`rules/cpu_deck.gd` の `_fits`（部隊の中身に合うか。書かなければ、いつも合う = `cpu_traits` のその位置より後ろは選ばれない）。
@@ -144,15 +144,15 @@
 
 - **4 つ目の軍略**: 部隊編成の札は、いちばん軍略の多い軍の数だけ並び、欄の幅を等分する（`docs/deck-screen.md`）。名前が札に収まるかは枠の見張りが見る。
 - 軍の表の `traits` に無い: どの軍のものでもなくなり、選べない（色は表の最初の軍の色になる）。`cpu_traits` だけに無いのは `tests/game/test_armies.gd` が拾う。
-- **CPU の 4 つ**（上の 2）: どれもテストが無い。危険の読みが外れ、立ち位置を取らず、CPU が選ばない。`measure-balance` でしか分からない。
+- **CPU の得になる使い方**（上の 2 の `_trait_position_value`・`_trait_value`）: テストが無い。立ち位置を取らず、続けて当てない。`measure-balance` でしか分からない。危険の読み（`test_cpu_danger.gd`）と選び方（`_fits`。`test_traits.gd`）はテストが見る。
 - `troop_trait_amount` に無い: 文と盤の札が「+0」。
 - `troop_trait.<鍵>` の名前が無い: 鍵の文字がそのまま出る（名前を見るテストは無い）。
 - 印の枝が無い: 中が空の暗い丸。盤の上の枝が無い: 札も輪も印も出ない。
-- 引く形で、隊列の決め打ちを直さない: 減ったのに「+N」と出る。
+- 引く形で `Traits.shields` に足し忘れる: 予測・ログ・効いた瞬間の札が「+N」と出て、足元の印も出ない。
 
 ### 確かめ方
 
-- `tools/check.sh <godot>`。テストだけなら `run_tests.gd -- --only=test_traits,test_steady_frames,test_wrap_audit,test_text,test_doc_values,test_combat,test_damage_order,test_forecast`
+- `tools/check.sh <godot>`。テストだけなら `run_tests.gd -- --only=test_traits,test_cpu_danger,test_unit_effects,test_steady_frames,test_wrap_audit,test_text,test_doc_values,test_combat,test_damage_order,test_forecast`
   （`test_steady_frames` は、全部の軍略の文が枠に収まるか、名前の札が同じ大きさかを見る）。
-- スクリーンショットの `trait_focus`（盤の上の札と線）。
+- スクリーンショットの `trait_focus`・`trait_vengeance`（頭の上の札と輪）、`trait_start`（足元の十字と誓いの線）、`trait_guard`（足元の盾）、`trait_marks`（ほかの表示との重なり）、`trait_note`（上の帯の窓）。
 - 釣り合い: `tools/cpu_matches.gd -- --traits=<鍵>` と `--traits=random`（`measure-balance`）。

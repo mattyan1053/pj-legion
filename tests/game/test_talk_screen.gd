@@ -1,6 +1,7 @@
 extends "res://tests/base_test.gd"
 ## 会話の場面（game/talk_screen.gd）。
 
+const Text := preload("res://game/text.gd")
 const TalkScreen := preload("res://game/talk_screen.gd")
 const Story := preload("res://game/story.gd")
 const Episode := preload("res://game/episode.gd")
@@ -8,6 +9,8 @@ const Campaign := preload("res://game/campaign.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const BattleHud := preload("res://game/battle_hud.gd")
 const SystemMenu := preload("res://game/system_menu.gd")
+const TalkScene := preload("res://game/talk_scene.gd")
+const Line := TalkScene.Line
 
 
 ## 話の流れの外の会話（"battle" の無いもの。物語の解放の知らせを出すときなど）も、開いて最初の行を出す。
@@ -23,17 +26,38 @@ func test_talk_without_a_battle_opens() -> void:
 
 
 ## 選択肢（docs/story.md の「選択肢」）の会話: 問い → 答え 2 つ（それぞれに続く行）→ 元の流れ → 条件の行。
-func _asking_talk() -> Dictionary:
-	var when_a := {"choice": &"way", "answer": &"a", "not": false}
-	var when_b := {"choice": &"way", "answer": &"b", "not": false}
-	return {"title": "", "figures": [{"kind": UnitKind.Id.KING}, {"kind": UnitKind.Id.KING}], "lines": [
-		{"side": 0, "name": "新兵", "text": "どちらへ？", "choice": {"name": &"way", "options": [{"key": &"a", "text": "左"}, {"key": &"b", "text": "右へ急ぐ"}]}},
-		{"side": 0, "who": 1, "name": "少尉", "text": "左だ。", "when": when_a},
-		{"side": 0, "who": 1, "name": "少尉", "text": "右だ。", "when": when_b},
-		{"side": 0, "name": "新兵", "text": "走るんですね。", "when": when_b},
-		{"side": 0, "name": "少尉", "text": "行くぞ。"},
-		{"side": 0, "name": "新兵", "text": "左で正解でした。", "when": when_a},
-	]}
+func _asking_talk() -> TalkScene:
+	var talk := TalkScene.make(TalkScene.Shape.MAP)
+	talk.figures.assign([{"kind": UnitKind.Id.KING}, {"kind": UnitKind.Id.KING}])
+	var ask := Line.new(0, "新兵", "どちらへ？")
+	ask.choice = _choice(&"way", {&"a": "左", &"b": "右へ急ぐ"})
+	talk.lines = [ask, _when(Line.new(0, "少尉", "左だ。", 1), &"a"), _when(Line.new(0, "少尉", "右だ。", 1), &"b"),
+		_when(Line.new(0, "新兵", "走るんですね。"), &"b"), Line.new(0, "少尉", "行くぞ。"), _when(Line.new(0, "新兵", "左で正解でした。"), &"a")]
+	return talk
+
+
+## 選択肢 name（答えの鍵 -> 文）。
+static func _choice(name: StringName, answers: Dictionary) -> TalkScene.Choice:
+	var options: Array[TalkScene.Option] = []
+	for key: StringName in answers:
+		options.append(TalkScene.Option.new(key, answers[key]))
+	return TalkScene.Choice.new(name, options)
+
+
+## 行 line に、選択肢 way で answer を選んでいるときだけ出す条件を付ける。
+static func _when(line: Line, answer: StringName) -> Line:
+	line.when = TalkScene.When.new(&"way", answer)
+	return line
+
+
+## 地の文だけの会話（型 shape。カットシーンなら色の幕 night）。
+static func _narration_talk(shape: TalkScene.Shape, texts: Array[String]) -> TalkScene:
+	var talk := TalkScene.make(shape, "見出し")
+	if shape == TalkScene.Shape.CUT:
+		talk.color = &"night"
+	for text in texts:
+		talk.lines.append(Line.new(TalkScreen.NARRATION_SIDE, "", text, -1))
+	return talk
 
 
 func _asking_screen() -> Node:
@@ -80,7 +104,7 @@ func test_a_choice_asks_and_branches_then_returns_to_the_flow() -> void:
 
 func test_a_choice_is_picked_with_keys_and_skip_stops_at_it() -> void:
 	var screen: Node = await _asking_screen()
-	screen.talk["lines"].push_front({"side": 0, "name": "少尉", "text": "着いた。"})
+	screen.talk.lines.push_front(Line.new(0, "少尉", "着いた。"))
 	screen._refresh_lines()
 	screen._show_line(0)
 	screen.press_skip()
@@ -110,7 +134,7 @@ func test_the_options_frame_keeps_its_size() -> void:
 	await settle(screen)
 	var small: Rect2 = screen.options_rect()
 	var longest := "あ".repeat(Story.Episode.OPTION_MAX_CHARS)
-	screen.talk["lines"][0]["choice"]["options"] = [{"key": &"a", "text": longest}, {"key": &"b", "text": longest}, {"key": &"c", "text": longest}]
+	screen.talk.lines[0].choice = _choice(&"way", {&"a": longest, &"b": longest, &"c": longest})
 	screen._refresh_lines()
 	screen._show_line(0)
 	screen.press_next()
@@ -137,7 +161,7 @@ func test_the_key_that_picks_an_answer_does_not_also_advance_and_a_last_question
 	assert_true(screen.line_index() == 1 and not screen.is_line_shown(), "答えを決めたキーで、次の文を出しきった")
 	screen.free()
 	screen = await _asking_screen()
-	screen.talk["lines"] = [screen.talk["lines"][0]]
+	screen.talk.lines.assign([screen.talk.lines[0]])
 	screen._refresh_lines()
 	screen._show_line(0)
 	var ended := [0]
@@ -153,9 +177,7 @@ func test_the_key_that_picks_an_answer_does_not_also_advance_and_a_last_question
 ## カットシーン: 話し手の姿を立てず、地の文を出す。色の幕なら、背景の盤を作らない。クリックで送れて、最後で終わる。
 func test_a_cutscene_shows_narration_without_figures() -> void:
 	var screen := TalkScreen.new()
-	screen.talk = {"title": "見出し", "cut": true, "color": &"night", "lines": [
-		{"side": TalkScreen.NARRATION_SIDE, "who": -1, "name": "", "text": "隊は、夜のうちに谷を抜けた。"},
-		{"side": TalkScreen.NARRATION_SIDE, "who": -1, "name": "", "text": "だれも、口をきかなかった。"}]}
+	screen.talk = _narration_talk(TalkScene.Shape.CUT, ["隊は、夜のうちに谷を抜けた。", "だれも、口をきかなかった。"])
 	await settle(screen)
 	assert_true(screen.is_cut() and screen.is_narrating() and screen.figures().is_empty())
 	assert_eq(screen.backdrop_units(), [0, 0, 0] as Array[int])
@@ -164,6 +186,14 @@ func test_a_cutscene_shows_narration_without_figures() -> void:
 	assert_true(view.encloses(bottom) and absf(bottom.get_center().y - view.get_center().y) < 40.0, "文が画面の真ん中の高さに無い: %s" % bottom)
 	# 「ログ」「スキップ」は、画面の右上の角。真ん中の文に重ならない。
 	assert_false(screen.corner_rect().intersects(bottom), "カットシーンのボタンが、文に重なる: %s / %s" % [screen.corner_rect(), bottom])
+	# 上下の黒い帯は、画面の上の端と下の端に、どちらも画面の中に収まる（下の帯が画面の外にずれていた）。
+	var bars: Array[Rect2] = screen.cut_bar_rects()
+	assert_eq(bars.size(), 2, "カットシーンの帯は上下の 2 本")
+	if bars.size() == 2:
+		var height := TalkScreen.CUT_BAR
+		assert_eq(bars[0], Rect2(view.position.x, view.position.y, view.size.x, height), "上の帯が、画面の上の端に無い")
+		assert_eq(bars[1], Rect2(view.position.x, view.end.y - height, view.size.x, height), "下の帯が、画面の下の端に無い")
+		assert_false(bars[1].intersects(bottom), "下の帯が、真ん中の文に重なる: %s / %s" % [bars[1], bottom])
 	var ended := [0]
 	screen.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
 	for i in 4:
@@ -177,13 +207,14 @@ func test_a_cutscene_shows_narration_without_figures() -> void:
 func test_long_board_cutscene_alternates_moves_and_lines() -> void:
 	var episode: Episode = Campaign.load_file("res://game/story/_template/story.txt").episodes[1]
 	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
-	while not run.data().has("cut_board"):
+	while not (run.data() is TalkScene and run.data().shape == TalkScene.Shape.BOARD_CUT):
 		run.advance()
 	var screen := TalkScreen.new()
 	screen.talk = run.data()
 	await settle(screen)
 	assert_true(screen.is_board_cut() and screen.figures().is_empty(), "盤のカットシーンは、話し手の姿を立たせない")
-	assert_eq(screen.cut_stage().views().size(), 3, "台本の兵が立つ")
+	var cut: RefCounted = run.data().cut_board
+	assert_eq(screen.cut_stage().views().size(), cut.start_units.size(), "台本の始めの兵が、みな立つ")
 	assert_false(screen.is_beat_playing(), "最初の文の前に動きが無ければ、すぐ文")
 	assert_eq(screen.cut_stage().speaker, "", "地の文では、話し手の印を出さない")
 	var scale := Engine.time_scale
@@ -210,10 +241,38 @@ func test_long_board_cutscene_alternates_moves_and_lines() -> void:
 	Engine.time_scale = scale
 	assert_eq(ended[0], 1, "スキップで終える")
 	var replay: RefCounted = screen.cut_stage().replay()
-	var names: Dictionary = run.data()["cut_board"].names
+	var names: Dictionary = cut.names
 	assert_true(replay.piece(names["骸骨"]) == null and replay.piece(names["新兵"]).cell == Vector2i(9, 17), "スキップで、終わりの盤まで済ませる")
-	assert_eq(screen.cut_stage().views().size(), 2, "見た目も、終わりの盤")
+	assert_eq(screen.cut_stage().views().keys().size(), cut.start_units.size() - 1, "見た目も、終わりの盤（倒れた骸骨の分だけ減る）")
+	assert_eq(_sorted(screen.cut_stage().views().keys()), _sorted(replay.pieces), "見た目の兵が、終わりの盤の兵と同じ")
 	screen.free()
+
+
+## 見本の盤のカットシーン（game/story/_template/scenes.txt）は、始めに台本の兵をみな立たせる。PR ごとの検査で回す軽い形
+## （上の長いテストは、見本の台本を書き換えると数が食い違って落ちたが、PR ごとの検査では回らず、main に入ってから気付いた）。
+func test_the_template_board_cutscene_stands_its_script_units() -> void:
+	var episode: Episode = Campaign.load_file("res://game/story/_template/story.txt").episodes[1]
+	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
+	while not (run.data() is TalkScene and run.data().shape == TalkScene.Shape.BOARD_CUT):
+		run.advance()
+	var cut: RefCounted = run.data().cut_board
+	assert_true(cut.problems.is_empty(), "見本の台本に書き損じ: %s" % [cut.problems])
+	var screen := TalkScreen.new()
+	screen.talk = run.data()
+	await settle(screen)
+	var views: Dictionary = screen.cut_stage().views()
+	assert_eq(views.size(), cut.start_units.size(), "台本の始めの兵が、みな立つ")
+	assert_eq(_sorted(views.keys()), _sorted(screen.cut_stage().replay().pieces), "見た目の兵が、始めの盤の兵と同じ")
+	assert_true(cut.names.has("骸骨") and cut.names.has("新兵"), "長いテストが動かす骸骨と新兵が、見本の台本にいる")
+	screen.free()
+
+
+func _sorted(ids: Variant) -> Array:
+	var list: Array = []
+	for id: Variant in ids:
+		list.append(id)
+	list.sort()
+	return list
 
 
 ## 次の文へ（文が出きる前なら、出しきってから）。
@@ -228,10 +287,8 @@ func _next_line(screen: Node) -> void:
 func test_log_and_skip_sit_in_the_same_corner_in_every_kind_of_scene() -> void:
 	var template: Episode = Campaign.load_file("res://game/story/_template/story.txt").episodes[1]
 	var run := Story.run_of(template, Story.default_deck(Story.starting()))
-	var talks: Array[Dictionary] = [_asking_talk(),
-		{"title": "見出し", "lines": [{"side": TalkScreen.NARRATION_SIDE, "who": -1, "name": "", "text": "地の文。"}]},
-		{"title": "見出し", "cut": true, "color": &"night", "lines": [{"side": TalkScreen.NARRATION_SIDE, "who": -1, "name": "", "text": "幕の上の文。"}]}]
-	while not run.data().has("cut_board"):
+	var talks: Array[TalkScene] = [_asking_talk(), _narration_talk(TalkScene.Shape.MAP, ["地の文。"]), _narration_talk(TalkScene.Shape.CUT, ["幕の上の文。"])]
+	while not (run.data() is TalkScene and run.data().shape == TalkScene.Shape.BOARD_CUT):
 		run.advance()
 	talks.append(run.data())
 	var hud := BattleHud.new()
@@ -250,8 +307,13 @@ func test_log_and_skip_sit_in_the_same_corner_in_every_kind_of_scene() -> void:
 			corner = screen.corner_rect()
 		assert_eq(screen.corner_rect(), corner, "右上の角が、場面で動く")
 		assert_true(screen.corner_rect().encloses(screen.buttons_rect()), "ボタンが角からはみ出す")
-		var hint: Rect2 = (screen._log_hint.get_parent() as Control).get_global_rect()
-		assert_true(hint.has_area() and screen.corner_rect().encloses(hint) and not hint.intersects(screen.buttons_rect()), "ホイールの案内が、角からはみ出すかボタンに掛かる: %s" % hint)
+		# 操作の案内（ホイールでログも）は、文の枠の右下だけ。角にはボタンだけ。
+		assert_true(screen.bottom_rect().encloses(screen._hint.get_global_rect()), "操作の案内が、文の枠の中に無い: %s" % screen._hint.get_global_rect())
+		assert_true(screen._hint.get_global_rect().end.x > screen.bottom_rect().get_center().x, "操作の案内が、文の枠の右に寄っていない")
+		assert_false(screen._hint.get_global_rect().intersects(corner), "操作の案内が、右上の角に掛かる")
+		for node in screen._corner.get_children():
+			assert_true(node is Button, "右上の角に、ボタンでないものがある: %s" % node)
+		assert_true(Text.t("talk.guide.log") in screen._hint.parts_text(), "文の右下の案内に、ホイールでログが無い: %s" % screen._hint.parts_text())
 		assert_true(screen.log_button_rect().position.distance_to(battle_log.position) < 0.6 and screen.log_button_rect().size == battle_log.size,
 			"「ログ」が、対戦の帯の「ログ」と同じ所に無い: %s / %s" % [screen.log_button_rect(), battle_log])
 		assert_true(corner.position.y >= 0.0 and corner.end.y <= SystemMenu.BAND_HEIGHT and corner.end.x <= view.end.x - SystemMenu.CORNER_BUTTON_SIZE.x - SystemMenu.CORNER_MARGIN,
@@ -260,3 +322,47 @@ func test_log_and_skip_sit_in_the_same_corner_in_every_kind_of_scene() -> void:
 		for figure in screen.figures():
 			assert_false(corner.intersects(figure.get_global_rect()), "角が、話し手の姿に重なる")
 		screen.free()
+
+
+## 「スキップ」のボタンは、この場面の残りと、続く会話の場面（読み物）をまとめて飛ばす。続く場面は開いたらすぐ飛ばし、選ばせる行では止まる。
+func test_skip_button_skips_the_following_reading_scenes_too() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	context.story = Story.new()
+	var ended := [0]
+	var first := TalkScreen.new()
+	first.context = context
+	first.talk = _narration_talk(TalkScene.Shape.MAP, ["一。", "二。", "三。"])
+	first.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(first)
+	first.press_skip_reading()
+	assert_true(ended[0] == 1 and context.skipping_reading, "この場面を終え、続く場面も飛ばす印を立てる")
+	first.free()
+	var next := TalkScreen.new()
+	next.context = context
+	next.talk = _narration_talk(TalkScene.Shape.CUT, ["四。", "五。"])
+	next.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	next.process_mode = Node.PROCESS_MODE_DISABLED  # アプリが場面を切り替えている間（暗転が明けるまで）は止めてある
+	await settle(next)
+	await settle(next)
+	assert_eq(ended[0], 1, "切り替えの途中（止めてある間）は、まだ飛ばさない")
+	next.process_mode = Node.PROCESS_MODE_INHERIT
+	await settle(next)
+	await settle(next)
+	assert_eq(ended[0], 2, "続く会話の場面は、動き出したらすぐ飛ばす")
+	next.free()
+	var asking := TalkScreen.new()
+	asking.context = context
+	asking.talk = _asking_talk()
+	asking.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(asking)
+	await settle(asking)
+	assert_true(ended[0] == 2 and asking.is_asking() and not context.skipping_reading, "選ばせる行では止まり、印を下ろす")
+	asking.free()
+	# 道具と点検の press_skip は、いままでどおりこの場面だけ。
+	var only := TalkScreen.new()
+	only.context = context
+	only.talk = _narration_talk(TalkScene.Shape.MAP, ["六。"])
+	await settle(only)
+	only.press_skip()
+	assert_false(context.skipping_reading, "press_skip は、続く場面まで飛ばさない")
+	only.free()

@@ -311,3 +311,62 @@ func test_answers_are_kept_per_campaign_and_read_back() -> void:
 	assert_eq(again.answer_of(&"greeting"), "cool")
 	again.load_data({"campaigns": {"military": {"cleared": ["ridge_path"], "answers": {"a": 3, "": "x", "ok": "yes"}}}}, 2)
 	assert_eq([again.answer_of(&"a"), again.answer_of(&"ok")], ["", "yes"], "形の違う答えは読み飛ばす")
+
+
+## 読み物の続き（docs/save-slots.md の「保存する所」）: 話の会話の場面を始めると覚えて書き、その話をまた始めると、その場面から始まる。
+## 話を読み終えたら消す。書いて読み戻せる。
+func test_the_reading_bookmark_resumes_the_episode_at_that_scene() -> void:
+	var episode: RefCounted = Story.military().episodes[0]
+	var story := Story.new()
+	story.store = _store()
+	story.load_saved()
+	story.choose_campaign(Story.military())
+	var run: RefCounted = story.run_now(episode)
+	assert_eq(run.index, 0, "続きが無ければ、話の頭から")
+	# 流れの 2 つ目の会話の場面まで進めて、アプリと同じく場面を始めたと伝える。
+	var talks := 0
+	while not run.is_done():
+		if run.scene() == Story.TALK:
+			talks += 1
+			if talks == 2:
+				break
+		run.advance()
+	var at: int = run.index
+	var scene: int = run.data().scene_index
+	assert_true(scene > 0 and story.enter_scene(run.scene(), run.data()), "話の会話の場面を始めたら、覚える")
+	assert_eq(story.reading(), {"episode": String(episode.id), "scene": scene})
+	assert_false(story.enter_scene(Story.SORTIE, {}), "会話でない場面は覚えない")
+	var again := Story.new()
+	again.store = _store()
+	again.load_saved()
+	again.choose_campaign(Story.military())
+	assert_eq(again.reading(), {"episode": String(episode.id), "scene": scene}, "書いて読み戻せる")
+	var resumed: RefCounted = again.run_now(episode)
+	assert_eq([resumed.index, resumed.data().scene_index], [at, scene], "その場面から始まる")
+	resumed.back()
+	assert_eq(resumed.index, at, "前の場面（1 度だけの読み物）へは戻らない")
+	assert_eq(again.run_now(Story.military().episodes[1]).index, 0, "ほかの話は、頭から")
+	# 出撃準備のあと・対戦の前の場面なら、出撃準備から通し（部隊と初期位置を決め直す）、そのあとは続きの場面へ。
+	var sortie_run: RefCounted = again.run_now(episode)
+	while sortie_run.scene() != Story.SORTIE:
+		sortie_run.advance()
+	var before_battle: RefCounted = null
+	var sortie_at: int = sortie_run.index
+	while sortie_run.scene() != Story.BATTLE:
+		if sortie_run.scene() == Story.TALK:
+			before_battle = sortie_run.data()
+		sortie_run.advance()
+	assert_true(before_battle != null, "第 1 話は、出撃準備のあとに会話がある")
+	again.mark_reading(episode.id, before_battle.scene_index)
+	var through: RefCounted = again.run_now(episode)
+	assert_eq([through.index, through.scene()], [sortie_at, Story.SORTIE], "出撃準備から通す")
+	through.advance()
+	assert_true(through.scene() == Story.TALK and through.data().scene_index == before_battle.scene_index, "出撃準備のあとは、続きの場面へ（間の場面は飛ばす）")
+	# 確かめ用に開いている間は、ふだんの続きを消さない。
+	again.open_all = true
+	again.clear_reading()
+	assert_false(again.reading().is_empty(), "確かめ用に開いている間は、続きを消さない")
+	again.open_all = false
+	again.clear_reading()
+	assert_eq(again.reading(), {}, "読み終えたら消す")
+	_cleanup()

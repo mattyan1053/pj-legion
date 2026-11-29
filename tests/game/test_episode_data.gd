@@ -113,9 +113,10 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_eq(talks.map(func(scene: RefCounted) -> StringName: return scene.music), [&"talk", &"talk_calm", &"talk_calm", &"talk_calm", &"talk", &"talk_bright", &"talk_calm", &"talk_bright"])
 	# 盤のカットシーン: 台本の兵と出来事の塊（文の行の数 + 1。[i] は i 番目の文の前）。
 	var board: RefCounted = talks[2]
-	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 4)
-	assert_eq(board.beats.map(func(beat: Array) -> int: return beat.size()), [0, 3, 0, 2, 2], "文の前ごとの、出来事の数（攻撃は当たる・倒れる）")
-	assert_eq(board.board_cut.start.pieces.size(), 3)
+	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 5)
+	assert_eq(board.beats.map(func(beat: Array) -> int: return beat.size()), [0, 3, 0, 2, 3, 1], "文の前ごとの、出来事の数（攻撃は当たる・倒れる。伝令が歩いて入り、最後の文のあとに歩いて去る）")
+	assert_eq(board.board_cut.start.pieces.size(), 4)
+	assert_eq(board.board_cut.looks.size(), 1, "形を書いた兵（骸骨将の将の姿）")
 	talks.remove_at(2)
 	# カットシーン: 地の文だけの場面（会話の場面の型の 1 つ）。色の幕か、場所の景色。
 	var cut: RefCounted = talks[1]
@@ -127,7 +128,7 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_eq(talks[1].look, &"crystal_night", "look で景色を替える")
 	assert_true(talks[2].place == null and talks[2].look == &"", "place が無ければ、話の盤")
 	assert_true(talks[0].lines[0].is_narration())
-	assert_eq(episode.all_lines().size(), 5 + 2 + 4 + 6 + 2 + 1 + 2 + 1 + 2 + 1, "会話の行（カットシーンの文も）、途中の台詞、負けの台詞")
+	assert_eq(episode.all_lines().size(), 5 + 2 + 5 + 6 + 2 + 1 + 2 + 1 + 2 + 1, "会話の行（カットシーンの文も）、途中の台詞、負けの台詞")
 	# 選択肢: 問いの行が、名前と答えを持つ。答えごとの行と (if …) の行は、出す条件を持つ。
 	var asking: Episode.TalkLine = talks[1].lines[1]
 	assert_true(asking.asks() and asking.choice == &"template_route")
@@ -159,7 +160,7 @@ func test_choices_are_checked() -> void:
 		"答えの中で名前を聞く": [text.replace("新兵: 走るんですね……。", "新兵: 走るんですね……。\n(name)"), "答えの中に、(name) は書けない"],
 		"条件の形": [text.replace("(if template_route = left)", "(if template_route left)"), "条件の行は"],
 		"途中の台詞に選択肢": [text.replace("(turn 1) レオ: 前へ出すぎるな。", "(choice x) レオ: あ"), "知らないきっかけ"],
-		"長い会話": [text.replace("レオ: 右だ。日が高くなる前に登りきる。", "レオ: 右だ。\n".repeat(8)), "会話は 10 行まで"],
+		"長い会話": [text.replace("レオ: 右だ。日が高くなる前に登りきる。", "レオ: 右だ。\n".repeat(Episode.TALK_MAX_LINES)), "会話は %d 行まで" % Episode.TALK_MAX_LINES],
 	}
 	for name: String in cases:
 		var problems: PackedStringArray = Episode.parse(cases[name][0]).problems
@@ -200,7 +201,7 @@ func test_scene_sections_are_checked() -> void:
 		"知らない色": [text.replace("color = night", "color = pink"), "知らない色"],
 		"色と場所": [text.replace("color = night", "color = night\nplace = drill_field"), "どちらかだけ"],
 		"会話に色": [text.replace("[talk 盤の前]", "[talk 盤の前]\ncolor = night"), "知らない設定「color」"],
-		"長いカットシーン": [text.replace("だれも、口をきかなかった。", "夜。\n".repeat(7)), "文は 6 行まで"],
+		"長いカットシーン": [text.replace("だれも、口をきかなかった。", "夜。\n".repeat(Episode.CUT_MAX_LINES)), "文は %d 行まで" % Episode.CUT_MAX_LINES],
 		"対戦が無いのに敵": [text.replace("[battle]", "").replace("[sortie]", ""), "対戦の無い話"],
 		"盤のカットシーンの書き損じ": [text.replace("move 骸骨 7,16", "mvoe 骸骨 7,16"), "[board 尾根の朝] 知らない台本の行"],
 		"盤のカットシーンの知らない兵": [text.replace("attack 新兵 骸骨", "attack 新兵 骸骨兵"), "知らない兵「骸骨兵」"],
@@ -351,9 +352,9 @@ func test_narration_lines_read() -> void:
 	assert_true(episode.before[0].is_narration() and episode.before[0].side == Episode.NARRATION_SIDE and episode.before[0].who == -1)
 	assert_eq(episode.after[1].as_dict(), TalkLine.narration("日が暮れた。").as_dict())
 	var talk := Story.talk_of(episode, episode.before)
-	assert_eq(talk["lines"][0]["name"], "", "地の文は名前の無い行")
-	assert_eq(talk["lines"][0]["side"], Episode.NARRATION_SIDE)
-	assert_eq(talk["lines"][1]["name"], "隊長")
+	assert_eq(talk.lines[0].name, "", "地の文は名前の無い行")
+	assert_eq(talk.lines[0].side, Episode.NARRATION_SIDE)
+	assert_eq(talk.lines[1].name, "隊長")
 	assert_eq(preload("res://game/talk_screen.gd").NARRATION_SIDE, Episode.NARRATION_SIDE, "会話の場面も、同じ陣営の番号で地の文と見る")
 	assert_eq(preload("res://game/talk_log.gd").NARRATION_SIDE, Episode.NARRATION_SIDE, "会話のログも、同じ陣営の番号で地の文と見る")
 
@@ -417,9 +418,9 @@ func test_more_speakers_read() -> void:
 	assert_eq(episode.figures[4], {"kind": UnitKind.Id.SORCERER, "evolved": true, "look": &""})
 	assert_eq(_dicts(episode.before), [Episode.TalkLine.speech(0, "いきます", 2).as_dict(), Episode.TalkLine.speech(1, "来ます", 4).as_dict(), Episode.TalkLine.speech(1, "来い：ここだ", 1).as_dict()])
 	assert_eq(episode.cues[0].as_dict(), Episode.TalkCue.new(&"turn", 1, TalkLine.speech(0, "進め", 3)).as_dict())
-	var lines: Array = Story.talk_of(episode, episode.before)["lines"]
-	assert_eq([lines[0]["side"], lines[0]["who"], lines[0]["name"]], [0, 2, "新兵"])
-	assert_eq([lines[1]["side"], lines[1]["who"], lines[1]["name"]], [1, 4, "副官"])
+	var lines := Story.talk_of(episode, episode.before).lines
+	assert_eq([lines[0].side, lines[0].who, lines[0].name], [0, 2, "新兵"])
+	assert_eq([lines[1].side, lines[1].who, lines[1].name], [1, 4, "副官"])
 	var source := StoryBattle.new(episode, null)
 	var said: Array = source.talk_cues().on_start(source.make_setup(1).create_battle())
 	assert_eq([said[0].side, said[0].name, said[0].figure], [0, "伝令", episode.figures[3]])
@@ -568,7 +569,7 @@ unit = skeleton
 
 ## 人の側（決まった部隊、解放）に魔物は書けない（物語の軍の駒だけ。campaign.gd が確かめる）。
 func test_monsters_are_not_for_the_player() -> void:
-	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\nridge_path\n"
+	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\ndrill_capture\nridge_path\n"
 	var campaign: Campaign = Campaign.parse(good.replace("unit = shield_trooper", "unit = skeleton"), PROBE_STORY)
 	assert_false(campaign.problems.is_empty(), "最初から雇える駒に魔物")
 
@@ -702,9 +703,9 @@ func test_broken_episodes_are_caught_on_their_line() -> void:
 
 ## わざと壊した物語を弾くこと。
 func test_broken_campaigns_are_caught() -> void:
-	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\nridge_path\n"
+	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\ndrill_capture\nridge_path\n"
 	assert_eq(Campaign.parse(good, PROBE_STORY).problems, PackedStringArray(), "見本そのものは正しい")
-	assert_eq(Campaign.parse(good, PROBE_STORY).episodes.size(), 1)
+	assert_eq(Campaign.parse(good, PROBE_STORY).episodes.size(), 2)
 	var cases := {
 		"ほかの軍の駒から始める": ["unit = shield_trooper", "unit = paladin"],
 		"知らない軍": ["army = military", "army = elves"],
@@ -731,7 +732,7 @@ func test_broken_campaigns_are_caught() -> void:
 
 ## 物語の紹介の 1 行（intro）と主な人物（[cast]）は無くてよい。書けば、そのまま読む（姿の書き方は話の [cast] と同じ）。
 func test_campaign_intro_and_cast_read() -> void:
-	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\nridge_path\n"
+	var good := "[campaign]\ntitle = 見本の物語\narmy = military\nrules = probe\nbudget = 20\n\n[start]\nunit = shield_trooper\n\n[episodes]\ndrill_capture\nridge_path\n"
 	var plain: Campaign = Campaign.parse(good, PROBE_STORY)
 	assert_eq(plain.intro, "")
 	assert_true(plain.cast.is_empty())
