@@ -50,9 +50,10 @@ logs="$(mktemp -d)"
 trap 'rm -rf "$logs"' EXIT
 
 # スクリプトが読み込めないと Godot は終わらずに待ち続けることがあるので、時間で打ち切る（秒）。
-# 長い検査は、いちばん長いまとまりが手元・CI で 1 分ほど。ジョブの上限（full-check の 10 分）の中で、余裕を持たせる。
+# 長い検査は、いちばん長いまとまりが CI で 5 分ほど（11/29 に 296〜300 秒。手元の 4 コアでは 3 分半ほど）。
+# ジョブの上限（full-check の 10 分）から、取り込みと用意のぶんを引いた中で、余裕を持たせる。
 if [ -n "$full" ]; then
-  RUN_TIMEOUT="${RUN_TIMEOUT:-300}"
+  RUN_TIMEOUT="${RUN_TIMEOUT:-480}"
 else
   RUN_TIMEOUT="${RUN_TIMEOUT:-120}"
 fi
