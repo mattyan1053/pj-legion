@@ -147,7 +147,7 @@ music = talk_calm
 
 [talk 石壁の夜]
 place = ridge_path
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。石壁の上で、騎士長はひとり、足もとを見ていた。
 イェルダ: 導師。足もとを見て歩け、と言われた訳が、少し分かりました。

@@ -158,7 +158,7 @@ music = talk_calm
 
 [talk 森の砦の夜]
 place = mist_forest
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。森の砦の灯りの下で、少年が椀を並べていた。
 ティオ: 騎士長。今夜の椀、上座のぶんと、ぼくらの 4 つです。
@@ -178,7 +178,7 @@ music = talk_calm
 
 [cut 獣道へ]
 place = mist_forest
-look = crystal_night
+look = night
 music = talk_calm
 偵察隊は、獣道を峠へ向かった。
 騎士長の隊も、亡者の出てくる訳を追って、森を出た。

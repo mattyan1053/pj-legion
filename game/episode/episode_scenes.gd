@@ -134,13 +134,17 @@ func _read_talk_scene(file: RefCounted, section: String, before_battle: bool) ->
 			scene.place = found["map"]
 			scene.look = found["look"]
 	if settings.has("look"):
+		# night は、place のマップの見た目のまま、光だけ夜（stage_look.gd の night_of）。
 		var entry: Dictionary = settings["look"]
-		if not StageLook.THEMES.has(StringName(entry["value"])):
-			file.problem(entry["line"], "知らない見た目「%s」（書けるのは %s）" % [entry["value"], ", ".join(StageLook.THEMES.keys())])
+		var value := StringName(entry["value"])
+		if value != StageLook.NIGHT and not StageLook.THEMES.has(value):
+			file.problem(entry["line"], "知らない見た目「%s」（書けるのは %s、%s）" % [value, StageLook.NIGHT, ", ".join(StageLook.THEMES.keys())])
 		elif scene.place == null:
 			file.problem(entry["line"], "look は place と組で書く（place が無ければ、背景は話の盤）")
+		elif value == StageLook.NIGHT:
+			scene.look = StageLook.night_of(scene.look)
 		else:
-			scene.look = StringName(entry["value"])
+			scene.look = value
 	if settings.has("music"):
 		var entry: Dictionary = settings["music"]
 		var track := StringName(entry["value"])

@@ -166,7 +166,7 @@ music = talk_dark
 
 [talk 夜の道]
 place = boulder_pass
-look = crystal_night
+look = night
 music = talk_calm
 > 夜。隊は休まずに尾根へ向かい、途中で一度だけ足を止めた。
 ハーデン: 曹長。報告だ。今日のは、いつもと違う。
@@ -189,7 +189,7 @@ music = talk_calm
 # 主人公のいない場面: 休みの間のドーソンとマルタ。
 [talk 休みの間]
 place = boulder_pass
-look = crystal_night
+look = night
 music = talk_calm
 > 少尉が地図を見ている間、曹長と衛生兵は、岩に腰を下ろした。
 マルタ: 20 年、せっせと糸を抜いてきた、ってあなた言ったわね。

@@ -633,13 +633,69 @@ const THEMES := {
 	},
 }
 
+## 夜の光（話の場面の look に「night」と書く）。場所（place）のマップの見た目のまま、空と霞と光を夜にし、地面と置物の色を沈める。
+## マスに置くもの・まわりの景色・地面の模様は替えない（古戦場の墓は墓のまま、尾根の石の壁は壁のまま）。
+## 夜の見た目の名前は「元の見た目の名前 + NIGHT_MARK」（night_of）。THEMES には並べない（of が元から作る）。
+const NIGHT := &"night"
+const NIGHT_MARK := "/night"
+## 夜の空と霞と光（月の光。結晶の岩山の月夜 CRYSTAL_NIGHT に近い色）。日の向き（SUN_YAW）と霞の量（MIST）は元のまま。
+const NIGHT_LIGHT := {
+	HAZE: Color("26325e"), SKY: Color("0a0e2a"), SUN: Color("c8d6ff"), AMBIENT: Color("7c8cb8"),
+	SUN_PITCH: -62.0, SUN_ENERGY: 0.85, AMBIENT_ENERGY: 0.6,
+}
+## 地面の色と、置物・景色の色に掛ける色（暗く、青く）。平地・森・障害物の明るさの差は、掛けたあとも残る。
+const NIGHT_SHADE := Color(0.66, 0.72, 0.9)
+
+static var _nights := {}  # 夜の見た目の名前 -> 見た目
 static var _meshes := {}  # 素材の定義の文字列 -> Mesh
 static var _materials := {}  # [素材, 色] -> Material
 
 
-## 名前 look_name の見た目。知らない名前なら、既定（DEFAULT）。
+## 名前 look_name の見た目。夜の見た目（night_of の名前）なら、元の見た目から作る。知らない名前なら、既定（DEFAULT）。
 static func of(look_name: StringName) -> Dictionary:
-	return THEMES.get(look_name, THEMES[DEFAULT])
+	if THEMES.has(look_name):
+		return THEMES[look_name]
+	var base := base_of_night(look_name)
+	if base == &"":
+		return THEMES[DEFAULT]
+	if not _nights.has(look_name):
+		_nights[look_name] = _night(THEMES[base])
+	return _nights[look_name]
+
+
+## 名前 look_name の見た目があるか（THEMES の名前か、その夜の見た目）。
+static func has(look_name: StringName) -> bool:
+	return THEMES.has(look_name) or base_of_night(look_name) != &""
+
+
+## 見た目 look_name の、夜の見た目の名前（マスに置くものと景色はそのまま、光だけ夜）。
+static func night_of(look_name: StringName) -> StringName:
+	return StringName(String(look_name) + NIGHT_MARK)
+
+
+## 夜の見た目の名前 look_name の、元の見た目の名前。夜の見た目の名前でなければ空。
+static func base_of_night(look_name: StringName) -> StringName:
+	var text := String(look_name)
+	if not text.ends_with(NIGHT_MARK):
+		return &""
+	var base := StringName(text.trim_suffix(NIGHT_MARK))
+	return base if THEMES.has(base) else &""
+
+
+static func _night(look: Dictionary) -> Dictionary:
+	var night := look.duplicate(true)
+	for key: StringName in NIGHT_LIGHT:
+		night[key] = NIGHT_LIGHT[key]
+	for key: StringName in [NORMAL, FOREST, OBSTACLE, SPRING_STONE]:
+		night[key] = (look[key] as Color) * NIGHT_SHADE
+	for key: StringName in [OBSTACLE_PROPS, FOREST_PROPS]:
+		var spec: Dictionary = night[key]
+		for color: String in ["tint", "low", "cliff", "top"]:
+			if spec.has(color):
+				spec[color] = (spec[color] as Color) * NIGHT_SHADE
+	var scenery: Dictionary = night[SCENERY]
+	scenery[TINT] = (scenery[TINT] as Color) * NIGHT_SHADE
+	return night
 
 
 ## 対戦モードの生成のマップ stage の見た目の名前。知らないマップなら、既定（DEFAULT）。
