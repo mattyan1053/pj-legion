@@ -341,9 +341,14 @@ func test_skip_button_skips_the_following_reading_scenes_too() -> void:
 	next.context = context
 	next.talk = _narration_talk(TalkScene.Shape.CUT, ["四。", "五。"])
 	next.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	next.process_mode = Node.PROCESS_MODE_DISABLED  # アプリが場面を切り替えている間（暗転が明けるまで）は止めてある
 	await settle(next)
 	await settle(next)
-	assert_eq(ended[0], 2, "続く会話の場面は、開いたらすぐ飛ばす")
+	assert_eq(ended[0], 1, "切り替えの途中（止めてある間）は、まだ飛ばさない")
+	next.process_mode = Node.PROCESS_MODE_INHERIT
+	await settle(next)
+	await settle(next)
+	assert_eq(ended[0], 2, "続く会話の場面は、動き出したらすぐ飛ばす")
 	next.free()
 	var asking := TalkScreen.new()
 	asking.context = context

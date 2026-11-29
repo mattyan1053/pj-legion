@@ -224,8 +224,10 @@ func _ready() -> void:
 		_go_to_line(0)
 	else:
 		_show_line(0)
-	if context.skipping_reading:
-		press_skip.call_deferred()  # 前の場面の「スキップ」の続き: この場面も飛ばす（止まる行があれば、そこで止まる）
+	# 前の場面の「スキップ」の続き: この場面も飛ばす（止まる行があれば、そこで止まる）。
+	# 飛ばすのは、場面が動き出してから（_process）。アプリが場面を切り替えている間（暗転が明けるまで）は止めてあり、
+	# その間に終えると、次の場面への切り替えが受け付けられずに止まる。
+	_skip_when_running = context.skipping_reading
 
 
 ## 背景の盤（話の盤か、別の場所の景色）。story_battle（story_battle.gd）があれば、その駒を立たせる
@@ -327,6 +329,9 @@ func talk_log() -> TalkLog:
 
 
 func _process(delta: float) -> void:
+	if _skip_when_running:
+		_skip_when_running = false
+		press_skip()
 	_elapsed += delta
 	if _index < line_count() and _shown < _line_length():
 		_shown = minf(_shown + delta * CHARS_PER_SECOND, _line_length())
