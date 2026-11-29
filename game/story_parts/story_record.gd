@@ -153,6 +153,8 @@ static func _read_record(data: Dictionary, version: int) -> Dictionary:
 	if typeof(saved_reading) == TYPE_DICTIONARY and typeof(saved_reading.get("episode")) in [TYPE_STRING, TYPE_STRING_NAME] \
 			and typeof(saved_reading.get("scene")) in [TYPE_INT, TYPE_FLOAT] and int(saved_reading["scene"]) >= 0:
 		bookmark = {"episode": String(saved_reading["episode"]), "scene": int(saved_reading["scene"])}
+		if typeof(saved_reading.get("part")) in [TYPE_STRING, TYPE_STRING_NAME] and String(saved_reading["part"]) != "":
+			bookmark["part"] = String(saved_reading["part"])  # 場面の名前（無い古いしおりは、番号だけで探す）
 	return {"cleared": cleared, "squad": String(squad) if typeof(squad) in [TYPE_STRING, TYPE_STRING_NAME] else "", "answers": answers, "reading": bookmark,
 			"kept": SaveFormat.unknown(data, RECORD_KEYS, version, FORMAT_VERSION)}
 
@@ -280,18 +282,21 @@ func choose_answer(choice: StringName, key: StringName) -> void:
 		_save()
 
 
-## 読み物の続き（いまの物語で）: {"episode": 話の id, "scene": 話の場面の番号（episode.gd の scenes の何番目）}。無ければ空。
+## 読み物の続き（いまの物語で）: {"episode": 話の id, "scene": 話の場面の番号（episode.gd の scenes の何番目）, "part": その場面の名前（節。StoryScene.part）}。無ければ空。
+## 場面の名前は、話のファイルを書き直して番号がずれたときに探し直すため（story.gd の resume_reading）。前の作りで書いたしおりには無い。
 ## 話の流れの会話の場面を始めるたびに書き（mark_reading）、話の最後の会話を読み終えたら消す（clear_reading）。
 ## その話をまた始めると、その場面から始まる（story.gd の run_now。docs/save-slots.md の「保存する所」）。
 func reading() -> Dictionary:
 	return _record(campaign)["reading"]
 
 
-## 話 episode_id の場面 scene から読んでいる、と覚える（いまの物語に）。確かめ用に開いている間は覚えない。
-func mark_reading(episode_id: StringName, scene: int) -> void:
+## 話 episode_id の場面 scene（名前 part）から読んでいる、と覚える（いまの物語に）。確かめ用に開いている間は覚えない。
+func mark_reading(episode_id: StringName, scene: int, part := "") -> void:
 	if open_all:
 		return
 	var now := {"episode": String(episode_id), "scene": scene}
+	if part != "":
+		now["part"] = part
 	if reading() == now:
 		return
 	_record(campaign)["reading"] = now
