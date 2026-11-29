@@ -38,7 +38,10 @@ func is_choosing_army() -> bool:
 func choose_new_army(army: UnitKind.Army) -> void:
 	if army != UnitKind.Army.NONE and not rules.armies().has(army):
 		return
-	_open_editor("", _library.default_name(), Deck.new(army, rules))
+	var deck := Deck.new(army, rules)
+	if rules.id == DeckRules.versus().id and army != UnitKind.Army.NONE:
+		deck.cards = CpuCards.choose_cards(deck)  # 新しい対戦用の部隊は、CPU の決め方の山から（docs/hand-cards.md）
+	_open_editor("", _library.default_name(), deck)
 
 
 ## 一覧で選んでいる部隊を組み直す。

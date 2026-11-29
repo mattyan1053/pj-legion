@@ -56,7 +56,7 @@ static func measure(episode: Episode, firsts: Dictionary) -> Dictionary:
 		counted["scenes"] += 1
 		var chars := 0
 		for line: Episode.TalkLine in scene.lines:
-			if line.when_choice != &"" and (String(firsts.get(line.when_choice, "")) == String(line.when_answer)) == line.when_not:
+			if not line.holds(func(choice: StringName) -> String: return String(firsts.get(choice, ""))):
 				continue  # 選んだとする答えでは出ない行
 			chars += line.shown_text(episode.hero).length()
 			if line.asks():

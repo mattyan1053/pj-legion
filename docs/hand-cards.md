@@ -124,6 +124,10 @@
   引かない重さ = 味方の受けるダメージの合計 + 倒れる味方 1 体あたり 12（`FALL_WEIGHT`）。軽いほうを選ぶ。再構築で将が倒れるなら、引かない。
 - **山を組む**（`choose_cards`）: 値打ちの順（`RANK`）に、部隊に合わない札（駒が 4 体より少ない部隊の入れ替え、温存・回収・再編・引き直し）を飛ばして 7 枚。乱数は使わない。
 
+## 部隊編成
+
+対戦用の部隊の組む画面の「山」の欄と、21 種から選ぶ窓（`docs/deck-screen.md` の「手札の山」）。ストーリー用の部隊には出さない。
+
 ## 画面
 
 コード: `game/battle_hud/hud_hand.gd`（帯）、`game/discard_window.gd`（捨てる札を選ぶ窓）、`game/battle_screen/screen_input.gd`（`press_card`・`press_brace`・`press_end_turn`）、

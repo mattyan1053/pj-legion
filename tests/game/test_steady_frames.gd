@@ -589,4 +589,24 @@ func test_pile_choice_window_keeps_its_size() -> void:
 		await settle(window)
 		assert_eq(window.window_panel().size, PileChoiceWindow.SIZE, "捨て札 %d 枚" % discards)
 		assert_false(window.cut(), "選択肢の文が切れる: %s" % [window.texts()])
+
+
+## 部隊編成の山の窓（docs/hand-cards.md）: どの札の名前も札に収まり、どの札の効果の文も説明の枠の 1 行に収まる。窓の板は決まった大きさ。
+func test_pile_window_fits_every_card() -> void:
+	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
+	UiTheme.install()
+	var font: Font = UiTheme.FONT_BODY
+	for id: int in Card.pool():
+		assert_true(font.get_string_size(Names.card(id), HORIZONTAL_ALIGNMENT_LEFT, -1, CardPileWindow.CARD_FONT).x <= CardPileWindow.CARD_SIZE.x - 16.0,
+			"山の窓の札に名前が収まらない: %s" % Names.card(id))
+	var window: Control = CardPileWindow.new()
+	window.setup(null)
+	var deck := CpuDeck.build(UnitKind.Army.MILITARY)
+	window.open_for(deck)
+	await settle(window)
+	var panel: Control = window.window_panel()
+	assert_eq(panel.size, CardPileWindow.SIZE, "窓の板の大きさ")
+	for id: int in Card.pool():
+		window.hover(id)
+		assert_true(window.note_fits(id), "説明の枠に、札の文が収まらない: %s" % Names.card_summary(id))
 	window.free()

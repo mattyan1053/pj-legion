@@ -70,6 +70,7 @@ func _count_turns() -> void:
 		return
 	var battle := _start.clone()
 	_turns.append(battle.turn)
-	for action in actions:
-		battle.apply(action)
+	for i in actions.size():
+		if not battle.apply(actions[i]).accepted:
+			push_error("battle_record: 記録した行動が、当て直すと断られた（%d 個目）" % i)
 		_turns.append(battle.turn)

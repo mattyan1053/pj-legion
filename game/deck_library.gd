@@ -19,10 +19,10 @@ signal changed
 
 ## save_store.gd で置くまとまりの名前と、中身の形の版（形を変えたら上げ、_migrate に読み替えを足す）。
 const STORE_NAME := "decks"
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 ## いまの版が知っている欄（ファイルの中身と、部隊 1 つの記録）。ほかの欄は、新しい版の exe が書いたものとして残す（save_format.gd）。
 const KNOWN_KEYS := ["next_id", "decks"]
-const RECORD_KEYS := ["id", "name", "rules", "army", "units", "trait", "oaths", "load_issues"]
+const RECORD_KEYS := ["id", "name", "rules", "army", "units", "trait", "oaths", "cards", "load_issues"]
 ## 名前の長さの上限（文字）。
 const MAX_NAME_LENGTH := 20
 
@@ -315,6 +315,9 @@ static func deck_to_record(deck: Deck) -> Dictionary:
 		for pair in deck.oath_pairs():
 			oaths.append([pair.x, pair.y])
 		record["oaths"] = oaths
+	if not deck.cards.is_empty():
+		# 手札の山（docs/hand-cards.md）は、札の鍵の並びで書く（版 2 から）。
+		record["cards"] = deck.cards.map(func(card: int) -> String: return String(Card.key(card as Card.Id)))
 	return record
 
 
@@ -384,10 +387,17 @@ static func _from_record(record: Dictionary, lookup: Callable = DeckRules.by_id)
 			var count := by_index.size()
 			if int(a) >= 0 and int(a) < count and int(b) >= 0 and int(b) < count and by_index[int(a)] != null and by_index[int(b)] != null:
 				item.deck.bind(by_index[int(a)], by_index[int(b)])
+	# 手札の山（無ければ空。知らない札・重なる札・多すぎる札は捨てる。理由には書かない: 足りないぶんは対戦で CPU の決め方が足す）。
+	var cards: Variant = record.get("cards")
+	if typeof(cards) == TYPE_ARRAY:
+		for card_name: Variant in cards:
+			var card := Card.from_key(StringName(card_name)) if typeof(card_name) == TYPE_STRING else -1
+			if card != -1 and not item.deck.cards.has(card) and item.deck.cards.size() < Card.DECK_SIZE:
+				item.deck.cards.append(card)
 	return item
 
 
-## 古い形の中身を、いまの形に読み替える。いまは版 1 だけ。新しい版（後の版で書いたもの）は、知っている欄だけ読み、
+## 古い形の中身を、いまの形に読み替える。版 2 で部隊の記録に cards（手札の山）を足した。版 1 の部隊は、山が無いだけで、そのまま読む。新しい版（後の版で書いたもの）は、知っている欄だけ読み、
 ## 知らない欄は残す（load_saved・_from_record。save_format.gd）。
 static func _migrate(_version: int, data: Dictionary) -> Dictionary:
 	return data

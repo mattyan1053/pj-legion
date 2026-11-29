@@ -147,6 +147,8 @@ func _seek(count: int) -> void:
 	_phase_focus.clear()
 	for i in count:
 		var result: ActionResult = fresh.apply(_record.actions[i])
+		if not result.accepted:
+			push_error("リプレイ: 記録した行動が、当て直すと断られた（%d 個目）" % i)
 		new_stats.feed_all(result.events)
 		new_log.feed_all(result.events)
 		_phase_focus.feed(fresh, result.events)
@@ -190,7 +192,8 @@ func _replay_loop() -> void:
 				return
 		_replay_index += 1
 		_show_replay_state()
-		await _do(action)
+		if not await _do(action):
+			push_error("リプレイ: 記録した行動が、当て直すと断られた（%d 個目）" % (_replay_index - 1))
 		if serial != _replay_serial or not _replaying:
 			return
 		if _replay_leaving:

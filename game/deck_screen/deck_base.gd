@@ -34,6 +34,7 @@ const TraitText := preload("res://game/trait_text.gd")
 const TraitIcon := preload("res://game/trait_icon.gd")
 const TraitTag := preload("res://game/trait_tag.gd")
 const TraitSentence := preload("res://game/trait_sentence.gd")
+const CardPileWindow := preload("res://game/card_pile_window.gd")
 
 
 ## 「タイトルへ戻る」で &"back"（流れの中なら Run.NEXT）。
@@ -68,6 +69,8 @@ const TROOP_WIDTH := 420.0
 ## 一覧で選んだ部隊の「軍・兵の数・コスト」の文の欄の幅（いちばん長い文が入る。ゲージと軍略の札の位置をそろえる）。
 const LIST_DETAIL_BODY_WIDTH := 262.0
 const TRAIT_BOX_HEIGHT := 96.0
+## 手札の山の欄の高さ（見出しの行と、札の名前の 2 行）。
+const PILE_BOX_HEIGHT := 84.0
 const TRAIT_CARD_HEIGHT := 32.0
 ## 軍略の札の印と名前の字の大きさ。札 3 枚が欄の幅を分けるので、いちばん長い名前（「集中砲火」）が札に収まる大きさ。
 const TRAIT_MARK_SIDE := 24.0
@@ -158,6 +161,11 @@ var _detail_card: PanelContainer
 var _detail_summary: UnitSummary
 var _detail_open: Button
 var _unit_detail: UnitDetail
+## 手札の山の欄（対戦用の部隊だけ。docs/hand-cards.md）と、山を組む窓。
+var _pile_box: PanelContainer
+var _pile_count: Label
+var _pile_names: Label
+var _pile_window: CardPileWindow
 var _layer: CanvasLayer
 var _equip_box: PanelContainer
 var _equip_scroll: ScrollContainer
