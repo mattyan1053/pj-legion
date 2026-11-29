@@ -8,7 +8,9 @@ func _on_system_menu_opened() -> void:
 
 
 ## システムメニューかログを開いた: 押している途中の操作をやめ、視点の操作と時間を止める。
+## 番の知らせの帯は消す（時間を止めると、帯が窓の後ろで止まったまま残る。番の始めに開く「山が 0 枚」の窓は、いつも帯と重なる）。
 func _on_overlay_opened() -> void:
+	_hud.hide_banner()
 	_ui.cancel_press()
 	_rig.controls_enabled = false
 	_update_time_scale()

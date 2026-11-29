@@ -712,7 +712,10 @@ func _queue_hand_scene() -> void:
 				return
 			_expect(battle.pile_choice == Unit.Side.PLAYER2 and _scene.played.get(offered, 0) == 1, "山が 0 枚の知らせを再生しなかった")
 			_expect(choice.texts().size() == 2 and choice.texts()[0] != "" and choice.texts()[1] != "", "選ぶ窓に、何が起きるかの文が無い: %s" % [choice.texts()])
-			choice.press_rebuild.call_deferred(), CONNECT_ONE_SHOT)
+			# 番の始めの知らせの帯を、時間を止めた窓の後ろに、止まったまま残さない（開き終えてから見る）。
+			(func() -> void:
+				_expect(not _scene.is_banner_shown(), "選ぶ窓の後ろに、番の知らせの帯が止まったまま残っている")
+				choice.press_rebuild()).call_deferred(), CONNECT_ONE_SHOT)
 		window.press_ok())
 	var waited := [0]
 	var wait_choice := func(again: Callable) -> void:
