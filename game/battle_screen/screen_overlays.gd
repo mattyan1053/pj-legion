@@ -101,12 +101,10 @@ func _on_log_closed() -> void:
 func _on_log_entry_chosen(entry: BattleLog.Entry) -> void:
 	var colors := {}
 	var focus := entry.cell
-	for unit_id in entry.unit_ids:
-		var unit := battle.unit_by_id(unit_id)
-		if unit != null:
-			colors[unit.cell] = COLOR_LOG_UNIT
-			if focus == NO_CELL:
-				focus = unit.cell
+	for cell in Queries.unit_cells(battle, entry.unit_ids):  # 大きい魔物は、占めるマス全部
+		colors[cell] = COLOR_LOG_UNIT
+		if focus == NO_CELL:
+			focus = cell
 	if battle.board.in_bounds(entry.cell):
 		colors[entry.cell] = COLOR_LOG_PLACE
 	_board_view.show_cells(colors)
