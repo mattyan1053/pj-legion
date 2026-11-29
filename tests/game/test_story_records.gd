@@ -346,6 +346,27 @@ func test_the_reading_bookmark_resumes_the_episode_at_that_scene() -> void:
 	resumed.back()
 	assert_eq(resumed.index, at, "前の場面（1 度だけの読み物）へは戻らない")
 	assert_eq(again.run_now(Story.military().episodes[1]).index, 0, "ほかの話は、頭から")
+	# 出撃準備のあと・対戦の前の場面なら、出撃準備から通し（部隊と初期位置を決め直す）、そのあとは続きの場面へ。
+	var sortie_run: RefCounted = again.run_now(episode)
+	while sortie_run.scene() != Story.SORTIE:
+		sortie_run.advance()
+	var before_battle: RefCounted = null
+	var sortie_at: int = sortie_run.index
+	while sortie_run.scene() != Story.BATTLE:
+		if sortie_run.scene() == Story.TALK:
+			before_battle = sortie_run.data()
+		sortie_run.advance()
+	assert_true(before_battle != null, "第 1 話は、出撃準備のあとに会話がある")
+	again.mark_reading(episode.id, before_battle.scene_index)
+	var through: RefCounted = again.run_now(episode)
+	assert_eq([through.index, through.scene()], [sortie_at, Story.SORTIE], "出撃準備から通す")
+	through.advance()
+	assert_true(through.scene() == Story.TALK and through.data().scene_index == before_battle.scene_index, "出撃準備のあとは、続きの場面へ（間の場面は飛ばす）")
+	# 確かめ用に開いている間は、ふだんの続きを消さない。
+	again.open_all = true
+	again.clear_reading()
+	assert_false(again.reading().is_empty(), "確かめ用に開いている間は、続きを消さない")
+	again.open_all = false
 	again.clear_reading()
 	assert_eq(again.reading(), {}, "読み終えたら消す")
 	_cleanup()

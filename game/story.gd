@@ -41,7 +41,17 @@ func run_now(episode: Episode) -> Run:
 		for step in run.size():
 			var data: Variant = run.data_at(step)
 			if data is TalkScene and data.scene_index == bookmark["scene"]:
-				run.start_at(step)
+				# 出撃準備のあと・対戦の前の場面なら、出撃準備から通す（部隊と初期位置は出撃準備が決める）。間の場面は飛ばす。
+				var sortie := -1
+				for before in step:
+					if run.scene_at(before) == SORTIE:
+						sortie = before
+					elif run.scene_at(before) == BATTLE:
+						sortie = -1
+				if sortie >= 0:
+					run.start_at(sortie, step)
+				else:
+					run.start_at(step)
 				break
 	_run = weakref(run)
 	return run

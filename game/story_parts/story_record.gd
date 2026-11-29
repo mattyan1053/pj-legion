@@ -300,8 +300,8 @@ func mark_reading(episode_id: StringName, scene: int) -> void:
 
 ## 読み物の続きを消す（話を読み終えた）。
 func clear_reading() -> void:
-	if reading().is_empty():
-		return
+	if open_all or reading().is_empty():
+		return  # 確かめ用に開いている間は、ふだんの続きを消さない
 	_record(campaign)["reading"] = {}
 	_save()
 
