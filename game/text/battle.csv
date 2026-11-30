@@ -69,7 +69,7 @@ battle.log.trait_down,{unit}の{effect}: ダメージ -{amount}
 battle.log.status_group,{status}（{turns} ターン）: {units}
 battle.log.status_self,{status}が付いた（{turns} ターン）
 battle.log.ult,{side}が必殺技「{ult}」を使った
-battle.log.start_gauge,{side}の必殺技のゲージは {percent}% から
+battle.log.start_gauge,{side}の必殺のゲージは {percent}% から
 battle.log.ult_ready,{side}の必殺技「{ult}」が使えるようになった
 battle.log.defeated,{unit}が倒れた
 battle.log.boss_fell,{place}の{boss}が倒れた
@@ -317,7 +317,7 @@ battle.forecast.experience_level,経験 +{amount}　レベルアップ（Lv{leve
 battle.forecast.barricade_broken,盾: 耐久 {before} → 壊れる
 battle.forecast.barricade_hit,盾: 耐久 {before} → {after}
 battle.forecast.relic,聖遺物「{relic}」を得る（{effect}）
-battle.forecast.gauge,必殺技のゲージ {before}% → {after}%
+battle.forecast.gauge,必殺のゲージ {before}% → {after}%
 battle.forecast.draw,引き分けになる
 battle.forecast.win,{side}の勝ち
 battle.forecast.no_damage,0 ダメージ
