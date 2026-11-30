@@ -160,7 +160,7 @@ func _scene_shift_sign() -> bool:
 
 
 ## 番の知らせの帯が引いてから撮るまでの秒数（時間は 0.25 倍）。
-const SHIFT_SHOT_AT := 0.0
+const SHIFT_SHOT_AT := 0.5
 
 
 func _scene_shift_mid() -> bool:
