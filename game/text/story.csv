@@ -66,13 +66,13 @@ story.episodes.rewards,"クリア報酬:
 story.episodes.number_drill,第 {number} 話（演習）
 story.episodes.number,第 {number} 話
 sortie.option.unplayable,出撃不可: {issue}
-story.news.speaker,知らせ
-story.news.unit,新しい兵種「{unit}」を雇えるようになりました。
-story.news.item,新しい持ち物「{item}」を持たせられるようになりました。効果: {effect}
-story.news.trait,軍略「{name}」を選べるようになりました。効果: {text}
-story.news.budget,コスト上限が {budget} に上がりました。
+story.news.speaker,解放
+story.news.unit,新しい兵「{unit}」が加わった
+story.news.item,持ち物「{item}」を手に入れた。効果: {effect}
+story.news.trait,軍略「{name}」を得た。効果: {text}
+story.news.budget,コスト上限が {budget} に上がった
 story.unlock.title,解放
-story.unlock.kind.unit,新しい兵種
+story.unlock.kind.unit,新しい兵
 story.unlock.kind.item,新しい持ち物
 story.unlock.kind.trait,新しい軍略
 story.unlock.kind.budget,コスト上限

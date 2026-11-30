@@ -46,8 +46,9 @@ func test_news_lines_open_one_window_of_cards() -> void:
 	await settle(screen)
 	var window: UnlockWindow = screen.unlock_window()
 	assert_false(window.is_open())
-	screen.press_next()
-	screen.press_next()
+	for i in 3:
+		if not window.is_open():
+			screen.press_next()  # 文を出しきる（出しきっていれば、次へ）
 	assert_true(window.is_open() and context.overlays.is_open(), "知らせの行で、解放の窓が開く")
 	assert_eq(screen.line_index(), talk.lines.size() - 1, "いまの行は、知らせのまとまりの最後")
 	assert_eq(window.page_count(), 2)
@@ -69,6 +70,13 @@ func test_news_lines_open_one_window_of_cards() -> void:
 	assert_eq(ended[0], 0, "窓を見ている間は、会話を終えない")
 	screen.press_next()
 	assert_true(not window.is_open() and not context.overlays.is_open() and ended[0] == 1, "最後の組で次へ: 窓を閉じて、会話を終える")
+	# 窓を出したまま場面が捨てられても（システムメニューから話の一覧へ戻る）、重なる画面の積み上げに残らない（後ろの画面を止めない）。
+	screen.press_back()
+	if not window.is_open():
+		screen.press_next()
+	assert_true(window.is_open() and context.overlays.is_open())
+	screen.get_parent().remove_child(screen)
+	assert_false(context.overlays.is_open(), "木から抜けた窓が、重なる画面の積み上げに残る")
 	var logged: Array = talk.transcript.entries().map(func(entry: Variant) -> String: return entry if entry is String else entry.text)
 	for line: Line in news:
 		assert_true(line.text in logged, "ログに知らせの文が残る: %s" % line.text)

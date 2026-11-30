@@ -128,6 +128,12 @@ func close() -> void:
 	_overlays.close(self)
 
 
+## 窓を出したまま場面が捨てられた（システムメニューから話の一覧・タイトルへ戻った）: 重なる画面の積み上げから降ろす（後ろの画面が止まったままにならない）。
+func _exit_tree() -> void:
+	if _overlays != null:
+		_overlays.close(self)
+
+
 func is_open() -> bool:
 	return _root != null and _root.visible
 
@@ -215,13 +221,13 @@ func _show_page() -> void:
 		var face: Control = card.get_meta(&"face")
 		face.modulate.a = 0.0
 		face.position.y = 26.0
-		var rise := create_tween().set_parallel()
+		var rise := card.create_tween().set_parallel()  # 札と一緒に消える（組を替えて札を捨てても、動きが残らない）
 		rise.tween_property(face, "modulate:a", 1.0, CARD_RISE).set_delay(CARD_STAGGER * i)
 		rise.tween_property(face, "position:y", 0.0, CARD_RISE).set_delay(CARD_STAGGER * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var sweep: Control = card.get_meta(&"sweep")
 		sweep.position.x = -sweep.size.x
 		sweep.visible = true
-		var pass_over := create_tween()
+		var pass_over := card.create_tween()
 		pass_over.tween_interval(CARD_STAGGER * i + CARD_RISE * 0.6)
 		pass_over.tween_property(sweep, "position:x", CARD_SIZE.x, SWEEP_TIME).set_trans(Tween.TRANS_SINE)
 		pass_over.tween_callback(func() -> void: sweep.visible = false)

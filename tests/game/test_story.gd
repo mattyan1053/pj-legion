@@ -617,9 +617,9 @@ func test_news_tell_each_new_kind_item_and_the_new_budget() -> void:
 	given.items.assign([Equipment.Id.IRON_SHIELD])
 	var news := given.news_of(episode)
 	assert_eq(news.map(func(line: TalkScene.Line) -> Array: return [line.side, line.name, line.text, line.unit_kind, line.item, line.troop_trait]), [
-		[Story.NOTICE_SIDE, Story.notice_name(), "新しい兵種「コマンドー」を雇えるようになりました。", UnitKind.Id.COMMANDO, -1, -1],
-		[Story.NOTICE_SIDE, Story.notice_name(), "新しい持ち物「スピードブーツ」を持たせられるようになりました。効果: 移動 +2", -1, Equipment.Id.SPEED_BOOTS, -1],
-		[Story.NOTICE_SIDE, Story.notice_name(), "コスト上限が %d に上がりました。" % (Story.military().starting_budget + 3), -1, -1, -1],
+		[Story.NOTICE_SIDE, Story.notice_name(), "新しい兵「コマンドー」が加わった", UnitKind.Id.COMMANDO, -1, -1],
+		[Story.NOTICE_SIDE, Story.notice_name(), "持ち物「スピードブーツ」を手に入れた。効果: 移動 +2", -1, Equipment.Id.SPEED_BOOTS, -1],
+		[Story.NOTICE_SIDE, Story.notice_name(), "コスト上限が %d に上がった" % (Story.military().starting_budget + 3), -1, -1, -1],
 	], "もう使えるもの（スナイパー、アイアンシールド）は知らせない。駒・持ち物の知らせはアイコンを出す（kind、item）。持ち物は効果も")
 
 
