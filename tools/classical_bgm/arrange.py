@@ -141,17 +141,36 @@ VERSIONS.update({
 # 山と谷のある版（peak.py）。新重（速さ・音色・暗さ・揺れ・動機の打ち方）を土台に、ゲーム音楽の 1 周の型に並べ直したもの。
 # form の 3 つ目は区切りの役（intro / solo / build / pre / peak / break / rise / peak2 / end。peak.py の頭）。
 # 音色は新重と同じ組（tones.py の blend）で鳴らす。違うのは「山の作り方」だけ:
-#   山1 = 型どおり、山2 = 2 回目のサビ（と締め）で調を半音上げる（lift）、山3 = サビをさらに厚く・谷をさらに薄く（thick）。
+#   山1 = 型どおり、山2 = 2 回目のサビ（と締め）で調を半音上げる（lift）、山3 = サビをさらに厚く・谷をさらに薄く（thick）、
+#   山4 = 山3 に山2 の半音上げを足したもの。山3・山4 は、ループのつなぎ目を直してある（turn。peak.py の頭）。
 PEAK_FORM = [(0, 4, "intro"), (11, 18, "solo"), (46, 55, "build"), (18, 19, "pre"), (19, 26, "peak"),
              (26, 32, "break"), (43, 46, "rise"), (55, 62, "peak2"), (62, 63, "end")]
+# つなぎ目を直した版（山3・山4）は、締めのあとに戻りの 1 小節（turn。peak.py の頭）を置く。
+PEAK_FORM_TURN = PEAK_FORM + [(62, 63, "turn")]
 PEAK_MIX = dict(DARK_MIX, horns=100, choir_lead=96, violin_hi=84, timpani=110, brass=92, contrabass=104)
 VERSIONS.update({
     "winter_peak1": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM, "mix": PEAK_MIX,
                      "tone": "blend"},
     "winter_peak2": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM, "mix": PEAK_MIX,
                      "tone": "blend", "lift": 1},
-    "winter_peak3": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM, "mix": PEAK_MIX,
-                     "tone": "blend", "thick": True, "gap": True},
+    "winter_peak3": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM_TURN, "mix": PEAK_MIX,
+                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5},
+    # 山4: 山3 に、山2 の半音上げ（2 回目のサビと締め）を足したもの。つなぎ目は山3 と同じに直す（戻りの小節はもとの調）。
+    "winter_peak4": {"piece": "winter1", "peak_arrangement": True, "tempo": 88, "form": PEAK_FORM_TURN, "mix": PEAK_MIX,
+                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5, "lift": 1},
+})
+# 「夏」第 3 楽章（ト短調、3/4）を、山3 と同じ作り（peak.py）で。動機は頭の、全員が同じ音で下りる 16 分の音階（元の 0〜3・5〜8 小節）。
+#   入り = 細かい連打と上がっていく分散和音の頭（10〜13）、独奏 = 独奏の 16 分（40〜47）、溜め = 分散和音が上がりきる所（14〜18）、
+#   サビの前 = 第 1 ヴァイオリンの上がる分散和音（9）、サビ = 音階（0〜3・5〜8）と、オクターブで刻む所（19〜22）、
+#   抜き = 独奏とチェロ（73〜78）、溜め 2 = 独奏が上がっていく連なり（80〜83）、2 回目のサビ = 音階と、半音ずつ下りる合奏（84〜90）、
+#   締め = 終わりの主音（129）、戻り（2 小節。1 小節が短いので）。♩=132（原曲の Presto より遅く、重く）。
+SUMMER_PEAK_FORM = [(10, 14, "intro"), (40, 48, "solo"), (14, 19, "build"), (9, 10, "pre"), (0, 4, "peak"), (5, 9, "peak"),
+                    (19, 23, "peak"), (73, 79, "break"), (80, 84, "rise"), (0, 4, "peak2"), (5, 9, "peak2"), (84, 91, "peak2"),
+                    (129, 130, "end"), (129, 131, "turn")]
+VERSIONS.update({
+    "summer_peak": {"piece": "summer3", "peak_arrangement": True, "tempo": 132, "form": SUMMER_PEAK_FORM, "mix": PEAK_MIX,
+                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 7,
+                    "motif": "scale", "motif_bars": (0, 1, 2, 3, 5, 6, 7, 8)},
 })
 
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。

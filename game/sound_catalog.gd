@@ -191,15 +191,30 @@ const MUSIC_SETS: Array[Dictionary] = [
 ## BGM の組の「編曲」の番号（MUSIC_SETS の中で、ARRANGEMENT_SETS から中身を取る組）。
 const ARRANGEMENT_SET := 4
 ## 編曲の版（オプションの「編曲の版」。settings.gd の ARRANGEMENT の値が番号）。BGM の組が「編曲」のときだけ鳴る。
-## ヴィヴァルディの編曲（assets/audio/classical/README.md）。
-## 山1・山2・山3: 新重を土台に、1 周を「入り → 独奏 → 溜め → サビ（動機）→ 抜き → 溜め → 2 回目のサビ → 締め」の型に並べ直し、
+## ヴィヴァルディの編曲（assets/audio/classical/README.md）。並びは 山3（既定）・山4・山1・山2・新重・夏・旧夏。
+## 山1〜山4: 新重を土台に、1 周を「入り → 独奏 → 溜め → サビ（動機）→ 抜き → 溜め → 2 回目のサビ → 締め」の型に並べ直し、
 ## 層・音域・刻み・和音の厚さ・左右の広がりで山と谷を作った版（tools/classical_bgm/peak.py）。違うのは山の作り方だけ:
-## 山1 は型どおり、山2 は 2 回目のサビで調を半音上げる、山3 はサビをさらに厚く・谷をさらに薄く。
-## 新重・暗重: 「冬」を暗く重く（tools/classical_bgm/dark.py）。同じ編曲で、新重は楽器ごとに別の音源で鳴らした版（tools/classical_bgm/tones.py）。
-## 重・夏: 前の版（比べ用）。強い所だけを切り出して全部 f。
+## 山1 は型どおり、山2 は 2 回目のサビで調を半音上げる、山3 はサビをさらに厚く・谷をさらに薄く、山4 は山3 に山2 の半音上げを足したもの。
+## 山3・山4 は、締めのあとに戻りの 1 小節を置いて、ループのつなぎ目を直してある。
+## 新重: 「冬」を暗く重く（tools/classical_bgm/dark.py）、楽器ごとに別の音源で鳴らした版（tools/classical_bgm/tones.py）。
+## 夏: 「夏」第 3 楽章を、山3 と同じ作りで。旧夏: 前の「夏」（比べ用。強い所だけを切り出して全部 f）。
 ## 終盤・中ボス・物語の終わりの 2 話の戦い（と、締めの話の終盤）だけ。ほかは、いまの組のまま。
 ## 大きさは、書き出しで -16 LUFS にそろえてある（tools/classical_bgm/finish.py）ので、対戦のねらい -21.5 LUFS との差。
 const ARRANGEMENT_SETS: Array[Dictionary] = [
+	{
+		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+	},
+	{
+		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+	},
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak1.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak1.ogg", "loop": true, "volume_db": -5.5},
@@ -215,13 +230,6 @@ const ARRANGEMENT_SETS: Array[Dictionary] = [
 		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak2.ogg", "loop": true, "volume_db": -5.5},
 	},
 	{
-		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
-	},
-	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "winter_dark_grave2.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_boss": {"path": CLASSICAL_DIR + "winter_dark_grave2.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_eve": {"path": CLASSICAL_DIR + "winter_dark_grave2.ogg", "loop": true, "volume_db": -5.5},
@@ -229,18 +237,11 @@ const ARRANGEMENT_SETS: Array[Dictionary] = [
 		&"battle_final": {"path": CLASSICAL_DIR + "winter_dark_grave2.ogg", "loop": true, "volume_db": -5.5},
 	},
 	{
-		&"battle_climax": {"path": CLASSICAL_DIR + "winter_dark_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "winter_dark_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_eve": {"path": CLASSICAL_DIR + "winter_dark_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_last": {"path": CLASSICAL_DIR + "winter_dark_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_final": {"path": CLASSICAL_DIR + "winter_dark_grave.ogg", "loop": true, "volume_db": -5.5},
-	},
-	{
-		&"battle_climax": {"path": CLASSICAL_DIR + "winter_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "winter_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_eve": {"path": CLASSICAL_DIR + "winter_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_last": {"path": CLASSICAL_DIR + "winter_grave.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_final": {"path": CLASSICAL_DIR + "winter_grave.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_climax": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
 	},
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},

@@ -10,7 +10,7 @@
 - `apt install lilypond fluidsynth fluid-soundfont-gm ffmpeg`（LilyPond 2.24、サウンドフォント FluidR3_GM（MIT））
 - `pip install mido numpy scipy soundfile pyloudnorm`
 - 別のサウンドフォントを使うなら `SF2=<パス>`。**作った音を再配布できるライセンスのものに限る**（MIT・CC0 など）。サウンドフォントはリポジトリに入れない
-- 音色の組で鳴らす版（新重・山1〜3。下の「音色の組」）には、さらに 3 つの音源が要る。どれもリポジトリに入れない。場所は環境変数で渡す:
+- 音色の組で鳴らす版（新重・山1〜4・夏。下の「音色の組」）には、さらに 3 つの音源が要る。どれもリポジトリに入れない。場所は環境変数で渡す:
   - `apt install musescore-general-soundfont-lossless`（MuseScore_General_Full.sf2、MIT。`SF2_MUSESCORE`）
   - `apt install avldrums.lv2-soundfont`（AVL Drumkits の Red_Zeppelin_4_LV2.sf2、CC BY-SA 3.0。`SF2_DRUMS`）
   - VSCO 2 CE（CC0。`VSCO=<置いた場所>`）。使うフォルダだけ取ればよい（300MB ほど）:
@@ -27,10 +27,12 @@
    `convert-ly` で 2.24 の書き方に直す（「夏」の頭の `old-relative` は 2.24 に無いので消す。和音は `\relative` の外にだけあるので、音の高さは変わらない）。
 2. `*-midi.ly` で、パートごと（独奏・第 1・第 2 ヴァイオリン・ヴィオラ・チェロ）の MIDI にする。`articulate.ly` がトリルを音に書き下す。
 3. `arrange.py` が版ごとに編曲する（`VERSIONS`）。作りは 4 つある:
-   - **山と谷のある版**（`"peak_arrangement": True`。中身は `peak.py`。山1・山2・山3）: 新重（暗く重い版を音色の組で鳴らしたもの）を土台に、
+   - **山と谷のある版**（`"peak_arrangement": True`。中身は `peak.py`。山1〜山4 と、「夏」の `summer_peak`）: 新重（暗く重い版を音色の組で鳴らしたもの）を土台に、
      1 周をゲーム音楽の型に並べ直す（区切りの役 intro / solo / build / pre / peak / break / rise / peak2 / end。中身は `peak.py` の頭）。
      山と谷は、大きさだけでなく、役ごとに鳴らす層・音域（コントラバスと 1 オクターブ上の重ね）・刻み・和音の厚さ・左右の広がりで作る（谷でも低音と拍は残す）。
-     `lift` は 2 回目のサビの調を上げる半音の数（山2）、`thick` はサビを厚く・谷を薄く（山3）、`gap` は 2 回目のサビの前を間にする（山3）。
+     `lift` は 2 回目のサビの調を上げる半音の数（山2・山4）、`thick` はサビを厚く・谷を薄く（山3・山4・夏）、`gap` は 2 回目のサビの前を間にする（同じ）。
+     `turn` はループのつなぎ目を直す（締めを主和音を伸ばしたまま薄くし、戻りの 1 小節 = もとの調の VI → V を置く。`tonic` は主音。山3・山4・夏）。
+     「夏」は `motif: "scale"`（頭の、全員が同じ音で下りる 16 分の音階を動機として打つ）、3 拍子（パッドは 1 小節に 1 つ、盛り上がりのスネアは 2・3 拍目）。
      音色の組（`tones.py`）で鳴らす。もとの版が無いので、`build.sh` の MIDI の比べは省く。15 楽器を超えるので、チャンネルを使い回す（`write_midi` の `reuse`）。
    - **暗く重い版**（`"dark_arrangement": True`。中身は `dark.py`。暗重。暗電・暗中は `VERSIONS` に残してあるが、いまは作らない）: 区切りに役（low / solo / build / mid / peak）を付ける。
      伸ばす音には揺れ（`Score.shape`。遅れて掛かるビブラート = ピッチベンド、強さの動き = CC11、2 つの音色を数セントずらす）。低音・ギター・弦は伸ばさずに刻む。
@@ -55,6 +57,8 @@
    - `shape.py <MIDI> <音> <.sections>`: 曲の形（山と谷）。区切りごとの大きさ・層・音域・刻み・和音の厚さ・左右の広がり・旋律の高さと動き・和声の変わりと、
      サビ（peak・peak2）がどの物差しでもほかの区切りより上か、2 回目のサビが 1 回目より上か。
      `shape.py --compare <名前>=<MIDI>,<音> ...` は、曲ごとに、5 秒の窓の値がどれだけ動くか（幅と、隣の窓との差）。
+   - `seam.py <音> <.sections> [--clip <WAV>]`: ループのつなぎ目が、ほかの小節の境目と比べて目立つか（大きさ・低音・明るさ・音色・和声・刻みの、
+     境目の前後 2 秒の差。つなぎ目がどの順位か）。`--clip` で、つなぎ目の前後 4 秒を WAV に書き出す。
    `WORK=<場所>` を付けて `build.sh` を回すと、途中の MIDI と WAV がそこに残る（付けなければ消える）。
 
 ## 音色の組（`tones.py`。楽器ごとに音源を選ぶ）

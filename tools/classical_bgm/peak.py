@@ -27,6 +27,16 @@
 spec["thick"]（山3）: サビにさらに層を足し（金管の和音の打ち込み、16 分のギター、1 回目のサビから小節ごとのシンバル、
 2 回目のサビは 3 拍目にもシンバル）、谷をさらに薄くする（solo から楽譜の和音・パッド・低い弦を、pre から独奏の伴奏と弦を抜く。入りと抜きに低い弦とパッドを足さない）。
 spec["gap"]（山3）: 2 回目のサビの前（rise の終わり）も、フィルでなく半拍の間にする。
+spec["turn"]（山3・山4・夏）: ループのつなぎ目を直す（Issue #46 の 11/30「リピートのつなぎ目がちょっと不自然」）。
+  締め（end）は、主和音の一撃のあとも、主和音を伸ばしたまま低い弦と低音の 8 分でだんだん薄くする（前は一撃のあと低音とキックだけ）。
+  そのあとに戻り（turn）の 1 小節（3 拍子は 2 小節）を置く: 楽譜の音は使わず、もとの調の VI（長三和音）→ V（長三和音）を、入りと同じ薄さ（チェロと低い弦の 8 分、低音、パッド）で鳴らし、
+  いちばん上の音は頭の主和音に含まれる 5 度の音を合唱で伸ばす（VI では長 7 度、V では根音）。V → 頭の主和音（入りのチェロの主音）で解決する。
+  2 回目のサビの調を上げた版（山4）でも、戻りはもとの調のまま。上げた調の V ＝ もとの調の VI なので、上げた調の締めから半音ずつ下りて頭へ戻る。
+  ループの終わりの所から、主和音をパッドと合唱で薄く 2 拍伸ばす（尾として頭に重なる。finish.py が尾を頭に重ねる）。
+spec["tonic"]: 主音の高さの種類（0〜11。戻りの和音に使う）。
+spec["motif"]: 動機の見つけ方。"dash"（既定。「冬」の「タッ タラララララ タンッ×4」。swell.motif_halves）か、
+  "scale"（「夏」の頭の、全員が同じ音で下りる 16 分の音階。spec["motif_bars"] の元の小節）。
+拍子（beats）は 4 か 3。3 拍子（「夏」）は、パッドを 1 小節に 1 つ、盛り上がりのスネアを 2・3 拍目にする（ほかの型は拍の数に合わせて縮める）。
 """
 from arrange import CRASH, HAT, KICK, BASS_DRUM, SNARE, Score, Source, into_range
 from dark import FLOOR_TOM, HAT_PEDAL, LOW_TOM, lead_line
@@ -36,7 +46,7 @@ TOM_HIGH, TOM_MID = 48, 45
 
 # 役 -> (強さの始まり, 終わり)。強さは音の強さ（velocity）に掛ける（0.75〜1.0。層の数で山を作るので、強さの差は浅く）。
 ENERGY = {"intro": (0.86, 0.9), "solo": (0.85, 0.85), "build": (0.82, 0.97), "pre": (0.8, 0.9), "peak": (1.0, 1.0),
-          "break": (0.82, 0.82), "rise": (0.85, 0.97), "peak2": (1.0, 1.0), "end": (1.0, 1.0)}
+          "break": (0.82, 0.82), "rise": (0.85, 0.97), "peak2": (1.0, 1.0), "end": (1.0, 1.0), "turn": (0.85, 0.85)}
 PEAKS = ("peak", "peak2")
 
 
@@ -59,6 +69,10 @@ class LiftScore(Score):
 def arrange_peak(parts, spec, beats):
     src = Source(parts, beats)
     thick = spec.get("thick", False)
+    turn = spec.get("turn", False)
+    pad_step = 2 if beats == 4 else beats  # パッドの長さ（拍）。3 拍子は 1 小節に 1 つ。
+    backbeats = (1, 3) if beats == 4 else (1, 2)
+    motif_kind = spec.get("motif", "dash")
 
     placed = []  # (出す小節, 元の小節, 役, 強さ, 区切りの中の進み 0〜1, 区切りの頭か, 区切りの終わりか)
     sections = []
@@ -75,11 +89,16 @@ def arrange_peak(parts, spec, beats):
     lifts = {out: spec.get("lift", 0) for (out, bar, mode, *_r) in placed if mode == "peak2" or (mode == "end" and spec.get("lift"))}
     score = LiftScore(lifts, beats)
 
-    motifs = {out: motif_halves(src.bar_notes("violinone", bar)) for (out, bar, mode, *_r) in placed if mode in PEAKS}
-    motifs = {out: h for out, h in motifs.items() if h}
+    # 動機の所: 出す小節 -> {始まりの拍: 長さ（拍）}。
+    if motif_kind == "scale":
+        motifs = {out: {0: beats} for (out, bar, mode, *_r) in placed if mode in PEAKS and bar in spec["motif_bars"]}
+    else:
+        motifs = {out: {h: 2 for h in motif_halves(src.bar_notes("violinone", bar))}
+                  for (out, bar, mode, *_r) in placed if mode in PEAKS}
+        motifs = {out: h for out, h in motifs.items() if h}
 
     def in_motif(out, off):
-        return (2 if off >= 2 else 0) in motifs.get(out, ())
+        return any(h <= off < h + span for (h, span) in motifs.get(out, {}).items())
 
     # 区切りの終わりの間（pre と、gap の版の rise）: その小節の 3.5 拍目からは何も鳴らさない。
     gaps = {out for (out, bar, mode, *_r, last) in placed if last and (mode == "pre" or (mode == "rise" and spec.get("gap")))}
@@ -87,9 +106,9 @@ def arrange_peak(parts, spec, beats):
     fills = {out for (out, bar, mode, *_r, last) in placed if last and mode in ("build", "rise") and out not in gaps}
 
     def open_at(out, off):
-        if out in gaps and off >= 3.5 - 1e-6:
+        if out in gaps and off >= beats - 0.5 - 1e-6:
             return False
-        if out in fills and off >= 3 - 1e-6:
+        if out in fills and off >= beats - 1 - 1e-6:
             return False
         return not in_motif(out, off)
 
@@ -104,6 +123,22 @@ def arrange_peak(parts, spec, beats):
                 last = (root, upper)
             harmony[(out, k * 0.5)] = (root, upper)
     first_root = next(r for (r, _) in harmony.values() if r is not None)
+    # 戻り（turn。1 小節か、続けて何小節か）: もとの調の VI → V（どちらも長三和音）。前半が VI、後半が V
+    # （4 拍子の 1 小節なら 2 拍ずつ。3 拍子は 1 小節が短いので 2 小節にして、1 小節ずつ）。
+    tonic = spec.get("tonic", 0)
+    turn_outs = [out for (out, bar, mode, *_rest) in placed if mode == "turn"]
+    turn_start = turn_outs[0] * beats if turn_outs else 0
+    turn_split = (len(turn_outs) * beats) // 2
+
+    def turn_chord(out, off):
+        """戻りの小節の off 拍目の (根音, 和音の音)。"""
+        at = out * beats + off - turn_start
+        root = (tonic + (8 if at < turn_split - 1e-6 else 7)) % 12 + 48
+        return root, [root, root + 4, root + 7]
+
+    for out in turn_outs:
+        for k in range(beats * 2):
+            harmony[(out, k * 0.5)] = turn_chord(out, k * 0.5)
 
     def root_at(out, off):
         root = harmony[(out, int(off * 2) / 2.0)][0]
@@ -121,7 +156,7 @@ def arrange_peak(parts, spec, beats):
     # --- 楽譜の声（弦）---
     def strings(part, layer, vel, shift=0, modes=None, skip=()):
         for (out, bar, mode, level, p, first, end) in placed:
-            if (modes and mode not in modes) or mode in skip or mode == "end":
+            if (modes and mode not in modes) or mode in skip or mode in ("end", "turn"):
                 continue
             base = out * beats
             grid = 0.5 if mode in ("intro", "solo", "break", "pre") else 0.25
@@ -157,7 +192,7 @@ def arrange_peak(parts, spec, beats):
 
     # --- 独奏 ---
     for (out, bar, mode, level, p, first, end) in placed:
-        if mode in ("intro", "end"):
+        if mode in ("intro", "end", "turn"):
             continue
         notes = src.bar_notes("solo", bar)
         for b in range(beats):
@@ -196,7 +231,7 @@ def arrange_peak(parts, spec, beats):
 
     for (out, bar, mode, level, p, first, end) in placed:
         base = out * beats
-        if mode in ("intro", "solo", "break", "end") or (mode == "pre" and thick):
+        if mode in ("intro", "solo", "break", "end", "turn") or (mode == "pre" and thick):
             flush()
             continue
         if mode == "build" and p < 0.6:
@@ -230,13 +265,13 @@ def arrange_peak(parts, spec, beats):
         start = 60 if rising is None else rising + 1
         cand = [x for x in range(start, start + 12) if x % 12 in pcs]
         rising = min(cand[0] if cand else start, 74)
-        length = 2.9 if out in fills else 3.9
+        length = beats - 1.1 if out in fills else beats - 0.1
         score.add("horns", out * beats, length, rising, 84 + 30 * p)
 
     # --- 低音: シンセベースの刻み + 太いシンセベース。どの役でも鳴らす（谷でも低音は残す）---
     for (out, bar, mode, level, p, first, end) in placed:
         base = out * beats
-        if mode == "end":
+        if mode in ("end", "turn"):
             continue
         step = 0.25 if mode in PEAKS else 0.5
         for k in range(int(beats / step)):
@@ -290,18 +325,18 @@ def arrange_peak(parts, spec, beats):
 
     # --- パッド: 合唱（低い所）と暖かいパッド。2 拍ごと。サビでは動機の間も伸ばす（和音をいちばん厚く）---
     for (out, bar, mode, level, p, first, end) in placed:
-        if mode in ("intro", "pre", "end") or (mode == "break" and thick) or (mode == "solo" and thick):
+        if mode in ("intro", "pre", "end", "turn") or (mode == "break" and thick) or (mode == "solo" and thick):
             continue
         choir_on = mode in PEAKS or (mode == "build" and p >= 0.5) or (mode == "rise" and p >= 0.4)
         if mode in ("build", "rise") and not choir_on:
             continue
-        for half in range(0, beats, 2):
+        for half in range(0, beats, pad_step):
             if not (open_at(out, half) or (mode in PEAKS and in_motif(out, half))):
                 continue
             if choir_on:
                 for q in dark_tones(out, half, 48, 60):
-                    score.add("choir", out * beats + half, 1.95, q, 84 + 16 * level)
-            score.add("warm_pad", out * beats + half, 1.95, into_range(root_at(out, half), 41, 52), 72 + 18 * level)
+                    score.add("choir", out * beats + half, pad_step - 0.05, q, 84 + 16 * level)
+            score.add("warm_pad", out * beats + half, pad_step - 0.05, into_range(root_at(out, half), 41, 52), 72 + 18 * level)
 
     # --- ドラム ---
     def drum(out, off, key, vel, force=False):
@@ -325,48 +360,53 @@ def arrange_peak(parts, spec, beats):
 
     for (out, bar, mode, level, p, first, end) in placed:
         if mode == "intro":
-            for (off, vel) in ((0, 112), (2, 104), (2.5, 96)):
+            for (off, vel) in (((0, 112), (2, 104), (2.5, 96)) if beats == 4 else ((0, 112), (1.5, 96), (2, 104))):
                 kick(out, off, vel)
             for b in range(beats):
                 drum(out, b, HAT_PEDAL, 52)
         elif mode in ("solo", "break"):
-            pattern = ((0, 120), (0.5, 92), (1.5, 104), (2.5, 108), (3, 100)) if mode == "solo" else ((0, 118), (1.5, 100), (2.5, 104))
+            if beats == 4:
+                pattern = ((0, 120), (0.5, 92), (1.5, 104), (2.5, 108), (3, 100)) if mode == "solo" else ((0, 118), (1.5, 100), (2.5, 104))
+            else:
+                pattern = ((0, 120), (0.5, 92), (2, 104), (2.5, 100)) if mode == "solo" else ((0, 118), (2, 104))
             for (off, vel) in pattern:
                 kick(out, off, vel)
-            drum(out, 2, SNARE, 112 if mode == "solo" else 104)
+            drum(out, 2 if beats == 4 else 1, SNARE, 112 if mode == "solo" else 104)
             for b in range(beats):
                 drum(out, b, HAT_PEDAL, 58)
         elif mode in ("build", "rise"):
-            for (off, vel) in ((0, 120), (0.75, 96), (1.5, 108), (2.5, 110), (3.25, 96)):
+            kicks = ((0, 120), (0.75, 96), (1.5, 108), (2.5, 110), (3.25, 96)) if beats == 4 else ((0, 120), (0.75, 96), (1.5, 108), (2.25, 96))
+            for (off, vel) in kicks:
                 kick(out, off, vel)
-            drum(out, 2, SNARE, 108 + 16 * p)
+            drum(out, 2 if beats == 4 else 1, SNARE, 108 + 16 * p)
             if p >= 0.3:
-                for k in range(8):
+                for k in range(beats * 2):
                     drum(out, k * 0.5, HAT, (66 if k % 2 == 0 else 46) * g(level))
             if p >= 0.6:
-                for (off, vel) in ((1, 96), (3, 102)):
+                for (off, vel) in (((1, 96), (3, 102)) if beats == 4 else ((2, 100),)):
                     drum(out, off, SNARE, vel)
                 for k in range(4):
-                    drum(out, 3 + k * 0.25, FLOOR_TOM, 84 + 8 * k)
+                    drum(out, beats - 1 + k * 0.25, FLOOR_TOM, 84 + 8 * k)
         elif mode == "pre":
             # 8 分 → 16 分とだんだん細かく・強くなるスネア（終わりの半拍は間）。
-            times = [k * 0.5 for k in range(4)] + [2 + k * 0.25 for k in range(6)]
+            half = beats // 2
+            times = [k * 0.5 for k in range(half * 2)] + [half + k * 0.25 for k in range(int((beats - 0.5 - half) / 0.25))]
             for i, off in enumerate(times):
                 drum(out, off, SNARE, 78 + 46 * i / (len(times) - 1))
             kick(out, 0, 118)
         elif mode in PEAKS:
-            for k in range(16):
+            for k in range(beats * 4):
                 drum(out, k * 0.25, KICK, (116, 80, 96, 80)[k % 4])
                 if k % 4 == 0:
                     drum(out, k * 0.25, BASS_DRUM, 100)
-            for b in (1, 3):
+            for b in backbeats:
                 drum(out, b, SNARE, 127)
                 drum(out, b, LOW_TOM, 100)
-            for k in range(8):
+            for k in range(beats * 2):
                 drum(out, k * 0.5, HAT, 64 if k % 2 == 0 else 46)
             if mode == "peak2" or thick:
                 drum(out, 0, CRASH, 110, True)  # 小節ごとのシンバル。
-                if thick and mode == "peak2":
+                if thick and mode == "peak2" and beats == 4:
                     drum(out, 2, CRASH, 100)
 
     # 区切りの頭の一撃（サビの頭・締めの頭）と、入りの頭（ループの頭）のシンバル。
@@ -379,7 +419,7 @@ def arrange_peak(parts, spec, beats):
             r = root_at(out, 0)
             base = out * beats
             for q in dark_tones(out, 0, 48, 60):
-                score.add("choir", base, 2.5, q, 110)
+                score.add("choir", base, beats - 0.1 if turn else 2.5, q, 110)
             for q in (into_range(r, 40, 51), into_range(r, 40, 51) + 7, into_range(r, 40, 51) + 12):
                 score.add("power", base, 1.4, q, 112)
             for (layer, low, high) in (("violin1", 65, 77), ("violin2", 60, 72), ("viola", 53, 65), ("cello", 41, 53),
@@ -387,39 +427,104 @@ def arrange_peak(parts, spec, beats):
                 for q in dark_tones(out, 0, low, high)[:2]:
                     score.add(layer, base, 1.4, q, 112)
             score.add("solo", base, 1.4, into_range(r, 65, 77), 110)
-            for k in range(4, 8):
+            if not turn:
+                for k in range(4, 8):
+                    off = k * 0.5
+                    q = into_range(r, 28, 39)
+                    score.add("synth_bass", base + off, 0.35, q, 100 + 4 * (k - 4))
+                    score.add("sub_bass", base + off, 0.35, q, 100 + 4 * (k - 4))
+                    kick(out, off, 96 + 6 * (k - 4), True)
+                for (off, key, vel) in ((3, FLOOR_TOM, 96), (3.25, FLOOR_TOM, 100), (3.5, LOW_TOM, 104), (3.75, LOW_TOM, 110)):
+                    drum(out, off, key, vel, True)
+                continue
+            # つなぎ目を直した版: 一撃のあとも主和音を伸ばし（合唱は上、パッド）、低い弦と低音の 8 分でだんだん弱く、戻りの小節へ渡す。
+            score.add("warm_pad", base, beats - 0.05, into_range(r, 41, 52), 96)
+            for k in range(3, beats * 2):
                 off = k * 0.5
+                fade = (k - 3) / max(1, beats * 2 - 4)
                 q = into_range(r, 28, 39)
-                score.add("synth_bass", base + off, 0.35, q, 100 + 4 * (k - 4))
-                score.add("sub_bass", base + off, 0.35, q, 100 + 4 * (k - 4))
-                kick(out, off, 96 + 6 * (k - 4), True)
-            for (off, key, vel) in ((3, FLOOR_TOM, 96), (3.25, FLOOR_TOM, 100), (3.5, LOW_TOM, 104), (3.75, LOW_TOM, 110)):
-                drum(out, off, key, vel, True)
+                score.add("synth_bass", base + off, 0.35, q, 108 - 12 * fade)
+                score.add("sub_bass", base + off, 0.35, q, 104 - 12 * fade)
+                for x in (into_range(r, 41, 52), into_range(r, 41, 52) + 7):
+                    score.add("low_strings", base + off, 0.35, x, 100 - 16 * fade)
+                score.add("cello", base + off, 0.3, into_range(r, 41, 52), 104 - 14 * fade)
+            for (off, vel) in (((2, 108), (2.5, 96), (3, 100)) if beats == 4 else ((1.5, 104), (2, 98))):
+                kick(out, off, vel, True)
+            for b in range(1, beats):
+                drum(out, b, HAT_PEDAL, 60, True)
+
+    # 戻り（turn）: もとの調の VI → V を、入りと同じ薄さで。いちばん上は、頭の主和音の 5 度の音を伸ばす。
+    for (out, bar, mode, level, p, first, end) in placed:
+        if mode != "turn":
+            continue
+        base = out * beats
+        # 頭の主和音の 5 度（VI では長 7 度、V では根音）を合唱で伸ばす。弦で伸ばすと、頭（低い刻み）より明るくなる。
+        fifth = into_range(tonic + 7, 55, 66)
+        score.add("choir", base, beats - 0.05, fifth, 80)
+        cut = turn_start + turn_split - base
+        for (o, length) in (((0, cut), (cut, beats - cut)) if 0 < cut < beats else ((0, beats),)):
+            r = turn_chord(out, o)[0]
+            for q in (into_range(r, 48, 59), into_range(r, 48, 59) + 4, into_range(r, 48, 59) + 7):
+                score.add("warm_pad", base + o, length - 0.05, q, 76)
+            for q in (into_range(r, 48, 59), into_range(r, 48, 59) + 7):
+                score.add("choir", base + o, length - 0.05, q, 76)
+        for k in range(beats * 2):
+            off = k * 0.5
+            r = root_at(out, off)
+            accent = 10 if off == int(off) else 0
+            score.add("cello", base + off, 0.3, into_range(r, 41, 52), 88 + accent)
+            for x in (into_range(r, 36, 47), into_range(r, 36, 47) + 7):
+                score.add("low_strings", base + off, 0.3, x, 76 + accent)
+            score.add("synth_bass", base + off, 0.35, into_range(r, 28, 39), 96 + accent)
+            if off == int(off):
+                score.add("sub_bass", base + off, 0.4, into_range(r, 28, 39), 96)
+        for (off, vel) in (((0, 108), (2, 100), (2.5, 92)) if beats == 4 else ((0, 108), (1.5, 92), (2, 100))):
+            kick(out, off, vel, True)
+        for b in range(beats):
+            drum(out, b, HAT_PEDAL, 56, True)
+        if out == turn_outs[-1]:
+            for k in range(4):  # 頭への小さな呼び込み（弱いタムの 16 分）。
+                drum(out, beats - 1 + k * 0.25, FLOOR_TOM, 60 + 5 * k, True)
+    if turn:
+        # ループの終わりから、頭の主和音を薄く 2 拍伸ばす（尾として頭に重なる）。
+        end_at = total_bars * beats
+        score.add("warm_pad", end_at, 2, into_range(tonic, 41, 52), 78)
+        for q in (into_range(tonic, 48, 59), into_range(tonic, 48, 59) + 7):
+            score.add("choir", end_at, 2, q, 70)
 
     # 入りの終わり: 動機のリズムを低い層だけで（予告）。後ろ 2 拍。
+    if motif_kind == "scale":
+        preview = [k * 0.25 for k in range(8)]
+    else:
+        preview = [0.0] + [0.25 + 0.125 * k for k in range(6)] + [1.0, 1.25, 1.5, 1.75]
     for (out, bar, mode, level, p, first, end) in placed:
         if mode != "intro" or not end:
             continue
-        r = root_at(out, 2)
-        rhythm = [0.0] + [0.25 + 0.125 * k for k in range(6)] + [1.0, 1.25, 1.5, 1.75]
-        for rel in rhythm:
-            t = 2 + rel
-            vel = 112 if rel >= 1.0 or rel == 0 else 84 + 20 * (rel - 0.25) / 0.75
-            ln = 0.13 if rel >= 1.0 or rel == 0 else 0.07
+        r = root_at(out, beats - 2)
+        for rel in preview:
+            t = beats - 2 + rel
+            if motif_kind == "scale":
+                strong = rel == int(rel)
+                vel = 112 if strong else 84 + 20 * rel / 2
+                ln = 0.13 if strong else 0.09
+            else:
+                vel = 112 if rel >= 1.0 or rel == 0 else 84 + 20 * (rel - 0.25) / 0.75
+                ln = 0.13 if rel >= 1.0 or rel == 0 else 0.07
             score.add("synth_bass", out * beats + t, ln, into_range(r, 28, 39), vel)
             score.add("low_strings", out * beats + t, ln, into_range(r, 41, 52), vel - 6)
             drum(out, t, FLOOR_TOM if rel < 1.0 else LOW_TOM, vel - 8, True)
-            if rel >= 1.0:
+            if rel >= 1.0 or (motif_kind == "scale" and rel == int(rel)):
                 kick(out, t, vel, True)
 
     # build と rise の終わり（フィルの小節）: 4 拍目を 16 分のタム → スネア。gap の小節は間の前まで。
     for out in fills:
+        last_beat = beats - 1
         for (k, key) in enumerate((TOM_HIGH, TOM_HIGH, TOM_MID, TOM_MID, LOW_TOM, LOW_TOM, FLOOR_TOM, FLOOR_TOM)):
-            drum(out, 3 + k * 0.125, key, 96 + 4 * k, True)
-        drum(out, 3, CRASH, 90, True)
-        kick(out, 3, 118, True)
-        r = root_at(out, 3)
-        score.add("timpani", out * beats + 3, 1.0, into_range(r, 41, 52), 110)
+            drum(out, last_beat + k * 0.125, key, 96 + 4 * k, True)
+        drum(out, last_beat, CRASH, 90, True)
+        kick(out, last_beat, 118, True)
+        r = root_at(out, last_beat)
+        score.add("timpani", out * beats + last_beat, 1.0, into_range(r, 41, 52), 110)
 
     # --- 動機: 全部の層が同じリズムで、1 音ずつ区切って打つ（dark.py の strike_motif と同じ打ち方）---
     def strike_motif(out, bar, h, mode):
@@ -485,8 +590,68 @@ def arrange_peak(parts, spec, beats):
                 drum(out, h + rel, FLOOR_TOM if rel < 0.6 else LOW_TOM, vel, True)
         drum(out, h, HAT_PEDAL, 80, True)
 
+    # 「夏」の動機（全員が同じ音で下りる 16 分の音階）: 楽譜の 16 分を全部の層で 1 音ずつ区切って打つ。
+    # 拍の頭を強く（「タンッ」）、ほかは少し弱く短く。低音・ギター・低い金管は拍の頭、キックは 8 分ごと。
+    def strike_scale(out, bar, mode):
+        base = out * beats
+        voices = [("solo", "solo", 0), ("violinone", "violin1", 0), ("violinone", "low_strings", -12),
+                  ("violintwo", "violin2", 0), ("viola", "viola", 0), ("cello", "cello", 0),
+                  ("violinone", "violin_hi", 12), ("cello", "contrabass", -12)]
+        for part, layer, shift in voices:
+            for (o, l, n) in src.bar_notes(part, bar):
+                head = abs(o - round(o)) < 1e-6
+                vel = 127 if head else 100 + 8 * (o % 1)
+                trim = 10 if layer == "solo" else (8 if mode == "peak2" else 24) if layer == "violin_hi" else 0
+                score.add(layer, base + o, 0.14 if head else 0.08, n + shift, vel - trim)
+        for (o, l, n) in lead_line(src, bar):
+            if abs(o * 2 - round(o * 2)) > 1e-6:
+                continue
+            head = abs(o - round(o)) < 1e-6
+            lead(base + o, 0.2 if head else 0.13, n, 127 if head else 108, horns=True,
+                 choir=0 if mode == "peak2" and head else None)
+        for (o, l, n) in src.bar_notes("cello", bar):
+            head = abs(o - round(o)) < 1e-6
+            q = into_range(n, 28, 39)
+            score.add("synth_bass", base + o, 0.12 if head else 0.08, q, 127 if head else 104)
+            if head:
+                score.add("sub_bass", base + o, 0.2, q, 127)
+                g0 = into_range(n, 40, 51)
+                for x in (g0, g0 + 7, g0 + 12):
+                    score.add("power", base + o, 0.14, x, 127)
+                for x in (into_range(n, 36, 47), into_range(n, 36, 47) + 7):
+                    score.add("trombone", base + o, 0.15, x, 120)
+                score.add("tuba", base + o, 0.15, into_range(n, 29, 40), 120)
+                if mode == "peak2" or thick:
+                    score.add("timpani", base + o, 0.2, into_range(n, 41, 52), 100)
+        # 和音を伸ばす（同じ音の音階だけだと和音が薄い。冬のサビで合唱とパッドが動機の間も伸ばすのと同じ）。
+        # 和音は小節の頭のチェロの音を根音に、主音なら短三和音、ほかは長三和音（短調の V）。
+        first = src.bar_notes("cello", bar)
+        if first:
+            r = first[0][2]
+            third = 3 if r % 12 == tonic % 12 else 4
+            for lo, hi, layer, vel in ((48, 59, "choir", 104), (60, 71, "choir", 96), (41, 52, "warm_pad", 96)):
+                q = into_range(r, lo, hi)
+                for x in ((q, q + third, q + 7) if layer == "choir" else (q,)):
+                    score.add(layer, base, beats - 0.05, x, vel)
+            score.add("horns", base, beats - 0.1, into_range(r + 7, 55, 66), 100)
+            for b in range(beats):
+                for x in (into_range(r, 48, 59), into_range(r, 48, 59) + third, into_range(r, 48, 59) + 7):
+                    score.add("brass", base + b, 0.25, x, 116 if b == 0 else 104)
+        for k in range(beats * 2):
+            off = k * 0.5
+            kick(out, off, 127 if off == int(off) else 108, True)
+        for b in backbeats:
+            drum(out, b, SNARE, 127, True)
+        for k in range(beats * 4):
+            if k % 2:
+                drum(out, k * 0.25, FLOOR_TOM, 92, True)
+        drum(out, 0, HAT_PEDAL, 80, True)
+
     for out, halves in motifs.items():
         (_, bar, mode, *_r) = placed[out]
+        if motif_kind == "scale":
+            strike_scale(out, bar, mode)
+            continue
         for h in sorted(halves):
             strike_motif(out, bar, h, mode)
 
@@ -505,7 +670,7 @@ def arrange_peak(parts, spec, beats):
         for (out, bar, mode, level, p, first, end) in placed:
             if mode not in PEAKS:
                 continue
-            for half in (0, 2):
+            for half in range(0, beats, pad_step):
                 if not open_at(out, half) or (first and half == 0):
                     continue
                 for q in dark_tones(out, half, 48, 62):

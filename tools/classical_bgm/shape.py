@@ -153,7 +153,8 @@ def main():
     tracks, audio, rate, total = load(args[0], args[1])
     if len(args) == 3:
         sections = [line.split() for line in open(args[2])]
-        spans = [(float(a), float(b)) for (a, b, *_r) in sections]
+        # 区切りの秒は小数 4 桁に丸めてあるので、終わりを 1 ms 縮める（次の区切りの頭の音を数えないように）。
+        spans = [(float(a), float(b) - 0.001) for (a, b, *_r) in sections]
         labels = [f"{s[3]} {s[2]}" for s in sections]
     else:
         spans = [(t, t + WINDOW) for t in np.arange(0, total - WINDOW + 1e-6, WINDOW)]
@@ -194,7 +195,9 @@ def check(modes, rows):
         top_mode = [m for m in modes if m not in ("peak", "peak2", "end")][top_i]
         first = [r[k] for m, r in zip(modes, rows) if m == "peak"]
         second = [r[k] for m, r in zip(modes, rows) if m == "peak2"]
-        step = f"{first[0]:.1f} → {second[0]:.1f}（{'上' if second[0] >= first[0] else '下'}）" if first and second else "—"
+        # サビが何か所かに分かれている曲（「夏」）は、区切りの値の平均で比べる。
+        a, b = (float(np.mean(first)), float(np.mean(second))) if first and second else (0.0, 0.0)
+        step = f"{a:.1f} → {b:.1f}（{'上' if b >= a else '下'}）" if first and second else "—"
         print(f"| {k} | {low:.1f} | {others[top_i][k]:.1f}（{top_mode}） | {'○' if low > others[top_i][k] else '×'} | {step} |")
 
 

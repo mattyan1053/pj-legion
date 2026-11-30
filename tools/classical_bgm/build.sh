@@ -5,7 +5,7 @@
 # VERSIONS="<版>:<楽譜> ..." を付けると、その版だけ作る（例: VERSIONS="winter_dark_grave2:winter1"）。
 # 要るもの: lilypond（2.24）、fluidsynth、ffmpeg（libvorbis）、Python の mido・numpy・scipy・soundfile・pyloudnorm、
 # サウンドフォント FluidR3_GM（MIT。apt の fluid-soundfont-gm）。別のものを使うなら SF2 にパスを入れる。
-# 音色の組で鳴らす版（新重・山1〜3。tones.py）は、楽器ごとに別の音源を使う。場所は環境変数で渡す（無ければ既定の場所）:
+# 音色の組で鳴らす版（新重・山1〜4・夏。tones.py）は、楽器ごとに別の音源を使う。場所は環境変数で渡す（無ければ既定の場所）:
 #   SF2_MUSESCORE  MuseScore_General_Full.sf2（MIT。apt の musescore-general-soundfont-lossless）
 #   SF2_DRUMS      Red_Zeppelin_4_LV2.sf2（AVL Drumkits、CC BY-SA 3.0。apt の avldrums.lv2-soundfont）
 #   VSCO           VSCO 2 CE（CC0）を置いた場所（README.md の「要るもの」）
@@ -50,7 +50,7 @@ render() {
 		fluidsynth -ni -q -g 0.6 -r 44100 -R 1 -C 0 -T wav -F "$2" "$sf2" "$1" >/dev/null
 	fi
 }
-for pair in ${VERSIONS:-winter_peak1:winter1 winter_peak2:winter1 winter_peak3:winter1 winter_dark_grave2:winter1 winter_dark_grave:winter1 winter_grave:winter1 summer_storm:summer3}; do
+for pair in ${VERSIONS:-winter_peak3:winter1 winter_peak4:winter1 winter_peak1:winter1 winter_peak2:winter1 winter_dark_grave2:winter1 summer_peak:summer3 summer_storm:summer3}; do
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"

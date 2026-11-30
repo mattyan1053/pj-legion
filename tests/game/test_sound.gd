@@ -409,7 +409,7 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 	assert_eq(arrangements.size(), Catalog.ARRANGEMENT_SETS.size(), "編曲の版の選択肢は、版の数だけ")
 	assert_true(arrangements.size() <= 7, "編曲の版は 1 行に収まる 7 つまで")
 	assert_eq(Settings.item(Settings.ARRANGEMENT)["default"], 0, "既定は 0 番の版")
-	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_boss"]["path"], Catalog.CLASSICAL_DIR + "winter_peak1.ogg", "0 番の版は山1（山と谷のある版）")
+	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_boss"]["path"], Catalog.CLASSICAL_DIR + "winter_peak3.ogg", "0 番の版（既定）は山3")
 	for of_set: Dictionary in Catalog.MUSIC_SETS + Catalog.ARRANGEMENT_SETS:
 		for track: StringName in of_set:
 			assert_true(Catalog.has_music(track), "組が差し替えるのは表の曲（%s）" % track)
