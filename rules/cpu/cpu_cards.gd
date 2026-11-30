@@ -180,7 +180,7 @@ static func _choose(battle: Battle, card: Card.Id, spend: bool) -> BattleAction:
 		Card.Id.INTERPOSE:
 			return _interpose(battle)
 		Card.Id.SANDBAG:
-			return _sandbag(battle, spend)
+			return _sandbag(battle)
 		Card.Id.BLAST:
 			return _blast(battle, spend)
 		Card.Id.RESTOCK:
@@ -318,8 +318,8 @@ static func _interpose(battle: Battle) -> PlayCardAction:
 	return best
 
 
-## 土嚢。狙われている味方（将を先に）の隣の、いちばん近い敵の側のマスに盾を置く。spend なら、狙われていなくても敵に近いマスへ。
-static func _sandbag(battle: Battle, spend: bool) -> PlayCardAction:
+## 土嚢。狙われている味方（将を先に）の隣の、いちばん近い敵の側のマスに盾を置く。
+static func _sandbag(battle: Battle) -> PlayCardAction:
 	var me := battle.phase
 	var foe := (1 - me) as Unit.Side
 	var best := Board.NO_CELL
