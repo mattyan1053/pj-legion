@@ -150,7 +150,9 @@ func _scene_skill_adrenaline() -> bool:
 
 
 ## army の必殺技が使える場面まで進め、使って、使った瞬間から after 秒あとに撮る。
+## 手札なしの対戦で撮る（手札ありでは、必殺技は必殺の札に替わる。docs/hand-cards.md の「必殺の札」）。
 func _ult_frame(army: UnitKind.Army, after: float) -> bool:
+	_new_battle([], [], [OptionalRules.HAND])
 	var ready := func() -> bool:
 		return Ults.can_use(_battle) and Ults.of(_battle, _battle.phase) != null and Ults.of(_battle, _battle.phase).army() == army
 	if not _advance(ready):
