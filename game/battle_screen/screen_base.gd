@@ -24,6 +24,8 @@ const AppContext := preload("res://game/app_context.gd")
 const BattleLog := preload("res://game/battle_log.gd")
 const LogPanel := preload("res://game/log_panel.gd")
 const UnitDetail := preload("res://game/unit_detail.gd")
+const DiscardWindow := preload("res://game/discard_window.gd")
+const PileChoiceWindow := preload("res://game/pile_choice_window.gd")
 const UnitSheet := preload("res://game/unit_sheet.gd")
 const UnitEffects := preload("res://game/unit_effects.gd")
 const BattleUiState := preload("res://game/battle_ui_state.gd")
@@ -125,6 +127,10 @@ var _people := {}
 var _hud: BattleHud
 var _setup_panel: MatchSetupPanel
 var _unit_detail: UnitDetail
+## 番を終えるときに捨てる札を選ぶ窓（手札。docs/hand-cards.md）。
+var _discard_window: DiscardWindow
+## 番の始めに山が 0 枚のとき、再構築するかを選ぶ窓（手札）。
+var _pile_window: PileChoiceWindow
 var _rig: OrbitCamera
 var _selection_ring: MeshInstance3D
 var _inspect_ring: MeshInstance3D
@@ -180,6 +186,8 @@ var _barrel_targets: Array[Vector2i] = []
 var _barricade_targets: Array[Vector2i] = []
 var _heal_targets: Array[Unit] = []
 var _skill_cells: Array[Vector2i] = []
+## 手札の札の相手を選んでいる途中の、選べるマス（駒を選ぶ段なら駒のマス、動かす先を選ぶ段ならその先）。
+var _card_cells: Array[Vector2i] = []
 ## 選んでいる駒が、いまのポータルから転移できるなら行き先（Queries.warp_exit）。できなければ NO_CELL。
 var _warp := NO_CELL
 ## 選んでいる駒の移動の範囲にある、転移に使えるポータル（入る -> 出る。Queries.reachable_portals）。

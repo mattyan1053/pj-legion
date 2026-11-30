@@ -62,3 +62,5 @@
 3. [針の峠](berk_patrol/patrol_needles.txt)
 4. [石喰いの採掘場](berk_patrol/patrol_eaters.txt)
 5. [迎えを待つ谷](berk_patrol/patrol_shells.txt)
+6. （演習）[夜のにじむ森](berk_patrol/patrol_night.txt)
+7. （演習）[白い縁の人形](berk_patrol/patrol_clockwork.txt)

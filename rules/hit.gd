@@ -9,7 +9,7 @@ extends RefCounted
 ## 解決に割り込むもの（駒の状態など）は、ここに段として足す。いまある段は、
 ##   1. 受ける側の状態: ダメージを 0 にする状態（バリア）があれば 0 にし、その状態は適用で外れる
 ## 攻撃する側の割り込み（確定クリティカル）は、駒の攻撃だけのものなので Combat.hit が、ここへ渡す前の量に掛ける。
-## 後で足すもの（隣の味方の身代わり、ノックバック）の置き場所は docs/combat.md に書いてある。
+## 後で足すもの（隣の味方の身代わり、当てて押し出すノックバック）の置き場所は docs/combat.md に書いてある。札の押し出し（rules/hand.gd）は Hit を通らない。
 
 ## 与えた駒（駒の攻撃なら攻撃した駒、スキルなら使った駒）。起爆樽の爆発では null。
 var source: Unit
@@ -26,6 +26,8 @@ var critical := false
 var forest := false
 ## 糸茸の胞子で弱まったか（駒の攻撃だけ。amount は引いたあとの量。Monsters.spore_penalty）。
 var spores := false
+## 構え（手札。Hand.brace_guard）で減ったか（駒の攻撃だけ）。
+var braced := false
 ## 軍略（Traits）で増えた・減った量（Traits.Id -> 量。減ったもの（隊列）も正の量で持つ）。駒の攻撃だけ。
 var traits := {}
 ## ダメージを 0 にした、受ける側の状態（Status.Type）。無ければ -1。

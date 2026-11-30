@@ -10,6 +10,9 @@ extends RefCounted
 ## - 糸茸: 同じパックの Mushroom（Mushroom.fbx）。笠の茶色を陣営の色に塗り替える。素材の動きは立つだけ（ほかは unit_body.gd の代わりの動き）
 ## 絵が 1 枚で面を分けられない素材は、絵の決まった色合いの所を陣営の色に塗り替える（"recolor"。team_recolor.gdshader）。
 ## - 骸骨旗手: Quaternius の骸骨（quaternius_skeleton.gd）に、陣営の色の旗を持たせたもの
+## - 夜の竜（変身した夜の民の長。docs/shifters.md）: 糸喰いと同じ Dragon を、腹を熾火の色、翼を陣営の色に塗る。糸喰いより大きい（仮の姿）
+## - 機械の兵（歯車兵・杭打ち・巻き手。docs/machines.md）: Quaternius の Robot（assets/quaternius/robot/Robot.fbx。CC0）。本体を真鍮の色に、
+##   継ぎ目（Grey）を陣営の色に塗る。兵種は大きさと真鍮の色合いで分ける（仮の姿）
 ## 動きは素材の 4〜5 つ（立つ・走る・殴る・倒れる。大蝙蝠は被弾も）。糸針は unit_body.gd の代わりの動き。
 
 const UnitBody := preload("res://game/unit_body.gd")
@@ -23,6 +26,17 @@ const CUTE := "res://assets/quaternius/cute/"
 const RECOLOR := preload("res://game/looks/team_recolor.gdshader")
 ## 糸（結晶）の青白い色。ほつれの体と、糸針の針。
 const THREAD := Palette.MONSTER_GLOW
+## 夜の竜の腹（熾火の色）。
+const EMBER := Color("b0432a")
+## 機械の兵の真鍮（歯車兵）、焼けた真鍮（杭打ち）、明るい真鍮（巻き手）。
+const BRASS := Color("9a7330")
+const BRONZE := Color("7a5228")
+const BRASS_LIGHT := Color("b8964a")
+const ROBOT := "res://assets/quaternius/robot/Robot.fbx"
+const ROBOT_MOVES := {
+	&"idle": &"RobotArmature|Robot_Idle", &"run": &"RobotArmature|Robot_Walking", &"attack": &"RobotArmature|Robot_Punch",
+	&"gesture": &"RobotArmature|Robot_Yes", &"death": &"RobotArmature|Robot_Death",
+}
 
 ## 素材ごとの形。"file" は DIR の FBX の名前（"path" があれば、そのファイル）。"raw" は素材の足から頭の上までの高さ（素材は cm で入っていて、骨の親が 100 倍）、"size" は駒の背に対する大きさ、
 ## "lift" は浮かせる高さ（駒の背に対する割合）、"turn" は前を向かせる回し方（度）、"paint" は塗り替える面（素材のマテリアルの名前 -> "team" か色）。
@@ -58,6 +72,14 @@ const MODELS := {
 		},
 		"paint": {"Belly": THREAD, "Wings": "team"},
 	},
+	UnitKind.Id.DRAGON: {
+		"file": "Dragon", "raw": 4.8, "size": 1.05, "lift": 0.0,
+		"moves": {
+			&"idle": &"DragonArmature|Dragon_Flying", &"run": &"DragonArmature|Dragon_Flying",
+			&"attack": &"DragonArmature|Dragon_Attack2", &"hit": &"DragonArmature|Dragon_Hit", &"death": &"DragonArmature|Dragon_Death",
+		},
+		"paint": {"Belly": EMBER, "Wings": "team"},
+	},
 	UnitKind.Id.CRAB: {
 		"path": CUTE + "Crab.fbx", "raw": 1.42, "size": 0.45, "lift": 0.0,
 		"moves": {
@@ -71,6 +93,9 @@ const MODELS := {
 		"moves": {&"idle": &"MonsterArmature|Idle"},
 		"recolor": {"texture": CUTE + "Mushroom_Texture.png", "hue": 0.05, "width": 0.045, "value": 0.31, "tint": Color(1.5, 1.45, 1.3), "glow": 0.35},
 	},
+	UnitKind.Id.COG: {"path": ROBOT, "raw": 4.6, "size": 0.85, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS, "Grey": "team"}},
+	UnitKind.Id.PILE: {"path": ROBOT, "raw": 4.6, "size": 0.75, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRONZE, "Grey": "team"}},
+	UnitKind.Id.WINDER: {"path": ROBOT, "raw": 4.6, "size": 0.7, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS_LIGHT, "Grey": "team"}},
 }
 
 ## 塗り替えたマテリアルの使い回し（"面:色:暗さ" -> Material）。

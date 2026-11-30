@@ -125,7 +125,7 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_false(talks[0].cut)
 	talks.remove_at(1)
 	assert_true(talks[0].place != null and talks[0].look == &"drill_yard", "place の場所の景色")
-	assert_eq(talks[1].look, &"crystal_night", "look で景色を替える")
+	assert_eq(talks[1].look, &"ridge/night", "look = night で、place の見た目のまま光だけ夜に")
 	assert_true(talks[2].place == null and talks[2].look == &"", "place が無ければ、話の盤")
 	assert_true(talks[0].lines[0].is_narration())
 	assert_eq(episode.all_lines().size(), 5 + 2 + 5 + 6 + 2 + 1 + 2 + 1 + 2 + 1, "会話の行（カットシーンの文も）、途中の台詞、負けの台詞")
@@ -191,6 +191,8 @@ func test_scene_sections_are_checked() -> void:
 		"知らない設定": [text.replace("place = drill_field", "plase = drill_field"), "知らない設定「plase」"],
 		"設定があと": [text.replace("レオ: ああ。今夜は早く寝ておけ。", "レオ: ああ。\nmusic = talk_calm"), "会話の行より前"],
 		"place の無い look": [text.replace("[talk 盤の前]", "[talk 盤の前]\nlook = ridge"), "look は place と組"],
+		"place の無い夜": [text.replace("[talk 盤の前]", "[talk 盤の前]\nlook = night"), "look は place と組"],
+		"知らない見た目": [text.replace("look = night", "look = ridge/nigth"), "知らない見た目「ridge/nigth」"],
 		"あとの会話に対戦の曲": [text.replace("music = talk_bright", "music = battle"), "対戦の曲"],
 		"対戦のあとの出撃準備": [text.replace("[sortie]", "").replace("[cues]", "[sortie]\n[cues]"), "[sortie] は [battle] より前"],
 		"印の中身": [text.replace("[battle]", "[battle]\nレオ: あ"), "場面の順の印"],
@@ -622,6 +624,42 @@ func test_unit_rows_can_start_grown() -> void:
 	assert_eq(StoryBattle.scenario_of(plain).start_growth, [[], []] as Array[Array])
 
 
+## 敵の魔物は「, size 2」で大きくできる（docs/big-monsters.md）。初期位置は左上で、占めるマスの全部が置けて重ならないこと。
+func test_enemy_monsters_can_be_big() -> void:
+	var text := PROBE.replace("unit = priest", "unit = skeleton, size 2")
+	var episode: Episode = Episode.parse(text.replace("[enemy]", "[ally]\nunit = sorcerer\n\n[enemy]"))
+	assert_eq(episode.problems, PackedStringArray())
+	assert_eq(episode.sizes[1], [1, 2] as Array[int])
+	assert_eq(episode.enemy_deck().entries[1].size, 2)
+	var battle := StoryBattle.new(episode, null).make_setup(1).create_battle()
+	var big: Unit = null
+	for unit in battle.units:
+		if unit.kind == UnitKind.Id.SKELETON:
+			big = unit
+	assert_ne(big, null)
+	assert_eq(big.size, 2)
+	assert_eq(big.cell, Vector2i(5, 9), "書いたマスが左上")
+	assert_eq(battle.unit_at(Vector2i(6, 10)), big)
+	var crowded: Episode = Episode.parse(text.replace("deploy = 8,9  5,9", "deploy = 5,10  5,9"))
+	assert_eq(crowded.problems.size(), 1)
+	assert_true(crowded.problems[0].contains(":20:") and crowded.problems[0].contains("重なっている"), str(crowded.problems))
+	var walled: Episode = Episode.parse(text.replace("deploy = 8,9  5,9", "deploy = 8,9  6,9"))
+	assert_true(walled.problems.size() == 1 and walled.problems[0].contains("7,10"), "占めるマスの壁: %s" % [walled.problems])
+	var ally: Episode = Episode.parse(PROBE.replace("[enemy]", "[ally]\nunit = sniper, size 2\n\n[enemy]"))
+	assert_eq(ally.problems.size(), 1, "人の側は大きくできない（魔物でもない）")
+
+
+
+## 敵の駒の行の「shift 種類 大きさ」（変身。docs/shifters.md）が、部隊の駒へ写る。人の側には書けない。
+func test_a_shifting_enemy_reads_into_the_deck() -> void:
+	var episode: Episode = Episode.parse(PROBE.replace("unit = priest", "unit = priest, level 2, shift dragon 2"))
+	assert_eq(episode.problems, PackedStringArray())
+	var entry: DeckEntry = episode.enemy_deck().entries.filter(func(e: DeckEntry) -> bool: return e.kind == UnitKind.Id.PRIEST)[0]
+	assert_eq([entry.shift_kind, entry.shift_size], [UnitKind.Id.DRAGON, 2])
+	var ally: Episode = Episode.parse(PROBE.replace("[enemy]", "[ally]\nunit = sniper, shift dragon\n\n[enemy]"))
+	assert_eq(ally.problems.size(), 1, "人の側は変身しない")
+
+
 ## わざと壊した話を、書き間違いの行で弾くこと。[壊し方の名前] = [見本の中の文, 置き換える文, 弾く行]。
 func test_broken_episodes_are_caught_on_their_line() -> void:
 	var cases := {
@@ -639,6 +677,12 @@ func test_broken_episodes_are_caught_on_their_line() -> void:
 		"進化のレベル": ["unit = priest", "unit = priest, level %d" % Growth.MAX_LEVEL, 19],
 		"上がる経験値": ["unit = priest", "unit = priest, exp %d" % Growth.EXPERIENCE_PER_LEVEL, 19],
 		"育たない駒": ["unit = priest", "unit = elite_minion, level 2", 19],
+		"大きくできない駒": ["unit = priest", "unit = priest, size 2", 19],
+		"大きさの上限": ["unit = priest", "unit = skeleton, size 4", 19],
+		"変身の先が魔物でない": ["unit = priest", "unit = priest, shift paladin", 19],
+		"知らない変身の先": ["unit = priest", "unit = priest, shift wyvern 2", 19],
+		"変身の大きさ": ["unit = priest", "unit = priest, shift dragon 4", 19],
+		"変身の書き方": ["unit = priest", "unit = priest, shift", 19],
 		"知らない持ち物": ["paladin + iron_shield + iron_shield", "paladin + iron_shild", 18],
 		"魔物に持ち物": ["unit = priest", "unit = skeleton + iron_shield", 19],
 		"知らない軍": ["army = fantasy", "army = elves", 17],
@@ -863,3 +907,16 @@ func test_spare_boss_reads_and_reaches_the_battle() -> void:
 	assert_eq(wrong.problems.size(), 1, "%s" % [wrong.problems])
 	var on_ally: Episode = Episode.parse(PROBE.replace("[enemy]\n", "[ally]\nspare_boss = yes\n\n[enemy]\n"))
 	assert_eq(on_ally.problems.size(), 1, "人の側には書けない: %s" % [on_ally.problems])
+
+
+## 話の大きい魔物（docs/big-monsters.md）は、初期位置から動ける（占めるマスが盤の岩に挟まって止まったままにならない）。
+## 3x3 を置いた話が 1 つはある（連邦の「もう一人の番人」）。
+func test_big_monsters_can_move_from_where_they_start() -> void:
+	var sizes: Array[int] = []
+	for episode: Episode in Story.all_episodes():
+		var battle := Story.first_battle(episode).make_setup(1).create_battle()
+		for unit: Unit in battle.units:
+			if unit.size > 1:
+				sizes.append(unit.size)
+				assert_true(Movement.reachable(battle, unit).size() > 1, "%s: %s（%d×%d）が動けない" % [episode.id, UnitKind.Id.keys()[unit.kind], unit.size, unit.size])
+	assert_true(sizes.has(3), "3x3 の魔物の話がある: %s" % [sizes])

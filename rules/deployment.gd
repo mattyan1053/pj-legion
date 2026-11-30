@@ -64,14 +64,15 @@ static func deploy(
 		while cell == NO_CELL and next_listed < cells.size():
 			var listed := cells[next_listed]
 			next_listed += 1
-			if _can_place(battle, listed) and not reserved.has(listed):
+			if _can_place(battle, listed, entry.size) and not reserved.has(listed):
 				cell = listed
 		if cell == NO_CELL:
-			cell = _free_cell(battle, hq, reserved)
+			cell = _free_cell(battle, hq, reserved, entry.size)
 		if cell == NO_CELL:
 			continue
-		var unit := battle.add_unit(entry.kind, side, cell, entry.equipment)
+		var unit := battle.add_unit(entry.kind, side, cell, entry.equipment, entry.size)
 		if unit != null:
+			Shift.prepare(unit, entry.shift_kind, entry.shift_size)
 			placed.append(unit)
 	return placed
 
@@ -173,13 +174,14 @@ static func forward(board: Board, hq: Vector2i) -> Vector2i:
 
 
 ## 次に駒を置くマス。無ければ NO_CELL。
-static func _free_cell(battle: Battle, hq: Vector2i, reserved := {}) -> Vector2i:
+## 大きい駒（size が 2・3）は、左上をそのマスにして、占めるマスが全部置けるところ。
+static func _free_cell(battle: Battle, hq: Vector2i, reserved := {}, size := 1) -> Vector2i:
 	var step := forward(battle.board, hq)
 	var row := hq + step
 	while row.y >= 0 and row.y < battle.board.size.y:
 		for offset in _row_offsets():
 			var cell := row + Vector2i(offset, 0)
-			if _can_place(battle, cell) and not reserved.has(cell):
+			if _can_place(battle, cell, size) and not reserved.has(cell):
 				return cell
 		row += step
 	return NO_CELL
@@ -187,7 +189,15 @@ static func _free_cell(battle: Battle, hq: Vector2i, reserved := {}) -> Vector2i
 
 ## 将でない駒を置けるマスか（入れて、駒がいなくて、どちらの本陣でもない）。
 ## 本陣は将の場所なので、相手の将がまだ置かれていなくても使わない。
-static func _can_place(battle: Battle, cell: Vector2i) -> bool:
+## 大きい駒（size）は、占めるマスのどれも。
+static func _can_place(battle: Battle, cell: Vector2i, size := 1) -> bool:
+	if size > 1:
+		if not battle.can_place(cell, size):
+			return false
+		for at in Footprint.cells(cell, size):
+			if battle.board.hq_owner(at) != -1:
+				return false
+		return true
 	return battle.board.is_walkable(cell) and battle.unit_at(cell) == null and battle.board.hq_owner(cell) == -1
 
 

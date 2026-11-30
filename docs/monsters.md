@@ -4,8 +4,9 @@
 `rules/evolution.gd`（特性の種類 `Evolution.Trait`）、`rules/status.gd`（絡み）、`rules/events/rally_event.gd`、`rules/events/knot_placed_event.gd`、`rules/events/burst_event.gd`。
 テスト: `tests/rules/test_monster_falls.gd`、`tests/rules/test_monster_threads.gd`、`tests/rules/test_monster_shells.gd`、`tests/rules/test_monsters.gd`。
 
-魔物（`docs/unit-roster.md` の「魔物」）のうち、骸骨旗手・大蝙蝠・ほつれ・糸針・糸蜘蛛・糸喰い・殻蟹・糸茸は、**種類そのものが特性を持つ**（`Monsters.kind_traits`）。
+魔物（`docs/unit-roster.md` の「魔物」）のうち、骸骨旗手・大蝙蝠・ほつれ・糸針・糸蜘蛛・糸喰い・殻蟹・糸茸・夜の竜・機械の兵は、**種類そのものが特性を持つ**（`Monsters.kind_traits`）。
 進化先や持ち物の特性と同じ扱いで（`Unit.has_trait`）、情報の札に特性として出る。魔物はストーリーの話の敵だけなので、対戦モードには出ない。
+魔物は 2x2・3x3 のマスを占める大きさにもできる（`docs/big-monsters.md`）。特性は大きくても同じに効き、距離と周りは占めるマス全体で測る。
 
 | 魔物 | 特性 |
 | --- | --- |
@@ -17,6 +18,9 @@
 | 糸喰い | 倒れると弾ける（`BURSTS_ON_FALL`）。前衛なので支配領域を作る |
 | 殻蟹 | 離れた所からの攻撃では狙えない（`SHELLED`）。前衛なので支配領域を作る |
 | 糸茸 | 周り 8 マスにいる敵の攻撃を弱める（`SPORES`） |
+| 夜の竜 | 森を平地と同じ移動力で飛ぶ（`FOREST_WALK`）。前衛なので支配領域を作る。変身の先（`docs/shifters.md`） |
+| 歯車兵・杭打ち | 倒れると、残骸が残る（`WRECK_ON_FALL`。`docs/machines.md`）。歯車兵は前衛なので支配領域を作る |
+| 巻き手 | 倒れると、残骸が残る。隣の味方の残骸を直す（`REPAIRS`。`docs/machines.md`）。回復役 |
 
 ## いまの仕様
 

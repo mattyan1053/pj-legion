@@ -99,7 +99,7 @@ func _visit_story(app: Node) -> void:
 	await app.scene_changed
 	_expect(app.current_id() == _first_scene_id(episode), "話の一覧で話を選んで Enter を押しても、話の最初の場面へ進まない（いまは %s）" % app.current_id())
 	# 話の中は、場面の列のとおりに通す。出撃準備・会話・対戦・最後の行き先の選択で、それぞれ確かめる。
-	var shared := {"chosen": null, "first_at": Vector2i(-1, -1), "won": false, "talks": 0, "chose": false}
+	var shared := {"chosen": null, "first_at": Vector2i(-1, -1), "won": false, "talks": 0, "chose": false, "marks": app.save_mark.shown_count}
 	var steps := {
 		"sortie": _check_first_sortie.bind(app, episode, shared),
 		"talk": _check_story_talk.bind(app, episode, shared),
@@ -241,6 +241,14 @@ func _check_first_sortie(sortie: Node, app: Node, episode: RefCounted, shared: D
 ## 対戦のあとなら、背景の盤の生き残った兵と、最後の場面の文の数・「飛ばす」が知らせで止まること。
 func _check_story_talk(talk: Node, scene: RefCounted, last: bool, app: Node, episode: RefCounted, shared: Dictionary) -> void:
 	var story: RefCounted = app.context.story
+	# 読み物の続き: 会話の場面に入るたびに書くが、保存の印は出さない（場面ごとに出るとうるさい）。
+	# 会話の場面が続く所で比べる（出撃準備の部隊の保存などは、いままでどおり印を出す）。
+	var at: int = episode.scenes.find(scene)
+	_expect(not app.context.slots.has_unsaved(), "会話の場面に入っても、読み物の続きを書かない: %s" % scene.part)
+	_expect(shared.get("talk_at", -9) != at - 1 or app.save_mark.shown_count == shared["marks"],
+		"会話の場面から次の会話の場面へ進んだら、保存の印が出た: %s" % scene.part)
+	shared["talk_at"] = at
+	shared["marks"] = app.save_mark.shown_count
 	if not shared["won"]:
 		if _on_board(scene) and shared["chosen"] != null:
 			# 背景の盤に、初期位置の味方と、話の並びの敵が立つ。
@@ -254,7 +262,7 @@ func _check_story_talk(talk: Node, scene: RefCounted, last: bool, app: Node, epi
 	if _on_board(scene) and not shared.get("survivors_seen", false):
 		# 背景の盤に、勝ったときに生き残っていた駒が立つ（対戦のあとの、盤の前の最初の会話）。
 		shared["survivors_seen"] = true
-		var ended: Battle = app.context.run.data()["battle"].ended_battle
+		var ended: Battle = app.context.run.data().battle.ended_battle
 		var survivors := ended.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER1).size() if ended != null else -1
 		_expect(talk.backdrop_units()[0] == survivors, "あとの会話の背景に、生き残った味方が立たない: %s / %d" % [talk.backdrop_units(), survivors])
 	if not last or scene.cut or scene.board_cut != null or _branches(scene):

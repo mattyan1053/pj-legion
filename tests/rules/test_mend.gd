@@ -24,9 +24,9 @@ func test_give_stops_at_max_hp_and_fills_the_event() -> void:
 ## ほかは、駒を作るときに満タンにする所と、最大 HP が変わったときに合わせる所だけ。
 ## 出来事（rules/events/）が自分の hp（あとの HP の控え）を書くのは、駒の HP ではないので数えない。
 const HP_WRITERS := {
-	"res://rules/mend.gd": {"give": ["+=", "="]},  # "=" は、出来事にあとの HP を書く所
+	"res://rules/mend.gd": {"give": ["+=", "="], "raise": ["="]},  # give の "=" は、出来事にあとの HP を書く所。raise は残骸から立つ駒を 0 から戻す
 	"res://rules/hit.gd": {"apply": ["-="]},
-	"res://rules/unit.gd": {"_init": ["="], "follow_max_hp": ["+=", "="]},
+	"res://rules/unit.gd": {"_init": ["="], "become": ["="], "follow_max_hp": ["+=", "="]},
 }
 
 ## 「hp」へ書く形（hp = / hp += / hp -= / hp *= など。前に「何か.」が付いてもよい）。比べる形（==・<=・>=・!=）は拾わない。

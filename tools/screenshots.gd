@@ -11,6 +11,14 @@ extends "res://tools/shots/story_after_scenes.gd"
 ## ここは、場面の一覧と、撮る流れ（場面ごとに状態を戻し、作り、撮る）だけ。場面を作る道具は tools/shots/shot_base.gd。
 
 
+const ToolArgs := preload("res://tools/tool_args.gd")
+## 読む引数（`--` のあと）。値を取らないもの（--frames は app.gd の枠の見張りの洗い出し）と、次の引数を値に取るもの
+## （--size は screen_size.gd、--unit-look は app.gd が読む）。--size は --size=幅x高さ とつないでも読む（JOINED）。ほかの引数は打ち間違いとして止める。
+const FLAGS: Array[String] = ["--dry-run", "--frame-time", "--no-effects", "--frames"]
+const VALUED: Array[String] = ["--shots", "--out", "--size", "--unit-look"]
+const JOINED: Array[String] = ["--size"]
+
+
 ## 場面の名前 -> 説明（撮る順）。
 const SCENES := {
 	"title": "タイトルの場面（起動した直後）",
@@ -81,14 +89,31 @@ const SCENES := {
 	"forecast_skill": "範囲のスキルの対象のマスにマウスを乗せている（巻き込む駒が並ぶ）",
 	"forecast_heal": "回復役で、回復できる味方にマウスを乗せている",
 	"forecast_small": "9×5 の小さな盤で、動いたあとメニューの「攻撃」を押し、隣の相手にマウスを乗せている（縮んだメニューと予測のパネルが重ならない）",
+	"shift_forecast": "変身: 竜に変わる夜の民（パラディン）をスナイパーで狙う予測（相手の行に「次の番に夜の竜に変わる」）",
+	"shift_sign": "変身: HP が半分を切った夜の民に出る兆し（足元の深い赤の輪と頭の上の「変身」）と、乗せた駒の情報の「変身　次の番に夜の竜」",
+	"wreck_sign": "機械の兵: 巻き手の隣の歯車兵をスナイパーで倒したあと（残骸と、直る兆しの輪と「直る」。残骸にマウスを乗せたマスの説明）。杭打ちも並ぶ",
+	"wreck_repair_mid": "機械の兵: 相手の番の始めに、巻き手が残骸を直して歯車兵が立つところ（番の知らせの帯が引いたあと）",
+	"wreck_forecast": "機械の兵: 歯車兵をスナイパーで狙う予測（残骸が残る）",
+	"shift_mid": "変身: 相手の番の始めに、夜の民が 2x2 の夜の竜へ変わったところ（番の知らせの帯が引いたあと）",
 	"battle_unit_detail": "対戦の途中で、傷ついた駒をクリックして見て、情報の枠の「詳細」でステータスの窓を開いたところ（いまの HP、経験値、スキルの残り）",
 	"deck_healer_detail": "部隊編成: 衛生兵の札の「詳細」で、ステータスの窓を開いたところ（名前の右に回復役の攻撃。後ろの雇える駒の札にも「攻撃」）",
 	"healer_menu": "回復役を敵の届くマスへ動かして、メニューに「攻撃」と「回復」が出ている（攻撃の相手は赤、回復の相手は緑）",
 	"healer_attack": "回復役のメニューの「攻撃」を押して、敵にマウスを乗せている（攻撃 4 の予測）",
 	"info_healer": "対戦の途中で、自分の回復役にマウスを乗せた駒の情報（名前の右に「攻撃 4」）",
+	"deck_pile": "部隊編成: 対戦用の部隊の、部隊の並びの下の「山」の欄（選んだ 7 枚の名前）",
+	"deck_pile_window": "部隊編成: 「山」の「変更」で開く窓（21 種を 3 列に。1 枚外して、山に無い札にマウスを乗せて効果を読んでいる）",
 	"deck_unit_detail": "部隊編成: 持ち物を持たせた駒の札の「詳細」で、ステータスの窓を開いたところ（持ち物での増減が色と矢印で出る）",
 	"info_status": "必殺技のあとの駒の情報（所属、状態と残りの期間、装備、スキル）",
 	"ult": "必殺技のゲージが READY で、使うかを確かめている",
+	"setup_hand": "対戦設定の「手札」の行（対戦モードの既定で「あり」）",
+	"hand": "手札が入の対戦で、自分の番に、手札の札にマウスを乗せて効果を読んでいる",
+	"hand_target": "手札の札を押して、相手の兵を選んでいる（選べる兵のマスが塗られる）",
+	"hand_shove": "手札の「押し出し」で敵の兵を選び、動かす先のマスを選んでいる",
+	"hand_many": "手札が 5 枚を超えたところ（帯の右の送るボタンで、6 枚目からを出せる。左に山と捨て札の残り）",
+	"hand_brace": "手札の帯の「構え」を押し、捨てる札を選んで、構える兵を選んでいる（選べる味方のマスが塗られる）",
+	"hand_discard": "手札が 3 枚を超えたまま「ターン終了」を押し、捨てる札を選ぶ窓が出たところ（1 枚選んだ）",
+	"hand_pile": "自分の番の始めに山が 0 枚で、「再構築」か「引かない」かを選ぶ窓が出たところ",
+	"hand_foe": "手札が入の対戦で、相手（人）の番に替わったところ（番の人の手札が出る）",
 	"end_confirm": "未行動の駒を残してターン終了を 1 回押し、確かめている（未行動の駒の足元が光る）",
 	"mid_boss": "中ボスを倒して、上の帯に聖遺物が出ている",
 	"result_headline": "リザルト 1: 勝敗の見出しが中央に出たところ（人どうしは勝った側の名前）",
@@ -134,7 +159,7 @@ const SCENES := {
 	"stronghold": "拠点に駒が乗り、どちらかがあと 1 回の確保で勝つところ（勝利条件の札と確保の数。迷宮回廊）",
 	"setup_stronghold": "対戦設定で、選べる決まりの「拠点」を「あり」にしたところ",
 	"setup_seam": "対戦設定の「縫い目の様子」の行（既定は「ランダム」）",
-	"rules_notice": "対戦モードの対戦の始めの「対戦ルール」（勝利条件 3 つの札。縫い目の様子の無い対戦）",
+	"rules_notice": "対戦モードの対戦の始めの「対戦ルール」（勝利条件 3 つの札と、手札の 1 行。縫い目の様子の無い対戦）",
 	"sign_note": "対戦中に、上の帯の下の縫い目の様子の名前をクリックしたところ（札 1 枚の窓）",
 	"signs_start": "縫い目の様子が 2 つ付いた対戦の始め（始めの知らせに様子の名前。上の帯の下の左に、2 つの印と名前）",
 	"trait_note": "対戦中に、上の帯の軍略の札（集中砲火）をクリックしたところ（軍略 1 つの窓）",
@@ -180,7 +205,7 @@ const SCENES := {
 	"story_board_line": "ストーリー: 盤のカットシーン（尾根の待ち伏せ）。ピップが戻って、最初の台詞（盤は止まっている）",
 	"story_board_reply": "ストーリー: 盤のカットシーン（尾根の待ち伏せ）。イェルダの台詞",
 	"story_after_board": "ストーリー: 連邦の第 1 話の、戦闘のあとの 1 つ目の場面（盤の前の会話。生き残った兵が立つ）",
-	"story_after_place": "ストーリー: 連邦の第 1 話の、戦闘のあとの 2 つ目の場面（別の場所の会話。稽古のあとの峠の駐屯地。頭の地の文）",
+	"story_after_place": "ストーリー: 連邦の第 1 話の、戦闘のあとの 2 つ目の場面（別の場所の会話。稽古のあとの練兵場の柵の外。頭の地の文）",
 	"story_place_talk": "ストーリー: 連邦の第 1 話の、別の場所の会話（峠の駐屯地の景色。兵は立たない。主人公が話している）",
 	"story_choice": "ストーリー: 連邦の第 1 話の選択肢（問いの行を出したまま、舞台の真ん中に答えの枠。枠は答え 3 つぶんの大きさ）",
 	"story_long_name_talk": "ストーリー: 主人公にいちばん長い名前（全角 5 字）を付けたときの会話（名前の札に収まる。文の中の名前も替わる）",
@@ -265,6 +290,13 @@ const SCENES := {
 	"story_patrol_talk_signs": "ストーリー: 番外の話「ほつれた野」の始めの台詞（左上に勝ち方の札と縫い目の様子の札。途中の台詞の帯と重ならない）",
 	"story_patrol_knot": "ストーリー: 番外の話「ほつれた野」で、倒れたほつれが結び目を残したあとの人の番（結び目のマスにマウスを乗せたマスの説明）",
 	"story_patrol_needles": "ストーリー: 番外の話「針の峠」の対戦の始め（番人のそばの糸針に寄って、糸針にマウスを乗せた駒の情報）",
+	"story_patrol_big": "ストーリー: 番外の話「針の峠」の対戦の始め（2x2 の骨の大男に寄って、マウスを乗せた駒の情報。「2×2 マス」の札）",
+	"story_giant_sortie": "ストーリー: 連邦の「もう一人の番人」の出撃準備（敵の額の 3x3 の骸骨重兵に「3×3」、縮図では 3x3 の札）",
+	"story_giant": "ストーリー: 連邦の「もう一人の番人」の対戦の始め（近いほうの番人の横の 3x3 の骸骨重兵に寄って、マウスを乗せた駒の情報）",
+	"story_patrol_big_join": "ストーリー: 番外の話「迎えを待つ谷」で、2x2 の殻蟹が増援で加わり、盤の左の端の外から歩いて入るところ（入りはじめ。占めるマスの全部が盤の外から）",
+	"story_patrol_big_join_in": "ストーリー: 番外の話「迎えを待つ谷」で、増援の 2x2 の殻蟹が盤に入りきるところ",
+	"story_patrol_big_sortie": "ストーリー: 番外の話「針の峠」の出撃準備（敵の額の 2x2 の骨の大男に「2×2」、縮図では占めるマス全体の札）",
+	"story_patrol_big_range": "ストーリー: 番外の話「針の峠」で、2x2 の骨の大男を見たところ（動ける範囲と脅威範囲。占めるマスを囲む輪）",
 	"story_patrol_eaters": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸喰いに寄って、糸喰いにマウスを乗せた駒の情報。特性の札）",
 	"story_patrol_spider": "ストーリー: 番外の話「石喰いの採掘場」の対戦の始め（糸蜘蛛に寄って、糸蜘蛛にマウスを乗せた駒の情報）",
 	"story_patrol_snare": "ストーリー: 番外の話「石喰いの採掘場」で、糸蜘蛛に絡められた人の駒がいる人の番（その駒にマウスを乗せた駒の情報。状態の欄に絡み）",
@@ -275,6 +307,9 @@ const SCENES := {
 	"story_patrol_rules_eaters": "ストーリー: 番外の 4 話目「石喰いの採掘場」の対戦の始め（対戦ルールの札と上の帯。勝ちは敵の全滅）",
 	"story_patrol_rules_vale": "ストーリー: 番外の 5 話目「迎えを待つ谷」の対戦の始め（対戦ルールの札と上の帯。守り切る 8 ターン）",
 	"story_patrol_crab_far": "ストーリー: 番外の 5 話目で、離れて攻撃する駒が攻撃の相手を選ぶ。届く距離の殻蟹は離れているので狙えない（殻蟹にマウスを乗せる。範囲の色と駒の情報）",
+	"story_patrol_night_sortie": "ストーリー: 番外の 6 話目「夜のにじむ森」（試し）の出撃準備（敵の額に、竜に変わる長）",
+	"story_patrol_night_sign": "ストーリー: 番外の 6 話目で、長の HP が半分を切った人の番（足元の赤い輪と「変身」、駒の情報の「変身　次の番に夜の竜」）",
+	"story_patrol_night_dragon": "ストーリー: 番外の 6 話目で、長が 2x2 の夜の竜に変わったあとの人の番（竜にマウスを乗せた駒の情報）",
 	"story_patrol_burst": "ストーリー: 番外の 4 話目で、人の駒が糸喰いを倒し、腹の糸が弾けた瞬間（演出の途中。届いたマスの色と「弾けた」）",
 	"story_join_sortie": "ストーリー: 増援のある話（尾根の籠城）の出撃準備（あとから加わる兵の額が、出撃する部隊のあとに薄く並び、「増援」の札）",
 	"story_join_walk": "ストーリー: 増援の兵が盤の外（下の端）から歩いて入った直後（上の真ん中に「〜の増援」の帯）",
@@ -287,6 +322,10 @@ const SCENES := {
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	var problems := ToolArgs.problems(args, FLAGS, VALUED, JOINED)
+	if not problems.is_empty():
+		_quit("screenshots: %s" % "。".join(problems), 1)
+		return
 	var shots := _arg(args, "--shots")
 	_out = _arg(args, "--out")
 	_dry_run = args.has("--dry-run")
@@ -342,7 +381,7 @@ func _run() -> void:
 			print("screenshots: 場面 %s を作れた" % name)
 			if _mid_animation and _app.current_id() == SceneFlow.BATTLE:  # 対戦の外の演出なら、対戦の場面はもう木に無い
 				_scene.set_time_scale_base(1.0)
-			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible and not _scene.pile_window().visible:
 				await get_tree().process_frame
 			continue
 		if _mid_animation:
@@ -354,7 +393,7 @@ func _run() -> void:
 			while _scene.is_busy():  # 次の場面を作る前に、再生を終わらせる
 				await get_tree().process_frame
 			continue
-		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible:
+		while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible and not _scene.pile_window().visible:
 			await get_tree().process_frame
 		_park_mouse()
 		# システムメニューを開いている間は時間が止まるので、待つのは時間の速さに依らない時計で測る。
@@ -406,6 +445,9 @@ func _reset(seed: int) -> void:
 	_scene.toggle_trait_note(-1)  # 前の場面（trait_note）の軍略の窓も閉じる
 	_scene.set_opponent(false)  # 撮る間は CPU に番を進めさせない
 	_scene.hover(Vector2i(-1, -1))  # 前の場面で乗せたことにしたマウスを戻す
+	_scene.hover_hand(-1)  # 手札の札に乗せたことも戻す
+	_scene.discard_window().close_window()  # 前の場面（hand_discard）の、捨てる札を選ぶ窓を閉じる
+	_scene.pile_window().close_window()  # 前の場面（hand_pile）の、山が 0 枚の窓を閉じる
 	_scene.hover_menu_item(&"")  # 前の場面（menu_note）でメニューの項目に乗せたことにしたマウスも戻す（残ると予測のパネルが出ない）
 	if _scene.is_threat_shown():
 		_scene.toggle_threat()  # 前の場面で出した、敵の全員の脅威範囲を消す

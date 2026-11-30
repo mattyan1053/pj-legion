@@ -36,12 +36,23 @@ func _read_side(file: RefCounted, section: String, side: int) -> void:
 			file.problem(entry["line"], "知らない将の姿「%s」（書けるのは %s）" % [king_look, ", ".join(UnitLooks.KING_LOOKS)])
 	var rows: Array = []
 	var grown: Array = []
+	var sized: Array[int] = []
+	var shifting: Array = []
 	for entry: Dictionary in values.get("unit", []):
 		var row := _unit_row(file, entry)
 		if not row.is_empty():
 			rows.append(row)
 			grown.append(_growth_of(file, entry, row[0]))
+			var size := _size_of(file, entry, row[0])
+			if size > 1 and side == 0:
+				file.problem(entry["line"], "大きい魔物（size）は敵の側だけ")
+				size = 1
+			sized.append(size)
+			shifting.append(_shift_of(file, entry, row[0], side))
 	growth[side] = grown
+	if side == 1:
+		shifts = shifting
+	sizes[side] = sized
 	var cells: Array[Vector2i] = []
 	for entry: Dictionary in values.get("deploy", []):
 		cells.append_array(file.cells(entry))
@@ -139,7 +150,7 @@ func _check_traits(file: RefCounted) -> void:
 
 
 ## 駒の行（「paladin + iron_shield + iron_shield」）を [駒の種類, [装備, …]] に。読めなければ空。
-## 「,」のあとの始めのレベルと経験値（「sorcerer, level 2, exp 100」）は _growth_of が読む。
+## 「,」のあとの始めのレベルと経験値（「sorcerer, level 2, exp 100」）は _growth_of が、大きさ（「crab, size 2」）は _size_of が読む。
 func _unit_row(file: RefCounted, entry: Dictionary) -> Array:
 	var words := (entry["value"] as String).split(",")[0].split("+")
 	var kind := _kind(file, entry, words[0])
@@ -159,6 +170,50 @@ func _unit_row(file: RefCounted, entry: Dictionary) -> Array:
 	return [kind, items]
 
 
+## 駒の行の「,」のあとの「size 2」「size 3」（大きい魔物。docs/big-monsters.md）。無ければ 1。魔物だけが書ける（陣営は呼ぶ側が確かめる）。
+func _size_of(file: RefCounted, entry: Dictionary, kind: int) -> int:
+	var parts := (entry["value"] as String).split(",")
+	for i in range(1, parts.size()):
+		var words := parts[i].strip_edges().split(" ", false)
+		if words.size() != 2 or words[0] != "size":
+			continue
+		var size := words[1].to_int() if words[1].is_valid_int() else 0
+		if size < 1 or size > Footprint.MAX_SIZE:
+			file.problem(entry["line"], "size は 1 から %d: %s" % [Footprint.MAX_SIZE, words[1]])
+			return 1
+		if size > 1 and not UnitKind.is_monster(kind as UnitKind.Id):
+			file.problem(entry["line"], "大きくできるのは魔物だけ: %s" % parts[0].strip_edges())
+			return 1
+		return size
+	return 1
+
+
+## 駒の行の「,」のあとの「shift 種類」「shift 種類 大きさ」（変身。docs/shifters.md）を [変わる先の種類, 大きさ] に。無ければ [-1, 1]。
+## 敵の側だけ。変わる先は魔物、変わる駒は将でも中立でもないこと（Shift.can_shift）。
+func _shift_of(file: RefCounted, entry: Dictionary, kind: int, side: int) -> Array:
+	var parts := (entry["value"] as String).split(",")
+	for i in range(1, parts.size()):
+		var words := parts[i].strip_edges().split(" ", false)
+		if words.is_empty() or words[0] != "shift":
+			continue
+		if side == 0:
+			file.problem(entry["line"], "変身（shift）は敵の側だけ")
+			return [-1, 1]
+		if words.size() < 2 or words.size() > 3:
+			file.problem(entry["line"], "shift は「shift 種類」か「shift 種類 大きさ」: %s" % parts[i].strip_edges())
+			return [-1, 1]
+		var into := StoryFile.enum_value(UnitKind.Id, words[1])
+		var size := words[2].to_int() if words.size() == 3 and words[2].is_valid_int() else (1 if words.size() == 2 else 0)
+		if into < 0 or not UnitKind.is_monster(into as UnitKind.Id):
+			file.problem(entry["line"], "変身の先は魔物だけ: %s" % words[1])
+			return [-1, 1]
+		if not Shift.can_shift(kind as UnitKind.Id, into, size):
+			file.problem(entry["line"], "変身できない（大きさは 1 から %d）: %s" % [Footprint.MAX_SIZE, parts[i].strip_edges()])
+			return [-1, 1]
+		return [into, size]
+	return [-1, 1]
+
+
 ## 駒の行の「,」のあと（「level 2」「exp 100」。どちらも無くてよい）を [レベル, 経験値] に。無ければ [1, 0]。
 ## レベルは 1 から Growth.MAX_LEVEL - 1（進化は対戦の中で選ぶ）、経験値は 0 から Growth.EXPERIENCE_PER_LEVEL - 1。
 func _growth_of(file: RefCounted, entry: Dictionary, kind: int) -> Array:
@@ -166,9 +221,13 @@ func _growth_of(file: RefCounted, entry: Dictionary, kind: int) -> Array:
 	var parts := (entry["value"] as String).split(",")
 	for i in range(1, parts.size()):
 		var words := parts[i].strip_edges().split(" ", false)
+		if words.size() == 2 and words[0] == "size":
+			continue  # 大きさは _size_of が読む
+		if not words.is_empty() and words[0] == "shift":
+			continue  # 変身は _shift_of が読む
 		var at := ["level", "exp"].find(words[0] if words.size() == 2 else "")
 		if at < 0 or not words[1].is_valid_int():
-			file.problem(entry["line"], "駒の行の「,」のあとは「level 数」か「exp 数」: %s" % parts[i].strip_edges())
+			file.problem(entry["line"], "駒の行の「,」のあとは「level 数」「exp 数」「size 数」「shift 種類 [大きさ]」のどれか: %s" % parts[i].strip_edges())
 			continue
 		result[at] = words[1].to_int()
 	if result == [1, 0]:
@@ -228,12 +287,16 @@ func _check_deploy(file: RefCounted) -> void:
 	for side: int in [0, 1]:
 		var section := "ally" if side == 0 else "enemy"
 		var at: int = _deploy_lines[side]
-		for cell: Vector2i in deploy[side]:
-			if not board.is_walkable(cell) or board.object_at(cell) != MapObject.Type.NONE or board.hq_cells.has(cell):
-				file.problem(at, "[%s] の初期位置 %d,%d に置けない（歩けないマス、物、本陣、盤の外）" % [section, cell.x, cell.y])
-			elif seen.has(cell):
-				file.problem(at, "初期位置 %d,%d が重なっている" % [cell.x, cell.y])
-			seen[cell] = true
+		var cells: Array[Vector2i] = deploy[side]
+		for i in cells.size():
+			# 大きい魔物は、書いたマスを左上にして、占めるマスの全部（docs/big-monsters.md）。
+			var size: int = sizes[1][i] if side == 1 and i < sizes[1].size() else 1
+			for cell in Footprint.cells(cells[i], size):
+				if not board.is_walkable(cell) or board.object_at(cell) != MapObject.Type.NONE or board.hq_cells.has(cell):
+					file.problem(at, "[%s] の初期位置 %d,%d に置けない（歩けないマス、物、本陣、盤の外）" % [section, cell.x, cell.y])
+				elif seen.has(cell):
+					file.problem(at, "初期位置 %d,%d が重なっている" % [cell.x, cell.y])
+				seen[cell] = true
 	var enemy_cells: Array = deploy[1]
 	if not enemy_cells.is_empty() and enemy_cells.size() < enemy.size():
 		file.problem(_deploy_lines[1], "敵の初期位置（%d）が、敵の部隊の数（%d）より少ない" % [enemy_cells.size(), enemy.size()])

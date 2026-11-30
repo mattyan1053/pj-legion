@@ -114,14 +114,12 @@ static func music(scene: StringName) -> StringName:
 	return SCENES[scene].get("music", &"") if SCENES.has(scene) else &""
 
 
-## 場面 scene を、流れが渡すもの given で始めるときの曲。given が曲を決めていれば（music() を持つもの、"music" の欄を持つ辞書）、
+## 場面 scene を、流れが渡すもの given で始めるときの曲。given が曲を決めていれば（music() を持つもの。talk_scene.gd・sortie_scene.gd・deck_detour.gd・battle_source.gd）、
 ## その曲。決めていない（空の名前）なら、場面の表の曲（music）。
 static func music_for(scene: StringName, given: Variant) -> StringName:
 	var track := &""
 	if given is Object and (given as Object).has_method(&"music"):
 		track = given.music()
-	elif given is Dictionary:
-		track = (given as Dictionary).get("music", &"")
 	return track if track != &"" else music(scene)
 
 

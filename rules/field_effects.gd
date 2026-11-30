@@ -101,7 +101,7 @@ static func can_attack_barricade(battle: Battle, attacker: Unit, cell: Vector2i)
 	var barricade := battle.board.barricade_at(cell)
 	if attacker == null or barricade == null or attacker.side == barricade.side:
 		return false
-	return Combat.reaches(battle, attacker.cell, cell, attacker.attack_range())
+	return Combat.reaches_from(battle, attacker.cell, attacker.size, cell, 1, attacker.attack_range())
 
 
 ## いまの位置から攻撃できる盾のマス。上の行から、左の列から。
@@ -149,8 +149,10 @@ static func smoke_of(battle: Battle, unit: Unit, at := Board.NO_CELL) -> FieldEf
 ## unit のいるマスにある、unit の陣営の聖域。いくつも重なっていれば番号のいちばん小さいもの。無ければ null。
 static func sanctuary_of(battle: Battle, unit: Unit) -> FieldEffect:
 	for effect in battle.board.field_effects:
-		if effect.type == FieldEffect.Type.SANCTUARY and effect.side == unit.side and effect.cells.has(unit.cell):
-			return effect
+		if effect.type == FieldEffect.Type.SANCTUARY and effect.side == unit.side:
+			for cell in unit.cells():  # 大きい駒は、占めるマスのどれかが聖域なら
+				if effect.cells.has(cell):
+					return effect
 	return null
 
 

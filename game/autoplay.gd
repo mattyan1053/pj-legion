@@ -30,7 +30,10 @@ const SCENES := {
 	"skill": "スキルのボタンと対象選び、クールダウン",
 	"status": "自分に使うスキルと、駒に付く状態",
 	"traits": "軍略（集中砲火の輪と、効いたときの札）",
+	"hand": "手札: 札を選んで相手を選ぶ、押し出しの 2 段、山切れ、番を終えるときに捨てる、帯の大きさ",
 	"monster_falls": "倒れると何か起きる魔物（骸骨旗手の奮起、ほつれの結び目）",
+	"shift": "変身（HP が半分を切った話の敵が、番の始めに 2x2 の竜へ変わる）",
+	"repair": "機械の兵の残骸（隣の巻き手で直る兆しが付き、相手の番の始めに直って立つ）",
 	"extra_action": "行動を終えないスキルと、行動済みの駒を戻すスキル",
 	"ult": "必殺技",
 	"neutral": "中立の駒（湧く、攻撃する、カメラが追う）",
@@ -52,7 +55,7 @@ const SCENES := {
 ## まとめて選べる名前。tools/check.sh は、この 2 つを別のプロセスで並べて回す。
 ## events はイベントを再生する場面（全部を回すと、全種類のイベントを 1 回は再生したかを確かめる）。ui は操作の決まりを確かめる場面。
 const GROUPS := {
-	"events": ["game", "result", "replay", "portal_and_spring", "capture", "barrel_draw", "reinforcement", "field_effect", "skill", "status", "traits", "monster_falls", "extra_action",
+	"events": ["game", "result", "replay", "portal_and_spring", "capture", "barrel_draw", "reinforcement", "field_effect", "skill", "status", "traits", "hand", "monster_falls", "shift", "repair", "extra_action",
 		"ult", "neutral", "mid_boss", "level_up", "evolution", "heal", "cpu_skip", "auto_turn"],
 	"ui": ["inspection", "setup", "system_menu", "minimap", "cpu", "title", "decks", "story"],
 }
@@ -111,7 +114,11 @@ func _sweep(args: PackedStringArray) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _finished or _leaving or _scene.is_busy():
+	if _finished or _leaving:
+		return
+	if _phase == Phase.GAME or _phase == Phase.STAGES:
+		_answer_hand_windows()
+	if _scene.is_busy():
 		return
 	if _scene.notice_text() != "":
 		# 対戦の始めの「対戦ルール」は、閉じるまで手番が始まらない（人が閉じるもの）。自動の対戦は、ここで閉じる
@@ -236,6 +243,24 @@ func _end() -> void:
 		_finish("autoplay: OK", 0)
 	else:
 		_finish("autoplay: 失敗した場面がある（%d 件）:\n  %s" % [_failures.size(), "\n  ".join(_failures)], 1)
+
+
+## 人の番の手札の窓（docs/hand-cards.md の「画面」）。開いている間は重なる画面で手が進まないので、ここで答える:
+## 番を終えるときに捨てる札は前から選び、山が 0 枚のときは、再構築と引かないを交互に選ぶ。
+func _answer_hand_windows() -> void:
+	var discard: Control = _scene.discard_window()
+	if discard != null and discard.visible:
+		for i: int in discard.need_count():
+			discard.toggle(i)
+		_expect(discard.can_decide(), "捨てる札を選んでも、決められない")
+		discard.press_ok()
+	var pile: Control = _scene.pile_window()
+	if pile != null and pile.visible:
+		_pile_choices += 1
+		if _pile_choices % 2 == 1:
+			pile.press_rebuild()
+		else:
+			pile.press_no_draw()
 
 
 func _step(battle: Battle) -> void:

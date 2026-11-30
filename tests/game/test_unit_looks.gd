@@ -100,6 +100,37 @@ func test_view_uses_the_body_height() -> void:
 		view.free()
 
 
+## 大きい魔物（docs/big-monsters.md）は、体と高さを大きさの倍にし、占めるマスの真ん中に立つ。
+func test_big_views_grow_and_stand_in_the_middle_of_their_cells() -> void:
+	var small := UnitView.new()
+	small.setup(UnitKind.Id.SKELETON_BRUTE, Color.RED, 64, 64)
+	var big := UnitView.new()
+	big.setup(UnitKind.Id.SKELETON_BRUTE, Color.RED, 128, 128, &"", &"", 3)
+	assert_true(is_equal_approx(big.height(), small.height() * 3))
+	assert_eq(big.spot(Vector2i(2, 4)), Vector3(3.5, 0.0, 5.5), "3x3 の真ん中のマス (3,5) の中心")
+	assert_eq(small.spot(Vector2i(2, 4)), Vector3(2.5, 0.0, 4.5))
+	assert_eq(UnitView.spot_of(Vector2i(0, 0), 2), Vector3(1.0, 0.0, 1.0), "2x2 は 4 マスの角の点")
+	small.free()
+	big.free()
+
+
+## 大きい魔物の走りは、体の倍率ぶん遅く回す（1 マスを歩く秒数は同じなので、歩幅が広いぶん脚を遅く。地面の上を滑らない）。
+func test_big_views_run_with_slower_strides() -> void:
+	var speeds: Array[float] = []
+	for size: int in [1, 2, 3]:
+		var view := UnitView.new()
+		Engine.get_main_loop().root.add_child(view)
+		view.setup(UnitKind.Id.SKELETON_BRUTE, Color.RED, 64, 64, &"", &"", size)
+		view.play_run()
+		var player := view.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		assert_true(player != null and player.is_playing(), "骸骨重兵は走りの動きを持つ")
+		speeds.append(player.get_playing_speed() if player != null else 0.0)
+		view.play_idle()
+		assert_true(is_equal_approx(player.get_playing_speed(), 1.0) if player != null else false, "立ち姿は大きさで変えない")
+		view.free()
+	assert_true(is_equal_approx(speeds[1], speeds[0] / 2.0) and is_equal_approx(speeds[2], speeds[0] / 3.0), "走りの速さ: %s" % [speeds])
+
+
 ## 組が 1 つのいまは、オプションに「兵の見た目」の行を出さない。前の版の設定（"unit_look" に外した組の番号）を読んでも落ちず、
 ## 盤の兵は既定の組（「人形」）のまま。
 func test_old_unit_look_setting_is_ignored() -> void:

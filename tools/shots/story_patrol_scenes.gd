@@ -5,6 +5,14 @@ extends "res://tools/shots/story_battle_scenes.gd"
 ## 盤の上の、その種類の最初の駒。いなければ null。
 ## 番外の物語（berk_patrol）の number 番目の話の対戦を、画面に出す。
 func _patrol_battle(number: int) -> bool:
+	if not await _patrol_sortie(number) or not await _sortie_to_battle():
+		return false
+	_scene = _app.current_scene()
+	return true
+
+
+## 番外の物語（berk_patrol）の number 番目の話の出撃準備を、画面に出す。
+func _patrol_sortie(number: int) -> bool:
 	var patrol: RefCounted = null
 	for campaign: RefCounted in Story.campaigns():
 		if campaign.id == &"berk_patrol":
@@ -22,10 +30,12 @@ func _patrol_battle(number: int) -> bool:
 		return false
 	_app.current_scene().choose(patrol.episodes[number])
 	await _app.scene_changed
-	if not _at_sortie() or not await _sortie_to_battle():
-		return false
-	_scene = _app.current_scene()
-	return true
+	return await _skip_to_sortie()
+
+
+## 「針の峠」の出撃準備（敵の額の 2x2 の骨の大男に「2×2」、縮図では占めるマス全体の札）。
+func _scene_story_patrol_big_sortie() -> bool:
+	return await _patrol_sortie(2)
 
 
 func _scene_story_patrol_bats() -> bool:
@@ -89,6 +99,35 @@ func _scene_story_patrol_needles() -> bool:
 	_look_at(BoardView.cell_center(needle.cell))
 	_aim(9.0, 30.0, 50.0)
 	_scene.hover(needle.cell)
+	return true
+
+
+## 針の峠の、2x2 の骸骨の大男（大きい魔物。docs/big-monsters.md）に寄って、マウスを乗せたところ。
+func _scene_story_patrol_big() -> bool:
+	if not await _patrol_battle(2):
+		return false
+	var brute := _first_unit_of(UnitKind.Id.SKELETON_BRUTE)
+	if brute == null or brute.size < 2:
+		return false
+	_scene.hide_notice()
+	_look_at(BoardView.cell_center(brute.cell) + Vector3(0.5, 0.0, 0.5))
+	_aim(10.0, 20.0, 50.0)
+	_scene.hover(brute.cell + Vector2i.ONE)
+	return true
+
+
+## 同じ大男を見たところ（動ける範囲と、届く範囲。占めるマスを囲む白い輪）。
+func _scene_story_patrol_big_range() -> bool:
+	if not await _patrol_battle(2):
+		return false
+	var brute := _first_unit_of(UnitKind.Id.SKELETON_BRUTE)
+	if brute == null or brute.size < 2:
+		return false
+	_scene.hide_notice()
+	_look_at(BoardView.cell_center(brute.cell) + Vector3(0.5, 0.0, 0.5))
+	_aim(13.0, 20.0, 60.0)
+	_scene.click_cell(brute.cell)
+	_scene.hover(brute.cell + Vector2i.ONE)
 	return true
 
 
@@ -167,8 +206,8 @@ func _patrol_hover(kind: UnitKind.Id, yaw: float) -> bool:
 
 
 ## 番外の 5 話目を CPU どうしで進め、until が真になった人の番の始めを画面に出す。
-func _patrol_vale_until(until: Callable) -> bool:
-	if not await _patrol_battle(4):
+func _patrol_vale_until(until: Callable, number := 4) -> bool:
+	if not await _patrol_battle(number):
 		return false
 	var setup: MatchSetup = _scene.source.make_setup(_seed)
 	_battle = setup.create_battle()
@@ -296,4 +335,68 @@ func _scene_story_patrol_burst() -> bool:
 	_scene.act(AttackAction.new(unit.id, target.id))
 	await get_tree().create_timer(BURST_AFTER).timeout
 	_mid_animation = true
+	return true
+
+
+## 「迎えを待つ谷」で、2x2 の殻蟹が増援で加わり、盤の左の端の外から歩いて入るところ（wait 秒たった、歩いている途中）。
+func _patrol_big_join(wait: float) -> bool:
+	if not await _patrol_battle(4):
+		return false
+	_scene.hide_notice()
+	var battle: Battle = _scene.battle
+	var group: Reinforcement = battle.reinforcements[0]
+	battle.turn = group.value
+	var events := Reinforcement.start_phase(battle, group.side)
+	if events.is_empty():
+		return false
+	_park_mouse()
+	_scene.set_time_scale_base(SLOW_MOTION)
+	_scene.play_events(events)
+	await get_tree().create_timer(wait).timeout
+	_mid_animation = true
+	return true
+
+
+func _scene_story_patrol_big_join() -> bool:
+	return await _patrol_big_join(0.05)
+
+
+func _scene_story_patrol_big_join_in() -> bool:
+	return await _patrol_big_join(0.2)
+
+
+## 番外の 6 話目「夜のにじむ森」（試し。docs/shifters.md）の出撃準備（敵の額の長。乗せると「HP 半分で夜の竜（2×2）に変わる」）。
+func _scene_story_patrol_night_sortie() -> bool:
+	return await _patrol_sortie(5)
+
+
+## 同じ話で、長に兆しが出た人の番（長にマウスを乗せた駒の情報）。
+func _scene_story_patrol_night_sign() -> bool:
+	var due := func() -> Unit:
+		for unit: Unit in _battle.units:
+			if Shift.is_due(unit):
+				return unit
+		return null
+	if not await _patrol_vale_until(func() -> bool: return due.call() != null, 5):
+		return false
+	var chief: Unit = due.call()
+	_look_at(BoardView.cell_center(chief.cell))
+	_aim(10.0, 0.0, 50.0)
+	_scene.hover(chief.cell)
+	return true
+
+
+## 同じ話で、長が 2x2 の夜の竜に変わったあとの人の番（竜にマウスを乗せた駒の情報）。
+func _scene_story_patrol_night_dragon() -> bool:
+	var dragon_of := func() -> Unit:
+		for unit: Unit in _battle.units:
+			if unit.kind == UnitKind.Id.DRAGON:
+				return unit
+		return null
+	if not await _patrol_vale_until(func() -> bool: return dragon_of.call() != null, 5):
+		return false
+	var dragon: Unit = dragon_of.call()
+	_look_at(BoardView.cell_center(dragon.cell) + Vector3(0.5, 0.0, 0.5))
+	_aim(11.0, 20.0, 50.0)
+	_scene.hover(dragon.cell + Vector2i.ONE)
 	return true

@@ -79,6 +79,11 @@ func guide_text() -> String:
 	return _hud.guide_text()
 
 
+## ターン終了のボタンの文字。検査用。
+func end_turn_text() -> String:
+	return _hud.end_turn_text()
+
+
 ## 上の帯の陣営の欄のうち、幅が足りずに省かれている文（battle_hud.gd）。検査用。
 func top_bar_cut_texts() -> Array[String]:
 	return _hud.top_bar_cut_texts()
@@ -101,12 +106,31 @@ func open_system_menu() -> void:
 	context.open_menu()
 
 
-## 画面の駒がいまいるマス（駒の番号 -> マス）。検査用。
+## 画面の駒がいまいるマス（駒の番号 -> マス。大きい駒は占めるマスの左上）。検査用。
 func view_cells() -> Dictionary:
 	var cells := {}
 	for unit_id: int in _views:
-		cells[unit_id] = BoardView.cell_of(_views[unit_id].position)
+		var view: UnitView = _views[unit_id]
+		var corner := 0.5 * (view.footprint - 1)
+		cells[unit_id] = BoardView.cell_of(view.position - Vector3(corner, 0.0, corner))
 	return cells
+
+
+## 直る兆しが出ている残骸の効果の番号（小さい順。docs/machines.md）。検査用。
+func wreck_signed_ids() -> Array[int]:
+	var ids := _board_view.wreck_signed_ids()
+	ids.sort()
+	return ids
+
+
+## 変身の兆しが出ている駒の番号（小さい順）。検査用。
+func shift_signed_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for unit_id: int in _views:
+		if _views[unit_id].has_shift_sign():
+			ids.append(unit_id)
+	ids.sort()
+	return ids
 
 
 ## 画面の駒が持っている HP（駒の番号 -> HP。減っていれば、足元の棒に出る）。検査用。
@@ -166,6 +190,12 @@ func click_cell(cell: Vector2i) -> void:
 		_ui.confirming_auto = false
 		_refresh()
 		return
+	if _ui.bracing:
+		_click_for_brace(cell)
+		return
+	if _ui.card != -1:
+		_click_for_card(cell)
+		return
 	var clicked := battle.unit_at(cell)
 	if _ui.inspected_id != 0:
 		if clicked == null or clicked.id == _ui.inspected_id or clicked.id == _ui.selected_id:
@@ -206,6 +236,123 @@ func click_cell(cell: Vector2i) -> void:
 		if clicked == null:
 			_ui.inspected_cell = cell
 			_refresh()
+
+
+## 手札の札の相手を選んでいる途中のクリック。選べる駒なら使う（駒を動かす札は、続けて動かす先を選ぶ）。ほかのマスなら、1 段戻る。
+func _click_for_card(cell: Vector2i) -> void:
+	var card := _ui.card as Card.Id
+	if Card.aim(card) == Card.Aim.NONE:
+		_ui.clear_card()
+	elif _ui.card_target == NO_CELL:
+		if not _card_cells.has(cell):
+			_ui.clear_card()
+		elif Card.aim(card) == Card.Aim.UNIT or Card.aim(card) == Card.Aim.CELL:
+			_do(PlayCardAction.new(card, cell))
+			return
+		else:
+			_ui.card_target = cell
+	elif _card_cells.has(cell):
+		_do(PlayCardAction.new(card, _ui.card_target, cell))
+		return
+	elif Hand.targets(battle, card).has(cell):
+		_ui.card_target = cell
+	else:
+		_ui.card_target = NO_CELL
+	_refresh()
+
+
+## 構えを選んでいる途中のクリック。捨てる札を選んでいて、構えを付けられる味方なら構える。ほかのマスなら、1 段戻る。
+func _click_for_brace(cell: Vector2i) -> void:
+	if _ui.card != -1 and _card_cells.has(cell):
+		_do(BraceAction.new(_ui.card as Card.Id, cell))
+		return
+	_ui.back(false)
+	_refresh()
+
+
+## 手札の帯の「構え」を押す: 構えを選び始める（捨てる札 → 構える兵）。選んでいる途中なら、やめる。
+func press_brace() -> void:
+	if is_busy() or battle.is_over() or _is_cpu_turn() or battle.phase != _viewer_side():
+		return
+	if _ui.bracing:
+		_ui.clear_card()
+	elif Hand.can_brace_now(battle):
+		_ui.start_bracing()
+		_layout.reset_menu()
+		context.play_sound(&"ui_confirm")
+	_refresh()
+
+
+## 構えを選んでいる途中か（検査とスクリーンショットの道具用）。
+func is_bracing() -> bool:
+	return _ui.bracing
+
+
+## 手札の札（index 枚目）を押す。相手を選ぶ札は、相手を選び始める（もう一度押すと、やめる）。
+## 構えを選んでいる途中なら、捨てる札にする（もう一度押すと、選び直す）。
+## 相手を選ばない札は、1 回目は確かめるだけで、もう一度押すと使う。使えない札は何もしない。
+func press_card(index: int) -> void:
+	if is_busy() or battle.is_over() or _is_cpu_turn() or battle.phase != _viewer_side():
+		return
+	var hand := Hand.of(battle, battle.phase)
+	if _ui.bracing:
+		if index >= 0 and index < hand.size() and Hand.can_play_now(battle):
+			_ui.card = -1 if _ui.card == hand[index] else hand[index]
+			context.play_sound(&"ui_confirm")
+			_refresh()
+		return
+	if index < 0 or index >= hand.size() or not Hand.can_play(battle, hand[index] as Card.Id):
+		return
+	var card := hand[index] as Card.Id
+	if _ui.card == card:
+		if Card.aim(card) == Card.Aim.NONE:
+			if not _ui.confirm_guarded(Time.get_ticks_msec()):
+				_do(PlayCardAction.new(card))
+			return
+		_ui.clear_card()
+	else:
+		_ui.choose_card(card, Time.get_ticks_msec())
+		_layout.reset_menu()
+		context.play_sound(&"ui_confirm")
+	_refresh()
+
+
+## 相手を選んでいる途中の手札の札（Card.Id。無ければ -1）と、手札の帯の中身。検査とスクリーンショットの道具用。
+func chosen_card() -> int:
+	return _ui.card
+
+
+func hand_texts() -> Array[String]:
+	return _hud.hand_texts()
+
+
+func hand_usable() -> Array[bool]:
+	return _hud.hand_usable()
+
+
+## 手札を次の 5 枚へ送る・送れるか・構えのボタン（検査とスクリーンショットの道具用）。
+func turn_hand_page() -> void:
+	_hud.turn_hand_page()
+
+
+func hand_can_turn() -> bool:
+	return _hud.hand_can_turn()
+
+
+func brace_state() -> Array[bool]:
+	return _hud.brace_state()
+
+
+func hand_rect() -> Rect2:
+	return _hud.hand_rect() if _hud.hand_shown() else Rect2()
+
+
+func hand_note_text() -> String:
+	return _hud.hand_note_text()
+
+
+func hover_hand(index: int) -> void:
+	_hud.hover_hand(index)
 
 
 ## その駒を、行動させる駒として選べるか（いまの番の人のプレイヤーの、行動できる駒）。選べない駒は、クリックすると見るだけ。
@@ -485,6 +632,11 @@ func is_banner_shown() -> bool:
 	return _hud.is_banner_shown()
 
 
+## この対戦で「〜の増援」の帯を出した増援の組の番号（小さい順）。検査用。
+func announced_joins() -> Array:
+	return _playback.announced_joins()
+
+
 ## メニューの項目 id にマウスを乗せたことにする（空なら、離したことにする）。検査とスクリーンショットの道具用。
 func hover_menu_item(id: StringName) -> void:
 	_on_menu_hovered(id)
@@ -573,7 +725,26 @@ func press_end_turn() -> void:
 			return
 		if _ui.confirm_guarded(Time.get_ticks_msec()):
 			return
+	if Hand.discards_needed(battle) > 0:
+		_open_discards()  # 手札が持っていられる枚数を超えている: 捨てる札を選ぶ窓（docs/hand-cards.md）。決めると番を終える
+		return
 	_do(EndPhaseAction.new())
+
+
+## 捨てる札を選ぶ窓を開く（中身は screen_overlays.gd。重なる画面の扱いがそこにあるため）。
+func _open_discards() -> void:
+	pass
+
+
+func _on_discards_decided(cards: Array[int]) -> void:
+	if is_busy() or battle.is_over() or _is_cpu_turn():
+		return
+	_do(EndPhaseAction.new(cards))
+
+
+## 捨てる札を選ぶ窓（検査とスクリーンショットの道具用）。
+func discard_window() -> DiscardWindow:
+	return _discard_window
 
 
 ## 確かめを始めた直後の、2 回目を受けない間を、もう過ぎたことにする。検査用（人が間を置いてもう一度押すのと同じ）。

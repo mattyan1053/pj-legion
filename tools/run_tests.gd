@@ -14,6 +14,10 @@ extends SceneTree
 ## テストの途中でスクリプトのエラー（null の参照など）が起きた場合も失敗にする。
 ## その場合 GDScript はメソッドを途中で抜けるだけなので、ログを横取りして数える。
 
+const ToolArgs := preload("res://tools/tool_args.gd")
+## 読める引数（tools/check.sh が渡す形。--only と --except は「=」でつなぐ）。
+const FLAGS: Array[String] = ["--full", "--long-only"]
+const JOINED: Array[String] = ["--only", "--except"]
 const TEST_ROOT := "res://tests"
 const LONG_PREFIX := "test_long_"
 ## 終わりに出す、時間の掛かったテストの数と、出す下限（ミリ秒）。
@@ -42,6 +46,11 @@ func _initialize() -> void:
 	OS.add_logger(errors)
 
 	var args := OS.get_cmdline_user_args()
+	var typos := ToolArgs.problems(args, FLAGS, [], JOINED)
+	if not typos.is_empty():
+		printerr("run_tests: %s（--only=<語>、--except=<語> は = でつなぐ）" % "。".join(typos))
+		quit(2)
+		return
 	var long_only := args.has("--long-only")
 	var full := long_only or args.has("--full")
 	var only := _list_arg(args, "--only=")

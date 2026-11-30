@@ -19,6 +19,8 @@ const TextWrap := preload("res://game/text_wrap.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
 const SystemMenu := preload("res://game/system_menu.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
+## 名前の札の色の決まり（会話のログ・対戦の中の台詞と同じ）。
+const TalkColors := preload("res://game/talk_colors.gd")
 const StoryTranscript := preload("res://game/story_transcript.gd")
 
 signal finished(outcome: StringName)
@@ -48,6 +50,8 @@ const FLOOR_SHADE := 0.7
 const CUT_SHADE := 0.12
 const CUT_BAR := 56.0
 const CUT_BUTTONS := 0.55
+## カットシーンの、文の番号と操作の案内の縁取りの太さ（px。景色の上に直に置くので、枠のある会話より太くする）。
+const CUT_FOOT_OUTLINE := 6
 ## 名前の札と文の枠の間（px）、名前の札の行の高さ（px）。
 const PLATE_GAP := 6.0
 const ROW_HEIGHT := 36.0
@@ -63,8 +67,6 @@ const MARGIN := Vector2(32.0, 24.0)
 const FIGURE_MAX_WIDTH := (BOX_WIDTH - OPTIONS_WIDTH) / 2.0
 ## 送りの印の明滅の周期（秒）。
 const BLINK_PERIOD := 1.2
-## 名前の札の色（0 = 人の軍、1 = 敵の軍は battle_screen.gd の TEAM_COLORS と同じ。2 = 知らせ）。
-const TEAM_COLORS: Array[Color] = [Palette.TEAM_BLUE, Palette.TEAM_RED, Palette.TEXT_OFF]
 ## 知らせの行の side（talk_scene.gd の NOTICE_SIDE）。
 const NOTICE_SIDE := TalkScene.NOTICE_SIDE
 ## 地の文の行の side（talk_scene.gd の NARRATION_SIDE）。名前の札を出さず、文を真ん中に明朝で出す。話し手の姿は、両方とも暗い。

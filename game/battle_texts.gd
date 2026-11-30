@@ -72,6 +72,16 @@ static func guide(
 	return parts
 
 
+## 手札の札の相手を選んでいる途中の案内（駒を動かす札で、動かす先を選ぶ段なら to_spot）。
+static func card_guide(to_spot: bool) -> Array[Dictionary]:
+	return [KeyMarks.phrase(Text.t("battle.guide.spot" if to_spot else "battle.guide.target")), _right_click("battle.guide.back" if to_spot else "battle.guide.cancel")]
+
+
+## 構えを選んでいる途中の案内（捨てる札を選んだあとなら、構える兵を選ぶ段）。
+static func brace_guide(to_unit: bool) -> Array[Dictionary]:
+	return [KeyMarks.phrase(Text.t("battle.guide.brace_unit" if to_unit else "battle.guide.brace_card")), _right_click("battle.guide.back" if to_unit else "battle.guide.cancel")]
+
+
 ## 見ている駒の範囲の色の印: 動ける範囲と、相手の駒なら次の番に攻撃が届く範囲、留めた範囲があればその枠。
 static func _seen_ranges(battle: Battle, seen: Unit, pinned: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = [_mark(&"reach", "battle.guide.move")]
@@ -263,7 +273,14 @@ static func rule_cards(battle: Battle, side: Unit.Side) -> Array[Array]:
 	var cards := goal_cards(battle.win_conditions, battle.hold_turns, side)
 	for sign in battle.signs:
 		cards.append([&"sign", sign, Names.sign_name(sign), Names.sign_summary(sign)])
+	if battle.hand_on:
+		cards.append([&"hand", hand_rule_line()])
 	return cards
+
+
+## 手札の決まりの 1 行（「対戦ルール」の手札の段。docs/hand-cards.md）。
+static func hand_rule_line() -> String:
+	return Text.t("battle.notice.hand.line", {"deck": Card.DECK_SIZE, "draw": Hand.DRAW_PER_PHASE, "keep": Hand.KEEP})
 
 
 ## 勝利条件の札（[&"goal", 勝ち方, 短い名前, 1 行]）だけ。conditions はプレイヤーごとの勝ちの条件の列、hold_turns は守り切るのターン数。
@@ -292,6 +309,9 @@ static func field_effect_item(effect: FieldEffect) -> Array:
 		FieldEffect.Type.KNOT:
 			args["unit"] = Names.kind(UnitKind.Id.FRAY)
 			return [Names.field_effect(effect.type), Text.t("battle.cell.knot.note", args)]
+		FieldEffect.Type.WRECK:
+			args["unit"] = Names.kind(effect.wreck_kind as UnitKind.Id)
+			return [Names.field_effect(effect.type), Text.t("battle.cell.wreck.note", args)]
 	return [Names.field_effect(effect.type), Text.t("battle.cell.sanctuary.note", args)]
 
 

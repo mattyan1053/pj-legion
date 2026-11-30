@@ -206,8 +206,9 @@ func go(scene: StringName) -> void:
 	context.system_menu.close()
 	_track_story_time(scene)
 	# 話の会話の場面を始めた: 読み物の続きとして覚えて、スロットを書く（オートセーブの区切り。docs/save-slots.md）。
+	# 保存の印は出さない（1 話に会話の場面が 10 ほどあり、場面ごとに出るとうるさい）。
 	if context.story != null and context.run != null and context.story.enter_scene(scene, context.run.data()):
-		context.slots.flush_if_started()
+		context.slots.flush_if_started(true)
 	# 暗転と同じころに、曲もつなぐ。流れが渡すものが曲を決めていれば、その曲（対戦の盤の見た目、話の会話）。
 	var given: Variant = context.run.data() if context.run != null else null
 	var track := SceneFlow.music_for(scene, given)

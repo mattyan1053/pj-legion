@@ -8,12 +8,14 @@ extends RefCounted
 ## - 盾（BARRICADE）: 1 マス。入れない。射線を遮る。耐久力（durability）が 0 になると消える。期間は無い
 ## - 煙幕（SMOKE）: 3 x 3。入れる。持ち主の駒への、離れたところからの攻撃を無効にする。残りのターン数（turns_left）で消える
 ## - 聖域（SANCTUARY）: 3 x 3。入れる。持ち主のフェーズの始めに、持ち主の駒を回復する。残りのターン数で消える
+## - 結び目（KNOT）・残骸（WRECK）: 1 マス。入れる。倒れた魔物が残す（Monsters）。残骸に期間は無い
 
 enum Type {
 	BARRICADE,  ## 盾
 	SMOKE,  ## 煙幕
 	SANCTUARY,  ## 聖域
 	KNOT,  ## 結び目（倒れたほつれが残す。Monsters）
+	WRECK,  ## 残骸（倒れた機械の兵が残す。Monsters。docs/machines.md）
 }
 
 ## 盤の中で効果を指す番号。Board が振る（1 から）。
@@ -29,6 +31,9 @@ var side: Unit.Side
 var turns_left := 0
 ## 耐久力。盾だけが使う（煙幕と聖域では 0 のまま）。攻撃されると減り、0 で消える。
 var durability := 0
+## 残骸だけが使う: 直ったときに立つ駒の種類とレベル（倒れた駒のもの）。ほかでは -1 と 1 のまま。
+var wreck_kind := -1
+var wreck_level := 1
 
 
 func _init(effect_type: Type, owner: Unit.Side, at: Vector2i, effect_cells: Array[Vector2i]) -> void:
@@ -57,4 +62,4 @@ func blocks_line_of_fire() -> bool:
 
 ## 期間で消える効果か（煙幕と聖域と結び目）。
 func is_timed() -> bool:
-	return type != Type.BARRICADE
+	return type != Type.BARRICADE and type != Type.WRECK

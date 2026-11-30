@@ -33,6 +33,10 @@ enum Id {
 	EATER,  ## 魔物・前衛。倒れると、腹の糸が弾けて周りを焼く（Monsters）
 	CRAB,  ## 魔物・前衛。結晶の殻で、離れた所からの攻撃では狙えない（Monsters）
 	SHROOM,  ## 魔物・奇襲。胞子で、周りの敵の攻撃を弱める（Monsters）
+	DRAGON,  ## 魔物・前衛。夜の民の長が変身した姿（Shift。docs/shifters.md）。森を平地と同じに飛ぶ
+	COG,  ## 魔物・前衛。時計仕掛けの兵。重く遅い。倒れると残骸が残る（Monsters。docs/machines.md）
+	PILE,  ## 魔物・後衛。時計仕掛けの杭打ち。射程は短く、1 発が重い。倒れると残骸が残る
+	WINDER,  ## 魔物・回復。時計仕掛けの巻き手。隣の味方を巻き直し、残骸を直して立たせる
 }
 
 enum Role { NONE, VANGUARD, REARGUARD, RAIDER, HEALER }
@@ -65,15 +69,21 @@ const _TABLE := {
 	Id.EATER: [Role.VANGUARD, Army.NONE, 3, 36, 8, 3, 1],
 	Id.CRAB: [Role.VANGUARD, Army.NONE, 3, 30, 7, 3, 1],
 	Id.SHROOM: [Role.RAIDER, Army.NONE, 2, 20, 5, 3, 1],
+	Id.DRAGON: [Role.VANGUARD, Army.NONE, 5, 40, 10, 3, 1],
+	Id.COG: [Role.VANGUARD, Army.NONE, 3, 32, 8, 2, 1],
+	Id.PILE: [Role.REARGUARD, Army.NONE, 3, 18, 9, 2, 2],
+	Id.WINDER: [Role.HEALER, Army.NONE, 3, 20, 10, 3, 1],
 }
 
 
 ## 回復役の攻撃の強さ（回復量とは別の値。docs/healer-role.md の「回復役の攻撃」）。射程は回復と同じ。
 const MEDIC_STRIKE := 4
 const PRIEST_STRIKE := 4
+const WINDER_STRIKE := 4
 const HEALER_STRIKE := {
 	Id.MEDIC: MEDIC_STRIKE,
 	Id.PRIEST: PRIEST_STRIKE,
+	Id.WINDER: WINDER_STRIKE,
 }
 
 

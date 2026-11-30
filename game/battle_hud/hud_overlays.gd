@@ -269,6 +269,18 @@ func _build_notice() -> void:
 		card.visible = false
 		signs.add_child(card)
 		_notice_signs.append(card)
+	# 手札の段は、見出しと 1 行を横に並べる（札の段より低く。勝利条件 3 枚と様子 2 枚のときも収まる）。
+	var hand_row := HBoxContainer.new()
+	hand_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hand_row.add_theme_constant_override("separation", 10)
+	hand_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	middle.add_child(hand_row)
+	_notice_hand_caption = _notice_caption(Text.t("battle.notice.hand"))
+	hand_row.add_child(_notice_hand_caption)
+	_notice_hand_line = _label(15)
+	_notice_hand_line.add_theme_font_override("font", UiTheme.FONT_BODY)
+	_notice_hand_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand_row.add_child(_notice_hand_line)
 	var close := _button(Text.t("battle.notice.close"), Signal())
 	close.custom_minimum_size = Vector2(120.0, 32.0)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -300,6 +312,9 @@ func show_notice(cards: Array[Array]) -> void:
 			_notice_signs[i].show_sign(signs[i][1], signs[i][2], signs[i][3])
 	_notice_signs_caption.visible = not signs.is_empty()
 	_notice_signs_row.visible = not signs.is_empty()
+	var hand := cards.filter(func(card: Array) -> bool: return card[0] == &"hand")
+	(_notice_hand_line.get_parent() as Control).visible = not hand.is_empty()
+	_notice_hand_line.text = hand[0][1] if not hand.is_empty() else ""
 	_notice.visible = not cards.is_empty()
 	_notice_catcher.visible = _notice.visible
 
@@ -325,6 +340,8 @@ func notice_text() -> String:
 	for card in _notice_goals + _notice_signs:
 		if card.visible:
 			lines.append(card.shown_text())
+	if _notice_hand_line.is_visible_in_tree():
+		lines.append(_notice_hand_line.text)
 	return "\n".join(lines)
 
 
@@ -334,6 +351,12 @@ func notice_cut_texts() -> Array[String]:
 	for card in _notice_goals + _notice_signs:
 		if card.visible and not card.fits():
 			cut.append(card.shown_text())
+	if _notice_hand_line.is_visible_in_tree():
+		var font := _notice_hand_line.get_theme_font(&"font")
+		var width := font.get_string_size(_notice_hand_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _notice_hand_line.get_theme_font_size(&"font_size")).x
+		var caption_width := _notice_hand_caption.get_combined_minimum_size().x + 10.0
+		if width + caption_width > NOTICE_SIZE.x - 48.0:
+			cut.append(_notice_hand_line.text)
 	return cut
 
 

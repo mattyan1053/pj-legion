@@ -52,6 +52,74 @@ func _play_ult_effects(side: Unit.Side, effects: Array[BattleEvent]) -> void:
 	await after(ULT_EFFECTS_TIME)
 
 
+## 札を使った（手札。docs/hand-cards.md）。相手の兵がいれば、カメラを寄せて、兵の上に札の名前を出す。
+## 相手を選ばない札は、画面の中央に知らせる。効果は、続くイベントが見せる。
+func _play_card_played(event: CardPlayedEvent) -> void:
+	refresh_status.call(replay.turn, replay.phase)
+	_sound(&"ui_confirm")
+	_after_skill = false
+	var name := Names.card(event.card)
+	if event.unit_id != 0 and _views.has(event.unit_id):
+		var view := _view(event.unit_id)
+		_rig.focus_on(view.position)
+		_flash(view.position, COLOR_CARD, 1.1)
+		_pop_number(view.position + Vector3(0.0, 0.7, 0.0), Text.t("battle.pop.card", {"card": name}), COLOR_CARD)
+	else:
+		_hud.show_banner(Text.t("battle.banner.card", {"side": side_name.call(event.side), "card": name}), COLOR_CARD)
+	await after(0.45)
+
+
+## 札を引いた。下の手札の帯が増えるので、ここは音だけ（帯は refresh_status が描き直す）。
+func _play_card_drawn(_event: CardDrawnEvent) -> void:
+	refresh_status.call(replay.turn, replay.phase)
+
+
+## 札を捨てた・捨てさせられた。手札の帯は refresh_status が描き直す。
+func _play_card_discarded(_event: CardDiscardedEvent) -> void:
+	refresh_status.call(replay.turn, replay.phase)
+
+
+## 番の始めに山が 0 枚だった。手札の帯を描き直す（選ぶのは、場面の窓か CPU）。
+func _play_pile_choice_offered(_event: PileChoiceOfferedEvent) -> void:
+	refresh_status.call(replay.turn, replay.phase)
+
+
+## 捨て札が山に戻った。山の残りは refresh_status が描き直す。
+func _play_pile_shuffled(event: PileShuffledEvent) -> void:
+	refresh_status.call(replay.turn, replay.phase)
+	if event.reason == PileShuffledEvent.Reason.REBUILD:
+		_hud.show_banner(Text.t("battle.banner.pile_rebuilt", {"side": side_name.call(event.side)}), COLOR_CARD)
+		await after(0.35)
+
+
+## 手札の決まりでダメージを受けた（再構築・山が 0 枚で引く・残響）。
+func _play_hand_damaged(event: HandDamagedEvent) -> void:
+	if not _views.has(event.unit_id):
+		return
+	if event.reason == HandDamagedEvent.Reason.NO_DRAW:
+		await _play_hit(event, COLOR_CARD, 0.12)  # 散るダメージは、味方の全員に続けて
+		return
+	_rig.focus_on(_view(event.unit_id).position)
+	await _play_hit(event, COLOR_CARD, 0.3)
+
+
+## 札（封印）でスキルのクールダウンが増えた。兵の上に知らせる。
+func _play_skill_sealed(event: SkillSealedEvent) -> void:
+	if _views.has(event.unit_id):
+		_pop_number(_view(event.unit_id).position, Text.t("battle.pop.sealed", {"turns": event.cooldown}), COLOR_CARD)
+		await after(0.3)
+
+
+## 札で押し出された。隣のマスへ滑る。
+func _play_pushed(event: UnitPushedEvent) -> void:
+	var view := _view(event.unit_id)
+	_flash(view.position, COLOR_CARD, 0.9)
+	var slide := create_tween()
+	slide.tween_property(view, "position", BoardView.cell_center(event.to), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_rig.focus_on(BoardView.cell_center(event.to))
+	await slide.finished
+
+
 ## 必殺技のゲージがいっぱいになった。上の帯のゲージを「READY」にする（ボタンは、自分の番に押せるようになる）。
 func _play_ult_ready(_event: UltReadyEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)

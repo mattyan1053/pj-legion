@@ -148,6 +148,15 @@ const EFFECTS := {
 	## レベルが上がった（竪琴）、進化した（光が満ちる音）。
 	&"level_up": {"path": "res://assets/audio/spring-spring/health_restore.ogg", "volume_db": -12.0, "gap": 0.6},
 	&"evolved": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_3.ogg", "volume_db": -14.0, "gap": 0.6},
+	## 機械の兵（docs/machines.md）。大きさは、素材の平均の大きさから、ほかの対戦の音（-32 dB ほど）にそろえた（耳では確かめていない）。
+	## 機械の兵の攻撃が当たった（金属を打つ音。当たり方の音の代わり）。
+	&"hit_machine": {"path": "res://assets/audio/rubberduck/sfx100v2_metal_hit_01.ogg", "volume_db": -7.0, "gap": 0.08},
+	## 倒れた機械の兵が、残骸になった（金属の重い当たり）。
+	&"wreck": {"path": "res://assets/audio/bmaczero/clank1.ogg", "volume_db": -11.0, "gap": 0.25},
+	## 巻き手が残骸を直した（ぜんまいを巻く）。
+	&"repair": {"path": "res://assets/audio/bmaczero/multiwind2.ogg", "volume_db": 0.0, "gap": 0.3},
+	## 残骸に直る兆しが付いた（時計の刻み。控えめに）。
+	&"repair_due": {"path": "res://assets/audio/antumdeluge/clock-1.ogg", "volume_db": -3.0, "gap": 2.0},
 	## 陣営の番が始まった（中立の番は鳴らさない）。
 	&"phase": {"path": "res://assets/audio/rubberduck/gong_01.ogg", "volume_db": -14.0},
 }

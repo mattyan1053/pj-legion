@@ -4,14 +4,14 @@ extends "res://game/deck_screen/deck_editor.gd"
 
 ## 一覧から抜ける: タイトルへ（流れの中なら、流れの次の場面 = 出撃準備へ。寄り道の間に取っておいた部隊を選ぶ）。
 func leave() -> void:
-	if _detour.is_empty():
+	if _detour == null:
 		finished.emit(&"back")
 		return
 	var saved := _library.find(_saved_in_detour)
-	if saved != null and saved.playable() and _detour.get("rules") == context.story.campaign.rules_id:
+	if saved != null and saved.playable() and _detour.rules == context.story.campaign.rules_id:
 		context.story.choose_squad(_saved_in_detour)
-	if saved != null and saved.playable() and _detour.get("rules") == DeckRules.VERSUS and context.match_choice != null:
-		context.match_choice.choose_deck(_detour.get("side", Unit.Side.PLAYER1), saved.id, saved.deck)
+	if saved != null and saved.playable() and _detour.rules == DeckRules.VERSUS and context.match_choice != null:
+		context.match_choice.choose_deck(_detour.side, saved.id, saved.deck)
 	finished.emit(Run.NEXT)
 
 
@@ -38,7 +38,10 @@ func is_choosing_army() -> bool:
 func choose_new_army(army: UnitKind.Army) -> void:
 	if army != UnitKind.Army.NONE and not rules.armies().has(army):
 		return
-	_open_editor("", _library.default_name(), Deck.new(army, rules))
+	var deck := Deck.new(army, rules)
+	if rules.id == DeckRules.versus().id and army != UnitKind.Army.NONE:
+		deck.cards = CpuCards.choose_cards(deck)  # 新しい対戦用の部隊は、CPU の決め方の山から（docs/hand-cards.md）
+	_open_editor("", _library.default_name(), deck)
 
 
 ## 一覧で選んでいる部隊を組み直す。

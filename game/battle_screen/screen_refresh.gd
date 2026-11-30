@@ -4,9 +4,9 @@ extends "res://game/battle_screen/screen_rules_view.gd"
 
 func _add_view(unit: Unit) -> void:
 	var view: UnitView = UnitView.new()
-	view.position = BoardView.cell_center(unit.cell)
+	view.position = UnitView.spot_of(unit.cell, unit.size)
 	add_child(view)
-	view.setup(unit.kind, TEAM_COLORS[unit.side], unit.hp, unit.max_hp(), _look_of(unit))
+	view.setup(unit.kind, TEAM_COLORS[unit.side], unit.hp, unit.max_hp(), _look_of(unit), &"", unit.size)
 	if unit.level > 1:
 		view.set_growth(unit.level, unit.max_hp())
 		view.set_hp(unit.hp)
@@ -77,10 +77,24 @@ func _refresh() -> void:
 		unit != null, unit != null and battle.can_act(unit), inspected_unit() != null, battle.is_over(), cpu_turn,
 		battle.can_apply(UseUltAction.new()), _can_attack(), not _heal_targets.is_empty(), not _skill_cells.is_empty()
 	)
+	if _ui.bracing and (cpu_turn or not Hand.can_brace_now(battle)):
+		_ui.clear_card()
+	elif not _ui.bracing and _ui.card != -1 and (cpu_turn or battle.is_over() or battle.evolving_unit() != null or not Hand.can_play(battle, _ui.card as Card.Id)):
+		_ui.clear_card()
+	_card_cells = []
+	if _ui.bracing:
+		if _ui.card != -1:
+			_card_cells = Hand.brace_targets(battle)
+	elif _ui.card != -1:
+		_card_cells = Hand.targets(battle, _ui.card as Card.Id) if _ui.card_target == NO_CELL \
+			else Hand.spots(battle, _ui.card as Card.Id, _ui.card_target)
 	var inspected := inspected_unit()
 
 	_painted = {}
-	if inspected != null:
+	if _ui.card != -1:
+		for cell in _card_cells:
+			_painted[cell] = COLOR_SKILL
+	elif inspected != null:
 		_paint_view(inspected)  # 見ている間は、見ている駒の範囲だけを塗る（選んでいる駒の範囲は、見終わると戻る）
 	elif unit != null and not battle.is_over():
 		if _ui.mode == Mode.SKILL:
@@ -93,14 +107,16 @@ func _refresh() -> void:
 				_painted.merge(_portal_paint(unit), true)
 			if _ui.mode != Mode.HEAL:
 				for target in _targets:
-					_painted[target.cell] = COLOR_TARGET
+					for at in target.cells():  # 大きい魔物は、占めるマス全部
+						_painted[at] = COLOR_TARGET
 				for cell in _barrel_targets:
 					_painted[cell] = COLOR_TARGET
 				for cell in _barricade_targets:
 					_painted[cell] = COLOR_TARGET
 			if _ui.mode != Mode.ATTACK:
 				for target in _heal_targets:
-					_painted[target.cell] = COLOR_HEAL
+					for at in target.cells():
+						_painted[at] = COLOR_HEAL
 		else:
 			_paint_view(unit)
 	if _ui.confirming_end and inspected == null:
@@ -122,16 +138,27 @@ func _refresh() -> void:
 
 	_selection_ring.visible = unit != null
 	if unit != null:
-		_selection_ring.position = BoardView.cell_center(unit.cell) + Vector3(0.0, 0.04, 0.0)
+		_selection_ring.position = UnitView.spot_of(unit.cell, unit.size) + Vector3(0.0, 0.04, 0.0)
+		_selection_ring.scale.x = unit.size
+		_selection_ring.scale.z = unit.size
 	_inspect_ring.visible = inspected != null
+	_inspect_ring.scale.x = 1.0
+	_inspect_ring.scale.z = 1.0
 	if inspected != null:
-		_inspect_ring.position = BoardView.cell_center(inspected.cell) + Vector3(0.0, 0.04, 0.0)
+		_inspect_ring.position = UnitView.spot_of(inspected.cell, inspected.size) + Vector3(0.0, 0.04, 0.0)
+		_inspect_ring.scale.x = inspected.size  # 大きい魔物は、占めるマス全体を囲む
+		_inspect_ring.scale.z = inspected.size
 
+	if _ui.card_target != NO_CELL:
+		_inspect_ring.visible = true
+		_inspect_ring.position = BoardView.cell_center(_ui.card_target) + Vector3(0.0, 0.04, 0.0)
 	_board_view.set_marked(_ui.inspected_cell)
 	# 状態（バリア、照準など）が付いている駒は、足元の輪で分かるようにする。
 	for shown in battle.units:
 		if _views.has(shown.id):
 			_view(shown.id).set_status_mark(not Statuses.types_of(shown).is_empty())
+			_view(shown.id).set_shift_sign(Shift.is_due(shown))  # 次の番の始めに変身する（docs/shifters.md）
+	_refresh_wreck_signs(battle)
 	_refresh_traits()
 	_refresh_status(battle.turn, battle.phase)
 	var guide: Array[Dictionary] = []
@@ -140,7 +167,12 @@ func _refresh() -> void:
 			battle, unit, inspected_unit(), _ui.mode, cpu_turn, _ui.confirming_ult or _ui.confirming_auto,
 			Queries.unacted_count(battle) if _ui.confirming_end else 0, _ui.pinned_ids.size()
 		)
+	if _ui.bracing:
+		guide = BattleTexts.brace_guide(_ui.card != -1)
+	elif _ui.card != -1 and Card.aim(_ui.card as Card.Id) != Card.Aim.NONE:
+		guide = BattleTexts.card_guide(_ui.card_target != NO_CELL)
 	_hud.set_guide(guide)
+	_refresh_hand(cpu_turn)
 	var evolving := battle.evolving_unit()
 	if evolving != null and not battle.is_over() and not cpu_turn:
 		var healer := UnitKind.role(evolving.kind) == UnitKind.Role.HEALER
@@ -176,6 +208,39 @@ func _refresh() -> void:
 	)
 	_show_watch_controls()
 	_update_info()
+
+
+## 手札の帯（docs/hand-cards.md）を、見ている側（_viewer_side）の手札で作り直す。手札の無い対戦では隠す。
+## 構えを選んでいる途中は、どの札も押せる（捨てる札を選ぶ）。
+func _refresh_hand(cpu_turn: bool) -> void:
+	if not battle.hand_on or battle.is_over():
+		_hud.set_hand(false)
+		return
+	var side := _viewer_side()
+	var mine := not cpu_turn and battle.phase == side and battle.evolving_unit() == null
+	var cards: Array[Dictionary] = []
+	for id in Hand.of(battle, side):
+		var card := id as Card.Id
+		var usable := mine and (Hand.can_play_now(battle) if _ui.bracing else Hand.can_play(battle, card))
+		var off := ""
+		if not mine:
+			off = Text.t("battle.hand.off.turn")
+		elif battle.acting_unit_id != 0:
+			off = Text.t("battle.hand.off.acting")
+		elif not usable:
+			off = Text.t("battle.hand.off.target")
+		var chosen := _ui.card == id and cards.all(func(other: Dictionary) -> bool: return not other["chosen"])
+		cards.append({
+			"card": id, "usable": usable, "off": off, "chosen": chosen,
+			"confirming": chosen and not _ui.bracing and Card.aim(card) == Card.Aim.NONE,
+		})
+	var brace := BattleHud.Brace.OFF
+	if _ui.bracing:
+		brace = BattleHud.Brace.ON
+	elif mine and Hand.can_brace_now(battle):
+		brace = BattleHud.Brace.READY
+	_hud.set_hand(true, cards, Hand.pile_left(battle, side), Hand.of(battle, (1 - side) as Unit.Side).size(), side,
+		Hand.discards_of(battle, side).size(), brace)
 
 
 ## 動ける範囲に重ねる、ポータルの塗り（マス -> 色）。範囲の中の、転移に使えるポータル（止まると「転移」を選べる）と、
@@ -329,12 +394,14 @@ func _show_painted() -> void:
 		# 動いた先から撃てる相手だけを、攻撃の色で塗る（動く前に、壁の向こうでも届くと分かるように）。
 		# いまのマスから撃てる相手・樽・盾の赤は消す（その行き先へ動けば撃てなくなる相手を、撃てるように見せない）。
 		for target in _targets:
-			colors.erase(target.cell)
+			for at in target.cells():
+				colors.erase(at)
 		for cell in _barrel_targets + _barricade_targets:
 			colors.erase(cell)
 		if not _move_cells[_hover_cell]:
 			for target in Queries.attack_targets_from(battle, unit, _hover_cell):
-				colors[target.cell] = COLOR_TARGET
+				for at in target.cells():
+					colors[at] = COLOR_TARGET
 	# 駒のいるマスの、攻撃・回復・スキルの対象の色は、駒の足元の円盤に隠れないよう、その上に塗る。
 	# ポータルの塗りは、ポータルの面に隠れないよう、いつもその上に塗る。
 	var raised := {}
@@ -387,16 +454,10 @@ func _update_info() -> void:
 
 
 ## 選んだ兵の射程に入っているのに、間の盾（スキルの戦術バリケード）だけに射線を遮られて撃てない相手にマウスを乗せたら、
-## 下の帯に、そう出す（赤くならない理由が分かるように。docs/combat.md）。当てはまらなければ空。
+## 下の帯に、そう出す（赤くならない理由が分かるように。Queries.only_shielded）。当てはまらなければ空。
 func _shielded_hint(cell: Vector2i) -> String:
-	var unit := selected_unit()
 	var foe := battle.unit_at(cell) if cell != NO_CELL else null
-	if unit == null or foe == null or not unit.is_enemy_of(foe) or not battle.can_act(unit) or _targets.has(foe):
-		return ""
-	if Combat.distance(unit.cell, cell) > unit.attack_range() or not Combat.is_line_blocked(battle.board, unit.cell, cell):
-		return ""
-	# 盾のほかに撃てない理由があれば出さない（巡航で動いた、殻蟹を離れて狙う、番人を狙わない陣営）。盾だけが遮っているときに限る。
-	if unit.cruised or Monsters.shell_turns_away(unit.cell, foe) or battle.spares(unit.side, foe):
+	if foe == null or _targets.has(foe) or not Queries.only_shielded(battle, selected_unit(), foe):
 		return ""
 	return Text.t("battle.cell.shielded")
 
@@ -448,6 +509,8 @@ func _update_info_panel() -> void:
 ## いまマウスを乗せている対象への行動（攻撃・樽・盾・回復・スキル）と、予測のパネルの見出し。無ければ空の列。
 ## 自分に使うスキルは、対象が 1 つなので、マウスを乗せなくても出す。
 func _hovered_action() -> Array:
+	if _ui.card != -1 and not _ui.busy and not battle.is_over():
+		return _hovered_card_action()
 	var actor := selected_unit()
 	if actor == null or _ui.inspected_id != 0 or _ui.busy or battle.is_over() or _ui.menu_hover_id != &"":
 		return []
@@ -470,6 +533,28 @@ func _hovered_action() -> Array:
 	return []
 
 
+## 手札の札の相手にマウスを乗せているときの行動（_hovered_action と同じ形）。相手を選ばない札は、使うかを確かめている間ずっと出す。
+func _hovered_card_action() -> Array:
+	var card := _ui.card as Card.Id
+	var title := Text.t("battle.forecast.card", {"card": Names.card(card)})
+	if _ui.bracing:  # 構え: 押すと札を捨てて構える（札の効果は起きない）ので、構えの結果を出す
+		if not _card_cells.has(_hover_cell):
+			return []
+		return [BraceAction.new(card, _hover_cell), Text.t("battle.hand.brace"), _hover_cell]
+	if Card.aim(card) == Card.Aim.NONE:
+		for unit in battle.units:
+			if unit.side == battle.phase:
+				return [PlayCardAction.new(card), title, unit.cell]
+		return []
+	if not _card_cells.has(_hover_cell):
+		return []
+	if _ui.card_target != NO_CELL:
+		return [PlayCardAction.new(card, _ui.card_target, _hover_cell), title, _hover_cell]
+	if Card.aim(card) == Card.Aim.UNIT or Card.aim(card) == Card.Aim.CELL:
+		return [PlayCardAction.new(card, _hover_cell), title, _hover_cell]
+	return []
+
+
 ## 戦闘予測のパネルを、いまの対象で作り直す（中身は Forecast.of をそのまま読む）。対象が無ければ消す。
 func _update_forecast() -> void:
 	var found := _hovered_action()
@@ -487,7 +572,9 @@ func _update_forecast() -> void:
 		var unit := battle.unit_by_id(row.unit_id)
 		if unit != null:
 			avoid.append(unit.cell)
-	if action is UseSkillAction:
+	if action is PlayCardAction:
+		pass
+	elif action is UseSkillAction:
 		avoid.append_array(Skills.of(actor).affected_cells(battle, actor, found[2]))
 	elif action is AttackBarrelAction:
 		avoid.append_array(MapObject.blast_cells(battle.board, found[2]))
@@ -520,3 +607,17 @@ func _cell_at(at: Vector2) -> Vector2i:
 		return NO_CELL
 	var point: Vector3 = hit
 	return BoardView.cell_of(point)
+
+
+## 残骸の直る兆し（隣に巻き手がいて、次の持ち主の番の始めに立つ。docs/machines.md）。新しく兆しが付いたら、時計の刻みを鳴らす。
+func _refresh_wreck_signs(battle: Battle) -> void:
+	var before := _board_view.wreck_signed_ids()
+	var ticking := false
+	for effect in battle.board.field_effects:
+		if effect.type != FieldEffect.Type.WRECK:
+			continue
+		var due := Monsters.repairer_of(battle, effect, true) != null
+		_board_view.set_wreck_sign(effect.id, due)
+		ticking = ticking or (due and not before.has(effect.id))
+	if ticking:
+		context.play_sound(&"repair_due")

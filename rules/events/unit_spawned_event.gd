@@ -14,6 +14,8 @@ var max_hp: int
 var acted: bool
 ## 現れたときのレベル（増援の兵は始めのレベルから。ほかは 1）。
 var level: int
+## 占めるマスの大きさ（大きい魔物の増援。docs/big-monsters.md。ほかは 1）。cell は左上。
+var size: int
 
 
 func _init(spawned: Unit) -> void:
@@ -26,3 +28,4 @@ func _init(spawned: Unit) -> void:
 	max_hp = spawned.max_hp()
 	acted = spawned.acted
 	level = spawned.level
+	size = spawned.size

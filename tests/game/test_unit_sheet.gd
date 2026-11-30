@@ -7,6 +7,7 @@ const UnitSummary := preload("res://game/unit_summary.gd")
 const OverlayStack := preload("res://game/overlay_stack.gd")
 const Names := preload("res://game/names.gd")
 const Maps := preload("res://tests/support/maps.gd")
+const Text := preload("res://game/text.gd")
 
 
 func test_items_are_a_delta_on_top_of_the_plain_value() -> void:
@@ -20,6 +21,19 @@ func test_items_are_a_delta_on_top_of_the_plain_value() -> void:
 	assert_eq(sheet.stat_line(Unit.Stat.POWER).delta(), 0)
 	assert_eq(sheet.items, [[Equipment.Id.IRON_SHIELD, 2], [Equipment.Id.SPEED_BOOTS, 1]])
 	assert_true(sheet.scale_of(Unit.Stat.MAX_HP) >= hp.value, "目盛りの端は、値より小さくならない")
+
+
+## 大きい魔物（docs/big-monsters.md）は、名前の下に大きさの札。大きさのぶんの HP と攻撃は、素の値に入れる。
+func test_a_big_monster_shows_its_size() -> void:
+	var battle := Maps.battle(["..", ".."])
+	var big := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, Unit.Side.PLAYER2, Vector2i(0, 0), [], 2)
+	var sheet: UnitSheet = UnitSheet.of_unit(big)
+	assert_true(sheet.tags().has(Text.t("battle.hud.size", {"size": 2})), str(sheet.tags()))
+	assert_eq(sheet.stat_line(Unit.Stat.MAX_HP).plain, big.max_hp())
+	assert_eq(sheet.stat_line(Unit.Stat.MAX_HP).delta(), 0)
+	assert_eq(sheet.stat_line(Unit.Stat.POWER).delta(), 0)
+	var plain: UnitSheet = UnitSheet.of_kind(UnitKind.Id.SKELETON_BRUTE, [])
+	assert_false(plain.tags().has(Text.t("battle.hud.size", {"size": 1})))
 
 
 func test_a_starting_level_matches_the_battle() -> void:

@@ -359,3 +359,35 @@ func test_episode_trait_override_takes_only_a_taught_trait() -> void:
 	assert_eq(problems.size(), 2, str(problems))
 	var deck: Deck = tool._episode_squad(episode, true, 5, Traits.Id.FOCUS)
 	assert_eq(StoryBattle.new(episode, deck).scenario().traits[Unit.Side.PLAYER1], Traits.Id.FOCUS)
+
+func test_tool_counts_the_cards_each_side_played() -> void:
+	# 手札が入の対戦（docs/hand-cards.md）: 使った札を陣営ごとに数え、--list=1 の CARDS の行にする。
+	var outcome := CpuMatch.Outcome.new()
+	var battle := Battle.new(Board.new(Vector2i(3, 3)))
+	for card: Card.Id in [Card.Id.SNARE, Card.Id.SHOVE, Card.Id.SNARE]:
+		CpuMatch._count(outcome, CardPlayedEvent.new(Unit.Side.PLAYER2, card, 0, Board.NO_CELL, Board.NO_CELL, 2), battle, Unit.Side.PLAYER2)
+	CpuMatch._count(outcome, CardDiscardedEvent.new(Unit.Side.PLAYER1, Card.Id.PULL, CardDiscardedEvent.Reason.BRACE, 1, 1), battle, Unit.Side.PLAYER1)
+	assert_eq(outcome.cards, [{}, {Card.Id.SNARE: 2, Card.Id.SHOVE: 1}] as Array[Dictionary])
+	assert_eq(outcome.discarded, [{Card.Id.PULL: 1}, {}] as Array[Dictionary])
+	assert_eq(outcome.braces, [1, 0] as Array[int])
+	var tool := load("res://tools/cpu_matches.gd")
+	assert_eq(tool._cards_text(outcome.cards[1]), "shove:1,snare:2")
+	assert_eq(tool._cards_text(outcome.cards[0]), "-")
+
+
+func test_matches_tool_can_fix_one_sides_pile() -> void:
+	# --pile=鍵,…（docs/cpu-ai.md の「集計の道具」）。測るためだけに、片方の山を決めた 7 枚にし、もう片方を CPU の組み方にする。
+	var tool := load("res://tools/cpu_matches.gd")
+	var pile: Array[int] = tool._pile_of("echo,salvage,recycle,snare,pull,shove,seal")
+	assert_eq(pile.size(), Card.DECK_SIZE)
+	assert_eq(pile[0], Card.Id.ECHO)
+	assert_true((tool._pile_of("echo,salvage") as Array).is_empty(), "7 枚でない")
+	assert_true((tool._pile_of("echo,echo,recycle,snare,pull,shove,seal") as Array).is_empty(), "重なる")
+	assert_true((tool._pile_of("echo,salvag,recycle,snare,pull,shove,seal") as Array).is_empty(), "知らない鍵")
+	var setup := MatchSetup.versus_human(
+		BoardGenerator.Stage.PLAIN, 4, MatchSetup.default_deck(UnitKind.Army.MILITARY), MatchSetup.default_deck(UnitKind.Army.FANTASY)
+	)
+	setup.decks[Unit.Side.PLAYER1].cards = RandomSquad.random_cards(3)
+	tool._arm_pile(setup, pile, Unit.Side.PLAYER2)
+	assert_eq(setup.cards_of(Unit.Side.PLAYER2), pile)
+	assert_eq(setup.cards_of(Unit.Side.PLAYER1), CpuCards.choose_cards(setup.deck_of(Unit.Side.PLAYER1)), "もう片方は CPU の組み方")

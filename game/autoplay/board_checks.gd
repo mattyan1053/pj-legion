@@ -102,22 +102,33 @@ func _queue_capture_scene() -> void:
 
 
 ## 相手の番の始めに、増援の 2 体が加わる（1 体は、置くマスに自分の兵がいて、近い空きマスへずれる）。
+## 同じ場面でやり直した対戦でも、加わったときに「〜の増援」の帯を出す（前の対戦で出した組を持ち越さない）。
 func _queue_reinforcement_scene() -> void:
+	_queue_reinforcement_battle()
+	_queue_reinforcement_battle()
+
+
+func _queue_reinforcement_battle() -> void:
 	var battle := Battle.new(_small_board(Vector2i(6, 4)))
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(5, 3))
 	var blocker := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 0))
 	battle.reinforcements.append(
-		Reinforcement.new(Unit.Side.PLAYER2, Reinforcement.Trigger.TURN, 1)
-			.add(UnitKind.Id.PALADIN, Vector2i(5, 0))
+		Reinforcement.new(Unit.Side.PLAYER2, Moment.Kind.TURN, 1)
+			.add(UnitKind.Id.PALADIN, Vector2i(5, 1))
 			.add(UnitKind.Id.SORCERER, blocker.cell)
 	)
-	_scripted.append(func() -> void: _scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void:
+		_scene.start_with(battle, StageLook.GRASSLAND, 1)
+		_expect(_scene.announced_joins().is_empty(), "対戦を始めたのに、前の対戦の増援を知らせ済みにしている: %s" % [_scene.announced_joins()])
+		_scene.played[UnitJoinedEvent] = 0)  # 再生した数は場面をまたいで数えるので、対戦ごとに数え直す
 	_scripted.append(_end_turn)
 	_scripted.append(func() -> void:
+		_expect(_scene.announced_joins() == [0], "増援の帯を出さなかった: %s" % [_scene.announced_joins()])
 		var joined := battle.units.filter(func(unit: Unit) -> bool: return unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING)
 		_expect(joined.size() == 2, "増援が加わらなかった: %d 体" % joined.size())
-		_expect(battle.unit_at(Vector2i(5, 0)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")
+		_expect(battle.unit_at(Vector2i(5, 1)) != null and battle.unit_at(blocker.cell) == blocker, "増援の置き場所が違う")
+		_expect(battle.unit_at(Vector2i(5, 0)) == null, "増援が本陣に降りた")
 		_expect(_scene.played.get(UnitJoinedEvent, 0) == 2, "増援の出来事を再生しなかった"))
 
 
@@ -596,8 +607,141 @@ func _queue_traits_scene() -> void:
 		_scene.click_cell(trooper.cell))
 
 
+## 手札（docs/hand-cards.md）。封印を選んで敵に使い（予測が出る）、押し出しを 2 段（敵 → 動かす先）で使い、
+## 補充で山切れ（捨て札が山に戻り、将がダメージ）を起こし、持っていられる枚数を超えたまま番を終えて捨てる。帯の大きさは、枚数が変わっても同じ。
+func _queue_hand_scene() -> void:
+	var board := _small_board(Vector2i(7, 3))
+	var battle := Battle.new(board)
+	var king := battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 2))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(6, 0))
+	battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 0))
+	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 1))
+	var paladin := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
+	battle.hand_on = true
+	battle.hands = [[Card.Id.CLEAR, Card.Id.SEAL, Card.Id.SHOVE, Card.Id.RECYCLE, Card.Id.RESTOCK, Card.Id.KEEP, Card.Id.TRAIN, Card.Id.SURGE], []]
+	FieldEffects.place_barricade(battle, Unit.Side.PLAYER2, Vector2i(5, 2))
+	battle.piles = [[], []]
+	battle.discards = [[Card.Id.PULL], [Card.Id.SNARE]]
+	var played: Script = CardPlayedEvent
+	var sealed: Script = SkillSealedEvent
+	var pushed: Script = UnitPushedEvent
+	var shuffled: Script = PileShuffledEvent
+	var hurt: Script = HandDamagedEvent
+	var offered: Script = PileChoiceOfferedEvent
+	var discarded: Script = CardDiscardedEvent
+	var frame := [Rect2()]
+	# 再生した数は場面をまたいで数えるので、この場面の始めからの数で見る（前の対戦でも札は捨てる）。
+	var before := {}
+	var seen := func(kind: Script) -> int: return _scene.played.get(kind, 0) - before.get(kind, 0)
+
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void:
+		for kind: Script in [played, sealed, pushed, shuffled, hurt, offered, discarded]:
+			before[kind] = _scene.played.get(kind, 0)
+		frame[0] = _scene.hand_rect()
+		_expect(frame[0].has_area(), "手札の帯が出ない")
+		_expect(_scene.hand_texts().slice(0, 2) == [Names.card(Card.Id.CLEAR), Names.card(Card.Id.SEAL)], "手札の帯の札が違う: %s" % [_scene.hand_texts()])
+		_expect(_scene.hand_usable().slice(0, 2) == [true, true], "使える札が押せない: %s" % [_scene.hand_usable()])
+		_expect(_scene.hand_can_turn(), "5 枚を超える手札なのに、送れない")
+		_scene.turn_hand_page()
+		_expect(_scene.hand_texts().slice(0, 4) == [Names.card(Card.Id.KEEP), Names.card(Card.Id.TRAIN), Names.card(Card.Id.SURGE), ""], "送った先に 6 枚目からが出ない: %s" % [_scene.hand_texts()])
+		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、送ると変わった")
+		_scene.turn_hand_page()
+		_scene.hover_hand(1)
+		_expect(_scene.hand_note_text().contains(Names.card_summary(Card.Id.SEAL)), "札に乗せても、効果の文が出ない: %s" % _scene.hand_note_text())
+		_scene.hover_hand(-1)
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(_scene.chosen_card() == Card.Id.CLEAR and _scene.painted_color(Vector2i(5, 2)) != Color.TRANSPARENT, "撤去の相手のマスを塗っていない")
+		_scene.click_cell(Vector2i(5, 2)))
+	_scripted.append(func() -> void:
+		_expect(battle.board.field_effects.is_empty(), "撤去で盾が消えない")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(_scene.chosen_card() == Card.Id.SEAL, "札を押しても、相手を選び始めない")
+		_expect(_scene.painted_color(paladin.cell) != Color.TRANSPARENT, "札の相手のマスを塗っていない")
+		_scene.click_cell(paladin.cell))
+	_scripted.append(func() -> void:
+		_expect(paladin.skill_cooldown == Card.SEAL_TURNS, "封印でクールダウンが増えなかった")
+		_expect(seen.call(played) == 2 and seen.call(sealed) == 1, "札を使ったこと・封印を再生しなかった")
+		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void: _scene.click_cell(paladin.cell))
+	_scripted.append(func() -> void:
+		_expect(_scene.chosen_card() == Card.Id.SHOVE and _scene.painted_color(Vector2i(4, 0)) != Color.TRANSPARENT, "押し出しの動かす先を塗っていない")
+		_scene.click_cell(Vector2i(4, 0)))
+	_scripted.append(func() -> void:
+		_expect(paladin.cell == Vector2i(4, 0), "押し出しで動かなかった")
+		_expect(_scene.view_cells()[paladin.id] == Vector2i(4, 0), "押し出された兵の見た目が、動いていない")
+		_expect(seen.call(pushed) == 1, "押し出しを再生しなかった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_scene.pass_confirm_guard()
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(seen.call(shuffled) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 4, "再編で、捨て札が山に戻らなかった")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_scene.pass_confirm_guard()
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(Hand.of(battle, Unit.Side.PLAYER1).size() == 5, "補充で引いていない: %s" % [Hand.of(battle, Unit.Side.PLAYER1)])
+		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
+		_expect(_scene.brace_state() == ([true, false] as Array[bool]), "構えのボタンが押せない")
+		_scene.press_brace())
+	_scripted.append(func() -> void:
+		_expect(_scene.is_bracing() and _scene.hand_usable()[0], "構えを押しても、捨てる札を選び始めない")
+		_scene.press_card(0))
+	_scripted.append(func() -> void:
+		_expect(_scene.painted_color(king.cell) != Color.TRANSPARENT, "構える兵のマスを塗っていない")
+		_scene.hover(king.cell)
+		_expect(_scene.forecast_text().contains(Text.t("battle.hand.brace")), "構える兵に乗せても、構えの予測が出ない: %s" % _scene.forecast_text())
+		_scene.click_cell(king.cell))
+	_scripted.append(func() -> void:
+		_expect(Statuses.has(king, Status.Type.BRACE) and seen.call(discarded) == 1, "構えなかった")
+		_expect(_scene.brace_state() == ([false, false] as Array[bool]), "この番にもう構えたのに、構えのボタンが押せる")
+		_scene.press_end_turn()
+		_scene.pass_confirm_guard()
+		_scene.press_end_turn()
+		# 窓が開いている間は自動の対戦の手が進まない（重なる画面）ので、同じ手の中で選んで決める。
+		var window: Control = _scene.discard_window()
+		_expect(window.visible and window.count_text() == "0 / 1" and not window.can_decide(), "持っていられる枚数を超えて番を終えるのに、捨てる札を選ぶ窓が出ない")
+		_expect(window.keep_text().contains(str(Hand.keep_of(battle, Unit.Side.PLAYER1))), "捨てる札を選ぶ窓に、持っていられる枚数が出ない: %s" % window.keep_text())
+		window.toggle(0)
+		window.toggle(1)
+		_expect(window.picked_cards().size() == 1, "超えたぶんより多く選べる")
+		# 次の番の始めに山が 0 枚で、選ぶ窓が開く。窓が開いている間は自動の対戦の手が進まないので、開いたら、その場で確かめて再構築を選ぶ。
+		var choice: Control = _scene.pile_window()
+		choice.visibility_changed.connect(func() -> void:
+			if not choice.visible:
+				return
+			_expect(battle.pile_choice == Unit.Side.PLAYER2 and seen.call(offered) == 1, "山が 0 枚の知らせを再生しなかった")
+			_expect(choice.texts().size() == 2 and choice.texts()[0] != "" and choice.texts()[1] != "", "選ぶ窓に、何が起きるかの文が無い: %s" % [choice.texts()])
+			# 番の始めの知らせの帯を、時間を止めた窓の後ろに、止まったまま残さない（開き終えてから見る）。
+			(func() -> void:
+				_expect(not _scene.is_banner_shown(), "選ぶ窓の後ろに、番の知らせの帯が止まったまま残っている")
+				choice.press_rebuild()).call_deferred(), CONNECT_ONE_SHOT)
+		window.press_ok())
+	var waited := [0]
+	var wait_choice := func(again: Callable) -> void:
+		waited[0] += 1
+		if battle.pile_choice != -1 or seen.call(hurt) == 0:
+			if waited[0] < 300:
+				_push_front(again.bind(again))
+			else:
+				_fail("後手の番の始めに山が 0 枚なのに、選ぶ窓が出ない（か、選んでも進まない）")
+			return
+	_scripted.append(wait_choice.bind(wait_choice))
+	_scripted.append(func() -> void:
+		_expect(seen.call(discarded) == 2 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
+		_expect(battle.pile_choice == -1 and seen.call(hurt) >= 1 and seen.call(shuffled) == 2, "再構築しなかった")
+		_expect(Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "再構築した山から引かなかった"))
+
+
 ## 倒れると何か起きる魔物（docs/monsters.md）。スナイパーが骸骨旗手を倒し（隣の骸骨兵が奮起）、もう 1 体がほつれを倒し（結び目が残る）、
-## 3 体目が糸喰いを倒す（弾けて、隣の骸骨兵を巻き込む）。
+## 3 体目が糸喰いを倒す（弾けて、隣の骸骨兵を巻き込む）。4 体目が歯車兵を倒す（残骸が残る。docs/machines.md）。
 func _queue_monster_falls_scene() -> void:
 	var board := _small_board(Vector2i(8, 3))
 	var battle := Battle.new(board)
@@ -611,12 +755,16 @@ func _queue_monster_falls_scene() -> void:
 	var third := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 2))
 	var eater := battle.add_unit(UnitKind.Id.EATER, Unit.Side.PLAYER2, Vector2i(5, 2))
 	var caught := battle.add_unit(UnitKind.Id.SKELETON, Unit.Side.PLAYER2, Vector2i(6, 1))
+	var fourth := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 1))
+	var cog := battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(3, 2))
+	cog.hp = 1
 	banner.hp = 1
 	fray.hp = 1
 	eater.hp = 1
 	var rally: Script = RallyEvent
 	var knot: Script = KnotPlacedEvent
 	var burst: Script = BurstEvent
+	var wreck: Script = WreckPlacedEvent
 
 	_scripted.append(func() -> void:
 		_scene.set_opponent(false)
@@ -638,7 +786,70 @@ func _queue_monster_falls_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(not battle.units.has(eater), "糸喰いを倒せなかった")
 		_expect(_scene.played.get(burst, 0) == 1, "弾けたのを再生しなかった")
-		_expect(caught.hp == UnitKind.max_hp(UnitKind.Id.SKELETON) - Monsters.BURST_DAMAGE, "隣の骸骨兵が巻き込まれなかった"))
+		_expect(caught.hp == UnitKind.max_hp(UnitKind.Id.SKELETON) - Monsters.BURST_DAMAGE, "隣の骸骨兵が巻き込まれなかった")
+		_scene.click_cell(fourth.cell))
+	_scripted.append(func() -> void: _scene.click_cell(cog.cell))
+	_scripted.append(func() -> void:
+		_expect(not battle.units.has(cog), "歯車兵を倒せなかった")
+		_expect(_scene.played.get(wreck, 0) == 1, "残骸を再生しなかった")
+		_expect(Monsters.wreck_at(battle, Vector2i(3, 2)) != null, "残骸が残らなかった"))
+
+
+## 変身（docs/shifters.md）。スナイパーが、竜に変わる夜の民の HP を半分の下まで削り、番を終えると、相手の番の始めに 2x2 の竜へ変わる。
+func _queue_shift_scene() -> void:
+	var battle := Battle.new(_small_board(Vector2i(8, 4)))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(7, 0))
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(0, 1))
+	var chief := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
+	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
+	chief.hp = chief.max_hp() / 2 + 1
+	var shifted: Script = UnitShiftedEvent
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void: _scene.click_cell(sniper.cell))
+	_scripted.append(func() -> void: _scene.click_cell(chief.cell))
+	_scripted.append(func() -> void:
+		_expect(Shift.is_due(chief), "削っても兆しが付かなかった")
+		_expect(_scene.shift_signed_ids() == [chief.id], "兆しの印が出ていない: %s" % [_scene.shift_signed_ids()])
+		_end_turn()
+		# 未行動の駒を残して確かめで終えた: 次の番の始めの再生（変身）の間に、確かめの文を残さない。
+		_expect(_scene.end_turn_text() == Text.t("battle.hud.end_turn"), "確かめの文が、次の番の再生に残った: %s" % _scene.end_turn_text())
+		_expect(_scene.guide_text() == "", "未行動の数の案内が、次の番の再生に残った: %s" % _scene.guide_text()))
+	_scripted.append(func() -> void:
+		_expect(_scene.played.get(shifted, 0) == 1, "変身を再生しなかった")
+		_expect(chief.kind == UnitKind.Id.DRAGON and chief.size == 2, "竜に変わらなかった")
+		_expect(_scene.shift_signed_ids().is_empty(), "変わったあとも兆しの印が残っている"))
+
+
+## 機械の兵の残骸（docs/machines.md）。スナイパーが巻き手の隣の歯車兵を倒すと、残骸に直る兆しが付き、番を終えると、相手の番の始めに直って立つ。
+func _queue_repair_scene() -> void:
+	var battle := Battle.new(_small_board(Vector2i(8, 4)))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(7, 0))
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(0, 1))
+	var cog := battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(4, 1))
+	var winder := battle.add_unit(UnitKind.Id.WINDER, Unit.Side.PLAYER2, Vector2i(5, 1))
+	cog.hp = 1
+	var cell := cog.cell
+	var spawned: Script = UnitSpawnedEvent
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void: _scene.click_cell(sniper.cell))
+	_scripted.append(func() -> void: _scene.click_cell(cell))
+	_scripted.append(func() -> void:
+		var wreck := Monsters.wreck_at(battle, cell)
+		_expect(wreck != null, "残骸が残らなかった")
+		_expect(wreck != null and _scene.wreck_signed_ids() == [wreck.id], "直る兆しが出ていない: %s" % [_scene.wreck_signed_ids()])
+		_end_turn())
+	_scripted.append(func() -> void:
+		var risen := battle.unit_at(cell)
+		_expect(risen != null and risen.kind == UnitKind.Id.COG, "歯車兵が立たなかった")
+		_expect(_scene.played.get(spawned, 0) >= 1, "立ったのを再生しなかった")
+		_expect(winder.acted, "直した巻き手が行動済みでない")
+		_expect(_scene.wreck_signed_ids().is_empty(), "直ったあとも兆しが残っている"))
 
 
 ## 行動の流れを変えるスキル。シャドウステップで敵と入れ替わってから攻撃し、アドレナリン注射で、行動済みの駒をもう一度動かす。

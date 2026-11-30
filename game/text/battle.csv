@@ -48,6 +48,9 @@ battle.log.effect_expired,{effect}が消えた
 battle.log.knot_placed,{cell} に{effect}が残った（{turns} ターンで立ち直る）
 battle.log.knot_untied,{effect}が踏まれて、ほどけた
 battle.log.knot_reformed,{effect}から、{unit}が立ち直った（{cell}）
+battle.log.wreck_placed,{cell} に{unit}の{effect}が残った
+battle.log.wreck_crushed,{effect}が踏まれて、潰れた
+battle.log.wreck_repaired,{effect}が直り、{unit}が立った（{cell}）
 battle.log.rally,{unit}が倒れ、周りの {count} 体が奮起した
 battle.log.burst,{unit}が倒れ、腹の糸が弾けた
 battle.log.burst_alone,{unit}が倒れ、腹の糸が弾けた（巻き込みなし）
@@ -81,6 +84,7 @@ battle.log.stat_heal,回復
 battle.log.stat_gain,{stat} {amount}
 battle.log.level_up,{unit}がレベル {level} に上がった
 battle.log.evolved,{unit}が{evolution}に進化した
+battle.log.shifted,{unit}が{kind}に姿を変えた
 battle.log.capture,{side}が{enemy}の本陣を占拠: {turns} / {needed}
 battle.log.capture_broken,{side}の、{enemy}の本陣の占拠が途切れた
 battle.log.stronghold,{side}が拠点を確保: {holds} / {needed}
@@ -156,6 +160,7 @@ battle.cell.shielded,間の盾が射線を遮っている（盾を壊せば撃�
 battle.cell.smoke.note,{side}。残り {turns} ターン / 中の味方への、離れたところからの攻撃を無効
 battle.cell.sanctuary.note,{side}。残り {turns} ターン / 自分の番の始めに中の味方が HP {heal} 回復
 battle.cell.knot.note,{side}。残り {turns} ターンで{unit}が立ち直る / 相手の兵が乗っていると、ほどける
+battle.cell.wreck.note,{side}の{unit}。隣に巻き手がいると、次の番に立つ / 相手の兵が乗っていると、潰れる
 battle.cell.line,{title}　{notes}
 battle.cell.separator,　
 battle.hud.phase,{side}の番
@@ -167,7 +172,7 @@ battle.replay.play,再生
 battle.replay.speed.1,等倍
 battle.replay.speed.2,2 倍
 battle.replay.speed.4,4 倍
-battle.replay.leave,リザルトへ
+battle.replay.leave,決着の画面へ
 battle.hud.skipping,スキップ中…
 battle.hud.auto_confirm,もう一度押して実行
 battle.hud.auto,おまかせ
@@ -219,6 +224,9 @@ battle.effect.hold,確保中
 battle.effect.hold_stopped,確保が止まる
 battle.effect.smoke,遠くからの攻撃 0
 battle.effect.spores,胞子
+battle.effect.shift,変身
+battle.effect.shift_due,次の番に{kind}
+battle.effect.shift_later,HP 半分で{kind}
 battle.hud.detail,詳細
 battle.hud.skill_state.used_up,使用済み
 battle.hud.skill_state.ready,使用可
@@ -234,6 +242,8 @@ battle.pop.exploded,爆発
 battle.pop.barricade_broken,盾が壊れた
 battle.pop.knot_untied,ほどけた
 battle.pop.knot_reformed,立ち直った
+battle.pop.wreck_crushed,潰れた
+battle.pop.wreck_repaired,直った
 battle.pop.rally,旗が倒れた
 battle.pop.burst,弾けた
 battle.pop.durability,耐久 -{amount}
@@ -272,6 +282,8 @@ battle.pop.status_broken,{status}が解けた
 battle.pop.trait_up,{effect} +{amount}
 battle.pop.trait_down,{effect} -{amount}
 battle.board.trait_mark,+{amount}
+battle.board.shift_mark,変身
+battle.board.repair_mark,直る
 battle.pop.status_expired,{status}が消えた
 battle.pop.capture,占拠 {turns} / {needed}
 battle.pop.capture_broken,占拠が途切れた
@@ -285,17 +297,21 @@ battle.notice.title,対戦ルール
 battle.notice.goals,勝利条件
 battle.notice.signs,縫い目の様子
 battle.notice.close,閉じる
+battle.notice.hand,手札
+battle.notice.hand.line,部隊の山 {deck} 枚から、番の始めに {draw} 枚引く。ターンの終わりは {keep} 枚まで
 battle.hud.troop_trait,{name}\n{text}
 battle.hud.relic_note,{relic}: {effect}
 battle.hud.relic_held,{relic}（持っている）: {effect}
 battle.hud.relic_missing,{relic}（持っていない）: {effect}
 battle.forecast.place,{effect}を置く
+battle.forecast.wreck,{effect}が残る
 battle.forecast.place_area,{effect}を置く（中の味方 {count} 体）
 battle.forecast.smoked,煙幕に阻まれる（隣からなら当たる）
 battle.forecast.blocked,{status}が防ぐ（{status}は消える）
 battle.forecast.status_added,{status}が付く（{turns} ターン）
 battle.forecast.status_removed,{status}が解ける
 battle.forecast.moved,"({x}, {y}) へ移る"
+battle.forecast.shifts,次の番に{kind}に変わる
 battle.forecast.experience,経験 +{amount}
 battle.forecast.experience_evolve,経験 +{amount}　レベルアップ → 進化（{choices}）
 battle.forecast.experience_level,経験 +{amount}　レベルアップ（Lv{level}）
@@ -433,5 +449,47 @@ result.squad,部隊変更
 result.replay,もう一度見る
 result.prompt_title,Enter: タイトルへ
 battle.hud.monster,魔物
+battle.hud.size,{size}×{size} マス
 battle.hud.sign_note,{name}: {summary}
 default.boss,番人
+battle.hand.title,手札
+battle.hand.pile,山 {count}
+battle.hand.foe,相手 {count} 枚
+battle.hand.confirm,もう一度押して使用
+battle.hand.off.turn,相手の番
+battle.hand.off.acting,行動中の兵あり
+battle.hand.off.target,対象なし
+battle.guide.spot,移動先を選択
+battle.log.card,{side}が札「{card}」を使った
+battle.log.card_on,{side}が{unit}に札「{card}」を使った
+battle.log.card_drawn,{side}が札を引いた（手札 {count} 枚）
+battle.log.pushed,{unit}が {from} → {to} へ押し出された
+battle.pop.card,札: {card}
+battle.banner.card,{side}　札: {card}
+battle.forecast.card,札: {card}
+battle.log.card_salvaged,捨て札から「{card}」を戻した
+battle.log.card_discarded,{side}が札「{card}」を捨てた（手札 {count} 枚）
+battle.log.card_braced,{side}が札「{card}」を捨てて構えた
+battle.log.pile_rebuilt,{side}が山を再構築した（山 {count} 枚）
+battle.log.pile_recycled,{side}の捨て札が山に戻った（山 {count} 枚）
+battle.log.skill_sealed,{unit}のスキルのクールダウン {turns}
+battle.banner.pile_rebuilt,{side}　山を再構築
+battle.pop.sealed,封印 {turns}
+battle.hand.discards,捨て札 {count}
+battle.hand.pile.tooltip,山: 番の始めに {draw} 枚引く。0 枚なら、捨て札を戻すか選ぶ\n捨て札: 使った札・捨てた札
+battle.hand.brace,構え
+battle.hand.brace.tooltip,札を 1 枚捨てて、味方 1 体の受ける攻撃のダメージ -{guard}
+battle.guide.brace_card,捨てる札を選択
+battle.guide.brace_unit,構える兵を選択
+battle.discard.title,捨てる札を選択
+battle.discard.count,{count} / {need}
+battle.discard.keep,ターンの終わりの手札は {keep} 枚まで
+battle.discard.cancel,キャンセル
+battle.discard.ok,決定
+battle.log.pile_empty,{side}の山が 0 枚
+battle.pile.title,山が 0 枚
+battle.pile.status,捨て札 {discards} 枚
+battle.pile.rebuild,再構築
+battle.pile.rebuild.note,捨て札 {count} 枚を混ぜて山に戻し、1 枚引く。将が {damage} ダメージ
+battle.pile.no_draw,引かない
+battle.pile.no_draw.note,何も引かない。将のほかの味方の全員が {damage} ダメージ

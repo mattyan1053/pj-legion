@@ -120,6 +120,14 @@ func deck_of(side: Unit.Side) -> Deck:
 	return scenario.fixed_decks[side] if scenario.is_fixed(side) else decks[side]
 
 
+## side の手札の山（Card.Id の並び。docs/hand-cards.md）。部隊の山が 7 枚に足りなければ、CPU の決め方で足す（CpuCards.fill）。
+func cards_of(side: Unit.Side) -> Array[int]:
+	var deck := deck_of(side)
+	if deck == null:
+		return []
+	return deck.cards.duplicate() if Card.is_deck(deck.cards) else CpuCards.fill(deck)
+
+
 ## side の軍略（Traits.Id。docs/troop-traits.md）。戦いの定義が決めていればそれ（ストーリーの話）、
 ## 軍略を使う戦い（対戦モード）なら部隊が選んだ軍略（その軍のものでなければ、軍の既定）、どちらでもなければ Traits.NONE。
 func trait_of(side: Unit.Side) -> int:
@@ -183,6 +191,8 @@ func create_battle() -> Battle:
 		if board.stronghold_cell != Board.NO_CELL:
 			battle.win_conditions[side].append(GameWonEvent.Reason.STRONGHOLD_HELD)
 		battle.ult_gauge[side] = scenario.start_gauge[side]
+	if rules.has(OptionalRules.HAND):
+		Hand.arm(battle, [cards_of(Unit.Side.PLAYER1), cards_of(Unit.Side.PLAYER2)], battle_seed)
 	battle.hold_turns = scenario.hold_turns
 	battle.spares_bosses = scenario.spares_bosses.duplicate()
 	battle.reinforcements = scenario.reinforcements.duplicate()

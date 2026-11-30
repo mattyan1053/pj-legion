@@ -18,6 +18,8 @@ class Piece:
 	var cell: Vector2i
 	var hp: int
 	var max_hp: int
+	## 占めるマスの大きさ（大きい魔物。cell は左上。docs/big-monsters.md）。
+	var size := 1
 	var level := 1
 	var evolution := Evolution.Id.NONE
 	var acted := false
@@ -67,6 +69,7 @@ func _take(battle: Battle) -> void:
 		taken.side = unit.side
 		taken.kind = unit.kind
 		taken.cell = unit.cell
+		taken.size = unit.size
 		taken.hp = unit.hp
 		taken.max_hp = unit.max_hp()
 		taken.level = unit.level
@@ -141,6 +144,8 @@ func feed(event: BattleEvent) -> void:
 		_warped(event)
 	elif event is UnitTeleportedEvent:
 		_teleported(event)
+	elif event is UnitPushedEvent:
+		_pushed(event)
 	elif event is UnitsSwappedEvent:
 		_swapped(event)
 	elif event is MoveUndoneEvent:
@@ -153,6 +158,8 @@ func feed(event: BattleEvent) -> void:
 		_level_up(event)
 	elif event is UnitEvolvedEvent:
 		_evolved(event)
+	elif event is UnitShiftedEvent:
+		_shifted(event)
 	elif event is RelicGainedEvent:
 		_relic(event)
 	elif event is UnitDefeatedEvent:
@@ -204,6 +211,10 @@ func _teleported(event: UnitTeleportedEvent) -> void:
 	_place(event.unit_id, event.to)
 
 
+func _pushed(event: UnitPushedEvent) -> void:
+	_place(event.unit_id, event.to)
+
+
 func _swapped(event: UnitsSwappedEvent) -> void:
 	_place(event.unit_id, event.other_from)
 	_place(event.other_id, event.from)
@@ -244,6 +255,17 @@ func _evolved(event: UnitEvolvedEvent) -> void:
 		found.hp = event.hp
 
 
+func _shifted(event: UnitShiftedEvent) -> void:
+	if pieces.has(event.unit_id):
+		var found := pieces[event.unit_id]
+		found.kind = event.kind
+		found.cell = event.cell
+		found.size = event.size
+		found.evolution = Evolution.Id.NONE
+		found.max_hp = event.max_hp
+		found.hp = event.hp
+
+
 func _relic(event: RelicGainedEvent) -> void:
 	relics[event.side].append(event.relic)
 	for unit_id in event.unit_ids:
@@ -260,6 +282,7 @@ func _spawned(event: UnitSpawnedEvent) -> void:
 	var added := _add_piece(event.unit_id, event.side, event.kind, event.cell, event.hp, event.max_hp)
 	added.acted = event.acted
 	added.level = event.level
+	added.size = event.size
 
 
 ## 台本の出来事（カットシーン）: 光を出さずに置いた兵。
@@ -344,12 +367,14 @@ static func read_events() -> Array[Script]:
 		UnitMovedEvent,
 		UnitWarpedEvent,
 		UnitTeleportedEvent,
+		UnitPushedEvent,
 		UnitsSwappedEvent,
 		MoveUndoneEvent,
 		UnitDamagedEvent,
 		UnitHealedEvent,
 		LevelUpEvent,
 		UnitEvolvedEvent,
+		UnitShiftedEvent,
 		RelicGainedEvent,
 		UnitDefeatedEvent,
 		UnitSpawnedEvent,
@@ -385,9 +410,16 @@ static func skipped_events() -> Array[Script]:
 		TraitTriggeredEvent,
 		SkillUsedEvent,
 		UltUsedEvent,
+		CardPlayedEvent,
+		# 手札は盤の上に無い（画面の帯が、対戦から読む）
+		CardDrawnEvent,
+		CardDiscardedEvent,
+		PileChoiceOfferedEvent,
+		PileShuffledEvent,
 		# 目に見えない数（残りのターン数・クールダウン・必殺技のゲージ）だけを運ぶ。再生の盤は持たない
 		FieldEffectTickedEvent,
 		SkillReadyEvent,
+		SkillSealedEvent,
 		UltReadyEvent,
 		# 台本の出来事（カットシーン。game/cut_events/）のうち、盤の見え方（駒の出入り・マス・HP・状態）を変えないもの
 		CutTurnedEvent,

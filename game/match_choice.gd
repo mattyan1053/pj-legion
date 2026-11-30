@@ -10,6 +10,7 @@ extends "res://game/battle_source.gd"
 
 const Run := preload("res://game/run.gd")
 const SceneFlow := preload("res://game/scene_flow.gd")
+const DeckDetour := preload("res://game/deck_detour.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
 const RandomSquad := preload("res://game/random_squad.gd")
 
@@ -37,7 +38,7 @@ var drawn_side := Unit.Side.PLAYER1
 ## 行ごとの、人が決めた初期位置（本陣からのずれ。部隊の並びの順。空ならいつもの置き方。MatchSetup.placements）。
 ## その行が先手（下の本陣）として決めたもの。後手として対戦する（手番がランダム）ときは、上下を返して使う。部隊を替えたら空に戻す。
 var placements: Array[Array] = [[], []]
-## 入にした選べる決まり（OptionalRules の名前。既定は OptionalRules.DEFAULTS = 拠点あり・縫い目の様子はランダム。docs/match-setup.md の「選べる決まり」）。
+## 入にした選べる決まり（OptionalRules の名前。既定は OptionalRules.DEFAULTS = 拠点あり・縫い目の様子はランダム・手札あり。docs/match-setup.md の「選べる決まり」）。
 var rules: Array[StringName] = OptionalRules.DEFAULTS.duplicate()
 
 
@@ -127,7 +128,7 @@ func run() -> Run:
 ## 寄り道で取っておいた部隊は、対戦設定の side の部隊に選ばれる（deck_screen.gd の leave）。back_label は編成の「戻る」の文字の鍵。
 static func deck_run(side: Unit.Side, back_to := SceneFlow.SETUP, back_label := "setup.back") -> Run:
 	var detour := Run.new()
-	detour.add(SceneFlow.DECKS, {"rules": DeckRules.VERSUS, "back_label": back_label, "side": side})
+	detour.add(SceneFlow.DECKS, DeckDetour.make(DeckRules.VERSUS, back_label, side))
 	detour.add(back_to)
 	return detour
 

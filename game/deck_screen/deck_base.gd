@@ -4,6 +4,7 @@ extends Node
 
 
 const Text := preload("res://game/text.gd")
+const DeckDetour := preload("res://game/deck_detour.gd")
 const CardKeys := preload("res://game/card_keys.gd")
 const Names := preload("res://game/names.gd")
 const Palette := preload("res://game/ui_palette.gd")
@@ -34,6 +35,7 @@ const TraitText := preload("res://game/trait_text.gd")
 const TraitIcon := preload("res://game/trait_icon.gd")
 const TraitTag := preload("res://game/trait_tag.gd")
 const TraitSentence := preload("res://game/trait_sentence.gd")
+const CardPileWindow := preload("res://game/card_pile_window.gd")
 
 
 ## 「タイトルへ戻る」で &"back"（流れの中なら Run.NEXT）。
@@ -68,6 +70,8 @@ const TROOP_WIDTH := 420.0
 ## 一覧で選んだ部隊の「軍・兵の数・コスト」の文の欄の幅（いちばん長い文が入る。ゲージと軍略の札の位置をそろえる）。
 const LIST_DETAIL_BODY_WIDTH := 262.0
 const TRAIT_BOX_HEIGHT := 96.0
+## 手札の山の欄の高さ（見出しの行と、札の名前の 2 行）。
+const PILE_BOX_HEIGHT := 84.0
 const TRAIT_CARD_HEIGHT := 32.0
 ## 軍略の札の印と名前の字の大きさ。札 3 枚が欄の幅を分けるので、いちばん長い名前（「集中砲火」）が札に収まる大きさ。
 const TRAIT_MARK_SIDE := 24.0
@@ -112,8 +116,8 @@ var _list_selected := ""
 ## 一覧の見出しの横の、どの決まりの一覧か（「対戦用」か物語の名前）。切り替えのボタンは置かない（寄り道で開くので、決まりは開いたもとが決める）。
 var _mode_label: Label
 var _back_button: Button
-## 流れの中で置かれたときに渡されたもの（{"rules": 決まりの名前, "back_label": 戻るボタンの文字}）。流れの外なら空。
-var _detour := {}
+## 流れの中で置かれたときに渡されたもの（deck_detour.gd。決まりの名前、戻るボタンの文字、対戦用なら組む側）。流れの外なら null。
+var _detour: DeckDetour
 ## 寄り道の間に、最後に取っておいた部隊の id。
 var _saved_in_detour := ""
 
@@ -158,6 +162,11 @@ var _detail_card: PanelContainer
 var _detail_summary: UnitSummary
 var _detail_open: Button
 var _unit_detail: UnitDetail
+## 手札の山の欄（対戦用の部隊だけ。docs/hand-cards.md）と、山を組む窓。
+var _pile_box: PanelContainer
+var _pile_count: Label
+var _pile_names: Label
+var _pile_window: CardPileWindow
 var _layer: CanvasLayer
 var _equip_box: PanelContainer
 var _equip_scroll: ScrollContainer

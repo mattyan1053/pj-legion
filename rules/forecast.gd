@@ -45,6 +45,8 @@ class UnitOutcome:
 	var moved_to := Board.NO_CELL
 	## もう一度行動できるようになるか（アドレナリン注射）。
 	var reactivated := false
+	## この行動で HP が半分を切り、次の自分のフェーズの始めに変身するか（Shift。docs/shifters.md）。
+	var shifts := false
 
 
 ## 盾 1 つに起きること。
@@ -117,6 +119,7 @@ func _unit(battle: Battle, unit_id: int) -> UnitOutcome:
 	result.hp_before = before.hp if before != null else 0
 	result.hp_after = later.hp if later != null else 0
 	result.max_hp_after = later.max_hp() if later != null else (before.max_hp() if before != null else 0)
+	result.shifts = later != null and Shift.is_due(later) and not (before != null and Shift.is_due(before))
 	_by_id[unit_id] = result
 	units.append(result)
 	return result
@@ -165,6 +168,9 @@ func _read(battle: Battle) -> void:
 		elif event is UnitTeleportedEvent:
 			var teleported := event as UnitTeleportedEvent
 			_unit(battle, teleported.unit_id).moved_to = teleported.to
+		elif event is UnitPushedEvent:
+			var pushed := event as UnitPushedEvent
+			_unit(battle, pushed.unit_id).moved_to = pushed.to
 		elif event is UnitsSwappedEvent:
 			var swapped := event as UnitsSwappedEvent
 			_unit(battle, swapped.unit_id).moved_to = swapped.other_from
@@ -204,6 +210,7 @@ static func read_events() -> Array[Script]:
 		StatusAppliedEvent,
 		StatusRemovedEvent,
 		UnitTeleportedEvent,
+		UnitPushedEvent,
 		UnitsSwappedEvent,
 		RallyEvent,
 		UnitReactivatedEvent,
@@ -221,6 +228,12 @@ static func skipped_events() -> Array[Script]:
 		GameDrawnEvent,
 		UltReadyEvent,
 		UltUsedEvent,
+		CardPlayedEvent,
+		CardDrawnEvent,
+		CardDiscardedEvent,
+		PileChoiceOfferedEvent,
+		PileShuffledEvent,
+		SkillSealedEvent,
 		CaptureProgressEvent,
 		StrongholdProgressEvent,
 		# ダメージの出来事に入っている（軍略の増減、爆発、倒れた中ボスの聖遺物）
@@ -242,4 +255,6 @@ static func skipped_events() -> Array[Script]:
 		SkillUsedEvent,
 		SkillReadyEvent,
 		FieldEffectTickedEvent,
+		# 番の始めに起きる（予測を出す行動では起きない。この行動で変身することになるかは、UnitOutcome.shifts が駒から読む）
+		UnitShiftedEvent,
 	]

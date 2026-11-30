@@ -16,6 +16,7 @@ const PieceStyle := preload("res://game/piece_style.gd")
 const GaugeSprite := preload("res://game/gauge_sprite.gd")
 const TraitMark := preload("res://game/trait_mark.gd")
 const TraitPip := preload("res://game/trait_pip.gd")
+const Text := preload("res://game/text.gd")
 
 ## 行動済みの駒は、この明るさまで暗くする。
 const ACTED_SHADE := 0.42
@@ -30,6 +31,13 @@ const COLOR_STATUS := Color("7fe3ff")
 const TRAIT_RING_INNER := 0.58
 const TRAIT_RING_OUTER := 0.68
 const TRAIT_TAG_LIFT := 0.12
+## 変身の兆し（docs/shifters.md）: 足元のいちばん外の輪（深い赤。脈打つ）と、頭の上の文字（軍略の札より上）。
+const COLOR_SHIFT := Color("c2384f")
+const SHIFT_RING_INNER := 0.7
+const SHIFT_RING_OUTER := 0.8
+const SHIFT_TAG_LIFT := 0.5
+const SHIFT_PULSE := 0.9
+const SHIFT_FONT_SIZE := 50
 
 var _body: UnitBody
 var _kind: UnitKind.Id
@@ -51,12 +59,24 @@ var _trait_ring: MeshInstance3D
 var _trait_tag: TraitMark
 var _trait_pip: Sprite3D
 var _trait_pip_kind := TraitPip.Kind.NONE
+var _shift_ring: MeshInstance3D
+var _shift_tag: Label3D
+var _shift_pulse: Tween
+## 占めるマスの大きさ（大きい魔物は 2・3。docs/big-monsters.md）。体と足元は _pivot ごと大きくし、駒の位置（position）は占めるマスの真ん中に置く（spot）。
+var footprint := 1
+## 体・足元の円盤・輪・冠の親。大きい魔物は、これだけを大きさの倍にする（駒の position と scale は、動きの演出が使う）。
+var _pivot: Node3D
 
 
 ## look は将の別の姿（unit_looks.gd の KING_LOOKS の名前。将でない駒には効かない）か、名前のある人物の形（PERSONS の名前。
 ## どの駒にも効く。組が形を持たなければ種類の形）。空か知らない名前なら、種類の形。
 ## look_set は駒の見た目の組の名前（空なら、いま使っている組。アイコンを写す道具が組を選ぶのに使う）。
-func setup(kind: UnitKind.Id, team_color: Color, hp: int, max_hp: int, look := &"", look_set := &"") -> void:
+## size は占めるマスの大きさ（大きい魔物。1 なら いつもの大きさ）。
+func setup(kind: UnitKind.Id, team_color: Color, hp: int, max_hp: int, look := &"", look_set := &"", size := 1) -> void:
+	footprint = maxi(size, 1)
+	_pivot = Node3D.new()
+	_pivot.scale = Vector3.ONE * footprint
+	add_child(_pivot)
 	_kind = kind
 	_team_color = team_color
 	_max_hp = max_hp
@@ -65,7 +85,8 @@ func setup(kind: UnitKind.Id, team_color: Color, hp: int, max_hp: int, look := &
 	var shown_look := look if (kind == UnitKind.Id.KING and UnitLooks.KING_LOOKS.has(look)) or UnitLooks.PERSONS.has(look) else &""
 	_body = looks.build(kind, team_color, shown_look, global_position if is_inside_tree() else position)
 	_body.view = self
-	add_child(_body)
+	_body.stride = footprint
+	_pivot.add_child(_body)
 	_height = _body.body_height
 	PieceStyle.add_outline(_body)
 	if kind == UnitKind.Id.KING:
@@ -133,9 +154,20 @@ func unit_kind() -> UnitKind.Id:
 	return _kind
 
 
-## 駒の高さ（頭の上まで）。画面に占める四角を出すのに使う。
+## 駒の高さ（頭の上まで。大きい魔物は大きさの倍）。画面に占める四角を出すのに使う。
 func height() -> float:
-	return _height
+	return _height * footprint
+
+
+## 左上が cell のときの、駒の position（占めるマスの真ん中。大きさ 1 なら cell の真ん中）。駒をマスへ置く・動かす所は、これを使う。
+func spot(cell: Vector2i) -> Vector3:
+	return spot_of(cell, footprint)
+
+
+## 左上が cell の、大きさ size の駒の真ん中。
+static func spot_of(cell: Vector2i, size: int) -> Vector3:
+	var middle := 0.5 * size  # マスの真ん中は +0.5（board_view.gd の cell_center と同じ置き方）
+	return Vector3(cell.x + middle, 0.0, cell.y + middle)
 
 
 ## HP を変える。減っていれば、足元に小さい棒を出す（満タンなら出さない）。
@@ -184,7 +216,7 @@ func set_trait_mark(marked: bool, color := Color.WHITE, text := "") -> void:
 	if marked and _trait_ring == null:
 		_trait_ring = _add_ring(TRAIT_RING_INNER, TRAIT_RING_OUTER, color)
 		_trait_tag = TraitMark.new()
-		_trait_tag.position.y = _height + TRAIT_TAG_LIFT
+		_trait_tag.position.y = height() + TRAIT_TAG_LIFT
 		add_child(_trait_tag)
 	if _trait_ring != null:
 		_trait_ring.visible = marked
@@ -224,6 +256,37 @@ func trait_mark_text() -> String:
 	return _trait_tag.text if _trait_tag != null and _trait_tag.visible else ""
 
 
+## 変身の兆し（HP が半分を切り、次の自分の番の始めに変わる。docs/shifters.md）を、足元の脈打つ深い赤の輪と、頭の上の文字で見せる。
+func set_shift_sign(marked: bool) -> void:
+	if marked and _shift_ring == null:
+		_shift_ring = _add_ring(SHIFT_RING_INNER, SHIFT_RING_OUTER, COLOR_SHIFT)
+		_shift_tag = Label3D.new()
+		_shift_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_shift_tag.no_depth_test = true
+		_shift_tag.fixed_size = true
+		_shift_tag.pixel_size = TraitMark.PIXEL
+		_shift_tag.font_size = SHIFT_FONT_SIZE
+		_shift_tag.outline_size = 12
+		_shift_tag.outline_modulate = Color(0.08, 0.02, 0.04)
+		_shift_tag.modulate = COLOR_SHIFT.lightened(0.45)
+		_shift_tag.render_priority = 3
+		_shift_tag.outline_render_priority = 2
+		_shift_tag.text = Text.t("battle.board.shift_mark")
+		_shift_tag.position.y = height() + SHIFT_TAG_LIFT
+		add_child(_shift_tag)
+		_shift_pulse = create_tween().set_loops()
+		_shift_pulse.tween_property(_shift_ring, "scale", Vector3.ONE * 1.08, SHIFT_PULSE / 2.0)
+		_shift_pulse.tween_property(_shift_ring, "scale", Vector3.ONE, SHIFT_PULSE / 2.0)
+	if _shift_ring != null:
+		_shift_ring.visible = marked
+		_shift_tag.visible = marked and not _dying
+
+
+## 変身の兆しが出ているか（検査用）。
+func has_shift_sign() -> bool:
+	return _shift_ring != null and _shift_ring.visible
+
+
 ## 足元の輪（平たい輪。光に左右されない色）。
 func _add_ring(inner: float, outer: float, color: Color) -> MeshInstance3D:
 	var mesh := TorusMesh.new()
@@ -240,7 +303,7 @@ func _add_ring(inner: float, outer: float, color: Color) -> MeshInstance3D:
 	ring.scale = Vector3(1.0, 0.25, 1.0)
 	ring.position.y = 0.03
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ring)
+	_pivot.add_child(ring)
 	return ring
 
 
@@ -271,7 +334,7 @@ func _add_base(team_color: Color) -> void:
 	base.material_override = _base_material
 	base.position.y = 0.02
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(base)
+	_pivot.add_child(base)
 	# 円盤の縁: 内側に明るい線、外側に暗い線。範囲の色（白・橙・赤）の上でも、暗い地面の上でも、円盤の形が切れて見える。
 	_base_edge = _add_flat_ring(BASE_RADIUS - BASE_EDGE, BASE_RADIUS, team_color.lightened(BASE_EDGE_LIGHTEN), 0.041)
 	_add_flat_ring(BASE_RADIUS, BASE_RADIUS + BASE_EDGE, BASE_RIM_DARK, 0.035)
@@ -293,7 +356,7 @@ func _add_flat_ring(inner: float, outer: float, color: Color, lift: float) -> St
 	ring.scale = Vector3(1.0, 0.08, 1.0)
 	ring.position.y = lift
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ring)
+	_pivot.add_child(ring)
 	return material
 
 
@@ -321,7 +384,7 @@ func _add_crown() -> void:
 	crown.material_override = material
 	crown.position.y = _height - 0.02
 	crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(crown)
+	_pivot.add_child(crown)
 	_height += 0.2
 
 
@@ -330,5 +393,6 @@ func _add_bar() -> void:
 	_bar = GaugeSprite.make()
 	_bar.offset = Vector2(0.0, -GaugeSprite.SIZE.y * 2.0)
 	_bar.position.y = 0.0
+	_bar.scale = Vector3.ONE * (1.0 + 0.5 * (footprint - 1))  # 大きい魔物は、棒も少し大きく（体ほどは大きくしない）
 	_bar.visible = false
 	add_child(_bar)

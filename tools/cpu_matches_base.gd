@@ -95,6 +95,20 @@ func _experience(tally: Array, hit: int) -> int:
 	)
 
 
+## 使った札の並び（「鍵:回数」を `,` で。無ければ -）。
+static func _cards_text(used: Dictionary) -> String:
+	var parts: Array[String] = []
+	for id: int in Card.Id.values():
+		if used.has(id):
+			parts.append("%s:%d" % [Card.key(id as Card.Id), used[id]])
+	return ",".join(parts) if not parts.is_empty() else "-"
+
+
+## 山の中身（鍵を `+` で）。
+static func _pile_text(cards: Array[int]) -> String:
+	return "+".join(cards.map(func(card: int) -> String: return Card.key(card as Card.Id)))
+
+
 func _deck(army: UnitKind.Army, mode: String, rules: DeckRules) -> Deck:
 	if mode != "even":
 		return CpuDeck.build(army, rules)
@@ -105,6 +119,20 @@ func _deck(army: UnitKind.Army, mode: String, rules: DeckRules) -> Deck:
 		if not kinds.is_empty() and rules.allows(army, kinds[0]):
 			deck.add(kinds[0])
 	return deck
+
+
+## --pile の札の鍵の並び（echo,salvage,...）を、山（Card.Id の並び）に。山にならなければ（枚数・重なり・知らない鍵）空。
+static func _pile_of(text: String) -> Array[int]:
+	var cards: Array[int] = []
+	for word in text.split(",", false):
+		cards.append(Card.from_key(StringName(word)))
+	return cards if Card.is_deck(cards) else ([] as Array[int])
+
+
+## --pile: side の山を cards に、もう片方の山を CPU の組み方（CpuCards.choose_cards）にする。部隊の駒はそのまま。
+static func _arm_pile(setup: MatchSetup, cards: Array[int], side: Unit.Side) -> void:
+	for each: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
+		setup.decks[each].cards = cards.duplicate() if each == side else CpuCards.choose_cards(setup.decks[each])
 
 
 ## 部隊の中身を分ける鍵（--squads の「部隊の中身ごとの勝率」）。軍の並びを頭に付ける。
@@ -309,7 +337,7 @@ static func _arm_trial_stronghold(battle: Battle, value: String, battle_seed: in
 ## 道具が読む引数の名前（--名前=値）。ほかの名前は打ち間違いとして止める（_argument_problems）。
 const KNOWN_ARGUMENTS: Array[String] = [
 	"games", "seed", "max-turns", "decks", "pairings", "hit", "level", "rival", "list", "stage", "relic", "no-reward",
-	"episode", "squads", "budget", "without", "traits", "rules", "stronghold", "signs", "map",
+	"episode", "squads", "budget", "without", "traits", "rules", "stronghold", "signs", "map", "pile",
 ]
 ## 値の決まっている引数の、読める値。
 const ARGUMENT_CHOICES := {
@@ -379,7 +407,7 @@ static func _settings_line(args: Dictionary[String, String], games: int, first_s
 	var rules := args.get("rules", "default") as String
 	var rule_text: String = rules if rules != "default" else ("切（話の様子だけ）" if args.has("episode") else "対戦の既定（%s）" % ", ".join(OptionalRules.DEFAULTS))
 	var extra: Array[String] = []
-	for key: String in ["pairings", "rival", "budget", "without", "relic", "no-reward", "stronghold", "signs", "max-turns"]:
+	for key: String in ["pairings", "pile", "rival", "budget", "without", "relic", "no-reward", "stronghold", "signs", "max-turns"]:
 		if args.has(key):
 			extra.append("%s=%s" % [key, args[key]])
 	return "設定: %s ／ シード %d〜%d（%d 局）／ 部隊 %s ／ 軍略 %s ／ 決まり %s%s" % [

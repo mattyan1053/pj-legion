@@ -35,33 +35,55 @@ func run_now(episode: Episode) -> Run:
 		# 知らせは記録どおりの進み具合から（確かめ用に開いていても、あとの会話の知らせを確かめられる）。
 		news = _unlocked_in(campaign, true).news_of(episode)
 	var run := run_of(episode, default_deck(now), news, hero_name())
-	# 読み物の続き（前に、この話の途中でやめた）: その会話の場面から始める。
-	var bookmark := reading()
-	if bookmark.get("episode", "") == String(episode.id):
-		for step in run.size():
-			var data: Variant = run.data_at(step)
-			if data is TalkScene and data.scene_index == bookmark["scene"]:
-				# 出撃準備のあと・対戦の前の場面なら、出撃準備から通す（部隊と初期位置は出撃準備が決める）。間の場面は飛ばす。
-				var sortie := -1
-				for before in step:
-					if run.scene_at(before) == SORTIE:
-						sortie = before
-					elif run.scene_at(before) == BATTLE:
-						sortie = -1
-				if sortie >= 0:
-					run.start_at(sortie, step)
-				else:
-					run.start_at(step)
-				break
+	resume_reading(run, episode)
 	_run = weakref(run)
 	return run
+
+
+## 読み物の続き（前に、話 episode の途中でやめた）があれば、流れ run をその会話の場面から始める（run_now）。続きから始めたか。
+## しおりは場面の番号と名前（節。StoryScene.part）で覚える。番号の場面の名前が違えば（話のファイルを書き直して、場面がずれた）、
+## 同じ名前の会話の場面を探す。無ければ（その場面が消えた）、話の頭から。名前の無い古いしおりは、番号だけで決める。
+func resume_reading(run: Run, episode: Episode) -> bool:
+	var bookmark := reading()
+	if bookmark.get("episode", "") != String(episode.id):
+		return false
+	var step := _bookmarked_step(run, bookmark)
+	if step < 0:
+		return false
+	# 出撃準備のあと・対戦の前の場面なら、出撃準備から通す（部隊と初期位置は出撃準備が決める）。間の場面は飛ばす。
+	var sortie := -1
+	for before in step:
+		if run.scene_at(before) == SORTIE:
+			sortie = before
+		elif run.scene_at(before) == BATTLE:
+			sortie = -1
+	if sortie >= 0:
+		run.start_at(sortie, step)
+	else:
+		run.start_at(step)
+	return true
+
+
+## しおり bookmark の会話の場面が、流れ run の何番目か（無ければ -1）。番号の場面の名前が違えば、同じ名前の場面。
+static func _bookmarked_step(run: Run, bookmark: Dictionary) -> int:
+	var part: String = bookmark.get("part", "")
+	var by_name := -1
+	for step in run.size():
+		var data: Variant = run.data_at(step)
+		if not data is TalkScene:
+			continue
+		if data.scene_index == bookmark["scene"] and (part == "" or data.scene_part == part):
+			return step
+		if part != "" and by_name < 0 and data.scene_part == part:
+			by_name = step
+	return by_name
 
 
 ## 流れの場面 scene（渡すもの given）を始める: 話の会話の場面なら、読み物の続きとして覚える（アプリが、そのあとスロットを書く）。覚えたか。
 func enter_scene(scene: StringName, given: Variant) -> bool:
 	if scene != TALK or not given is TalkScene or given.scene_index < 0:
 		return false
-	mark_reading(given.episode_id, given.scene_index)
+	mark_reading(given.episode_id, given.scene_index, given.scene_part)
 	return true
 
 
@@ -94,7 +116,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 		match scene.kind:
 			Episode.StoryScene.Kind.SORTIE:
 				# 出撃準備で、battle の人の部隊を選び直す。曲は、直前の会話の場面の曲を続ける（話の頭の出撃準備は、場面の表の曲）。
-				run.add(SORTIE, {"episode": episode, "battle": battle, "music": playing})
+				run.add(SORTIE, SortieScene.make(episode, battle, playing))
 			Episode.StoryScene.Kind.BATTLE:
 				run.add(BATTLE, battle)
 				fought = true
@@ -105,6 +127,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 				talk.transcript = transcript
 				talk.episode_id = episode.id
 				talk.scene_index = at
+				talk.scene_part = scene.part
 				match talk.shape:
 					TalkScene.Shape.MAP:
 						if episode.has_battle():
@@ -154,7 +177,7 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 ## back_label は編成の「戻る」の文字の鍵。
 static func deck_run(of_campaign: Campaign, back_to: StringName, back_label: String) -> Run:
 	var detour := Run.new()
-	detour.add(SceneFlow.DECKS, {"rules": of_campaign.rules_id, "back_label": back_label})
+	detour.add(SceneFlow.DECKS, DeckDetour.make(of_campaign.rules_id, back_label))
 	detour.add(back_to)
 	return detour
 

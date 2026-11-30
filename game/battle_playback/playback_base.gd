@@ -37,7 +37,11 @@ const COLOR_BLAST := Color(1.0, 0.55, 0.1, 0.6)
 const COLOR_EXPERIENCE := Color("9fd8ff")
 const COLOR_LEVEL_UP := Color("ffd34a")
 const COLOR_EVOLUTION := Color("d9a6ff")
+## 変身の光（夜の色の深い赤）。
+const COLOR_SHIFT := Color("c2384f")
 const COLOR_RELIC := Color("ffe08a")
+## 札（手札）を使ったときの光と、札の名前の色。
+const COLOR_CARD := Color("ffd76a")
 
 
 # ---- 場面から受け取るもの（setup で入る。対戦ごとに変わるものは、場面が入れ替える） ----
@@ -130,9 +134,21 @@ func take(battle: Battle) -> void:
 	replay = ReplayBoard.of(battle)
 
 
-## 新しい対戦の盤を受け取る（場面が対戦を始めるたび）。
+## 新しい対戦の盤を受け取る（場面が対戦を始めるたび）。前の対戦で知らせた増援の組は忘れる（やり直した対戦でも、帯を出す）。
 func set_board_view(board_view: BoardView) -> void:
 	_board_view = board_view
+	_joined_groups.clear()
+
+
+## 知らせの帯を出した増援の組（組の番号 -> true。playback_units.gd の _play_joined）。対戦ごとに空にする。
+var _joined_groups := {}
+
+
+## 知らせの帯を出した増援の組の番号（小さい順）。検査用。
+func announced_joins() -> Array:
+	var groups := _joined_groups.keys()
+	groups.sort()
+	return groups
 
 
 ## seconds 秒（Engine.time_scale に従う）たったら出る signal。再生と CPU の番の間を置くのに使う。
@@ -181,6 +197,7 @@ static func event_players() -> Dictionary:
 		LevelUpEvent: &"_play_level_up",
 		EvolutionOfferedEvent: &"_play_evolution_offered",
 		UnitEvolvedEvent: &"_play_evolved",
+		UnitShiftedEvent: &"_play_shifted",
 		UnitDefeatedEvent: &"_play_defeated",
 		MidBossDefeatedEvent: &"_play_mid_boss_defeated",
 		RelicGainedEvent: &"_play_relic_gained",
@@ -190,6 +207,7 @@ static func event_players() -> Dictionary:
 		BarricadePlacedEvent: &"_play_field_effect_placed",
 		AreaEffectPlacedEvent: &"_play_field_effect_placed",
 		KnotPlacedEvent: &"_play_field_effect_placed",
+		WreckPlacedEvent: &"_play_field_effect_placed",
 		RallyEvent: &"_play_rally",
 		BurstEvent: &"_play_burst",
 		FieldEffectTickedEvent: &"_play_field_effect_ticked",
@@ -200,6 +218,14 @@ static func event_players() -> Dictionary:
 		SkillUsedEvent: &"_play_skill_used",
 		SkillReadyEvent: &"_play_skill_ready",
 		UltUsedEvent: &"_play_ult_used",
+		CardPlayedEvent: &"_play_card_played",
+		CardDrawnEvent: &"_play_card_drawn",
+		CardDiscardedEvent: &"_play_card_discarded",
+		PileChoiceOfferedEvent: &"_play_pile_choice_offered",
+		PileShuffledEvent: &"_play_pile_shuffled",
+		HandDamagedEvent: &"_play_hand_damaged",
+		SkillSealedEvent: &"_play_skill_sealed",
+		UnitPushedEvent: &"_play_pushed",
 		UltReadyEvent: &"_play_ult_ready",
 		TraitTriggeredEvent: &"_play_trait_triggered",
 		SupplyHealedEvent: &"_play_supply_healed",
@@ -249,12 +275,12 @@ func _settle(event: BattleEvent) -> void:
 	var moved := event as UnitMovedEvent
 	var undone := event as MoveUndoneEvent
 	if moved != null and not moved.path.is_empty() and _views.has(moved.unit_id):
-		_view(moved.unit_id).position = BoardView.cell_center(moved.path[-1])
+		_view(moved.unit_id).position = _view(moved.unit_id).spot(moved.path[-1])
 	elif event is CutLeftEvent and _views.has(event.unit_id):
 		(_views[event.unit_id] as Node).queue_free()
 		_views.erase(event.unit_id)
 	elif undone != null and _views.has(undone.unit_id):
-		_view(undone.unit_id).position = BoardView.cell_center(undone.to)
+		_view(undone.unit_id).position = _view(undone.unit_id).spot(undone.to)
 
 
 ## 駒 unit_id の種類（盤から消えていれば、見た目の種類）。
@@ -275,7 +301,7 @@ func _camera_follows(side: int) -> bool:
 func _strike(attacker: UnitView, at: Vector3) -> void:
 	_acted_with_effect = true
 	var hit_in := attacker.play_attack()
-	_effects.strike(BattleEffects.hit_style(attacker.unit_kind()), attacker.position, at, hit_in)
+	_effects.strike(BattleEffects.hit_style(attacker.unit_kind()), attacker.position, at, hit_in, BattleEffects.hit_sound(attacker.unit_kind()))
 	await after(hit_in)
 
 

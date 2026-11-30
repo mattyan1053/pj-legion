@@ -100,6 +100,49 @@ func _read_ult_used(event: UltUsedEvent) -> void:
 	_begin_group(_line(text, event.side))
 
 
+## 札を使った（手札。docs/hand-cards.md）。続く効果（状態・回復・移った）は、この行にまとめる。
+func _read_card_played(event: CardPlayedEvent) -> void:
+	var args := {"side": Names.side_word(event.side), "card": Names.card(event.card), "unit": unit_name(event.unit_id) if event.unit_id != 0 else ""}
+	var ids: Array[int] = []
+	if event.unit_id != 0:
+		ids.append(event.unit_id)
+	_begin_group(_line(Text.t("battle.log.card_on" if event.unit_id != 0 else "battle.log.card", args), event.side,
+		event.target if event.unit_id != 0 else NO_CELL, ids))
+
+
+## 札を引いた。どの札かは書かない（相手に見えないもの）。捨て札から戻した札は、捨て札が見えているので書く。
+func _read_card_drawn(event: CardDrawnEvent) -> void:
+	if event.from_discard:
+		_detail(Text.t("battle.log.card_salvaged", {"card": Names.card(event.card)}), event.side)
+		return
+	_line(Text.t("battle.log.card_drawn", {"side": Names.side_word(event.side), "count": event.hand_size}), event.side)
+
+
+## 札を捨てた。捨て札は見えているので、札の名前を書く。
+func _read_card_discarded(event: CardDiscardedEvent) -> void:
+	var key := "battle.log.card_discarded"
+	if event.reason == CardDiscardedEvent.Reason.BRACE:
+		key = "battle.log.card_braced"
+	_line(Text.t(key, {"side": Names.side_word(event.side), "card": Names.card(event.card), "count": event.hand_size}), event.side)
+
+
+## 番の始めに山が 0 枚だった。
+func _read_pile_choice_offered(event: PileChoiceOfferedEvent) -> void:
+	_line(Text.t("battle.log.pile_empty", {"side": Names.side_word(event.side)}), event.side)
+
+
+## 捨て札が山に戻った。
+func _read_pile_shuffled(event: PileShuffledEvent) -> void:
+	var key := "battle.log.pile_rebuilt" if event.reason == PileShuffledEvent.Reason.REBUILD else "battle.log.pile_recycled"
+	_detail(Text.t(key, {"side": Names.side_word(event.side), "count": event.pile_size}), event.side)
+
+
+## 札（封印）でスキルのクールダウンが増えた。
+func _read_skill_sealed(event: SkillSealedEvent) -> void:
+	_detail(Text.t("battle.log.skill_sealed", {"unit": unit_name(event.unit_id), "turns": event.cooldown}),
+		_side_of(event.unit_id), _cell_of(event.unit_id), [event.unit_id])
+
+
 func _read_ult_ready(event: UltReadyEvent) -> void:
 	_line(Text.t("battle.log.ult_ready", {"side": Names.side_word(event.side), "ult": Names.ult(Ults.by_id(event.ult))}), event.side)
 
@@ -148,6 +191,17 @@ func _read_evolved(event: UnitEvolvedEvent) -> void:
 		known.evolution = event.evolution
 	_line(Text.t("battle.log.evolved", {"unit": before, "evolution": Names.evolution(event.evolution)}), _side_of(event.unit_id),
 		_cell_of(event.unit_id), [event.unit_id])
+
+
+## 変身した（Shift）。前の名前で「〜が〜に姿を変えた」。そのあとの行は、変わったあとの名前で呼ぶ。
+func _read_shifted(event: UnitShiftedEvent) -> void:
+	var before := unit_name(event.unit_id)
+	var known: Known = _units.get(event.unit_id)
+	if known != null:
+		known.kind = event.kind
+		known.evolution = Evolution.Id.NONE
+		known.cell = event.cell
+	_line(Text.t("battle.log.shifted", {"unit": before, "kind": Names.kind(event.kind)}), event.side, event.cell, [event.unit_id])
 
 
 func _read_won(event: GameWonEvent) -> void:

@@ -22,6 +22,7 @@
   | `UnitDamagedEvent` | `AttackDamagedEvent`（駒の攻撃） | `attacker_id` |
   | | `ExplosionDamagedEvent`（起爆樽の爆発） | `barrel_cell` |
   | | `SkillDamagedEvent`（ダメージのあるスキル） | `user_id`、`skill` |
+  | | `HandDamagedEvent`（手札の決まり。再構築・山が 0 枚で引く・残響。`docs/hand-cards.md`） | `side`、`reason` |
   | `UnitHealedEvent` | `HealerHealedEvent`（回復役の回復） | `healer_id` |
   | | `SpringHealedEvent`（回復の泉） | `cell` |
   | | `RegenerationHealedEvent`（進化先の特性の再生） | - |
@@ -29,6 +30,7 @@
   | | `SupplyHealedEvent`（軍略の補給線） | `medic_id` |
   | `FieldEffectPlacedEvent` | `BarricadePlacedEvent`（盾） | `durability` |
   | | `AreaEffectPlacedEvent`（煙幕・聖域） | `turns_left` |
+  | | `KnotPlacedEvent`（ほつれの結び目。`docs/monsters.md`） | `turns_left`、`kind` |
 
   HP の変化だけを追う側（戦闘予測、CPU）は、親として読めば足りる。
 - `apply` は `BattleAction` しか受け取らない。イベントや駒を渡すと、スクリプトの読み込みの時点でエラーになる。
@@ -59,7 +61,7 @@
 ### 回復を 1 つ足すとき
 
 駒の HP を増やすものは、原因が何でも `rules/mend.gd`（`Mend`）を通す（ダメージの `rules/hit.gd` と対になる）。
-`rules/` の中で駒の HP を書き換える所は、`tests/rules/test_mend.gd` の表（`HP_WRITERS`）にあるものだけ: 増やすのは `Mend.give`、減らすのは `Hit.apply`、
+`rules/` の中で駒の HP を書き換える所は、`tests/rules/test_mend.gd` の表（`HP_WRITERS`）にあるものだけ: 増やすのは `Mend.give`（倒れた駒を 0 から立たせるのは `Mend.raise`。残骸。`docs/machines.md`）、減らすのは `Hit.apply`、
 ほかは駒を作るときと、最大 HP が変わったときに合わせる所（`Unit.follow_max_hp`）。`hp = hp + n`・`hp -=`・`set("hp", …)` の形も、表に無い所なら落ちる。
 
 - 戻す量は `Mend.amount(駒, 上限)`。最大 HP の実効値で止める。予測や CPU が「どれだけ戻るか」を聞くのもこれ（`Healing.amount` などは、ここを呼ぶ）。

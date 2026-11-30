@@ -85,6 +85,8 @@ const BOTTOM_BAR_HEIGHT := 92.0
 const REPLAY_BAR_GAP := 8.0
 ## 下の帯の上下の余白（px）。ほかの帯より詰める。
 const BOTTOM_BAR_MARGIN := 6.0
+## 下の帯のすぐ上で、メニューと予測のパネルを置かない高さ（手札の帯が出ている間。hud_hand.gd）。
+var bottom_reserved := 0.0
 ## 下の帯の案内の欄の高さと、マスの説明の欄の高さ・行の数。出すものが無くても、この高さのまま。
 const GUIDE_HEIGHT := 24.0
 const CELL_HEIGHT := 46.0
@@ -118,7 +120,7 @@ const SIDE_FONT := 16
 const SIDE_FONT_STACKED := 15
 const GOAL_TAG_MARKS := 3
 ## 対戦の始めの「対戦ルール」の枠の大きさ（px）。札の数で変えない（勝利条件の段と縫い目の様子の段が入る高さ）。
-const NOTICE_SIZE := Vector2(720.0, 400.0)
+const NOTICE_SIZE := Vector2(720.0, 420.0)
 ## 「対戦ルール」に並べる勝利条件の札の数の上限（1 段）。対戦モードは 3 つ（将・本陣・拠点）、話は 2 つまで + 時間の限り。
 const NOTICE_GOALS := 3
 ## メニューが駒の中央からこれより離れたら、駒まで線を引く（px）。
@@ -207,6 +209,9 @@ var _notice_goals: Array[RuleCard] = []
 var _notice_signs: Array[RuleCard] = []
 var _notice_signs_caption: Label
 var _notice_signs_row: Control
+## 「対戦ルール」の手札の段（見出しと 1 行。手札の無い対戦では隠す）。
+var _notice_hand_caption: Label
+var _notice_hand_line: Label
 var _side_labels: Array[Label] = []
 var _relic_texts: Array[String] = ["", ""]
 ## 陣営ごとの聖遺物のアイコン（添字がプレイヤー番号。中は Relics.Id の順）。
@@ -306,10 +311,7 @@ func _panel(color := COLOR_PANEL) -> PanelContainer:
 
 
 func _label(font_size: int) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_constant_override("outline_size", 4)
-	return label
+	return UiTheme.outlined_label(font_size)
 
 
 ## 文字の幅（px）。何度も測り直さないよう覚えておく（画面を作り直すたびに呼ばれる）。

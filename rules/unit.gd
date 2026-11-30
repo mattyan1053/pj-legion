@@ -20,6 +20,13 @@ var kind: UnitKind.Id
 var side: Unit.Side
 var cell: Vector2i
 var hp: int
+## 占めるマスの大きさ（1 = 1 マス、2 = 2x2、3 = 3x3。大きい魔物。docs/big-monsters.md）。cell は占めるマスの左上。
+## 大きさが対戦の間に変わるのは、変身したときだけ（Shift）。最大 HP と攻撃力に、大きさのぶんが掛かる（Footprint。層 1）。
+var size := 1
+## 変身（話の敵。docs/shifters.md）: 変わる先の種類（UnitKind.Id。変わらない駒と、もう変わった駒は -1）と、変わったあとの大きさ。
+## HP が半分を切っていれば、自分のフェーズの始めに変わる（Shift.start_phase）。変わったら戻らない。
+var shift_kind := -1
+var shift_size := 1
 
 ## レベル（1 から Growth.MAX_LEVEL まで）と、いまのレベルでためた経験値。docs/experience-levelup.md。
 var level := 1
@@ -75,11 +82,13 @@ func _init(
 	unit_side: Unit.Side,
 	at: Vector2i,
 	unit_equipment: Array[Equipment.Id] = [],
+	unit_size := 1,
 ) -> void:
 	id = unit_id
 	kind = unit_kind
 	side = unit_side
 	cell = at
+	size = unit_size
 	equipment = unit_equipment.duplicate()
 	hp = max_hp()
 
@@ -128,6 +137,11 @@ func base_stat(which: Stat) -> int:
 			value = UnitKind.move_range(kind)
 		Stat.ATTACK_RANGE:
 			value = UnitKind.attack_range(kind)
+	if size > 1:
+		if which == Stat.MAX_HP:
+			value = value * Footprint.hp_percent(size) / 100
+		elif which == Stat.POWER:
+			value += Footprint.power_bonus(size)
 	value += growth_bonus.get(which, 0) + Evolution.bonus(evolution, which)
 	return value + Equipment.total_bonus(equipment, which)
 
@@ -145,6 +159,23 @@ func evolve(to: Evolution.Id) -> void:
 	evolution = to
 	evolution_ready = false
 	follow_max_hp(before)
+
+
+## 変身する（Shift.start_phase が呼ぶ）。種類・大きさ・左上のマスが変わり、変身の予定は消える（戻らない）。
+## 進化先と装備は外れ（変わる先は魔物で、進化せず、持ち物を持てない）、スキルはまだ使っていない形になる。
+## レベルと成長は残る。HP は、変わったあとの最大 HP まで満ちる。
+func become(to: UnitKind.Id, to_size: int, at: Vector2i) -> void:
+	kind = to
+	size = to_size
+	cell = at
+	shift_kind = -1
+	shift_size = 1
+	evolution = Evolution.Id.NONE
+	evolution_ready = false
+	equipment.clear()
+	skill_cooldown = 0
+	skill_uses = 0
+	hp = max_hp()
 
 
 ## 特性（Evolution.Trait）を持つか。進化先か、持っている装備のどれか、または種類そのもの（魔物。Monsters.kind_traits）が与えていれば持つ（重ねても 1 つ）。
@@ -223,6 +254,31 @@ func move_range() -> int:
 
 func attack_range() -> int:
 	return stat(Stat.ATTACK_RANGE)
+
+
+## 占めるマス（上の行から、左の列から）。大きさ 1 なら [cell]。
+func cells() -> Array[Vector2i]:
+	return Footprint.cells(cell, size)
+
+
+## 左上を at に置いたときに占めるマス。
+func cells_at(at: Vector2i) -> Array[Vector2i]:
+	return Footprint.cells(at, size)
+
+
+## cell を占めるか。
+func covers(at: Vector2i) -> bool:
+	return Footprint.covers(cell, size, at)
+
+
+## other とのいちばん近いマスどうしの距離（上下左右の歩数）。
+func gap_to(other: Unit) -> int:
+	return Footprint.gap(cell, size, other.cell, other.size)
+
+
+## 占めるマスのうち、マス at にいちばん近いもの。
+func nearest_to(at: Vector2i) -> Vector2i:
+	return Footprint.nearest(cell, size, at, 1)
 
 
 func is_enemy_of(other: Unit) -> bool:

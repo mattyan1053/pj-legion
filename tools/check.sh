@@ -7,14 +7,39 @@
 #   tools/check.sh /path/to/godot          PR ごとの検査（CI の check）
 #   tools/check.sh --full /path/to/godot   長い検査（時間の掛かるテストと、自動の対戦のほかのマップ、
 #                                          スクリーンショットの場面のいくつかを撮らずに作ること、も回す）
+#   tools/check.sh --full --part=sweeps /path/to/godot   長い検査のうち、通しの点検の長い道とスクリーンショットの場面だけ
+#   tools/check.sh --full --part=rest /path/to/godot     長い検査のうち、それ以外（テスト・自動の対戦・長いテスト）だけ
+#                                          （2 つのジョブに分けて並べるため。docs/README.md の「検査の分け方」）
 set -euo pipefail
 
 full=""
-if [ "${1:-}" = "--full" ]; then
-  full="--full"
+part=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --full) full="--full" ;;
+    --part=sweeps | --part=rest) part="${1#--part=}" ;;
+    --part=*)
+      echo "check: --part は sweeps か rest（${1#--part=} は知らない）" >&2
+      exit 2
+      ;;
+    -*)
+      echo "check: 知らない引数 $1（使えるのは --full と --part=sweeps|rest）" >&2
+      exit 2
+      ;;
+    *) break ;;
+  esac
   shift
+done
+if [ -n "$part" ] && [ -z "$full" ]; then
+  echo "check: --part は --full と一緒に使う（PR ごとの検査は分けない）" >&2
+  exit 2
 fi
+[ $# -le 1 ] || { echo "check: 引数が多い（$*）" >&2; exit 2; }
 GODOT="${1:-godot}"
+# 長い検査の部分。part が空なら全部、sweeps なら通しの点検の長い道とスクリーンショットの場面、rest ならそれ以外を回す。
+want() {
+  [ -z "$part" ] || [ "$part" = "$1" ]
+}
 cd "$(dirname "$0")/.."
 
 # --- Godot を使わない検査 ---
@@ -50,9 +75,10 @@ logs="$(mktemp -d)"
 trap 'rm -rf "$logs"' EXIT
 
 # スクリプトが読み込めないと Godot は終わらずに待ち続けることがあるので、時間で打ち切る（秒）。
-# 長い検査は、いちばん長いまとまりが手元・CI で 1 分ほど。ジョブの上限（full-check の 10 分）の中で、余裕を持たせる。
+# 長い検査は、いちばん長いまとまりが CI で 5 分ほど（11/29 に 296〜300 秒。手元の 4 コアでは 3 分半ほど）。
+# ジョブの上限（full-check の 10 分）から、取り込みと用意のぶんを引いた中で、余裕を持たせる。
 if [ -n "$full" ]; then
-  RUN_TIMEOUT="${RUN_TIMEOUT:-300}"
+  RUN_TIMEOUT="${RUN_TIMEOUT:-480}"
 else
   RUN_TIMEOUT="${RUN_TIMEOUT:-120}"
 fi
@@ -111,30 +137,39 @@ cat "$logs/import.log"
 # 控えた CPU どうしの 1 局（tests/support/cpu_game.gd）はプロセスごとに 1 回回すので、それを読むファイルは TESTS_A にまとめる。
 # 釣り合いは、終わりに出る「（ファイル）」の秒数を見て直す。
 TESTS_A="test_battle_log.gd,test_battle_record.gd,test_replay_board.gd,test_steady_frames.gd,test_cpu_player.gd,test_battle_stats.gd,test_cpu_match.gd,test_hand_map.gd,test_monsters.gd,test_horde.gd,test_seam.gd,test_forecast_matches.gd"
-TESTS_B="test_seam_view.gd,test_unit_looks.gd,test_unit_motion.gd,test_stronghold.gd,test_board_generator.gd,test_episode_data.gd,test_board_ground.gd"
-start tests -s res://tools/run_tests.gd -- --except="$TESTS_A,$TESTS_B"
-start tests_a -s res://tools/run_tests.gd -- --only="$TESTS_A"
-start tests_b -s res://tools/run_tests.gd -- --only="$TESTS_B"
-# 自動の対戦。画面の描画を待たずに進める（--fixed-fps）。終わらなければ、コマ数で打ち切る。
-# 場面を 2 つのまとまり（イベントを再生する場面と、操作の決まりの場面。game/autoplay.gd の GROUPS）に分けて、並べて回す。
-start autoplay --fixed-fps 60 --quit-after 20000 -- --autoplay --only events $full
-start autoplay_ui --fixed-fps 60 --quit-after 20000 -- --autoplay --only ui $full
-# 操作の決まりの場面は、横長の画面（3440x1440 の窓。docs/screen-size.md）でも回す（部品が重ならない・はみ出さないこと）。
-# PR ごとの検査では、対戦の画面と対戦設定の場面（UI_WIDE）だけ。ほかの場面（CPU の手番、タイトル、部隊編成、ストーリーの 1 話の通し）の横長は、
-# 長い検査で回す（Godot を起動するだけで 4 秒ほど掛かり、場面を足すほど PR ごとの検査が伸びるため）。
-UI_WIDE="inspection,setup,system_menu,minimap"
-start autoplay_ui_wide --fixed-fps 60 --quit-after 20000 -- --autoplay --only "$([ -n "$full" ] && echo ui || echo "$UI_WIDE")" --size 3440x1440
-if [ -n "$full" ]; then
-  # 長いテスト（`test_long_`）は 3 つのまとまりに分ける。全マップで CPU どうしが最後まで進むテストは、
-  # 軍の並びごとに 1 つずつ（マップが増えると、この 2 つが伸びる）。残りは、ほかの長いテスト全部。
+TESTS_B="test_seam_view.gd,test_unit_looks.gd,test_unit_motion.gd,test_stronghold.gd,test_board_generator.gd,test_episode_data.gd,test_board_ground.gd,test_story.gd,test_wrap_audit.gd,test_sound.gd"
+if want rest; then
+  start tests -s res://tools/run_tests.gd -- --except="$TESTS_A,$TESTS_B"
+  start tests_a -s res://tools/run_tests.gd -- --only="$TESTS_A"
+  start tests_b -s res://tools/run_tests.gd -- --only="$TESTS_B"
+  # 自動の対戦。画面の描画を待たずに進める（--fixed-fps）。終わらなければ、コマ数で打ち切る。
+  # 場面を 2 つのまとまり（イベントを再生する場面と、操作の決まりの場面。game/autoplay.gd の GROUPS）に分けて、並べて回す。
+  start autoplay --fixed-fps 60 --quit-after 20000 -- --autoplay --only events $full
+  start autoplay_ui --fixed-fps 60 --quit-after 20000 -- --autoplay --only ui $full
+  # 操作の決まりの場面は、横長の画面（3440x1440 の窓。docs/screen-size.md）でも回す（部品が重ならない・はみ出さないこと）。
+  # PR ごとの検査では、対戦の画面と対戦設定の場面（UI_WIDE）だけ。ほかの場面（CPU の手番、タイトル、部隊編成、ストーリーの 1 話の通し）の横長は、
+  # 長い検査で回す（Godot を起動するだけで 4 秒ほど掛かり、場面を足すほど PR ごとの検査が伸びるため）。
+  UI_WIDE="inspection,setup,system_menu,minimap"
+  start autoplay_ui_wide --fixed-fps 60 --quit-after 20000 -- --autoplay --only "$([ -n "$full" ] && echo ui || echo "$UI_WIDE")" --size 3440x1440
+fi
+if [ -n "$full" ] && want rest; then
+  # 長いテスト（`test_long_`）は、ここで 3 つのまとまりに分ける。全マップで CPU どうしが最後まで進むテストは、
+  # 軍の並びごとに 1 つずつ（マップが増えると、この 2 つが伸びる）。残りは、ほかの長いテスト全部
+  # （どの話も人の側が勝てるテストは、下の --part=sweeps の側で回す）。
   start tests_long_maps_military -s res://tools/run_tests.gd -- --long-only --only=on_every_map_finish_military_first
   start tests_long_maps_fantasy -s res://tools/run_tests.gd -- --long-only --only=on_every_map_finish_fantasy_first
-  start tests_long_rest -s res://tools/run_tests.gd -- --long-only --except=on_every_map_finish_
+  start tests_long_rest -s res://tools/run_tests.gd -- --long-only --except=on_every_map_finish_,every_story_battle_
+fi
+if [ -n "$full" ] && want sweeps; then
   # 通しの点検の長い道（game/autoplay_sweeps.gd。tools/sweep.sh と同じもの）。話を全部と、対戦モードの全部のマップ × 選べる決まりの入・切。
   # 話は物語を 2 つのまとまりに分ける（--story-part。全部の話を勝ち負けと全部の答えで通すと、1 つでは 3 分を超える）。
   start sweep_story_1 --fixed-fps 60 -- --autoplay --story-all --story-part=1/2
   start sweep_story_2 --fixed-fps 60 -- --autoplay --story-all --story-part=2/2
   start sweep_versus --fixed-fps 60 -- --autoplay --versus-all
+  # どの話も人の側が勝てる長いテスト（tests/tools/test_story_winnable.gd）。物語ごとに 2 つ（MILITARY の物語と、ほかの物語）。
+  # 話を回すものなので、通しの点検と同じ部分に置く（--part=rest がこれで重くなりすぎないように）。
+  start tests_long_story_military -s res://tools/run_tests.gd -- --long-only --only=every_story_battle_military
+  start tests_long_story_others -s res://tools/run_tests.gd -- --long-only --only=every_story_battle_other_stories
   start shots_a -- --shots "$SHOTS_IN_FULL_A" --dry-run
   start shots_b -- --shots "$SHOTS_IN_FULL_B" --dry-run
 fi
@@ -156,7 +191,12 @@ if cat "$logs"/*.log | grep -E "SCRIPT ERROR|Parse Error|^ERROR" >/dev/null; the
   echo "check: エラーが出ています" >&2
   exit 1
 fi
+# 回したまとまりだけを見る（--part で分けたとき）。
+ran() {
+  [ -f "$logs/$1.log" ]
+}
 for name in autoplay autoplay_ui autoplay_ui_wide; do
+  ran "$name" || continue
   if ! grep -F "autoplay: OK" "$logs/$name.log" >/dev/null; then
     echo "check: 自動の対戦が最後まで進まなかった（$name）" >&2
     exit 1
@@ -164,12 +204,14 @@ for name in autoplay autoplay_ui autoplay_ui_wide; do
 done
 if [ -n "$full" ]; then
   for name in sweep_story_1 sweep_story_2 sweep_versus; do
+    ran "$name" || continue
     if ! grep -Fx "autoplay: OK" "$logs/$name.log" >/dev/null; then
       echo "check: 通しの点検の長い道が最後まで進まなかった（$name）" >&2
       exit 1
     fi
   done
   for name in shots_a shots_b; do
+    ran "$name" || continue
     if ! grep -Fx "screenshots: OK" "$logs/$name.log" >/dev/null; then
       echo "check: スクリーンショットの場面が作れなかった（$name）" >&2
       exit 1

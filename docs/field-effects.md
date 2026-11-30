@@ -1,4 +1,4 @@
-# 盤の上の効果（盾、煙幕、聖域、結び目）
+# 盤の上の効果（盾、煙幕、聖域、結び目、残骸）
 
 コード: `rules/field_effect.gd`（効果 1 つの状態）、`rules/field_effects.gd`（置く・消す・期間を進める処理と、効果の計算。調整値）、
 `rules/board.gd`（どこに何があるか）、`rules/combat.gd`（射線と煙幕）、`rules/actions/attack_barricade_action.gd`、
@@ -7,7 +7,7 @@
 `sanctuary_healed_event.gd`、`knot_placed_event.gd`）、`rules/monsters.gd`（結び目を置く・ほどく・立ち直る）。
 テスト: `tests/rules/test_field_effects.gd`、`tests/rules/test_monster_falls.gd`。
 
-スキルが盤のマスに一定の間だけ置くもの（結び目だけは、倒れた魔物が残す。`docs/monsters.md`）。ここにあるのは効果の側の約束だけで、**誰が・いつ・どこへ置くか（スキル、クールダウン）は
+スキルが盤のマスに一定の間だけ置くもの（結び目と残骸だけは、倒れた魔物が残す。`docs/monsters.md`・`docs/machines.md`）。ここにあるのは効果の側の約束だけで、**誰が・いつ・どこへ置くか（スキル、クールダウン）は
 スキルの側が決める**（`docs/active-skills.md`、`docs/skills/`）。
 
 ## 層
@@ -24,6 +24,7 @@
 | 煙幕 | 中心の周りの 3 x 3 | 入れる | 遮らない | 残りのターン数が 0 | 中の持ち主の駒への、離れたところからの攻撃を無効にする |
 | 聖域 | 中心の周りの 3 x 3 | 入れる | 遮らない | 残りのターン数が 0 | 持ち主のフェーズの始めに、中の持ち主の駒を回復する |
 | 結び目 | 1 マス | 入れる | 遮らない | 相手の駒が乗っている（ほどける）か、残りのターン数が 0（立ち直る） | 倒れたほつれ（魔物）が残す。立ち直ると、そこにほつれが現れる（`docs/monsters.md`） |
+| 残骸 | 1 マス | 入れる | 遮らない | 相手の駒が乗っている（潰れる）か、隣の巻き手が直す（立つ）。期間は無い | 倒れた機械の兵（魔物）が残す。直ると、そこに倒れた兵が立つ（`docs/machines.md`） |
 
 残りのターン数の値は「調整値」。煙幕と聖域の 3 x 3 は、盤の外にはみ出したぶんを除く。壁や駒のマスにも広がる。
 
@@ -100,9 +101,9 @@
 
 **スキルのクールダウンも、同じ数え方（持ち主のフェーズの始めに 1 減る）**（`docs/active-skills.md`）。
 
-フェーズの始めに起きることの順は、`PhaseStartedEvent`、回復の泉、再生の特性（`docs/turn-phase.md`）、聖域の回復、
+フェーズの始めに起きることの順は、`PhaseStartedEvent`、変身、回復の泉、再生の特性、軍略（`docs/turn-phase.md`）、聖域の回復、
 効果の残りが減る（`FieldEffectTickedEvent`。0 になったものは、かわりに `FieldEffectRemovedEvent`（`EXPIRED`））、
-駒に付いている状態の期限（`docs/unit-statuses.md`）、スキルのクールダウン。
+駒に付いている状態の期限（`docs/unit-statuses.md`）、スキルのクールダウン、そのあとは `docs/turn-phase.md`。
 同じフェーズの始めの効果どうしは、効果の番号の順。
 
 ## イベント
@@ -113,7 +114,7 @@
 | `BarricadePlacedEvent` | 盾。置いたときの耐久力（`durability`） |
 | `AreaEffectPlacedEvent` | 煙幕・聖域。置いたときの残りのターン数（`turns_left`） |
 | `FieldEffectTickedEvent` | 残りのターン数が減った（効果の番号、あとの残り） |
-| `FieldEffectRemovedEvent` | 消えた（効果の番号、種類、マス、理由 `EXPIRED` / `DESTROYED`） |
+| `FieldEffectRemovedEvent` | 消えた（効果の番号、種類、マス、理由 `EXPIRED` / `DESTROYED` / `DISPELLED`（手札の札の撤去）。結び目の `UNTIED`・`REFORMED` は `docs/monsters.md`、残骸の `CRUSHED`・`REPAIRED` は `docs/machines.md`） |
 | `BarricadeDamagedEvent` | 盾が攻撃で削れた（攻撃した駒、盾、マス、減った量、あとの耐久力） |
 | `SmokeBlockedEvent` | 攻撃が煙幕に阻まれた（攻撃した駒、相手、煙幕） |
 | `SanctuaryHealedEvent` | 聖域で回復した（`UnitHealedEvent`。聖域の番号） |

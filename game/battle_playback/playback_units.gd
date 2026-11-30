@@ -34,7 +34,7 @@ static func walk(tween: Tween, view: Node3D, path: Array, step_time: float) -> v
 	var from := view.position
 	var heading := view.rotation.y
 	for i in range(1, path.size()):
-		var target := BoardView.cell_center(path[i])
+		var target: Vector3 = (view as UnitView).spot(path[i]) if view is UnitView else BoardView.cell_center(path[i])
 		tween.tween_property(view, "position", target, step_time)
 		var step := target - from
 		if Vector2(step.x, step.z).length() > 0.001:
@@ -50,7 +50,7 @@ static func walk(tween: Tween, view: Node3D, path: Array, step_time: float) -> v
 func _play_undone(event: MoveUndoneEvent) -> void:
 	var view := _view(event.unit_id)
 	var tween := create_tween()
-	tween.tween_property(view, "position", BoardView.cell_center(event.to), 0.15)
+	tween.tween_property(view, "position", view.spot(event.to), 0.15)
 	await tween.finished
 
 
@@ -176,6 +176,37 @@ func _play_evolved(event: UnitEvolvedEvent) -> void:
 	await after(0.6)
 
 
+## 変身した（Shift。docs/shifters.md）。前の姿が夜の色の光の中で縮んで消え、同じ所から変わったあとの姿（大きさも）が膨らんで現れる。
+## 番の知らせの帯が引くのを待ってから始める。消えるのと現れるのは続けて 1 つずつ（同時に 2 つの物が進んで見えないように）。現れたら吠える声と、変わった先の名前。
+func _play_shifted(event: UnitShiftedEvent) -> void:
+	while _hud.is_banner_shown() and not _quiet_playback:  # 番の知らせの帯が引いてから（同時に 2 つが進んで見えないように）
+		await after(0.05)
+	var old := _view(event.unit_id)
+	var at := UnitView.spot_of(event.cell, event.size)
+	if not _quiet_playback:
+		_rig.focus_on(at)
+	_flash(old.position + Vector3(0.0, 0.4, 0.0), COLOR_SHIFT, 1.4)
+	var shrink := create_tween()
+	shrink.tween_property(old, "scale", Vector3.ONE * 0.05, 0.22)
+	await shrink.finished
+	var facing := old.rotation.y
+	old.queue_free()
+	var view: UnitView = UnitView.new()
+	view.position = at
+	_stage.add_child(view)
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, &"", &"", event.size)
+	view.rotation.y = facing
+	_views[event.unit_id] = view
+	_flash(at + Vector3(0.0, 0.5, 0.0), COLOR_SHIFT, 1.2 + 0.6 * event.size)
+	_sound(&"boss_roar")
+	view.scale = Vector3.ONE * 0.05
+	var grow := create_tween()
+	grow.tween_property(view, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await grow.finished
+	_pop_number(at + Vector3(0.0, view.height() + 0.2, 0.0), Names.kind(event.kind), COLOR_SHIFT)
+	await after(0.45)
+
+
 ## スキルで跳んだ（シャドウステップ）。その場で縮んで消え、着いたマスに現れる。
 func _play_teleported(event: UnitTeleportedEvent) -> void:
 	await _blink([[_view(event.unit_id), event.to]])
@@ -226,22 +257,18 @@ func _play_defeated(event: UnitDefeatedEvent) -> void:
 	await view.play_death()
 
 
-## 知らせの帯を出した増援の組（組の番号 -> true）。
-var _joined_groups := {}
-
-
 ## 増援の兵が加わった（Reinforcement）。盤の外から、置いたマスまで歩いて入る（道は walk_in.gd）。カメラは歩く兵を追う。
 ## 行動済みで加わった兵は、着いてから行動済みの姿にする。
 func _play_joined(event: UnitJoinedEvent) -> void:
-	var path := WalkIn.path_from_edge(replay.board, event.cell)
+	var path := WalkIn.path_from_edge(replay.board, event.cell, event.size)
 	var view: UnitView = UnitView.new()
-	view.position = BoardView.cell_center(path[0])
+	view.position = UnitView.spot_of(path[0], event.size)
 	_stage.add_child(view)
-	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""))
-	view.face(BoardView.cell_center(path[1]) - view.position)
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""), &"", event.size)
+	view.face(view.spot(path[1]) - view.position)
 	_views[event.unit_id] = view
 	if not _quiet_playback:
-		_rig.focus_on(BoardView.cell_center(event.cell))
+		_rig.focus_on(view.spot(event.cell))  # 大きい駒は、占めるマスの真ん中
 		_rig.follow(view)
 	if not _joined_groups.has(event.group):
 		# 組の最初の兵で、番の知らせと同じ帯に「〜の増援」を出す。
@@ -255,7 +282,7 @@ func _play_joined(event: UnitJoinedEvent) -> void:
 	view.play_idle()
 	if not _quiet_playback:
 		_rig.follow(null)
-	_flash(BoardView.cell_center(event.cell) + Vector3(0.0, 0.4, 0.0), team_colors[event.side], 1.0)
+	_flash(view.spot(event.cell) + Vector3(0.0, 0.4, 0.0), team_colors[event.side], 1.0)
 	if event.acted:
 		view.set_acted(true)
 
@@ -263,11 +290,11 @@ func _play_joined(event: UnitJoinedEvent) -> void:
 ## 中立の駒が結晶泉に湧いた（中ボスが現れた。骨起こしで骸骨兵が起きた）。光とともに、小さい形から大きくする。
 ## 行動済みで現れた駒（骨起こし）は、行動済みの姿で置く。
 func _play_spawned(event: UnitSpawnedEvent) -> void:
-	var at := BoardView.cell_center(event.cell)
+	var at := UnitView.spot_of(event.cell, event.size)
 	var view: UnitView = UnitView.new()
 	view.position = at
 	_stage.add_child(view)
-	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""))
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, unit_looks.get(event.unit_id, &""), &"", event.size)
 	view.face(BoardView.cell_center(event.cell + Vector2i.DOWN) - at)
 	if event.acted:
 		view.set_acted(true)

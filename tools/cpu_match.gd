@@ -67,6 +67,14 @@ class Outcome:
 	var traits: Dictionary[int, int] = {}
 	## 陣営ごとの、その軍略が効いた回数（添字がプレイヤー番号）。
 	var trait_hits: Array[int] = [0, 0]
+	## 陣営ごとの、使った札（Card.Id -> 回数。手札が入の対戦だけ。docs/hand-cards.md）。
+	var cards: Array[Dictionary] = [{}, {}]
+	## 陣営ごとの、使わずに捨てた札（Card.Id -> 回数。番の終わり・構え・引き直し。撹乱で捨てさせられたものも）と、構えた回数、
+	## 番の始めに山が 0 枚だった回数（pile_outs）、そのうち再構築を選んだ回数。
+	var discarded: Array[Dictionary] = [{}, {}]
+	var braces: Array[int] = [0, 0]
+	var pile_outs: Array[int] = [0, 0]
+	var rebuilds: Array[int] = [0, 0]
 	## 倒されたプレイヤーの駒（将を除く）の倒され方。1 体につき 1 つ（Fall）。
 	var falls: Array[Fall] = []
 	## 駒の番号 -> ダメージを受けた回数（防がれたものは数えない）。
@@ -362,6 +370,18 @@ static func _count(outcome: Outcome, event: BattleEvent, battle: Battle, mover: 
 		var healed := event as SupplyHealedEvent
 		outcome.traits[Traits.Id.SUPPLY] = outcome.traits.get(Traits.Id.SUPPLY, 0) + 1
 		_count_trait_side(outcome, battle, Traits.Id.SUPPLY, healed.unit_id, healed.medic_id)
+	if event is CardPlayedEvent:
+		var played := event as CardPlayedEvent
+		outcome.cards[played.side][played.card] = outcome.cards[played.side].get(played.card, 0) + 1
+	if event is CardDiscardedEvent:
+		var dropped := event as CardDiscardedEvent
+		outcome.discarded[dropped.side][dropped.card] = outcome.discarded[dropped.side].get(dropped.card, 0) + 1
+		if dropped.reason == CardDiscardedEvent.Reason.BRACE:
+			outcome.braces[dropped.side] += 1
+	if event is PileChoiceOfferedEvent:
+		outcome.pile_outs[(event as PileChoiceOfferedEvent).side] += 1
+	if event is PileShuffledEvent and (event as PileShuffledEvent).reason == PileShuffledEvent.Reason.REBUILD:
+		outcome.rebuilds[(event as PileShuffledEvent).side] += 1
 	if event is UnitDamagedEvent:
 		var hit := event as UnitDamagedEvent
 		if hit.amount > 0:
@@ -546,6 +566,10 @@ static func read_events() -> Array[Script]:
 		SkillUsedEvent,
 		MidBossDefeatedEvent,
 		RelicGainedEvent,
+		CardPlayedEvent,
+		CardDiscardedEvent,
+		PileChoiceOfferedEvent,
+		PileShuffledEvent,
 	]
 
 
@@ -568,6 +592,7 @@ static func skipped_events() -> Array[Script]:
 		AreaEffectPlacedEvent,
 		BarricadePlacedEvent,
 		KnotPlacedEvent,
+		WreckPlacedEvent,
 		FieldEffectRemovedEvent,
 		FieldEffectTickedEvent,
 		HealerHealedEvent,
@@ -579,6 +604,7 @@ static func skipped_events() -> Array[Script]:
 		LevelUpEvent,
 		EvolutionOfferedEvent,
 		UnitEvolvedEvent,
+		UnitShiftedEvent,
 		SkillReadyEvent,
 		UltReadyEvent,
 		UltUsedEvent,
@@ -588,4 +614,7 @@ static func skipped_events() -> Array[Script]:
 		StrongholdProgressEvent,
 		GameWonEvent,
 		GameDrawnEvent,
+		CardDrawnEvent,
+		SkillSealedEvent,
+		UnitPushedEvent,
 	]

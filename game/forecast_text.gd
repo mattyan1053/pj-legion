@@ -52,6 +52,8 @@ static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summar
 	var summary := Summary.new()
 	for placed in forecast.placed:
 		var line := Text.t("battle.forecast.place", {"effect": Names.field_effect(placed.type)})
+		if placed.type == FieldEffect.Type.WRECK:
+			line = Text.t("battle.forecast.wreck", {"effect": Names.field_effect(placed.type)})  # 倒れた側が残す（置くのでなく、残る）
 		if placed.cells.size() > 1:
 			var inside := 0
 			for unit in battle.units:
@@ -109,6 +111,8 @@ static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summar
 			row.effects.append(Text.t("battle.forecast.moved", {"x": outcome.moved_to.x, "y": outcome.moved_to.y}))
 		if outcome.reactivated:
 			row.effects.append(Text.t("battle.pop.refreshed"))
+		if outcome.shifts:  # 半分を切って、次の自分の番の始めに変身する（docs/shifters.md）
+			row.effects.append(Text.t("battle.forecast.shifts", {"kind": Names.kind(unit.shift_kind as UnitKind.Id)}))
 		if outcome.experience > 0:
 			var text := Text.t("battle.forecast.experience", {"amount": outcome.experience})
 			if outcome.evolution_ready:

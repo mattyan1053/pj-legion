@@ -284,6 +284,35 @@ func _scene_story_sortie_detail() -> bool:
 	return detail != null and detail.visible
 
 
+## 連邦の「もう一人の番人」の番号（0 から。3x3 の骸骨重兵の話）。無ければ -1。
+func _giant_episode() -> int:
+	for i in Story.military().episodes.size():
+		if Story.military().episodes[i].id == &"warden_twin":
+			return i
+	return -1
+
+
+## 「もう一人の番人」の出撃準備（敵の額の 3x3 の骸骨重兵に「3×3」、縮図では 3x3 の札）。
+func _scene_story_giant_sortie() -> bool:
+	var number := _giant_episode()
+	return number != -1 and await _start_story(number) and _at_sortie()
+
+
+## 「もう一人の番人」の対戦の始め（3x3 の骸骨重兵に寄って、マウスを乗せた駒の情報。「3×3 マス」の札）。
+func _scene_story_giant() -> bool:
+	var number := _giant_episode()
+	if number == -1 or not await _story_battle(number):
+		return false
+	var brute := _first_unit_of(UnitKind.Id.SKELETON_BRUTE)
+	if brute == null or brute.size < 3:
+		return false
+	_scene.hide_notice()
+	_look_at(BoardView.cell_center(brute.cell) + Vector3(1.0, 0.0, 1.0))
+	_aim(18.0, 20.0, 50.0)
+	_scene.hover(brute.cell + Vector2i.ONE)
+	return true
+
+
 func _scene_story_monster_start() -> bool:
 	var number := _monster_episode()
 	if number == -1 or not await _story_battle(number):
@@ -481,7 +510,7 @@ func _scene_story_after_board() -> bool:
 	return await _first_episode_after() and _app.current_scene().backdrop_units()[0] > 0
 
 
-## 戦闘のあとの 2 つ目の場面: 別の場所（峠の駐屯地）の会話。頭の地の文。
+## 戦闘のあとの 2 つ目の場面: 別の場所（練兵場の柵の外）の会話。頭の地の文。
 func _scene_story_after_place() -> bool:
 	if not await _first_episode_after():
 		return false
@@ -492,6 +521,18 @@ func _scene_story_after_place() -> bool:
 
 func _scene_story_next_choice() -> bool:
 	if not await _scene_story_after():
+		return false
+	# 「次の話へ」を選ばせるのは、話の最後の会話（対戦のあとに場面がいくつあっても、そこまで送る）。
+	for i in 20:
+		if _app.current_id() != SceneFlow.TALK or _app.current_scene().talk.closes:
+			break
+		var passing: Node = _app.current_scene()
+		passing.press_skip()
+		if passing.is_asking():
+			passing.press_option(0)
+			passing.press_skip()
+		await _app.scene_changed
+	if _app.current_id() != SceneFlow.TALK:
 		return false
 	var talk: Node = _app.current_scene()
 	for i: int in talk.line_count() + 1:

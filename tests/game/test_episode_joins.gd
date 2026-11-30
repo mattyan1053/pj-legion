@@ -29,7 +29,7 @@ func test_a_join_reads_and_reaches_the_battle() -> void:
 	var join: Dictionary = episode.joins[0]
 	assert_eq(join["name"], "先駆け")
 	assert_eq(join["side"], 0)
-	assert_eq(join["trigger"], Reinforcement.Trigger.TURN)
+	assert_eq(join["trigger"], Moment.Kind.TURN)
 	assert_eq(join["value"], 3)
 	assert_eq(join["cells"], [Vector2i(1, 21), Vector2i(2, 20)] as Array[Vector2i])
 	assert_false(join["acted"])
@@ -51,12 +51,12 @@ func test_other_triggers_and_flags_read() -> void:
 	assert_eq(episode.problems, PackedStringArray())
 	var join: Dictionary = episode.joins[0]
 	assert_eq(join["side"], 1)
-	assert_eq(join["trigger"], Reinforcement.Trigger.FALLEN)
+	assert_eq(join["trigger"], Moment.Kind.FALLEN)
 	assert_eq(join["value"], 0)
 	assert_true(join["acted"])
 	assert_true(join["hidden"])
 	var king: Episode = Episode.parse(_probe(JOIN.replace("when = turn 3", "when = king_half enemy")))
-	assert_eq(king.joins[0]["trigger"], Reinforcement.Trigger.KING_HALF)
+	assert_eq(king.joins[0]["trigger"], Moment.Kind.KING_HALF)
 	assert_eq(king.joins[0]["value"], 1)
 
 
@@ -119,3 +119,27 @@ func test_join_lines_are_among_all_lines() -> void:
 	assert_true(episode.all_lines().has(say))
 	episode.set_hero("レオ")
 	assert_eq(say.hero, "レオ")
+
+
+## 番外「迎えを待つ谷」の水場の主: 2x2 の殻蟹が、ターン 4 の敵の番の始めに、占めるマスごと盤に加わる（大きい魔物の増援。docs/big-monsters.md）。
+func test_the_big_crab_joins_whole_in_the_vale() -> void:
+	var Story := preload("res://game/story.gd")
+	var episode: Episode = null
+	for each: Episode in Story.all_episodes():
+		if each.id == &"patrol_shells":
+			episode = each
+	assert_true(episode != null)
+	var battle := Story.first_battle(episode).make_setup(1).create_battle()
+	var groups := battle.reinforcements.filter(func(group: Reinforcement) -> bool: return group.side == Unit.Side.PLAYER2)
+	assert_eq(groups.size(), 1)
+	assert_eq(groups[0].units[0]["size"], 2)
+	battle.turn = groups[0].value
+	var events := Reinforcement.start_phase(battle, Unit.Side.PLAYER2)
+	var joined := events.filter(func(event: BattleEvent) -> bool: return event is UnitJoinedEvent)
+	assert_eq(joined.size(), 1)
+	assert_eq(joined[0].size, 2)
+	var crab := battle.unit_by_id(joined[0].unit_id)
+	assert_eq(crab.kind, UnitKind.Id.CRAB)
+	for cell: Vector2i in crab.cells():
+		assert_eq(battle.unit_at(cell), crab)
+	assert_true(Movement.reachable(battle, crab).size() > 1, "加わったマスから動ける")

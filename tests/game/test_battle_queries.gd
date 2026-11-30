@@ -266,3 +266,30 @@ func test_attack_targets_from_a_move_cell_see_over_walls() -> void:
 		for target in Queries.attack_targets_from(battle, sniper, cell):
 			got.append(target.id)
 		assert_eq(got, expected, "行き先 %s" % cell)
+
+
+func test_unit_cells_cover_whole_big_monsters_and_skip_the_gone() -> void:
+	var battle := _battle()
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(0, 0))
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(6, 2), [], 2)
+	var ids: Array[int] = [sniper.id, brute.id, 999]
+	assert_eq(Queries.unit_cells(battle, ids),
+		[Vector2i(0, 0), Vector2i(6, 2), Vector2i(7, 2), Vector2i(6, 3), Vector2i(7, 3)] as Array[Vector2i], "大きい魔物は占めるマス全部")
+
+
+## 盾だけに射線を遮られて撃てない相手（下の帯に理由を出す）: 大きい相手は、攻撃と同じく、いちばん近いマスの組で測る。
+## 前は、マウスを乗せたマスまでの距離と線で測っていて、遠いほうのマスでは出なかった（通しの点検、11/29）。
+func test_only_shielded_measures_big_foes_from_the_nearest_cell() -> void:
+	var battle := Maps.battle(["..........", "..........", "..........", ".........."])
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(0, 1))
+	var reach := sniper.attack_range()
+	var brute := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(reach, 1), [], 2)  # いちばん近いマスまで射程ちょうど
+	assert_false(Queries.only_shielded(battle, sniper, brute), "盾が無ければ撃てる")
+	assert_true(Combat.can_attack(battle, sniper, brute))
+	FieldEffects.place_barricade(battle, P2, Vector2i(reach - 1, 1))
+	assert_false(Combat.can_attack(battle, sniper, brute), "射程の中の組は、盾に遮られている")
+	assert_true(Queries.only_shielded(battle, sniper, brute), "盾だけが遮っている")
+	var far := battle.add_unit(UnitKind.Id.SKELETON_BRUTE, P2, Vector2i(reach + 3, 1), [], 2)
+	assert_false(Queries.only_shielded(battle, sniper, far), "射程の外の相手には出さない")
+	sniper.cruised = true
+	assert_false(Queries.only_shielded(battle, sniper, brute), "巡航で動いたあとは、盾のほかにも撃てない理由がある")

@@ -8,10 +8,40 @@ func _on_system_menu_opened() -> void:
 
 
 ## システムメニューかログを開いた: 押している途中の操作をやめ、視点の操作と時間を止める。
+## 番の知らせの帯は消す（時間を止めると、帯が窓の後ろで止まったまま残る。番の始めに開く「山が 0 枚」の窓は、いつも帯と重なる）。
 func _on_overlay_opened() -> void:
+	_hud.hide_banner()
 	_ui.cancel_press()
 	_rig.controls_enabled = false
 	_update_time_scale()
+
+
+## 番を終えるときに捨てる札を選ぶ窓（手札。docs/hand-cards.md）を開く。開いている間は時間を止める。
+func _open_discards() -> void:
+	if context.overlays.is_open():
+		return
+	_ui.confirming_end = false
+	_ui.clear_card()
+	_discard_window.open_with(Hand.of(battle, battle.phase), Hand.discards_needed(battle), Hand.keep_of(battle, battle.phase))
+	context.play_sound(&"menu_open")
+	_on_overlay_opened()
+	_refresh()
+
+
+## 番の始めに山が 0 枚のとき、再構築するかを選ぶ窓を開く（手札。docs/hand-cards.md）。選ぶまで閉じない。開いている間は時間を止める。
+func _open_pile_choice() -> void:
+	if battle.pile_choice == -1 or _pile_window.visible or _ui.busy:
+		return
+	_ui.clear_card()
+	_pile_window.open_for(Hand.discards_of(battle, battle.phase).size())
+	context.play_sound(&"menu_open")
+	_on_overlay_opened()
+	_refresh()
+
+
+## 再構築するかを選ぶ窓（検査とスクリーンショットの道具用）。
+func pile_window() -> PileChoiceWindow:
+	return _pile_window
 
 
 ## ログを開く（上の帯の「ログ」）。いつでも開ける（CPU の番や再生の途中でも）。システムメニューと同じく、開いている間は時間を止める。
@@ -73,12 +103,10 @@ func _on_log_closed() -> void:
 func _on_log_entry_chosen(entry: BattleLog.Entry) -> void:
 	var colors := {}
 	var focus := entry.cell
-	for unit_id in entry.unit_ids:
-		var unit := battle.unit_by_id(unit_id)
-		if unit != null:
-			colors[unit.cell] = COLOR_LOG_UNIT
-			if focus == NO_CELL:
-				focus = unit.cell
+	for cell in Queries.unit_cells(battle, entry.unit_ids):  # 大きい魔物は、占めるマス全部
+		colors[cell] = COLOR_LOG_UNIT
+		if focus == NO_CELL:
+			focus = cell
 	if battle.board.in_bounds(entry.cell):
 		colors[entry.cell] = COLOR_LOG_PLACE
 	_board_view.show_cells(colors)

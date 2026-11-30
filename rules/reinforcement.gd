@@ -5,54 +5,40 @@ extends RefCounted
 ## 組は戦いの定義（Scenario.reinforcements）が持ち、対戦を作るときに対戦（Battle.reinforcements）へ渡す。
 ## 組の中身は対戦の間に変えない（複製と元で同じものを読む）。加わったかは対戦の側（Battle.joined_groups）が持つ。
 ##
-## - 加わるのは、加わる陣営のフェーズの始め（EndPhaseAction。そのフェーズの始めに起きることのあと）。きっかけはそこで見る:
+## - 加わるのは、加わる陣営のフェーズの始め（EndPhaseAction。そのフェーズの始めに起きることのあと）。きっかけ（Moment）はそこで見る:
 ##   ターン（turn がその数以上）、倒れた（その陣営の将でない兵が 1 体でも倒れた）、将の HP が半分を切った。
 ## - 兵は書いた順に、書いたマスへ置く。マスが塞がっていれば（兵がいる、入れない、樽などがある）、近い空きマスへ（landing_cell）。
 ## - 既定は、加わったフェーズから動ける。acted が真の組は、行動済みで加わる（次の自分のフェーズから動ける）。
 ## - 加わる前の兵は盤にいない。全滅の判定にも、脅威範囲にも数えない（Threat は先読みの間、組を加えない。Battle.holds_reinforcements）。
 
-enum Trigger {
-	TURN,  ## ターン N（value）の、加わる陣営のフェーズの始め
-	FALLEN,  ## 陣営 value の将でない兵が倒れたあとの、加わる陣営のフェーズの始め
-	KING_HALF,  ## 陣営 value の将の HP が半分を切ったあとの、加わる陣営のフェーズの始め
-}
-
 ## 加わる陣営（プレイヤー1 か 2）。
 var side := Unit.Side.PLAYER2
-var trigger := Trigger.TURN
+var trigger := Moment.Kind.TURN
 ## きっかけの値（TURN ならターンの数、ほかは陣営）。
 var value := 1
-## 加わる兵（並びの順に置く）。1 体は {kind, cell, equipment（Equipment.Id の列）, level, experience}。
+## 加わる兵（並びの順に置く）。1 体は {kind, cell, equipment（Equipment.Id の列）, level, experience, size, shift_kind, shift_size}。
 var units: Array[Dictionary] = []
 ## 行動済みで加わるか。
 var acted := false
 
 
-func _init(joining_side: Unit.Side, when: Trigger, when_value: int) -> void:
+func _init(joining_side: Unit.Side, when: Moment.Kind, when_value: int) -> void:
 	side = joining_side
 	trigger = when
 	value = when_value
 
 
 ## 兵を 1 体足す（並びの順に置く）。
-func add(kind: UnitKind.Id, cell: Vector2i, equipment: Array[Equipment.Id] = [], level := 1, experience := 0) -> Reinforcement:
-	units.append({"kind": kind, "cell": cell, "equipment": equipment.duplicate(), "level": level, "experience": experience})
+## size が 2・3 なら大きい魔物（cell は左上。docs/big-monsters.md）。shift_kind が -1 でなければ、変身する兵（docs/shifters.md）。
+func add(kind: UnitKind.Id, cell: Vector2i, equipment: Array[Equipment.Id] = [], level := 1, experience := 0, size := 1, shift_kind := -1, shift_size := 1) -> Reinforcement:
+	units.append({"kind": kind, "cell": cell, "equipment": equipment.duplicate(), "level": level, "experience": experience, "size": size,
+		"shift_kind": shift_kind, "shift_size": shift_size})
 	return self
 
 
 ## いま（side のフェーズの始め）、きっかけを満たしているか。
 func is_due(battle: Battle) -> bool:
-	match trigger:
-		Trigger.TURN:
-			return battle.turn >= value
-		Trigger.FALLEN:
-			return battle.fallen_counts[value] > 0
-		Trigger.KING_HALF:
-			for unit in battle.units:
-				if unit.side == value and unit.kind == UnitKind.Id.KING:
-					return unit.hp * 2 < unit.max_hp()
-			return false
-	return false
+	return Moment.is_met(battle, trigger, value)
 
 
 ## side のフェーズの始めに加わる組を盤へ置く。置いた兵ごとに UnitJoinedEvent（組の順、組の中は書いた順）。
@@ -67,15 +53,17 @@ static func start_phase(battle: Battle, joining: Unit.Side) -> Array[BattleEvent
 			continue
 		battle.joined_groups.append(index)
 		for entry: Dictionary in group.units:
-			var cell := landing_cell(battle, entry.cell)
+			var size: int = entry.get("size", 1)
+			var cell := landing_cell(battle, entry.cell, size)
 			if cell == Board.NO_CELL:
 				continue
 			var equipment: Array[Equipment.Id] = []
 			equipment.assign(entry.equipment)
-			var unit := battle.add_unit(entry.kind, joining, cell, equipment)
+			var unit := battle.add_unit(entry.kind, joining, cell, equipment, size)
 			if unit == null:
 				continue
 			Growth.start_at(unit, entry.level, entry.experience)
+			Shift.prepare(unit, entry.get("shift_kind", -1), entry.get("shift_size", 1))
 			unit.acted = group.acted
 			events.append(UnitJoinedEvent.new(unit, index, entry.cell))
 	return events
@@ -83,8 +71,9 @@ static func start_phase(battle: Battle, joining: Unit.Side) -> Array[BattleEvent
 
 ## 兵を wanted に置きたいときに置くマス。空いていればそのまま。塞がっていれば、置けるマスのうち
 ## いちばん近いもの（上下左右の歩数。同じなら上の行、左の列）。置けるマスが無ければ Board.NO_CELL。
-static func landing_cell(battle: Battle, wanted: Vector2i) -> Vector2i:
-	if _is_free(battle, wanted):
+## 大きい駒（size）は、左上をそのマスにして、占めるマスが全部空いているところ。
+static func landing_cell(battle: Battle, wanted: Vector2i, size := 1) -> Vector2i:
+	if _is_free(battle, wanted, size):
 		return wanted
 	var best := Board.NO_CELL
 	var best_distance := 1 << 30
@@ -92,11 +81,17 @@ static func landing_cell(battle: Battle, wanted: Vector2i) -> Vector2i:
 		for x in battle.board.size.x:
 			var cell := Vector2i(x, y)
 			var distance := Combat.distance(cell, wanted)
-			if distance < best_distance and _is_free(battle, cell):
+			if distance < best_distance and _is_free(battle, cell, size):
 				best = cell
 				best_distance = distance
 	return best
 
 
-static func _is_free(battle: Battle, cell: Vector2i) -> bool:
+## 本陣のマスには降りない（敵の本陣に降りて、そのまま占拠を始めないように。大きい駒は、占めるマスのどれも）。
+static func _is_free(battle: Battle, cell: Vector2i, size := 1) -> bool:
+	for at in Footprint.cells(cell, size):
+		if battle.board.hq_cells.has(at):
+			return false
+	if size > 1:
+		return battle.can_place(cell, size)
 	return battle.board.in_bounds(cell) and battle.board.is_walkable(cell) and battle.unit_at(cell) == null

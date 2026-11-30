@@ -35,6 +35,8 @@ trait.binds_on_hit,当てた相手は、次の番に動けない
 trait.bursts_on_fall,倒れると弾け、周り 8 マスに {damage} ダメージ
 trait.shelled,2 マス以上離れた所からは狙えない
 trait.spores,周り 8 マスの敵の攻撃 -{spores}
+trait.wreck_on_fall,倒れると残骸、巻き手が隣にいると立つ
+trait.repairs,隣の残骸を、番の始めに直して立たせる
 trait.exerts_zoc.short,支配領域を作る
 trait.ignores_zoc.short,支配領域を抜ける
 trait.forest_walk.short,森歩き
@@ -46,10 +48,13 @@ trait.binds_on_hit.short,当てると絡める
 trait.bursts_on_fall.short,倒れると弾ける
 trait.shelled.short,離れて狙えない
 trait.spores.short,周りの敵の攻撃を弱める
+trait.wreck_on_fall.short,倒れると残骸
+trait.repairs.short,残骸を直す
 field_effect.barricade,盾
 field_effect.smoke,煙幕
 field_effect.sanctuary,聖域
 field_effect.knot,結び目
+field_effect.wreck,残骸
 unit.king,将
 unit.shield_trooper,シールドトルーパー
 unit.sniper,スナイパー
@@ -74,6 +79,10 @@ unit.spider,糸蜘蛛
 unit.eater,糸喰い
 unit.crab,殻蟹
 unit.shroom,糸茸
+unit.dragon,夜の竜
+unit.cog,歯車兵
+unit.pile,杭打ち
+unit.winder,巻き手
 evolution.bulwark,ブルワーク
 evolution.juggernaut,ジャガーノート
 evolution.marksman,マークスマン
@@ -130,6 +139,7 @@ status.fatigue,反動
 status.assault,突撃
 status.resolve,奮起
 status.snare,絡み
+status.brace,構え
 relic.wisdom,英知の聖遺物
 relic.wisdom.summary,軍の全員の最大 HP +{amount}
 relic.courage,勇気の聖遺物
@@ -143,6 +153,7 @@ status.fatigue.summary,攻撃 -{penalty}
 status.assault.summary,移動 +{move}・攻撃 +{power}
 status.resolve.summary,攻撃 +{resolve}（骸骨旗手が倒れた）
 status.snare.summary,動けない（攻撃はできる）
+status.brace.summary,受ける攻撃のダメージ -{brace}
 troop_trait.focus,集中砲火
 troop_trait.ranks,隊列
 troop_trait.supply,補給線
@@ -187,3 +198,45 @@ sign.gale.summary,巡航の移動力 +{gale}
 sign.gleam.summary,後衛の射程 +{gleam}
 sign.thicket.summary,森にいる兵が受けるダメージ {thicket_times} 倍
 sign.taut.summary,スキルのクールダウン -{taut} ターン
+card.shove,押し出し
+card.shove.summary,味方の隣の敵 1 体を、隣の空いたマスへ押す
+card.pull,引き寄せ
+card.pull.summary,味方から {range} マス以内の敵 1 体を、味方の隣へ引き寄せる
+card.swap,入れ替え
+card.swap.summary,{range} マス以内の味方 2 体の場所を入れ替える
+card.retreat,退却
+card.retreat.summary,味方 1 体を本陣の隣へ戻す
+card.snare,足止め
+card.snare.summary,敵 1 体は相手の次の番に動けない（攻撃はできる）
+card.clear,撤去
+card.clear.summary,相手の盾・煙幕・聖域を 1 つ消す
+card.restock,補充
+card.restock.summary,札を {count} 枚引く
+card.flood,押し付け
+card.flood.summary,相手に札を {count} 枚引かせる
+card.salvage,回収
+card.salvage.summary,最後に捨てた札を手札に戻す。この札は使うと無くなる
+card.disrupt,撹乱
+card.disrupt.summary,相手が最後に手札に入れた札を捨てさせる
+card.redraw,引き直し
+card.redraw.summary,ほかの手札を全部捨てて、同じ枚数を引く
+card.recycle,再編
+card.recycle.summary,捨て札を全部山に戻して混ぜる。この札は使うと無くなる
+card.keep,温存
+card.keep.summary,このターンの終わりに持てる札 +{count} 枚
+card.seal,封印
+card.seal.summary,敵 1 体のスキルのクールダウン +{turns}
+card.ready,準備
+card.ready.summary,味方 1 体のスキルをすぐ使えるようにする
+card.strip,剥奪
+card.strip.summary,敵 1 体のバリア・照準・突撃・奮起・構えを外す
+card.cleanse,解放
+card.cleanse.summary,味方 1 体の絡み・反動を外す
+card.surge,気勢
+card.surge.summary,必殺技のゲージ +{gauge}%
+card.sap,消沈
+card.sap.summary,相手の必殺技のゲージ -{gauge}%
+card.train,鍛錬
+card.train.summary,味方 1 体の経験値 +{experience}
+card.echo,残響
+card.echo.summary,敵 1 体に、捨て札の枚数 × {damage} のダメージ

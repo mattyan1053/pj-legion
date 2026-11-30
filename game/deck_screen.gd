@@ -42,15 +42,15 @@ func _ready() -> void:
 	layer.add_child(_dialog)
 	_library.changed.connect(_refresh_list)
 	var given: Variant = context.run_data()
-	if given is Dictionary:
+	if given is DeckDetour:
 		_detour = given
-		_back_button.text = Text.t(_detour.get("back_label", "common.back"))
-	set_mode(_detour.get("rules", DeckRules.VERSUS))
-	if not _detour.is_empty():
+		_back_button.text = Text.t(_detour.back_label)
+	set_mode(_detour.rules if _detour != null else DeckRules.VERSUS)
+	if _detour != null:
 		# 寄り道のもとで選んでいる部隊を、一覧で選んでおく（ストーリーは出撃準備、対戦は対戦設定の、その側の部隊）。
 		var current: String = context.story.squad_id
-		if _detour.get("rules") == DeckRules.VERSUS:
-			current = context.match_choice.deck_ids[_detour.get("side", Unit.Side.PLAYER1)]
+		if _detour.rules == DeckRules.VERSUS:
+			current = context.match_choice.deck_ids[_detour.side]
 		if _library.find(current) != null and _library.find(current).deck.rules.id == rules.id:
 			select_saved(current)
 
@@ -100,7 +100,7 @@ func press_back() -> void:
 
 ## 流れの中（出撃準備からの寄り道）で置かれたか。
 func is_detour() -> bool:
-	return not _detour.is_empty()
+	return _detour != null
 
 
 ## 一覧の「戻る」のボタンの文字（検査用）。

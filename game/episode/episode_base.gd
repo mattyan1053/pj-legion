@@ -110,6 +110,10 @@ var deploy: Array = [[] as Array[Vector2i], [] as Array[Vector2i]]
 ## 駒の始めのレベルと経験値: [人の部隊の列, 敵の部隊の列]。どちらも [レベル, 経験値] の列で、部隊（squad、enemy）と同じ並び。
 ## 駒の行に書かなければ [1, 0]（いつもどおり）。戦いの定義の start_growth へ写す（story_battle.gd）。
 var growth: Array = [[], []]
+## 陣営ごとの、駒の行の順の大きさ（「, size 2」。大きい魔物。docs/big-monsters.md）。書かなければ 1。人の側はいつも 1。
+var sizes: Array = [[] as Array[int], [] as Array[int]]
+## 敵の駒の行の順の変身（「, shift dragon 2」。docs/shifters.md）: [変わる先の種類（変わらなければ -1）, 大きさ] の列。人の側は書けない。
+var shifts: Array = []
 ## 話し手の名前: [人の軍の主な話し手, 敵の軍の主な話し手, ほかの話し手（書いた順）, …]。[cast] に書く。
 ## 主な話し手は、その陣営で最初に書いた人。
 ## 会話と途中の台詞の行は、話し手をこの並びの番号で持つ。
@@ -161,9 +165,15 @@ func squad_deck() -> Deck:
 	return null if squad.is_empty() else _bound(_deck_of(UnitKind.army(squad[0][0]), squad), 0)
 
 
-## 敵の部隊（決め打ち。編成の決まりの検査は通さない。docs/scenario.md）。
+## 敵の部隊（決め打ち。編成の決まりの検査は通さない。docs/scenario.md）。大きい魔物は、駒の大きさ（DeckEntry.size）を持つ。
 func enemy_deck() -> Deck:
-	return _bound(_deck_of(enemy_army, enemy), 1)
+	var deck := _deck_of(enemy_army, enemy)
+	for i in mini(deck.entries.size(), sizes[1].size()):
+		deck.entries[i].size = sizes[1][i]
+	for i in mini(deck.entries.size(), shifts.size()):
+		deck.entries[i].shift_kind = shifts[i][0]
+		deck.entries[i].shift_size = shifts[i][1]
+	return _bound(deck, 1)
 
 
 ## 決め打ちの部隊 deck に、陣営 side の誓いの組を結ぶ（軍略が誓いの陣営だけ）。

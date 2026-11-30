@@ -40,3 +40,7 @@ patrol_knots
 patrol_needles
 patrol_eaters
 patrol_shells
+# 6 話目は試し（docs/concept-shifters-machines.md の段 0。変身する敵）。人間が案の問いに答えたら作り直す。
+patrol_night
+# 7 話目も試し（同じ案の段 0。機械の兵。docs/machines.md）。人間が案の問いに答えたら作り直す。
+patrol_clockwork

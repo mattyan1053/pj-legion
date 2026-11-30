@@ -117,6 +117,141 @@ func _scene_forecast_small() -> bool:
 	return _scene.forecast_text() != ""
 
 
+## 変身の場面の盤（docs/shifters.md）: 竜に変わる夜の民（パラディン）と、狙うスナイパー。HP は、1 発で半分を切る所。
+func _shift_board() -> Array[Unit]:
+	var board := Board.new(Vector2i(9, 6))
+	board.hq_cells = [Vector2i(0, 5), Vector2i(8, 0)]
+	_battle = Battle.new(board)
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(8, 0))
+	var sniper := _battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(2, 4))
+	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
+	var chief := _battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 2))
+	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
+	chief.hp = chief.max_hp() / 2 + 2
+	_stats = BattleStats.new(_battle)
+	_show()
+	_scene.hide_notice()
+	return [sniper, chief]
+
+
+func _scene_shift_forecast() -> bool:
+	var pair := _shift_board()
+	await _idle()
+	_scene.click_cell(pair[0].cell)
+	await _idle()
+	await _settle_camera(pair[1].cell)
+	if not _scene.press_menu(&"attack"):
+		return false
+	_scene.hover(pair[1].cell)
+	return _scene.forecast_text().contains(Names.kind(UnitKind.Id.DRAGON))
+
+
+func _scene_shift_sign() -> bool:
+	var pair := _shift_board()
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	if not Shift.is_due(pair[1]):
+		return false
+	await _settle_camera(pair[1].cell)
+	_scene.hover(pair[1].cell)
+	return true
+
+
+## 番の知らせの帯が引いてから撮るまでの秒数（時間は 0.25 倍）。
+const SHIFT_SHOT_AT := 0.5
+
+
+func _scene_shift_mid() -> bool:
+	var pair := _shift_board()
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	await _settle_camera(pair[1].cell)
+	_park_mouse()
+	_scene.set_time_scale_base(0.25)
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	for i in 600:  # 番の知らせの帯が出て、引くまで
+		await get_tree().process_frame
+		if i > 10 and not _scene.is_banner_shown():
+			break
+	await get_tree().create_timer(SHIFT_SHOT_AT).timeout
+	_mid_animation = true
+	return true
+
+
+## 機械の兵の盤（docs/machines.md）: スナイパーが届く所に、HP 1 の歯車兵と、その隣の巻き手、後ろの杭打ち。[スナイパー, 歯車兵]
+func _machine_board() -> Array[Unit]:
+	var board := Board.new(Vector2i(9, 6))
+	board.hq_cells = [Vector2i(0, 5), Vector2i(8, 0)]
+	_battle = Battle.new(board)
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(8, 0))
+	var sniper := _battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(2, 4))
+	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
+	var cog := _battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(4, 2))
+	_battle.add_unit(UnitKind.Id.WINDER, Unit.Side.PLAYER2, Vector2i(5, 2))
+	_battle.add_unit(UnitKind.Id.PILE, Unit.Side.PLAYER2, Vector2i(5, 1))
+	cog.hp = 1
+	_stats = BattleStats.new(_battle)
+	_show()
+	_scene.hide_notice()
+	return [sniper, cog]
+
+
+func _scene_wreck_forecast() -> bool:
+	var pair := _machine_board()
+	await _idle()
+	_scene.click_cell(pair[0].cell)
+	await _idle()
+	await _settle_camera(pair[1].cell)
+	if not _scene.press_menu(&"attack"):
+		return false
+	_scene.hover(pair[1].cell)
+	return true
+
+
+func _scene_wreck_sign() -> bool:
+	var pair := _machine_board()
+	var cell := pair[1].cell
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	if Monsters.wreck_at(_battle, cell) == null:
+		return false
+	await _settle_camera(cell)
+	_scene.hover(cell)
+	return true
+
+
+func _scene_wreck_repair_mid() -> bool:
+	var pair := _machine_board()
+	var cell := pair[1].cell
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	await _settle_camera(cell)
+	_park_mouse()
+	_scene.set_time_scale_base(0.25)
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	for i in 600:  # 番の知らせの帯が出て、引くまで
+		await get_tree().process_frame
+		if i > 10 and not _scene.is_banner_shown():
+			break
+	await get_tree().create_timer(WRECK_SHOT_AT).timeout
+	_mid_animation = true
+	return true
+
+
+## 番の知らせの帯が引いてから、直る所を撮るまでの秒数（時間は 0.25 倍）。
+const WRECK_SHOT_AT := 0.15
+
+
 func _scene_forecast_heal() -> bool:
 	var healer := func() -> Unit:
 		for unit in _own_units():
@@ -248,6 +383,120 @@ func _scene_skill() -> bool:
 	_scene.press_skill()
 	_scene.focus_camera(unit.cell)
 	return _scene.is_choosing_skill_target()
+
+
+## 手札が入の対戦を作り、先手の番で、ready（札 -> 使いたい札か）の札を使える所まで進める。その札が手札の何枚目かを返す（無ければ -1）。
+func _hand_battle(ready: Callable) -> int:
+	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
+	var find := func() -> int:
+		if _battle.phase != Unit.Side.PLAYER1 or _battle.turn < 3:
+			return -1
+		var hand := Hand.of(_battle, Unit.Side.PLAYER1)
+		for index in hand.size():
+			if Hand.can_play(_battle, hand[index] as Card.Id) and ready.call(hand[index]):
+				return index
+		return -1
+	if not _advance(func() -> bool: return find.call() >= 0):
+		return -1
+	_show()
+	return find.call()
+
+
+func _scene_setup_hand() -> bool:
+	_app.context.match_choice = MatchChoice.new()
+	await _app.go(SceneFlow.SETUP)
+	if _app.current_id() != SceneFlow.SETUP:
+		return false
+	_park_mouse()  # 手札は対戦モードの既定で「あり」（選び直さない。既定のまま出ていることを撮る）
+	return _app.current_scene().setup_panel().current_choice().has_rule(OptionalRules.HAND)
+
+
+func _scene_hand() -> bool:
+	var index := _hand_battle(func(card: int) -> bool: return Hand.of(_battle, Unit.Side.PLAYER1).size() >= 3 and card >= 0)
+	if index < 0:
+		return false
+	_scene.hover_hand(index)
+	return _scene.hand_note_text() != ""
+
+
+func _scene_hand_target() -> bool:
+	var index := _hand_battle(func(card: int) -> bool: return Card.aim(card as Card.Id) == Card.Aim.UNIT)
+	if index < 0:
+		return false
+	var card := Hand.of(_battle, Unit.Side.PLAYER1)[index]
+	_scene.press_card(index)
+	var cells := Hand.targets(_battle, card as Card.Id)
+	_scene.focus_camera(cells[0])
+	_scene.hover(cells[0])
+	return _scene.chosen_card() == card
+
+
+func _scene_hand_shove() -> bool:
+	var index := _hand_battle(func(card: int) -> bool: return card == Card.Id.SHOVE)
+	if index < 0:
+		return false
+	_scene.press_card(index)
+	var cell := Hand.targets(_battle, Card.Id.SHOVE)[0]
+	_scene.click_cell(cell)
+	_scene.focus_camera(cell)
+	_scene.hover(Hand.spots(_battle, Card.Id.SHOVE, cell)[0])
+	return _scene.chosen_card() == Card.Id.SHOVE and _scene.forecast_text() != ""
+
+
+func _scene_hand_many() -> bool:
+	var index := _hand_battle(func(card: int) -> bool: return card >= 0)
+	if index < 0:
+		return false
+	for card: int in [Card.Id.RESTOCK, Card.Id.FLOOD, Card.Id.KEEP, Card.Id.SURGE]:
+		_battle.hands[Unit.Side.PLAYER1].append(card)  # 札で引いた形（撮るためだけ）
+	_show()
+	_scene.hover_hand(2)
+	return _scene.hand_can_turn()
+
+
+func _scene_hand_brace() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	_scene.press_brace()
+	_scene.press_card(0)
+	var cells := Hand.brace_targets(_battle)
+	if not cells.is_empty():
+		_scene.focus_camera(cells[cells.size() / 2])
+	return _scene.is_bracing() and _scene.chosen_card() != -1
+
+
+func _scene_hand_discard() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	while Hand.of(_battle, Unit.Side.PLAYER1).size() <= Hand.KEEP + 1:
+		_battle.hands[Unit.Side.PLAYER1].append(Card.pool()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
+	_show()
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	var window: Control = _scene.discard_window()
+	window.toggle(0)
+	return window.visible
+
+
+func _scene_hand_pile() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	var side := Unit.Side.PLAYER1
+	_battle.discards[side].append_array(_battle.piles[side])  # 撮るためだけ: 山を空にして、番の始めに選ぶ形にする
+	_battle.piles[side] = []
+	_battle.pile_choice = side
+	_show()
+	_scene.call(&"_open_pile_choice")
+	return _scene.pile_window().visible
+
+
+func _scene_hand_foe() -> bool:
+	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
+	if not _advance(func() -> bool: return _battle.turn >= 4 and _battle.phase == Unit.Side.PLAYER2 and not Hand.of(_battle, Unit.Side.PLAYER2).is_empty()):
+		return false
+	_show()
+	return _scene.hand_rect().has_area()
 
 
 func _scene_ult() -> bool:

@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://game/stage_look/look_parts.gd"
 ## マップの見た目（テーマ）。見た目ごとに 1 つの定義（THEMES の 1 項目。鍵は見た目の名前）で、次をまとめて決める。
 ## - 地面: 色（平地・森・岩場・結晶泉）と模様（石畳、乾き）。ground.gdshader に渡す。
 ## - 盤の上の置物: 障害物と森のマスに置くもの（素材か、コードで作った結晶）。泉の石と、結晶泉の結晶の色。board_view.gd が使う。
@@ -6,7 +6,8 @@ extends RefCounted
 ## - 空と霞と光: 色、日の向きと強さ。build_environment で作り、apply で当てる。
 ## - マップ選択のカードと、ミニマップの色（map_card.gd）も、ここの色を使う。
 ##
-## マップを足す・素材を替えるときは、THEMES に定義を 1 つ書く（または書き換える）だけにする。
+## マップを足す・素材を替えるときは、定義を 1 つ書く（または書き換える）だけにする（マップの見た目は stage_look/map_looks.gd、読み物の背景は stage_look/scape_looks.gd。
+## 項目の名前・素材・見た目の名前の定数は stage_look/look_parts.gd）。
 ## 盤の形はルール（BoardGenerator）が決める。ここは見た目だけ。
 ## 見た目は名前で引く（マップの番号では引かない）。どの見た目で描くかは、対戦の画面に渡すもの（battle_source.gd の look）が決める。
 ## 対戦モードの生成のマップは、OF_STAGE で見た目の名前に直す。
@@ -18,8 +19,11 @@ extends RefCounted
 
 const CrystalMesh := preload("res://game/crystal_mesh.gd")
 const GraveMesh := preload("res://game/grave_mesh.gd")
+const FireMesh := preload("res://game/fire_mesh.gd")
 const BOARD_SKY := preload("res://game/board_sky.gdshader")
 const RenderTone := preload("res://game/render_tone.gd")
+const MapLooks := preload("res://game/stage_look/map_looks.gd")
+const ScapeLooks := preload("res://game/stage_look/scape_looks.gd")
 
 ## 空の球の半径（カメラの見える距離より内側）と、その名前（apply が探す）。
 const SKY_RADIUS := 220.0
@@ -30,6 +34,8 @@ const GLOW_THRESHOLD := 1.0
 const GLOW_INTENSITY := 0.55
 ## 光るもの（結晶など）の光の強さ。GLOW_THRESHOLD を超えて、にじむ。
 const CRYSTAL_GLOW := 1.3
+## 焚き火の炎の光の強さ（景色の「fire」。fire_mesh.gd）。
+const FIRE_GLOW := 3.0
 
 ## 霞が始まる距離と、すっかり霞む距離（カメラから）。いちばん引いて盤の端から端を見ても、盤の中はほとんど霞まない。
 const FOG_BEGIN := 64.0
@@ -38,132 +44,6 @@ const FOG_END := 108.0
 const MIST_BEGIN := 46.0
 const MIST_END := 84.0
 
-## 色の名前（地面と空気）。
-const NORMAL := &"normal"  ## 平地
-const FOREST := &"forest"  ## 森の地面
-const OBSTACLE := &"obstacle"  ## 岩場の地面
-const FONT := &"font"  ## 結晶泉の地面
-const HAZE := &"haze"  ## 霞と、地平の空
-const SKY := &"sky"  ## 高い空
-const SUN := &"sun"  ## 日の光
-const AMBIENT := &"ambient"  ## まわりの光
-## 置物の色。
-const CRYSTAL := &"crystal"  ## 結晶泉の結晶
-const SPRING_STONE := &"spring_stone"  ## 回復の泉の石の縁と札の柱
-
-## 数の名前。
-const SUN_PITCH := &"sun_pitch"  ## 日の高さ（度。負で見下ろす）
-const SUN_YAW := &"sun_yaw"  ## 日の向き（度）
-const SUN_ENERGY := &"sun_energy"
-const AMBIENT_ENERGY := &"ambient_energy"
-const PAVING := &"paving"  ## 地面の石畳の濃さ（0 = 無し）
-const DRY := &"dry"  ## 地面の、ところどころ枯れた色に寄せる濃さ
-## 無くてよい数（書かなければ 0）。
-const STRATA := &"strata"  ## 地面の、掘り下げた段々（露天掘りの棚）の濃さ
-const CRACKS := &"cracks"  ## 地面の、ひび割れの濃さ
-const CLOUD_SHADE := &"cloud_shade"  ## 地面を流れる影の濃さ（書かなければ、いつもの薄い雲の影。濃くすると、木もれ日のまだらになる）
-const SNOW := &"snow"  ## 地面の残雪の濃さ（盤の中は薄く、外は濃く）
-const MIST := &"mist"  ## 霞を近くから掛ける量（0 = いつもの距離、1 = MIST_BEGIN・MIST_END の距離から）
-const SEAM_GLOW := &"seam_glow"  ## 盤の向こう（プレイヤー2 の本陣の先）の地面を横切る、光る裂け目の明るさ
-
-## 置物の定義の名前。
-const OBSTACLE_PROPS := &"obstacle_props"  ## 障害物のマス（下の「置き方」）
-const FOREST_PROPS := &"forest_props"  ## 森のマス（下の「置き方」）
-const SCENERY := &"scenery"  ## 盤の外（BIG・SMALL・SCATTER の候補と、TINT）
-const BIG := &"big"
-const SMALL := &"small"
-const SCATTER := &"scatter"
-const TINT := &"tint"
-const BIG_SPREAD := &"big_spread"  ## 無くてよい。大きいものの尾根を太らせる量（書かなければ 0。0.3 で、ほぼ倍の数）
-const SMALL_SPREAD := &"small_spread"  ## 無くてよい。小さいもののかたまりを太らせる量（書かなければ 0。0.2 で、盤を囲む深い森）
-const SMALL_SHARE := &"small_share"  ## 無くてよい。小さいものを置く割合（書かなければ 1 = 森のように詰めて）
-
-## マスの置き方（OBSTACLE_PROPS・FOREST_PROPS）:
-##   {style, props: [素材, …], tint: Color, crystals?: Color, と style ごとの数}
-## style:
-##   SINGLE: マスごとに props から 1 つを選んで、素材の大きさの scale 倍で置く。向きは 60 度刻みでばらす。
-##   WALL: マスの真ん中に柱（props[0]）を立て、右と下のマスも同じ種類なら、間を壁（props[1]、ときどき props[2]）でつなぐ。
-##         続いた障害物が、1 本の石の壁に見える。height は柱の高さ（マス）。
-##         lone_wall が真なら、隣に障害物の無い 1 マスを、柱ではなく短い壁（両端に細い柱）にする（修練場。台詞が「壁」と呼ぶ）。
-##   CRAG: 辺で接する障害物のかたまりを、1 つの岩山に見せる（crag_mesh.gd がコードで形を作る。props は使わない）。
-##         内側ほど高く、縁は低い崖。low・cliff・top は面の色（崖の下・崖の上・上を向いた面）。
-## crystals があれば、その色の結晶の群れを、置いたものの上に生やす（光る。CRAG は、かたまりの内側のところどころに）。
-const SINGLE := &"single"
-const WALL := &"wall"
-const CRAG := &"crag"
-
-## 素材: {scene: パス, height: 大きさ 1 のときの高さ} か、{crystal: Color, height: 1.0}（コードで作る結晶の群れ。crystal_mesh.gd）か、
-## {grave: Color, height: 1.0}（コードで作る墓標の群れ。grave_mesh.gd。Color は石の色）。
-## size があれば、景色に置くときの大きさに掛ける（大きく・小さく見せたいもの）。height は検査が素材と突き合わせる。
-## tint があれば、景色に置くときの色に掛ける（景色の色 TINT と合わせて）。
-const HEX := "res://assets/kaykit/medieval-hexagon/"
-const DUNGEON := "res://assets/kaykit/dungeon-remastered/"
-const TREES_A := {"scene": HEX + "trees_A_small.gltf", "height": 1.09}
-const TREES_B := {"scene": HEX + "trees_B_small.gltf", "height": 0.92}
-const TREES_B_MEDIUM := {"scene": HEX + "trees_B_medium.gltf", "height": 1.15}
-const MOUNTAIN_A := {"scene": HEX + "mountain_A.gltf", "height": 1.43}
-const MOUNTAIN_B := {"scene": HEX + "mountain_B.gltf", "height": 1.77}
-const MOUNTAIN_C := {"scene": HEX + "mountain_C.gltf", "height": 1.51}
-const ROCK_A := {"scene": HEX + "rock_single_A.gltf", "height": 0.07}
-const ROCK_C := {"scene": HEX + "rock_single_C.gltf", "height": 0.19}
-const ROCK_E := {"scene": HEX + "rock_single_E.gltf", "height": 0.19, "size": 0.5}
-const PILLAR := {"scene": DUNGEON + "pillar.glb", "height": 4.0}
-const STONE_WALL := {"scene": DUNGEON + "wall.glb", "height": 4.0}
-const STONE_WALL_BROKEN := {"scene": DUNGEON + "wall_broken.glb", "height": 4.0}
-const STONE_WALL_HALF := {"scene": DUNGEON + "wall_half.glb", "height": 4.0}
-const COLUMN := {"scene": DUNGEON + "column.glb", "height": 1.4}
-const BARRIER := {"scene": DUNGEON + "barrier_column.glb", "height": 1.4}
-const RUBBLE := {"scene": DUNGEON + "rubble_half.glb", "height": 3.5}
-const RUBBLE_LARGE := {"scene": DUNGEON + "rubble_large.glb", "height": 3.5}
-const TREES_A_CUT := {"scene": HEX + "trees_A_cut.gltf", "height": 0.2, "size": 0.16}
-const MINE := {"scene": HEX + "building_mine_yellow.gltf", "height": 1.14, "size": 0.42, "tint": Color("c8b8a8")}
-const SCAFFOLDING := {"scene": HEX + "building_scaffolding.gltf", "height": 1.3, "size": 0.42, "tint": Color("c8b8a8")}
-const WHEELBARROW := {"scene": HEX + "wheelbarrow.gltf", "height": 0.19, "size": 0.4}
-const STONE_PILE := {"scene": HEX + "resource_stone.gltf", "height": 0.28, "size": 0.5}
-const CRATE := {"scene": HEX + "crate_A_big.gltf", "height": 0.21, "size": 0.5, "tint": Color("b8a890")}
-const LONG_CRATE := {"scene": HEX + "crate_long_A.gltf", "height": 0.15, "size": 0.35, "tint": Color("b8a890")}
-const RUINED_HOUSE := {"scene": HEX + "building_destroyed.gltf", "height": 0.98, "size": 0.4}
-const BROKEN_ARMS := {"scene": DUNGEON + "sword_shield_broken.glb", "height": 1.17, "size": 0.75}
-const GRAVES := {"grave": Color("b4b9aa"), "height": 1.0, "size": 0.85}
-const TENT := {"scene": HEX + "tent.gltf", "height": 0.52, "size": 0.8, "tint": Color("e8d8c0")}
-const WOOD_FENCE := {"scene": HEX + "fence_wood_straight.gltf", "height": 0.5, "size": 0.5}
-const WEAPON_RACK := {"scene": HEX + "weaponrack.gltf", "height": 0.24, "size": 0.6}
-const TARGET := {"scene": HEX + "target.gltf", "height": 0.3, "size": 0.7}
-const TREES_A_LARGE := {"scene": HEX + "trees_A_large.gltf", "height": 0.92}
-const TREES_B_LARGE := {"scene": HEX + "trees_B_large.gltf", "height": 1.15}
-const TREE_SINGLE_B := {"scene": HEX + "tree_single_B.gltf", "height": 1.11}
-const WOODED_MOUNTAIN := {"scene": HEX + "mountain_B_grass_trees.gltf", "height": 2.5}
-const CRATE_STACK := {"scene": DUNGEON + "crates_stacked.glb", "height": 2.14}
-const BARRACKS := {"scene": HEX + "building_barracks_green.gltf", "height": 1.64, "size": 0.5}
-const CRYSTAL_VIOLET := {"crystal": Color("9465f0"), "height": 1.0}
-## 盤の上の結晶の岩山の結晶。ポータル（紫 b06cff）・中ボス（紫）・結晶泉（水色）と見分けられる青。
-const CRAG_CRYSTAL := Color("4f63e8")
-const CRYSTAL_CYAN := {"crystal": Color("5fe0f5"), "height": 1.0}
-
-## どのマップの見た目も持つ項目（検査が確かめる）。
-const KEYS: Array[StringName] = [
-	NORMAL, FOREST, OBSTACLE, FONT, HAZE, SKY, SUN, AMBIENT, CRYSTAL, SPRING_STONE,
-	SUN_PITCH, SUN_YAW, SUN_ENERGY, AMBIENT_ENERGY, PAVING, DRY, OBSTACLE_PROPS, FOREST_PROPS, SCENERY,
-]
-
-## 盤の外の景色に掛ける色の、どのテーマにも共通の分（盤の上の木立や岩山より沈ませる）。
-const SCENERY_SHADE := Color(0.84, 0.88, 0.86)
-
-## 見た目の名前。対戦モードのマップの名前とは別の名前の空間（マップ → 見た目は OF_STAGE、ストーリーの話 → 見た目は話の look。Episode.look）。
-## 同じ見た目を、いくつものマップや話で使い回せる。マップの見た目を替えるときは OF_STAGE を書き換え、見た目そのものは替えない。
-const GRASSLAND := &"grassland"  ## 草原（中央平原）
-const STONE_WALLS := &"stone_walls"  ## 石の壁（迷宮回廊、ストーリーの尾根の小道）
-const CRYSTAL_FOREST := &"crystal_forest"  ## 結晶の森（双子結晶）
-const QUARRY := &"quarry"  ## 採掘場（結晶の採掘場）
-const SEAM := &"seam"  ## 縫い目の谷
-const BARROW := &"barrow"  ## 古戦場
-const PASS := &"pass"  ## 峠（大岩の峠）
-const RIDGE := &"ridge"  ## 尾根（尾根の小道）
-const DEEP_FOREST := &"deep_forest"  ## 深い森（リュエルの森）
-const DRILL_YARD := &"drill_yard"  ## 演習場（練兵場）
-const CRYSTAL_NIGHT := &"crystal_night"  ## 月夜の結晶の岩山（結晶の岩山）
-const SHRINE := &"shrine"  ## 祠（結晶の祠）
-const TRIAL_COURT := &"trial_court"  ## 修練場（リュエル騎士領の演習。練兵場の盤を、この見た目で使う）
 ## 名前を渡されないとき・知らない名前のときの見た目。
 const DEFAULT := GRASSLAND
 ## 対戦モードの生成のマップ（BoardGenerator.Stage）-> 見た目の名前。
@@ -173,254 +53,72 @@ const OF_STAGE := {
 	BoardGenerator.Stage.TWIN_SPRINGS: CRYSTAL_FOREST,
 }
 
-const THEMES := {
-	# 中央平原: いつもの草原。明るい若草色、昼の白い光。森と、灰色の岩山（固まった障害物は 1 つの岩山に）。
-	GRASSLAND: {
-		NORMAL: Color("5a9549"), FOREST: Color("386a38"), OBSTACLE: Color("767b84"), FONT: Color("3fa9bd"),
-		HAZE: Color("b4cbdc"), SKY: Color("4f86c9"), SUN: Color("fff3dc"), AMBIENT: Color("a9bbd8"),
-		SUN_PITCH: -48.0, SUN_YAW: -35.0, SUN_ENERGY: 1.15, AMBIENT_ENERGY: 0.5,
-		PAVING: 0.0, DRY: 0.45,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("b9bcc0"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE,
-			"low": Color("464a52"), "cliff": Color("6c717b"), "top": Color("878d80"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.62, "tint": Color.WHITE},
-		SCENERY: {BIG: [MOUNTAIN_A], SMALL: [TREES_A, TREES_B], SCATTER: [], TINT: Color.WHITE},
-	},
-	# 迷宮回廊: 遺跡。石畳の乾いた地面に、石の壁と柱が続く。盤の外は崩れた石組みと柱、枯れた木、砂色の岩山。
-	# 夕方寄りの低い金色の光と、砂ぼこりの霞。
-	STONE_WALLS: {
-		NORMAL: Color("9a8f74"), FOREST: Color("5d7c38"), OBSTACLE: Color("5a5246"), FONT: Color("3fa9bd"),
-		HAZE: Color("d9c9a6"), SKY: Color("7f9bb4"), SUN: Color("ffdcaa"), AMBIENT: Color("c8b8a0"),
-		SUN_PITCH: -42.0, SUN_YAW: -62.0, SUN_ENERGY: 1.25, AMBIENT_ENERGY: 0.5,
-		PAVING: 1.0, DRY: 0.8,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("d8c8a4"),
-		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL, STONE_WALL_BROKEN], "height": 1.0, "tint": Color("efe2c8")},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.62, "tint": Color("c8c890")},
-		SCENERY: {
-			BIG: [MOUNTAIN_C, {"scene": DUNGEON + "wall_broken.glb", "height": 4.0, "size": 0.45}, RUBBLE_LARGE],
-			SMALL: [PILLAR, COLUMN, STONE_WALL_HALF],
-			SCATTER: [RUBBLE, ROCK_A, BARRIER],
-			TINT: Color("e8d8b8"),
-		},
-	},
-	# 双子結晶: 結晶の森。夜明けの薄紫の霞と、低い桃色の光。苔むした暗い青緑の地面に、青い結晶の生えた暗い紫の岩山、
-	# 暗い針葉樹の森。盤の外にも結晶が光る。
-	CRYSTAL_FOREST: {
-		NORMAL: Color("3c6f68"), FOREST: Color("1d4440"), OBSTACLE: Color("4a4468"), FONT: Color("46bcd6"),
-		HAZE: Color("b4a3cf"), SKY: Color("3a3f86"), SUN: Color("ffc8b8"), AMBIENT: Color("8f9ad0"),
-		SUN_PITCH: -30.0, SUN_YAW: 40.0, SUN_ENERGY: 1.1, AMBIENT_ENERGY: 0.55,
-		PAVING: 0.0, DRY: 0.0,
-		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("8c8aa8"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE, "crystals": CRAG_CRYSTAL,
-			"low": Color("1f1d2e"), "cliff": Color("3f3b5a"), "top": Color("5b5a7c"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B, TREES_A], "scale": 0.64, "tint": Color("6a9aa8")},
-		SCENERY: {
-			BIG: [MOUNTAIN_B, {"crystal": Color("9465f0"), "height": 1.0, "size": 0.6}],
-			SMALL: [TREES_B, TREES_B_MEDIUM, CRYSTAL_VIOLET, CRYSTAL_CYAN],
-			SCATTER: [ROCK_C, CRYSTAL_CYAN],
-			TINT: Color("8a98c0"),
-		},
-	},
-	# 結晶の採掘場: 露天掘り。掘り返した赤茶の土が段々に下がり、障害物は切り出した岩の山に、掘り残した青い結晶がのぞく。
-	# 盤の外は、坑口、足場、木箱と樽の山、石の山、手押し車、切り株。高い日の白い光と、土ぼこりの霞。
-	QUARRY: {
-		NORMAL: Color("806850"), FOREST: Color("56663a"), OBSTACLE: Color("3f322d"), FONT: Color("3fa9bd"),
-		HAZE: Color("d9c2ad"), SKY: Color("6a94bc"), SUN: Color("fff4e2"), AMBIENT: Color("c2b3a8"),
-		SUN_PITCH: -62.0, SUN_YAW: 18.0, SUN_ENERGY: 1.25, AMBIENT_ENERGY: 0.5,
-		PAVING: 0.0, DRY: 0.3, STRATA: 1.0,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("c9b8a4"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE, "crystals": CRAG_CRYSTAL,
-			"low": Color("3b2a24"), "cliff": Color("8a5f44"), "top": Color("ab8a6a"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.6, "tint": Color("b9b46e")},
-		SCENERY: {
-			BIG: [MOUNTAIN_C, MOUNTAIN_A, MOUNTAIN_C, MINE, SCAFFOLDING],
-			SMALL: [CRATE, STONE_PILE, LONG_CRATE, WHEELBARROW, TREES_A_CUT, STONE_PILE],
-			SCATTER: [ROCK_C, STONE_PILE, {"crystal": CRAG_CRYSTAL, "height": 1.0, "size": 0.8}],
-			TINT: Color("d8c0a8"), SMALL_SHARE: 0.5,
-		},
-	},
-	# 縫い目の谷: 糸を抜かれて、いちばん傷んだ所。灰色のひび割れた地面（菫の光で青く沈まないよう、少し暖かい灰。移動範囲の青が読めるように）に、結晶の抜けた暗い岩の帯。森は枯れかけた木立。
-	# 盤の外は、両側から迫る暗い山並みと、割れ残った結晶。宵の暗い菫の霞と冷たい光。プレイヤー2 の本陣の向こうの地面を、光る裂け目（縫い目）が横切る。
-	SEAM: {
-		NORMAL: Color("736b62"), FOREST: Color("3e4a44"), OBSTACLE: Color("2c2a33"), FONT: Color("46bcd6"),
-		HAZE: Color("5a4c84"), SKY: Color("151433"), SUN: Color("d6dcff"), AMBIENT: Color("9c94c8"),
-		SUN_PITCH: -52.0, SUN_YAW: -150.0, SUN_ENERGY: 1.0, AMBIENT_ENERGY: 0.6,
-		PAVING: 0.0, DRY: 0.0, CRACKS: 1.0, SEAM_GLOW: 1.0,
-		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("9a98b0"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE,
-			"low": Color("17161d"), "cliff": Color("3a3944"), "top": Color("6f7180"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.6, "tint": Color("8a9484")},
-		SCENERY: {
-			BIG: [MOUNTAIN_B, MOUNTAIN_A, MOUNTAIN_B, {"crystal": Color("9465f0"), "height": 1.0, "size": 0.5}],
-			SMALL: [TREES_A, ROCK_E, CRYSTAL_VIOLET, ROCK_C],
-			SCATTER: [ROCK_C, ROCK_A, CRYSTAL_CYAN],
-			TINT: Color("7c7a96"), SMALL_SHARE: 0.25, BIG_SPREAD: 0.3,
-		},
-	},
-	# 古戦場: 両方の国の兵が、同じ土の下に眠る野。枯れ草まじりのくすんだ草地に、苔むした石の壁（崩れたものが多い）。
-	# 盤の外は、墓標の群れ、土に刺さった折れた剣と盾、崩れた家と石組み、葉の落ちかけた木。曇り空の平たい光と、近くから掛かる灰緑の霞。
-	BARROW: {
-		NORMAL: Color("6e7a5a"), FOREST: Color("3a5e34"), OBSTACLE: Color("5a5552"), FONT: Color("3fa9bd"),
-		HAZE: Color("a9b4ad"), SKY: Color("77838c"), SUN: Color("e6ebee"), AMBIENT: Color("b4beb8"),
-		SUN_PITCH: -58.0, SUN_YAW: 70.0, SUN_ENERGY: 0.85, AMBIENT_ENERGY: 0.7,
-		PAVING: 0.0, DRY: 1.0, MIST: 1.0,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("a8aca4"),
-		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL_BROKEN, STONE_WALL], "height": 0.92, "tint": Color("b4bca6")},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B, TREES_A], "scale": 0.62, "tint": Color("9aa27c")},
-		SCENERY: {
-			BIG: [RUINED_HOUSE, RUBBLE_LARGE, {"scene": DUNGEON + "wall_broken.glb", "height": 4.0, "size": 0.4}, MOUNTAIN_A],
-			SMALL: [GRAVES, GRAVES, GRAVES, BROKEN_ARMS, TREES_B, COLUMN],
-			SCATTER: [GRAVES, BROKEN_ARMS, GRAVES, RUBBLE, GRAVES],
-			TINT: Color("b0b8a8"),
-		},
-	},
-	# 大岩の峠: 雪の残る高い峠。灰緑の高山の草地に残雪、障害物は雪をかぶった灰色の岩山（大岩）、森は暗い針葉樹。
-	# 盤の外は、四方を囲む雪の峰と、まばらな針葉樹、岩。澄んだ冷たい朝の低い光（長い影）と、淡い青の霞。
-	PASS: {
-		NORMAL: Color("64806e"), FOREST: Color("2f5140"), OBSTACLE: Color("4d515e"), FONT: Color("3fa9bd"),
-		HAZE: Color("c6d6e8"), SKY: Color("3d74c4"), SUN: Color("fff5e4"), AMBIENT: Color("b2c6e6"),
-		SUN_PITCH: -34.0, SUN_YAW: -125.0, SUN_ENERGY: 1.2, AMBIENT_ENERGY: 0.55,
-		PAVING: 0.0, DRY: 0.2, SNOW: 1.0,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("c4ccd6"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE,
-			"low": Color("3a404a"), "cliff": Color("707886"), "top": Color("e6ecf2"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_A, TREES_B], "scale": 0.62, "tint": Color("86a89c")},
-		SCENERY: {
-			BIG: [MOUNTAIN_B, MOUNTAIN_A, MOUNTAIN_C],
-			SMALL: [TREES_A, {"scene": HEX + "rock_single_E.gltf", "height": 0.19, "size": 0.4}, TREES_A],
-			SCATTER: [ROCK_C, ROCK_A],
-			TINT: Color("dfe8f4"), SMALL_SHARE: 0.45, BIG_SPREAD: 0.25,
-		},
-	},
-	# 尾根の小道: 両軍が陣を張る、風の通る尾根。暗めの枯れ草色の草地に、灰色の石の壁。森は濃い木立。
-	# 盤の外は、天幕、木の柵、武器の架、木箱、まばらな木と岩、遠くの山。夕焼けの低い橙の光（長い影）と、桃色がかった霞。
-	RIDGE: {
-		NORMAL: Color("6c6f4c"), FOREST: Color("34562e"), OBSTACLE: Color("4b4a52"), FONT: Color("3fa9bd"),
-		HAZE: Color("e2b49c"), SKY: Color("54689c"), SUN: Color("ffb878"), AMBIENT: Color("a8a4c4"),
-		SUN_PITCH: -22.0, SUN_YAW: 118.0, SUN_ENERGY: 1.45, AMBIENT_ENERGY: 0.55,
-		PAVING: 0.0, DRY: 0.7,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("b8b4bc"),
-		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL, STONE_WALL_BROKEN], "height": 1.0, "tint": Color("c6c8d2")},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.62, "tint": Color("b8c890")},
-		SCENERY: {
-			BIG: [MOUNTAIN_A, MOUNTAIN_C],
-			SMALL: [TENT, TENT, WOOD_FENCE, WEAPON_RACK, CRATE, TREES_A, TREES_B, TARGET],
-			SCATTER: [ROCK_C, CRATE, ROCK_A],
-			TINT: Color("d8c8b8"), SMALL_SHARE: 0.5,
-		},
-	},
-	# リュエルの森: 騎士領の、古い深い森。苔むした濃い緑の地面に、森のマスは枝を広げた大きな木立、障害物は苔の付いた岩。
-	# 盤の外は、すぐそばから盤を囲む高い森と、木の茂る山。木もれ日の淡い金の光と、緑がかった朝もや。
-	DEEP_FOREST: {
-		NORMAL: Color("35603c"), FOREST: Color("183c24"), OBSTACLE: Color("62625e"), FONT: Color("3fa9bd"),
-		HAZE: Color("a8c8b0"), SKY: Color("5a98bc"), SUN: Color("fff0c4"), AMBIENT: Color("9ab8a4"),
-		SUN_PITCH: -44.0, SUN_YAW: 52.0, SUN_ENERGY: 1.15, AMBIENT_ENERGY: 0.45,
-		PAVING: 0.0, DRY: 0.0, MIST: 0.7, CLOUD_SHADE: 0.38,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("a8b4a0"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE,
-			"low": Color("262c24"), "cliff": Color("505a4c"), "top": Color("5f8250"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B_LARGE, TREES_A_LARGE, TREES_B_MEDIUM], "scale": 0.5, "tint": Color("8fb894")},
-		SCENERY: {
-			BIG: [WOODED_MOUNTAIN, MOUNTAIN_B],
-			SMALL: [TREES_B_LARGE, TREES_B_MEDIUM, TREES_A_LARGE, TREE_SINGLE_B, TREES_B_LARGE],
-			SCATTER: [ROCK_C, {"scene": HEX + "tree_single_B.gltf", "height": 1.11, "size": 1.6}],
-			TINT: Color("90b498"), SMALL_SPREAD: 0.22, SMALL_SHARE: 0.68,
-		},
-	},
-	# 練兵場: 連邦の演習場。踏み固めた明るい土の地面に、障害物は積んだ木箱（演習の遮蔽物）、森は木立。
-	# 盤の外は、兵舎、天幕、木の柵、的、武器の架、木箱。晴れた午前の明るい光と、淡い空色の霞。
-	DRILL_YARD: {
-		NORMAL: Color("857648"), FOREST: Color("3f6e34"), OBSTACLE: Color("54463a"), FONT: Color("3fa9bd"),
-		HAZE: Color("c2d6e4"), SKY: Color("4a88cc"), SUN: Color("fff6e4"), AMBIENT: Color("b4c0d4"),
-		SUN_PITCH: -50.0, SUN_YAW: -28.0, SUN_ENERGY: 1.2, AMBIENT_ENERGY: 0.5,
-		PAVING: 0.0, DRY: 0.25,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("d0c4a8"),
-		OBSTACLE_PROPS: {"style": SINGLE, "props": [CRATE_STACK], "scale": 0.37, "tint": Color("d8c8b0")},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.62, "tint": Color.WHITE},
-		SCENERY: {
-			BIG: [BARRACKS, MOUNTAIN_A, BARRACKS],
-			SMALL: [TENT, WOOD_FENCE, TARGET, WEAPON_RACK, TENT, CRATE, TARGET, WOOD_FENCE, TREES_A, TREES_B],
-			SCATTER: [CRATE, TARGET, WEAPON_RACK],
-			TINT: Color("e4dccc"), SMALL_SPREAD: 0.14, SMALL_SHARE: 0.75,
-		},
-	},
-	# 結晶の岩山: 月夜。結晶の森（双子結晶）と同じ土地の、夜の姿。暗い藍緑の地面に、青い結晶の光る黒い岩山、暗い針葉樹。
-	# 盤の外は、黒い峰と、光る紫と水色の結晶。高い月の青白い光と、濃い藍の霞。結晶の光がにじむ（画面の効果）。
-	CRYSTAL_NIGHT: {
-		NORMAL: Color("2c5a66"), FOREST: Color("123a3a"), OBSTACLE: Color("3a3254"), FONT: Color("46bcd6"),
-		HAZE: Color("2a3668"), SKY: Color("0c1030"), SUN: Color("d0dcff"), AMBIENT: Color("8090b8"),
-		SUN_PITCH: -64.0, SUN_YAW: -40.0, SUN_ENERGY: 0.95, AMBIENT_ENERGY: 0.6,
-		PAVING: 0.0, DRY: 0.0,
-		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("7c80a8"),
-		OBSTACLE_PROPS: {
-			"style": CRAG, "props": [], "tint": Color.WHITE, "crystals": CRAG_CRYSTAL,
-			"low": Color("120e1c"), "cliff": Color("30264a"), "top": Color("57447e"),
-		},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_A, TREES_B], "scale": 0.64, "tint": Color("5a8aa0")},
-		SCENERY: {
-			BIG: [MOUNTAIN_B, MOUNTAIN_A, {"crystal": Color("9465f0"), "height": 1.0, "size": 0.7}],
-			SMALL: [TREES_A, CRYSTAL_CYAN, TREES_B_MEDIUM, CRYSTAL_VIOLET, CRYSTAL_CYAN],
-			SCATTER: [CRYSTAL_CYAN, ROCK_C, CRYSTAL_VIOLET],
-			TINT: Color("5c6ca0"), SMALL_SHARE: 0.7,
-		},
-	},
-	# 結晶の祠: 縫い目の土地の、古い祠の窪地。苔むした翡翠色の石畳に、障害物は青い結晶を抱いた石の柱（祠の柱）、森は暗い針葉樹。
-	# 盤の外は、柱の列と崩れた石組み、光る水色と紫の結晶、遠くの峰。高い日の白い光が、近くから掛かる淡い翡翠の霞に差す。
-	# 結晶の森（双子結晶）とは、石畳と柱、霞の色（紫でなく翡翠）、昼の光で見分ける。
-	SHRINE: {
-		NORMAL: Color("487566"), FOREST: Color("1c4636"), OBSTACLE: Color("8a94a0"), FONT: Color("46bcd6"),
-		HAZE: Color("a9d6cc"), SKY: Color("2f6f8a"), SUN: Color("fff2d8"), AMBIENT: Color("9cc4c0"),
-		SUN_PITCH: -56.0, SUN_YAW: 150.0, SUN_ENERGY: 1.1, AMBIENT_ENERGY: 0.55,
-		PAVING: 0.6, DRY: 0.0, MIST: 0.3,
-		CRYSTAL: Color("5fe0f5"), SPRING_STONE: Color("b8c8c4"),
-		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL, STONE_WALL_BROKEN], "height": 1.0, "tint": Color("c4d2d0"), "crystals": CRAG_CRYSTAL},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B, TREES_A], "scale": 0.64, "tint": Color("7aa898")},
-		SCENERY: {
-			BIG: [MOUNTAIN_B, {"scene": DUNGEON + "wall_broken.glb", "height": 4.0, "size": 0.5}, {"crystal": Color("9465f0"), "height": 1.0, "size": 0.7}, RUBBLE_LARGE, MOUNTAIN_B],
-			SMALL: [PILLAR, TREES_B_MEDIUM, CRYSTAL_CYAN, PILLAR, TREES_B, STONE_WALL_HALF, CRYSTAL_VIOLET, TREES_B_MEDIUM, PILLAR],
-			SCATTER: [CRYSTAL_CYAN, RUBBLE, COLUMN, ROCK_C, BARRIER],
-			TINT: Color("a8c4c0"), SMALL_SPREAD: 0.06, SMALL_SHARE: 0.75, BIG_SPREAD: 0.15,
-		},
-	},
-	# 修練場: リュエル騎士領の、導師の修練場。森に囲まれた、白い石の庭。灰緑の石畳に、障害物は白い石の壁と柱、森は枝を広げた大きな木立。
-	# 盤の外は、すぐそばまで迫る騎士領の高い森と木の茂る山、石の柱、的と武器の架、墓所の墓標。晴れた午後の白い光と、淡い藤色の霞。
-	# 練兵場（連邦の土の演習場。木箱と天幕と兵舎）とは、石畳と石の壁、まわりの森、霞の色で見分ける。
-	TRIAL_COURT: {
-		NORMAL: Color("7f8c78"), FOREST: Color("3c6a3a"), OBSTACLE: Color("4e5262"), FONT: Color("3fa9bd"),
-		HAZE: Color("c9c4e0"), SKY: Color("5b78c8"), SUN: Color("fff0dc"), AMBIENT: Color("b4b8d4"),
-		SUN_PITCH: -40.0, SUN_YAW: -100.0, SUN_ENERGY: 1.2, AMBIENT_ENERGY: 0.5,
-		PAVING: 0.85, DRY: 0.1,
-		CRYSTAL: Color("4fd8f0"), SPRING_STONE: Color("d4d8e0"),
-		OBSTACLE_PROPS: {"style": WALL, "props": [PILLAR, STONE_WALL, STONE_WALL_HALF], "height": 1.0, "tint": Color("dfe4ee"), "lone_wall": true},
-		FOREST_PROPS: {"style": SINGLE, "props": [TREES_B_LARGE, TREES_A_LARGE], "scale": 0.5, "tint": Color("9cc09c")},
-		SCENERY: {
-			BIG: [WOODED_MOUNTAIN, {"scene": DUNGEON + "wall.glb", "height": 4.0, "size": 0.45}, MOUNTAIN_B],
-			SMALL: [COLUMN, TREES_B_LARGE, PILLAR, TARGET, TREES_A_LARGE, WEAPON_RACK, GRAVES, TREES_B_MEDIUM, STONE_WALL_HALF, TREES_B_LARGE],
-			SCATTER: [GRAVES, BARRIER, ROCK_C, GRAVES],
-			TINT: Color("c8d2cc"), SMALL_SPREAD: 0.12, SMALL_SHARE: 0.7,
-		},
-	},
-}
+## 見た目の名前 -> 定義。マップの見た目（map_looks.gd）と読み物の背景（scape_looks.gd）を合わせたもの（この順）。
+static var THEMES: Dictionary = MapLooks.LOOKS.merged(ScapeLooks.LOOKS)
 
+## 夜の光（話の場面の look に「night」と書く）。場所（place）のマップの見た目のまま、空と霞と光を夜にし、地面と置物の色を沈める。
+## マスに置くもの・まわりの景色・地面の模様は替えない（古戦場の墓は墓のまま、尾根の石の壁は壁のまま）。
+## 夜の見た目の名前は「元の見た目の名前 + NIGHT_MARK」（night_of）。THEMES には並べない（of が元から作る）。
+const NIGHT := &"night"
+const NIGHT_MARK := "/night"
+## 夜の空と霞と光（月の光。結晶の岩山の月夜 CRYSTAL_NIGHT に近い色）。日の向き（SUN_YAW）と霞の量（MIST）は元のまま。
+const NIGHT_LIGHT := {
+	HAZE: Color("26325e"), SKY: Color("0a0e2a"), SUN: Color("c8d6ff"), AMBIENT: Color("7c8cb8"),
+	SUN_PITCH: -62.0, SUN_ENERGY: 0.85, AMBIENT_ENERGY: 0.6,
+}
+## 地面の色と、置物・景色の色に掛ける色（暗く、青く）。平地・森・障害物の明るさの差は、掛けたあとも残る。
+const NIGHT_SHADE := Color(0.66, 0.72, 0.9)
+
+static var _nights := {}  # 夜の見た目の名前 -> 見た目
 static var _meshes := {}  # 素材の定義の文字列 -> Mesh
 static var _materials := {}  # [素材, 色] -> Material
 
 
-## 名前 look_name の見た目。知らない名前なら、既定（DEFAULT）。
+## 名前 look_name の見た目。夜の見た目（night_of の名前）なら、元の見た目から作る。知らない名前なら、既定（DEFAULT）。
 static func of(look_name: StringName) -> Dictionary:
-	return THEMES.get(look_name, THEMES[DEFAULT])
+	if THEMES.has(look_name):
+		return THEMES[look_name]
+	var base := base_of_night(look_name)
+	if base == &"":
+		return THEMES[DEFAULT]
+	if not _nights.has(look_name):
+		_nights[look_name] = _night(THEMES[base])
+	return _nights[look_name]
+
+
+## 名前 look_name の見た目があるか（THEMES の名前か、その夜の見た目）。
+static func has(look_name: StringName) -> bool:
+	return THEMES.has(look_name) or base_of_night(look_name) != &""
+
+
+## 見た目 look_name の、夜の見た目の名前（マスに置くものと景色はそのまま、光だけ夜）。
+static func night_of(look_name: StringName) -> StringName:
+	return StringName(String(look_name) + NIGHT_MARK)
+
+
+## 夜の見た目の名前 look_name の、元の見た目の名前。夜の見た目の名前でなければ空。
+static func base_of_night(look_name: StringName) -> StringName:
+	var text := String(look_name)
+	if not text.ends_with(NIGHT_MARK):
+		return &""
+	var base := StringName(text.trim_suffix(NIGHT_MARK))
+	return base if THEMES.has(base) else &""
+
+
+static func _night(look: Dictionary) -> Dictionary:
+	var night := look.duplicate(true)
+	for key: StringName in NIGHT_LIGHT:
+		night[key] = NIGHT_LIGHT[key]
+	for key: StringName in [NORMAL, FOREST, OBSTACLE, SPRING_STONE]:
+		night[key] = (look[key] as Color) * NIGHT_SHADE
+	for key: StringName in [OBSTACLE_PROPS, FOREST_PROPS]:
+		var spec: Dictionary = night[key]
+		for color: String in ["tint", "low", "cliff", "top"]:
+			if spec.has(color):
+				spec[color] = (spec[color] as Color) * NIGHT_SHADE
+	var scenery: Dictionary = night[SCENERY]
+	scenery[TINT] = (scenery[TINT] as Color) * NIGHT_SHADE
+	return night
 
 
 ## 対戦モードの生成のマップ stage の見た目の名前。知らないマップなら、既定（DEFAULT）。
@@ -436,6 +134,8 @@ static func mesh_of(prop: Dictionary) -> Mesh:
 			_meshes[key] = CrystalMesh.cluster()
 		elif prop.has("grave"):
 			_meshes[key] = GraveMesh.cluster()
+		elif prop.has("fire"):
+			_meshes[key] = FireMesh.cluster()
 		else:
 			var root: Node = (load(prop.scene) as PackedScene).instantiate()
 			var found: MeshInstance3D = root.find_children("*", "MeshInstance3D", true, false)[0]
@@ -451,6 +151,8 @@ static func material_of(prop: Dictionary, tint: Color) -> Material:
 		var material: StandardMaterial3D
 		if prop.has("crystal"):
 			material = crystal_material(prop.crystal)
+		elif prop.has("fire"):
+			material = fire_material(prop.fire)
 		elif prop.has("grave"):
 			material = StandardMaterial3D.new()
 			material.albedo_color = (prop.grave as Color) * tint
@@ -473,9 +175,22 @@ static func crystal_material(color: Color) -> StandardMaterial3D:
 	return material
 
 
+## 焚き火の炎の色（光る、つやの無い面。結晶より強く光り、画面の効果があれば、光がにじむ）。
+static func fire_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = FIRE_GLOW
+	material.roughness = 1.0
+	return material
+
+
 static func _key(prop: Dictionary) -> String:
 	if prop.has("grave"):
 		return "grave:%s" % prop.grave
+	if prop.has("fire"):
+		return "fire:%s" % prop.fire
 	return str(prop.get("scene", prop.get("crystal")))
 
 

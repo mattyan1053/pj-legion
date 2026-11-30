@@ -154,6 +154,7 @@ func _do_all(actions: Array[BattleAction]) -> bool:
 	stats.feed_all(events)
 	_phase_focus.feed(battle, events)  # フェーズの始めにカメラが寄る駒（再生の中の PhaseStartedEvent より前に食わせる）
 	_ui.busy = true
+	var was_confirming_end := _ui.confirming_end
 	_ui.clear_after_action()
 	_board_view.show_cells({})
 	_trait_links.clear()  # 駒を選んでいる間だけの印（誓いの線、動かす先の印）は、再生の間は出さない
@@ -166,6 +167,10 @@ func _do_all(actions: Array[BattleAction]) -> bool:
 	_hud.hide_forecast()
 	_hud.set_ult_button(_hud.ult_button_text(), false, _ult_summary())
 	_hud.set_end_turn(false, _hud.end_turn_text())
+	if was_confirming_end:
+		# ターン終了の確かめで番を終えた: 確かめの文（「もう一度押して終了」「未行動 2 体」）を、次の番の始めの再生に残さない。
+		_hud.set_end_turn(false, Text.t("battle.hud.end_turn"))
+		_hud.set_guide([])
 	_hud.hide_evolution()
 	if _watching_other():
 		# 自分の番を終えた: 再生の間（中立のフェーズから）も、相手の番の表示にする。
@@ -201,8 +206,15 @@ func _do_all(actions: Array[BattleAction]) -> bool:
 		action is UndoMoveAction or action is UseUltAction,
 	)
 	_refresh()
+	if battle.pile_choice != -1 and not battle.is_over() and not _is_cpu_turn() and not _replaying:
+		_open_pile_choice.call_deferred()  # 番の始めに山が 0 枚（手札。docs/hand-cards.md）: 人が選ぶ
 	_run_cpu()
 	return accepted
+
+
+## 番の始めに山が 0 枚のとき、人に再構築するかを選ばせる（窓。中身は screen_overlays.gd）。
+func _open_pile_choice() -> void:
+	pass
 
 
 ## CPU の番なら、CPU の行動を 1 つずつ、人の操作と同じ入口（_do）に流す。番が終わるか、決着するか、相手を人に切り替えるまで続ける。
