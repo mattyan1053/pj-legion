@@ -447,6 +447,7 @@ func _reset(seed: int) -> void:
 	_scene.set_opponent(false)  # 撮る間は CPU に番を進めさせない
 	_scene.hover(Vector2i(-1, -1))  # 前の場面で乗せたことにしたマウスを戻す
 	_scene.hover_hand(-1)  # 手札の札に乗せたことも戻す
+	_scene.hover_special(-1)  # 必殺の札に乗せたことも戻す
 	_scene.discard_window().close_window()  # 前の場面（hand_discard）の、捨てる札を選ぶ窓を閉じる
 	_scene.pile_window().close_window()  # 前の場面（hand_pile）の、山が 0 枚の窓を閉じる
 	_scene.hover_menu_item(&"")  # 前の場面（menu_note）でメニューの項目に乗せたことにしたマウスも戻す（残ると予測のパネルが出ない）
