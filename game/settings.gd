@@ -93,7 +93,7 @@ const ITEMS: Array[Dictionary] = [
 		# 選択肢は 1 行に 7 つまでしか収まらないので、組とは別の行にした。
 		"key": ARRANGEMENT, "section": "settings.section.sound", "label": "settings.arrangement",
 		"note": "settings.arrangement.note",
-		"kind": Kind.CHOICE, "choices": [[0, "settings.arrangement.winter_peak3"], [1, "settings.arrangement.winter_peak4"], [2, "settings.arrangement.winter_peak1"], [3, "settings.arrangement.winter_peak2"], [4, "settings.arrangement.winter_dark_grave2"], [5, "settings.arrangement.summer_peak"], [6, "settings.arrangement.summer_storm"]], "default": 0,
+		"kind": Kind.CHOICE, "choices": [[0, "settings.arrangement.winter_peak3"], [1, "settings.arrangement.winter_peak4"], [2, "settings.arrangement.summer_peak"], [3, "settings.arrangement.summer_storm"]], "default": 0,
 	},
 	{
 		"key": FULLSCREEN, "section": "settings.section.screen", "label": "settings.fullscreen",

@@ -27,12 +27,9 @@ settings.music_set.b,B
 settings.music_set.c,C
 settings.music_set.arrangement,編曲
 settings.arrangement,編曲の版
-settings.arrangement.note,山はサビが 2 回。山2・山4 は 2 回目で調が上がる。夏は別の場面用
+settings.arrangement.note,山はサビが 2 回。山4 は 2 回目で調が上がる。夏は別の場面用
 settings.arrangement.winter_peak3,山3
 settings.arrangement.winter_peak4,山4
-settings.arrangement.winter_peak1,山1
-settings.arrangement.winter_peak2,山2
-settings.arrangement.winter_dark_grave2,新重
 settings.arrangement.summer_peak,夏
 settings.arrangement.summer_storm,旧夏
 settings.section.screen,画面
