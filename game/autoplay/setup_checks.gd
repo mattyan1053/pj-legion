@@ -23,8 +23,9 @@ func _queue_setup_scene() -> void:
 			"「対戦ルール」を閉じる前に、先手の CPU か番の知らせが始まった: %s" % [[_scene.notice_text() != "", _scene.is_cpu_running(), _scene.cpu_actions - seen["actions"], _scene.is_banner_shown()]])
 		_scene.hide_notice()
 		_expect(_scene.is_cpu_running(), "「対戦ルール」を閉じても、先手の CPU が動き出さない")
-		# CPU（先手）の番の間も、必殺技のボタンは人（後手。MILITARY）のもの。
-		_expect(_scene.ult_button_text().contains(Names.ult(Ults.of_army(UnitKind.Army.MILITARY))), "CPU の番に、必殺技のボタンが CPU のものになった: %s" % _scene.ult_button_text()))
+		# CPU（先手）の番の間も、必殺技のボタン（手札が入なら、必殺の札のゲージ）は人（後手。MILITARY）のもの。
+		var human := BattleTexts.ult_button_text(_scene.battle, Unit.Side.PLAYER2, false)
+		_expect(_scene.ult_button_text() == human, "CPU の番に、必殺技のボタンが CPU のものになった: %s" % _scene.ult_button_text()))
 	_scripted.append(func() -> void:
 		var battle: Battle = _scene.battle
 		_expect(not _scene.setup_panel().visible, "設定画面が閉じない")

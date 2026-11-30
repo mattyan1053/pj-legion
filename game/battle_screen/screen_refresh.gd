@@ -215,6 +215,7 @@ func _refresh() -> void:
 func _refresh_hand(cpu_turn: bool) -> void:
 	if not battle.hand_on or battle.is_over():
 		_hud.set_hand(false)
+		_hud.set_specials(false)
 		return
 	var side := _viewer_side()
 	var mine := not cpu_turn and battle.phase == side and battle.evolving_unit() == null
@@ -241,6 +242,22 @@ func _refresh_hand(cpu_turn: bool) -> void:
 		brace = BattleHud.Brace.READY
 	_hud.set_hand(true, cards, Hand.pile_left(battle, side), Hand.of(battle, (1 - side) as Unit.Side).size(), side,
 		Hand.discards_of(battle, side).size(), brace)
+	var specials: Array[Dictionary] = []
+	for id in Hand.specials_of(battle, side):
+		var card := id as Card.Id
+		var usable := mine and not _ui.bracing and Hand.can_play(battle, card)
+		var off := ""
+		if not mine:
+			off = Text.t("battle.hand.off.turn")
+		elif battle.acting_unit_id != 0:
+			off = Text.t("battle.hand.off.acting")
+		elif not Hand.can_afford_special(battle):
+			off = Text.t("battle.specials.off.gauge")
+		elif not usable:
+			off = Text.t("battle.hand.off.target")
+		var chosen := _ui.card == id
+		specials.append({"card": id, "usable": usable, "off": off, "chosen": chosen, "confirming": chosen and Card.aim(card) == Card.Aim.NONE})
+	_hud.set_specials(true, specials, Ults.percent(battle, side))
 
 
 ## 動ける範囲に重ねる、ポータルの塗り（マス -> 色）。範囲の中の、転移に使えるポータル（止まると「転移」を選べる）と、
@@ -321,7 +338,7 @@ func _ult_side() -> Unit.Side:
 ## 必殺技のボタンの上に出す説明。
 func _ult_summary() -> String:
 	var ult := Ults.of(battle, _ult_side())
-	return Names.ult_summary(ult) if ult != null else ""
+	return Names.ult_summary(ult) if ult != null and not battle.hand_on else ""
 
 
 ## 選べる対象が自分のマスだけのスキル（自分に使うスキル）を、選んでいるか。

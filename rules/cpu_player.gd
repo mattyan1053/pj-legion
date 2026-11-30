@@ -61,13 +61,18 @@ func _decide() -> BattleAction:
 		return UseUltAction.new()
 	if acting != null:
 		return _follow_up(acting)
-	var card := CpuCards.pick(_battle)  # 手札（docs/hand-cards.md）。入でなければ、いつも null
+	var card := CpuCards.pick(_battle, _ult_pays)  # 手札（docs/hand-cards.md）。入でなければ、いつも null
 	if card != null:
 		return card
 	var unit := _next_unit()
 	if unit == null:
-		return CpuCards.finish(_battle)  # 手札が切なら、ただの EndPhaseAction
+		return CpuCards.finish(_battle, _ult_pays)  # 手札が切なら、ただの EndPhaseAction
 	return _plan(unit)
+
+
+## 必殺技（総員突撃・魔力解放）を、いま使うか（必殺の札の総員突撃・魔力解放も、同じ読みで使う）。
+func _ult_pays(ult_id: int) -> bool:
+	return call(ULT_USES[ult_id])
 
 
 ## 決めた移動の続き（_route）の次の行動。続きが無いか、ずれていれば null（続きは捨てる）。

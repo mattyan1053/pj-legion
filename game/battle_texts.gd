@@ -171,6 +171,8 @@ static func ult_button_text(battle: Battle, side: Unit.Side, confirming: bool) -
 	var ult := Ults.of(battle, side)
 	if ult == null:
 		return Text.t("battle.ult_button.none")
+	if battle.hand_on:  # 手札が入なら、必殺技は必殺の札に替わり、ゲージはその元手（docs/hand-cards.md の「必殺の札」）
+		return Text.t("battle.ult_button.specials", {"percent": Ults.percent(battle, side)})
 	if confirming:
 		return Text.t("battle.ult_button.confirm")  # 何の必殺技かと、取り消せないことは、ボタンの上の説明と下の帯に出す
 	if Ults.is_ready(battle, side):

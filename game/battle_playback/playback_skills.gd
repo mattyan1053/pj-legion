@@ -59,6 +59,13 @@ func _play_card_played(event: CardPlayedEvent) -> void:
 	_sound(&"ui_confirm")
 	_after_skill = false
 	var name := Names.card(event.card)
+	if Card.is_special(event.card):  # 必殺の札は、必殺技と同じく画面を光らせて大きく知らせる
+		var color: Color = team_colors[event.side]
+		_hud.flash_screen(color)
+		_sound(&"ult")
+		_hud.show_banner(Text.t("battle.banner.special", {"side": side_name.call(event.side), "card": name}), color, true)
+		await after(0.5)
+		return
 	if event.unit_id != 0 and _views.has(event.unit_id):
 		var view := _view(event.unit_id)
 		_rig.focus_on(view.position)

@@ -8,6 +8,8 @@ const CardLooks := preload("res://game/card_looks.gd")
 signal card_pressed(index: int)
 ## 構えのボタンが押された（札を 1 枚捨てて、味方 1 体に構えを付ける。docs/hand-cards.md）。
 signal brace_pressed
+## 必殺の札が押された（index は手もとの必殺の札の何枚目か。docs/hand-cards.md の「必殺の札」）。
+signal special_pressed(index: int)
 
 ## 構えのボタンの状態（set_hand の brace）。
 enum Brace {
@@ -31,6 +33,11 @@ const HAND_NOTE_SIZE := Vector2(HAND_SIZE.x, 84.0)
 const HAND_GAP := 6.0
 const HAND_FONT := 16
 const HAND_FONT_SMALL := 13
+## 必殺の札の欄（画面の右下、下の帯のすぐ上。手札の帯の右）。見出し（「必殺 50%」）と、札の欄が SPECIAL_SLOTS 個（縦に並ぶ）。
+const SPECIAL_SLOTS := 3
+const SPECIAL_SLOT_SIZE := Vector2(108.0, 36.0)
+const SPECIAL_SIZE := Vector2(SPECIAL_SLOT_SIZE.x + 14.0, 24.0 + (SPECIAL_SLOT_SIZE.y + 4.0) * SPECIAL_SLOTS + 18.0)
+const SPECIAL_FONT := 15
 
 var _hand_panel: PanelContainer
 var _hand_slots: Array[Button] = []
@@ -50,6 +57,12 @@ var _hand_page_button: Button
 ## set_hand に渡された、札のほかの値（送るときに描き直す）。
 var _hand_args: Array = [0, 0, Unit.Side.PLAYER1, 0, Brace.OFF]
 var _hand_brace: Button
+var _special_panel: PanelContainer
+var _special_head: Label
+var _special_slots: Array[Button] = []
+## 必殺の札の欄ごとの中身（set_specials が受け取ったもの。手札の札と同じ形の辞書）。
+var _special_cards: Array[Dictionary] = []
+var _special_hover := -1
 
 
 func _build_hand() -> void:
@@ -110,6 +123,8 @@ func _build_hand() -> void:
 	_hand_brace.pressed.connect(brace_pressed.emit)
 	row.add_child(_hand_brace)
 
+	_build_specials()
+
 	_hand_note = _panel(COLOR_PANEL_SOLID)
 	_hand_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_hand_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -144,6 +159,123 @@ func _build_hand() -> void:
 	column.add_child(_hand_note_body)
 
 
+## 必殺の札の欄（決まった大きさ。Steady の印 battle.specials）。画面の右下、下の帯のすぐ上。
+func _build_specials() -> void:
+	_special_panel = _panel()
+	_special_panel.add_theme_stylebox_override("panel", UiTheme.box(Palette.OVERLAY, Palette.BORDER, 1, UiTheme.CORNER, 7.0))
+	_special_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_special_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_special_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_special_panel.offset_left = -10.0
+	_special_panel.offset_right = -10.0
+	_special_panel.offset_top = -BOTTOM_BAR_HEIGHT - HAND_GAP
+	_special_panel.offset_bottom = -BOTTOM_BAR_HEIGHT - HAND_GAP
+	_special_panel.custom_minimum_size = SPECIAL_SIZE
+	_special_panel.clip_contents = true
+	_special_panel.visible = false
+	Steady.mark(_special_panel, "battle.specials", Steady.RECT)
+	add_child(_special_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	_special_panel.add_child(column)
+	_special_head = _label(HAND_FONT_SMALL)
+	_special_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_special_head.add_theme_color_override("font_color", Palette.ACCENT)
+	_special_head.mouse_filter = Control.MOUSE_FILTER_STOP
+	_special_head.tooltip_text = Text.t("battle.specials.tooltip", {"cost": Card.SPECIAL_COST * 100 / Ults.GAUGE_MAX})
+	column.add_child(_special_head)
+	for index in SPECIAL_SLOTS:
+		var slot := Button.new()
+		slot.custom_minimum_size = SPECIAL_SLOT_SIZE
+		slot.focus_mode = Control.FOCUS_NONE
+		slot.clip_text = true
+		slot.add_theme_font_override("font", UiTheme.FONT_BOLD)
+		slot.add_theme_font_size_override("font_size", SPECIAL_FONT)
+		slot.pressed.connect(func() -> void: special_pressed.emit(index))
+		slot.mouse_entered.connect(_hover_special.bind(index))
+		slot.mouse_exited.connect(_hover_special.bind(-1))
+		column.add_child(slot)
+		_special_slots.append(slot)
+
+
+## 必殺の札の欄を出す。shown が偽なら隠す（手札の無い対戦）。cards は手札の札と同じ形の辞書の列（まだ使っていない必殺の札）。
+## percent は必殺技のゲージの溜まり具合（0〜100）。
+func set_specials(shown: bool, cards: Array[Dictionary] = [], percent := 0) -> void:
+	_special_panel.visible = shown and not _replay_bar.visible  # リプレイの間は出さない（リプレイの帯と同じ右下に重なる）
+	_special_cards = cards
+	if not shown:
+		return
+	_special_head.text = Text.t("battle.specials.head", {"percent": percent})
+	for index in SPECIAL_SLOTS:
+		var slot := _special_slots[index]
+		if index >= cards.size():
+			slot.text = ""
+			slot.disabled = true
+			_style_hand_slot(slot, Palette.PANEL, Color(Palette.BORDER, 0.5), 1)
+			continue
+		var card: Dictionary = cards[index]
+		var usable: bool = card["usable"]
+		slot.text = Text.t("battle.hand.confirm") if card["confirming"] else Names.card(card["card"])
+		slot.add_theme_font_size_override("font_size", HAND_FONT_SMALL - 2 if card["confirming"] else SPECIAL_FONT)
+		slot.disabled = not usable
+		slot.add_theme_color_override("font_color", Palette.ACCENT)
+		slot.add_theme_color_override("font_disabled_color", Color(Palette.ACCENT, 0.45))
+		if card["chosen"]:
+			_style_hand_slot(slot, Palette.CHOSEN, Palette.ACCENT, 2)
+		elif usable:
+			_style_hand_slot(slot, Palette.RAISED, Palette.ACCENT, 1)
+		else:
+			_style_hand_slot(slot, Palette.PANEL, Palette.BORDER, 1)
+	_show_hand_note()
+
+
+func _hover_special(index: int) -> void:
+	_special_hover = index
+	_show_hand_note()
+
+
+## 必殺の札にマウスを乗せたことにする（-1 で離す）。検査用。
+func hover_special(index: int) -> void:
+	_hover_special(index)
+
+
+## 必殺の札の欄: 出ているか、四角、欄ごとの文字、押せる欄（検査用）。
+func specials_shown() -> bool:
+	return _special_panel.visible
+
+
+func specials_rect() -> Rect2:
+	return _special_panel.get_global_rect()
+
+
+func special_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for slot in _special_slots:
+		texts.append(slot.text)
+	return texts
+
+
+func special_usable() -> Array[bool]:
+	var usable: Array[bool] = []
+	for slot in _special_slots:
+		usable.append(not slot.disabled)
+	return usable
+
+
+## 必殺の札を押す（クリックと同じ道）。押せれば真。検査用。
+func press_special_slot(index: int) -> bool:
+	if not _special_panel.visible or index < 0 or index >= SPECIAL_SLOTS or _special_slots[index].disabled:
+		return false
+	_special_slots[index].pressed.emit()
+	return true
+## リプレイの帯を出す間は、手札の帯を隠す（リプレイの帯と同じ高さに並んで重なり、押せる札も無い。docs/battle-view.md の「リプレイ」）。
+func show_replay_bar(shown: bool) -> void:
+	super(shown)
+	if shown:
+		set_hand(false)
+		set_specials(false)
+
+
 ## 帯の端の欄（左は「手札」と山・捨て札の残り、右は相手の枚数）。幅は決まっている。
 func _hand_side_label(row: HBoxContainer, text: String) -> Label:
 	var label := _label(HAND_FONT_SMALL)
@@ -162,7 +294,7 @@ func _hand_side_label(row: HBoxContainer, text: String) -> Label:
 ## confirming（もう一度押すと使う札か）。pile は山の残り、foe は相手の手札の枚数、discards は捨て札の枚数。side は手札の持ち主（帯の縁を、その陣営の色にする）。
 ## brace は構えのボタンの状態（Brace）。
 func set_hand(shown: bool, cards: Array[Dictionary] = [], pile := 0, foe := 0, side := Unit.Side.PLAYER1, discards := 0, brace := Brace.OFF) -> void:
-	_hand_panel.visible = shown
+	_hand_panel.visible = shown and not _replay_bar.visible  # リプレイの間は出さない（帯と同じ所に重なり、押せる札も無い）
 	(_hand_panel.get_theme_stylebox("panel") as StyleBoxFlat).border_color = _side_color(side).lerp(Palette.BORDER, 0.35)
 	bottom_reserved = HAND_SIZE.y + HAND_GAP if shown else 0.0
 	_ult_panel.offset_top = -BOTTOM_BAR_HEIGHT - 8.0 - bottom_reserved
@@ -233,14 +365,15 @@ func turn_hand_page() -> void:
 	set_hand(_hand_panel.visible, _hand_cards, _hand_args[0], _hand_args[1], _hand_args[2], _hand_args[3], _hand_args[4])
 
 
-## 札の説明: マウスを乗せている間だけ出す（相手を選んでいる間は、盤と予測のパネルを隠さない）。
+## 札の説明: マウスを乗せている間だけ出す（相手を選んでいる間は、盤と予測のパネルを隠さない）。必殺の札も、同じ枠に出す。
 func _show_hand_note() -> void:
 	var index := _hand_page * HAND_SLOTS + _hand_hover if _hand_hover >= 0 else -1
 	index = index if index < _hand_cards.size() else -1
-	_hand_note.visible = _hand_panel.visible and index >= 0
-	if index < 0:
+	var special := _special_hover if _special_hover >= 0 and _special_hover < _special_cards.size() and _special_panel.visible else -1
+	_hand_note.visible = _hand_panel.visible and (index >= 0 or special >= 0)
+	if index < 0 and special < 0:
 		return
-	var card: Dictionary = _hand_cards[index]
+	var card: Dictionary = _hand_cards[index] if index >= 0 else _special_cards[special]
 	CardLooks.show_note(_hand_note_title, _hand_note_body, card["card"])
 	_hand_note_state.text = card["off"]
 

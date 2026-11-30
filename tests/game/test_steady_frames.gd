@@ -597,7 +597,7 @@ func test_pile_window_fits_every_card() -> void:
 	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
 	UiTheme.install()
 	var font: Font = UiTheme.FONT_BODY
-	for id: int in Card.pool():
+	for id: int in Card.all():
 		assert_true(font.get_string_size(Names.card(id), HORIZONTAL_ALIGNMENT_LEFT, -1, CardPileWindow.CARD_FONT).x <= CardPileWindow.CARD_SIZE.x - 16.0,
 			"山の窓の札に名前が収まらない: %s" % Names.card(id))
 	var window: Control = CardPileWindow.new()
@@ -607,7 +607,7 @@ func test_pile_window_fits_every_card() -> void:
 	await settle(window)
 	var panel: Control = window.window_panel()
 	assert_eq(panel.size, CardPileWindow.SIZE, "窓の板の大きさ")
-	for id: int in Card.pool():
+	for id: int in Card.all():
 		window.hover(id)
 		assert_true(window.note_fits(id), "説明の枠に、札の文が収まらない: %s" % Names.card_summary(id))
 	window.free()

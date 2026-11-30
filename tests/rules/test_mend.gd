@@ -27,6 +27,7 @@ const HP_WRITERS := {
 	"res://rules/mend.gd": {"give": ["+=", "="], "raise": ["="]},  # give の "=" は、出来事にあとの HP を書く所。raise は残骸から立つ駒を 0 から戻す
 	"res://rules/hit.gd": {"apply": ["-="]},
 	"res://rules/unit.gd": {"_init": ["="], "become": ["="], "follow_max_hp": ["+=", "="]},
+	"res://rules/hand.gd": {"_join": ["="]},  # 帰還の札で、盤に置いたばかりの兵を HP 半分で立たせる
 }
 
 ## 「hp」へ書く形（hp = / hp += / hp -= / hp *= など。前に「何か.」が付いてもよい）。比べる形（==・<=・>=・!=）は拾わない。

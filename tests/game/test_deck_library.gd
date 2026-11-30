@@ -284,27 +284,34 @@ func test_decks_from_before_troop_traits_load_with_the_army_default() -> void:
 		assert_true(item.playable(), "%s: %s" % [item.name, item.issues()])
 
 
-## 手札の山（docs/hand-cards.md）: 札の鍵の並びで書き、読み戻すと同じ。版 1 の部隊（山が無い）は空の山で読み、知らない札・重なる札・多すぎる札は捨てる。
+## 手札の山と必殺の札（docs/hand-cards.md）: 札の鍵の並びで書き、読み戻すと同じ。版 1 の部隊（山が無い）は空の山で読み、知らない札・その軍に無い札・重なる札・多すぎる札は捨てる。
+## 版 2 の山（札が軍で分かれる前）は、残った札に CPU の決め方で足して組み直し、必殺の札も CPU の決め方で選ぶ。
 func test_card_piles_read_back_the_same() -> void:
 	var library := _library()
 	var deck := _deck()
-	deck.cards = [Card.Id.SNARE, Card.Id.FLOOD, Card.Id.TRAIN]
+	deck.cards = [Card.Id.SNARE, Card.Id.BARRAGE, Card.Id.ORDERS]
+	deck.specials = [Card.Id.BOMBARD]
 	library.add("山の隊", deck)
 	library.add("山の無い隊", _deck())
-	assert_eq(DeckLibrary.deck_to_record(deck)["cards"], ["snare", "flood", "train"])
+	assert_eq(DeckLibrary.deck_to_record(deck)["cards"], ["snare", "barrage", "orders"])
+	assert_eq(DeckLibrary.deck_to_record(deck)["specials"], ["bombard"])
 	assert_false(DeckLibrary.deck_to_record(_deck()).has("cards"), "山が空なら書かない")
 	var items := _loaded().items()
-	assert_eq(items[0].deck.cards, [Card.Id.SNARE, Card.Id.FLOOD, Card.Id.TRAIN] as Array[int])
+	assert_eq(items[0].deck.cards, [Card.Id.SNARE, Card.Id.BARRAGE, Card.Id.ORDERS] as Array[int])
+	assert_eq(items[0].deck.specials, [Card.Id.BOMBARD] as Array[int])
 	assert_eq(items[1].deck.cards, [] as Array[int])
-	_write_raw(JSON.stringify({"name": "decks", "version": 1, "data": {"decks": [
+	_write_raw(JSON.stringify({"name": "decks", "version": 2, "data": {"decks": [
 		{"id": "1", "name": "古い", "rules": "versus", "army": "MILITARY", "units": [{"kind": "SNIPER"}]},
 		{"id": "2", "name": "おかしな山", "rules": "versus", "army": "MILITARY", "units": [{"kind": "SNIPER"}],
-			"cards": ["snare", "snare", "laser", 3, "shove", "pull", "swap", "retreat", "lure", "clear", "seal"]},
+			"cards": ["snare", "snare", "laser", 3, "shove", "pull", "ward", "retreat", "lure", "clear", "seal"]},
 	]}}))
 	items = _loaded().items()
 	assert_eq(items[0].deck.cards, [] as Array[int])
+	assert_eq(items[0].deck.specials, [] as Array[int])
 	assert_true(items[0].playable(), "山が無くても出撃できる")
-	assert_eq(items[1].deck.cards.size(), Card.DECK_SIZE)
-	assert_eq(items[1].deck.cards[0], Card.Id.SNARE)
+	var rebuilt := items[1].deck
+	assert_true(Card.is_deck(rebuilt.cards, UnitKind.Army.MILITARY), "版 2 の山は、新しい顔ぶれで 7 枚に組み直す: %s" % [rebuilt.cards])
+	assert_eq(rebuilt.cards.slice(0, 4), [Card.Id.SNARE, Card.Id.SHOVE, Card.Id.PULL, Card.Id.RETREAT] as Array[int], "残る札は残す（騎士領の加護は外す）")
+	assert_eq(rebuilt.specials, CpuCards.choose_specials(rebuilt), "必殺の札は CPU の決め方")
 	assert_true(items[1].load_issues.is_empty(), "山の読めない札は、理由に書かない")
 	_cleanup()

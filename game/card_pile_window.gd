@@ -1,7 +1,9 @@
 extends "res://game/window_base.gd"
 ## 部隊の手札の山を組む窓（docs/hand-cards.md の「部隊編成」）。部隊編成の組む画面の「山」の欄から開く。
-## 21 種の札を、種類ごと（盤の駒を動かす・手札と山・一手）の 3 列（6・8・7 枚。Card.kind_of）に並べ、押すと山に入れる・外す（7 枚まで。各 1 枚）。
-## 札に乗せると、下の枠に名前と効果の 1 文。上に選んだ枚数（「4 / 7」）。「おまかせ」で CPU の決め方の 7 枚（CpuCards.choose_cards）、「決定」で閉じる。
+## 部隊の軍の札を 3 列（共通 7・軍 7・必殺 7。Card.kind_of）に並べ、押すと入れる・外す（山は共通と軍から 7 枚、必殺は 3 枚まで。各 1 枚）。
+## 札に乗せると、下の枠に名前と効果の 1 文。上に選んだ枚数（「山 4 / 7　必殺 2 / 3」）。
+## 「おまかせ」で CPU の決め方（CpuCards.choose_cards・choose_specials）、「決定」で閉じる。
+## 札のボタンは両方の軍のぶんを作っておき、開いた部隊の軍のものだけを見せる。
 ## 窓・札・説明の枠は、決まった大きさ（docs/ui-theme.md の「枠の大きさ」）。
 
 const Text := preload("res://game/text.gd")
@@ -12,16 +14,16 @@ const CardLooks := preload("res://game/card_looks.gd")
 const SIZE := Vector2(760.0, 650.0)
 const CARD_SIZE := Vector2(220.0, 40.0)
 const NOTE_SIZE := Vector2(SIZE.x - 40.0, 64.0)
-const COUNT_WIDTH := 120.0
+const COUNT_WIDTH := 300.0
 const CARD_FONT := 17
 ## 列の見出しの鍵（札の種類 -> 文の表の鍵）。
 const KIND_KEYS := {
-	Card.Kind.BOARD: "deck.pile.kind.board",
-	Card.Kind.DECK: "deck.pile.kind.deck",
-	Card.Kind.STROKE: "deck.pile.kind.stroke",
+	Card.Kind.COMMON: "deck.pile.kind.common",
+	Card.Kind.ARMY: "deck.pile.kind.army",
+	Card.Kind.SPECIAL: "deck.pile.kind.special",
 }
 
-## 山が変わった（cards は Card.Id の並び。選んだ順）。
+## 山か必殺の札が変わった（cards は山の Card.Id の並び。選んだ順。必殺の札は部隊の specials）。
 signal changed(cards: Array[int])
 
 var _deck: Deck
@@ -30,6 +32,7 @@ var _count: Label
 var _note_title: Label
 var _note_body: Label
 var _hover := -1
+var _captions: Dictionary[int, Label] = {}
 
 
 func setup(overlays: RefCounted) -> void:
@@ -65,8 +68,9 @@ func setup(overlays: RefCounted) -> void:
 		caption.add_theme_font_size_override("font_size", 15)
 		caption.add_theme_color_override("font_color", CardLooks.kind_color(kind))
 		lane.add_child(caption)
-		for id: int in Card.pool():
-			if Card.kind_of(id as Card.Id) != kind:
+		_captions[kind] = caption
+		for id: int in Card.all():
+			if Card.kind_of(id) != kind:
 				continue
 			var button := Button.new()
 			button.text = Names.card(id)
@@ -105,31 +109,38 @@ func setup(overlays: RefCounted) -> void:
 	footer.add_child(done)
 
 
-## 部隊 deck の山を組む窓を開く（deck.cards を直に変える）。
+## 部隊 deck の山を組む窓を開く（deck.cards・specials を直に変える）。その軍の札だけを見せる。
 func open_for(deck: Deck) -> void:
 	_deck = deck
 	_hover = -1
+	var own := Card.pool(deck.army) + Card.specials_of(deck.army)
+	for id: int in _buttons:
+		_buttons[id].visible = own.has(id)
+	_captions[Card.Kind.ARMY].add_theme_color_override("font_color", CardLooks.kind_color(Card.Kind.ARMY, deck.army))
 	_refresh()
 	visible = true
 
 
-## 札 id を山に入れる・外す（7 枚あるときは入れない）。
+## 札 id を入れる・外す（山は 7 枚、必殺は 3 枚あるときは入れない）。
 func toggle(id: int) -> void:
 	if _deck == null:
 		return
-	if _deck.cards.has(id):
-		_deck.cards.erase(id)
-	elif _deck.cards.size() < Card.DECK_SIZE:
-		_deck.cards.append(id)
+	var held := _deck.specials if Card.is_special(id) else _deck.cards
+	var most := Card.SPECIAL_COUNT if Card.is_special(id) else Card.DECK_SIZE
+	if held.has(id):
+		held.erase(id)
+	elif held.size() < most:
+		held.append(id)
 	_refresh()
 	changed.emit(_deck.cards)
 
 
-## CPU の決め方の 7 枚にする。
+## CPU の決め方の山 7 枚と必殺 3 枚にする。
 func press_auto() -> void:
 	if _deck == null:
 		return
 	_deck.cards = CpuCards.choose_cards(_deck)
+	_deck.specials = CpuCards.choose_specials(_deck)
 	_refresh()
 	changed.emit(_deck.cards)
 
@@ -141,13 +152,17 @@ func hover(id: int) -> void:
 
 func _refresh() -> void:
 	var full := _deck.cards.size() >= Card.DECK_SIZE
-	_count.text = Text.t("deck.pile.count", {"count": _deck.cards.size(), "max": Card.DECK_SIZE})
-	_count.add_theme_color_override("font_color", Palette.ACCENT if full else Palette.TEXT)
+	var full_specials := _deck.specials.size() >= Card.SPECIAL_COUNT
+	_count.text = Text.t("deck.pile.count", {
+		"count": _deck.cards.size(), "max": Card.DECK_SIZE, "specials": _deck.specials.size(), "special_max": Card.SPECIAL_COUNT,
+	})
+	_count.add_theme_color_override("font_color", Palette.ACCENT if full and full_specials else Palette.TEXT)
 	for id: int in _buttons:
 		var button := _buttons[id]
-		var held := _deck.cards.has(id)
+		var special := Card.is_special(id)
+		var held := (_deck.specials if special else _deck.cards).has(id)
 		button.set_pressed_no_signal(held)
-		button.disabled = full and not held
+		button.disabled = (full_specials if special else full) and not held
 		var color := CardLooks.card_color(id)
 		var box := UiTheme.box(Palette.CHOSEN if held else Palette.PANEL, color if held else Palette.BORDER, 2 if held else 1, UiTheme.CORNER, 6.0)
 		CardLooks.style_button(button, box)
@@ -164,11 +179,11 @@ func note_fits(id: int) -> bool:
 	return font.get_string_size(Names.card_summary(id), HORIZONTAL_ALIGNMENT_LEFT, -1, _note_body.get_theme_font_size(&"font_size")).x <= NOTE_SIZE.x - 24.0
 
 
-## 押せる札（検査用）。
+## 押せる札（検査用。見えているものだけ）。
 func usable_cards() -> Array[int]:
 	var ids: Array[int] = []
 	for id: int in _buttons:
-		if not _buttons[id].disabled:
+		if _buttons[id].visible and not _buttons[id].disabled:
 			ids.append(id)
 	return ids
 
