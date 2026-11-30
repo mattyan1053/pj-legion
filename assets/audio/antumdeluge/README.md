@@ -1,0 +1,15 @@
+# AntumDeluge の効果音（時計の刻み）
+
+クレジット（タイトルの「クレジット」の窓と、書き出しに添える CREDITS.txt）に出す名前・作者・出どころ・ライセンスは、`game/credits.csv` に 1 行ずつ置いてある（`docs/credits.md`）。ここの素材を足したら、そこにも足す。
+
+機械の国の音の候補（`docs/asset-candidates.md`）。**まだどこでも鳴らしていない**。
+
+- 作者: AntumDeluge（OpenGameArt のユーザー。配布元のページの「Author」）
+- 配布元: Ticking Clock — https://opengameart.org/content/ticking-clock-0 （`ticking_clock.zip`。中身は `clock-1.ogg`・`clock-1.wav`・`LICENSE.txt`）
+- ライセンス: CC0 1.0。配布元のページの「License(s)」も本文も CC0。zip の `LICENSE.txt`（CC0 1.0 Universal の全文）をそのまま置いた
+- 取ってきた日・ライセンスを確かめた日: 2026-11-30
+- 改変: なし（配布元の `clock-1.ogg` のまま。zip の中のものと同じファイル）
+
+| ファイル | 中身（配布元の説明と波形の測り） | 使い道の案 |
+| --- | --- | --- |
+| `clock-1.ogg` | 時計の刻み。4.0 秒、44.1 kHz モノラル、平均 -34.5 dB・最大 -6.0 dB | 工房の町の背景の音、機械の将の番の始まり |

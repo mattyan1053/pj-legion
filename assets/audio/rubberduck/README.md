@@ -22,3 +22,4 @@
 | `bell_03.ogg` | `relic`（聖遺物を手に入れた） | 同上 |
 | `gong_01.ogg` | `phase`（陣営の番が始まった） | 同上 |
 | `gong_02.ogg` | `capture`（拠点の占拠が進んだ） | 同上 |
+| `sfx100v2_metal_hit_01.ogg` | （まだ使っていない。機械の兵の足音・当たりの候補。`docs/asset-candidates.md`） | 100 CC0 SFX #2 — https://opengameart.org/content/100-cc0-sfx-2 （`sfx_100_v2.zip`。2026-11-30 に取ってきて、ページの「License(s)」が CC0 であることを確かめた） |

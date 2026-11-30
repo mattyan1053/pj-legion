@@ -5,9 +5,12 @@ unit,KayKit Adventurers Character Pack 1.0,Kay Lousberg,https://github.com/KayKi
 unit,KayKit Character Pack: Skeletons 1.0,Kay Lousberg,https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0,CC0 1.0,assets/kaykit/skeletons/LICENSE.txt
 unit,Animated Monster Pack,Quaternius,https://opengameart.org/content/lowpoly-animated-monsters,CC0 1.0,assets/quaternius/monsters/LICENSE.txt
 unit,Textured Cute Monster Pack,Quaternius,https://opengameart.org/content/textured-cute-monster-pack,CC0 1.0,assets/quaternius/LICENSE.txt
+unit,Animated LowPoly Robot,Quaternius,https://opengameart.org/content/animated-lowpoly-robot,CC0 1.0,assets/quaternius/robot/LICENSE.txt
+unit,Animal Pack Vol.2,Quaternius,https://opengameart.org/content/animated-animales-low-poly,CC0 1.0,assets/quaternius/animals/LICENSE.txt
 unit,Alien Bug Animated,CDmir,https://opengameart.org/content/alien-bug-animated,CC0 1.0,assets/cdmir/LICENSE.txt
 board,KayKit Dungeon Remastered 1.0,Kay Lousberg,https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0,CC0 1.0,assets/kaykit/dungeon-remastered/LICENSE.txt
 board,KayKit Medieval Hexagon Pack 1.0,Kay Lousberg,https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0,CC0 1.0,assets/kaykit/medieval-hexagon/LICENSE.txt
+board,LowPoly Steampunk Turrets,Quaternius,https://opengameart.org/content/lowpoly-steampunk-turrets,CC0 1.0,assets/quaternius/turrets/LICENSE.txt
 sound,The Last Horn,redFireMeat,https://opengameart.org/content/the-last-horn,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
 sound,A Legend Will Rise (Orchestral),CodeManu,https://opengameart.org/content/a-legend-will-rise-orchestral,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
 sound,Last Journey,Crocdent,https://opengameart.org/content/last-journey,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
@@ -52,6 +55,10 @@ sound,50 RPG sound effects,Kenney,https://opengameart.org/content/50-rpg-sound-e
 sound,80 CC0 RPG SFX,rubberduck,https://opengameart.org/content/80-cc0-rpg-sfx,CC0 1.0,assets/audio/rubberduck/LICENSE.txt
 sound,75 CC0 breaking / falling / hit sfx,rubberduck,https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx,CC0 1.0,assets/audio/rubberduck/LICENSE.txt
 sound,100 CC0 SFX,rubberduck,https://opengameart.org/content/100-cc0-sfx,CC0 1.0,assets/audio/rubberduck/LICENSE.txt
+sound,100 CC0 SFX #2,rubberduck,https://opengameart.org/content/100-cc0-sfx-2,CC0 1.0,assets/audio/rubberduck/LICENSE.txt
 sound,150 Combat Sound Effects,"Untamed Pixels (compiled), Kenney, lentikula",https://opengameart.org/content/150-combat-sound-effects,CC0 1.0,assets/audio/untamedpixels/LICENSE.txt
 sound,Fantasy Sound Effects (Tinysized SFX),Jan Schupke,https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx,CC0 1.0,assets/audio/janschupke/LICENSE.txt
 sound,Magic Words + Healing Sound Effect,spring-spring,https://opengameart.org/content/magic-words-healing-sound-effect,CC0 1.0,assets/audio/spring-spring/LICENSE.txt
+sound,Clock Wind Sounds,BMacZero,https://opengameart.org/content/clock-wind-sounds,CC0 1.0,assets/audio/bmaczero/LICENSE.txt
+sound,Mechanical Sounds,BMacZero,https://opengameart.org/content/mechanical-sounds,CC0 1.0,assets/audio/bmaczero/LICENSE.txt
+sound,Ticking Clock,AntumDeluge,https://opengameart.org/content/ticking-clock-0,CC0 1.0,assets/audio/antumdeluge/LICENSE.txt
