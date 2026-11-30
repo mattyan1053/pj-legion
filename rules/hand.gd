@@ -638,7 +638,7 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 	return events
 
 
-## 発破: cell の起爆樽を爆発させるか（爆発は周り 8 マスの駒すべてに当たる。起こした駒はいない）、cell に掛かる相手の効果を 1 つ消す。
+## 発破: cell の起爆樽を爆発させるか（爆発は周り 8 マスの駒すべてに当たる。起こした駒はいない）、cell に掛かる相手の効果を 1 つ消して、そのマスにいた相手の駒に Card.BLAST_DAMAGE。
 static func _blast(battle: Battle, cell: Vector2i) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
 	if battle.board.object_at(cell) == MapObject.Type.BARREL:
@@ -662,6 +662,11 @@ static func _blast(battle: Battle, cell: Vector2i) -> Array[BattleEvent]:
 		if _clearable(battle, effect) and effect.cells.has(cell):
 			battle.board.remove_field_effect(effect)
 			events.append(FieldEffectRemovedEvent.new(effect, FieldEffectRemovedEvent.Reason.DISPELLED))
+			var caught: Array[Unit] = []
+			for unit in battle.units:
+				if unit.side == effect.side and effect.cells.has(unit.cell):
+					caught.append(unit)
+			events.append_array(_hurt(battle, battle.phase, caught, Card.BLAST_DAMAGE, HandDamagedEvent.Reason.CARD))
 			break
 	return events
 

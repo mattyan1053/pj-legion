@@ -354,8 +354,14 @@ static func _blast(battle: Battle, spend: bool) -> PlayCardAction:
 				value += -hurt * 1.5 if victim.side == me else (hurt if victim.side != Unit.Side.NEUTRAL else 0.0)
 			if value <= 0.0:
 				continue
-		elif _distance_to_side(battle, cell, me) > 3 and not spend:
-			continue
+		else:
+			for effect in battle.board.field_effects:
+				if Hand._clearable(battle, effect) and effect.cells.has(cell):
+					for unit in battle.units:
+						if unit.side == effect.side and effect.cells.has(unit.cell):
+							value += mini(Card.BLAST_DAMAGE, unit.hp) + (30.0 if unit.hp <= Card.BLAST_DAMAGE else 0.0)
+			if value <= 0.0 and _distance_to_side(battle, cell, me) > 3 and not spend:
+				continue
 		if value > best_value:
 			best = cell
 			best_value = value

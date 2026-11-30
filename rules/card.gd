@@ -18,7 +18,7 @@ enum Id {
 	# ---- 連邦（MILITARY） ----
 	BARRAGE,  ## 砲撃。味方から BARRAGE_RANGE 歩以内の敵 1 体と、その上下左右の敵に BARRAGE_DAMAGE
 	SANDBAG,  ## 土嚢。味方の隣の空いたマスに盾を置く
-	BLAST,  ## 発破。相手の盾・煙幕・聖域を 1 つ消すか、起爆樽を 1 つ爆発させる
+	BLAST,  ## 発破。相手の盾・煙幕・聖域を 1 つ消して、そのマスにいた敵に BLAST_DAMAGE か、起爆樽を 1 つ爆発させる
 	ORDERS,  ## 号令。将から ORDERS_RANGE 歩以内にいる、行動を終えた兵 1 体が、もう一度行動できる
 	FALL_IN,  ## 整列。味方の兵 1 体を、同じ兵種の味方の隣の空いたマスへ移し、その 2 体に構えを付ける
 	SPOTTER,  ## 観測。まだ行動していない味方の後衛 1 体に照準を付ける
@@ -81,6 +81,8 @@ const RESTOCK_DRAW := 2
 ## 砲撃の届く歩数（味方のどれかから）とダメージ。
 const BARRAGE_RANGE := 5
 const BARRAGE_DAMAGE := 6
+## 発破で相手の効果を消したとき、そのマスにいた敵が受けるダメージ。
+const BLAST_DAMAGE := 4
 ## 補給で引く枚数。
 const SUPPLY_DRAW := 2
 ## ほころび・名乗りの届く歩数。
@@ -92,9 +94,9 @@ const MOURN_DAMAGE := 4
 const SNARE_TURNS := 2
 ## 一斉砲撃のダメージ、大補給で引く枚数、制圧射撃で増えるクールダウン、星落としのダメージ。
 const BOMBARD_DAMAGE := 6
-const RESUPPLY_DRAW := 3
-const SUPPRESS_TURNS := 2
-const STARFALL_DAMAGE := 6
+const RESUPPLY_DRAW := 4
+const SUPPRESS_TURNS := 3
+const STARFALL_DAMAGE := 5
 ## 再攻撃命令の反動の残りのターン数（アドレナリン注射と同じ）。
 const SECOND_WAVE_FATIGUE := 2
 ## 駆け付けで動かせる歩数（前衛のいたマスから）。
@@ -184,6 +186,8 @@ static func summary_args(id: Id) -> Dictionary:
 			return {"count": RESTOCK_DRAW}
 		Id.BARRAGE:
 			return {"range": BARRAGE_RANGE, "damage": BARRAGE_DAMAGE}
+		Id.BLAST:
+			return {"damage": BLAST_DAMAGE}
 		Id.SUPPLY:
 			return {"count": SUPPLY_DRAW}
 		Id.RIFT:
