@@ -20,12 +20,12 @@ enum Id {
 	SANDBAG,  ## 土嚢。味方の隣の空いたマスに盾を置く
 	BLAST,  ## 発破。相手の盾・煙幕・聖域を 1 つ消すか、起爆樽を 1 つ爆発させる
 	ORDERS,  ## 号令。将から ORDERS_RANGE 歩以内にいる、行動を終えた兵 1 体が、もう一度行動できる
-	FALL_IN,  ## 整列。味方の兵 1 体を、同じ兵種の味方の隣の空いたマスへ移す
+	FALL_IN,  ## 整列。味方の兵 1 体を、同じ兵種の味方の隣の空いたマスへ移し、その 2 体に構えを付ける
 	SPOTTER,  ## 観測。まだ行動していない味方の後衛 1 体に照準を付ける
 	SUPPLY,  ## 補給。捨て札を全部山に戻して混ぜ、SUPPLY_DRAW 枚引く
 	# ---- 騎士領（FANTASY） ----
-	INTERPOSE,  ## 駆け付け。味方の前衛 1 体を、ほかの味方の隣の空いたマスへ移す
-	WARD,  ## 加護。味方 1 体にバリアを付ける
+	INTERPOSE,  ## 駆け付け。味方の前衛 1 体を、INTERPOSE_RANGE 歩以内の、ほかの味方の隣の空いたマスへ移す
+	WARD,  ## 加護。味方の兵 1 体（将は除く）にバリアを付ける
 	RIFT,  ## ほころび。味方から RIFT_RANGE 歩以内の敵の兵 1 体と、その敵から RIFT_RANGE 歩以内の味方の兵 1 体の場所を入れ替える
 	CHALLENGE,  ## 名乗り。敵の兵 1 体を、CHALLENGE_RANGE 歩以内の、味方の前衛の隣の空いたマスへ引き寄せる
 	MOURN,  ## 弔い。味方を倒した敵 1 体に MOURN_DAMAGE
@@ -79,15 +79,15 @@ const SWAP_RANGE := 3
 ## 補充で引く枚数。
 const RESTOCK_DRAW := 2
 ## 砲撃の届く歩数（味方のどれかから）とダメージ。
-const BARRAGE_RANGE := 4
+const BARRAGE_RANGE := 5
 const BARRAGE_DAMAGE := 6
 ## 補給で引く枚数。
-const SUPPLY_DRAW := 1
+const SUPPLY_DRAW := 2
 ## ほころび・名乗りの届く歩数。
-const RIFT_RANGE := 3
+const RIFT_RANGE := 2
 const CHALLENGE_RANGE := 5
 ## 弔いのダメージ。
-const MOURN_DAMAGE := 5
+const MOURN_DAMAGE := 4
 ## 足止め・縫い留めの残りのターン数（相手の番に 1 減り、次の自分の番の始めに外れる。相手の次の番のあいだ動けない）。
 const SNARE_TURNS := 2
 ## 一斉砲撃のダメージ、大補給で引く枚数、制圧射撃で増えるクールダウン、星落としのダメージ。
@@ -97,8 +97,10 @@ const SUPPRESS_TURNS := 2
 const STARFALL_DAMAGE := 6
 ## 再攻撃命令の反動の残りのターン数（アドレナリン注射と同じ）。
 const SECOND_WAVE_FATIGUE := 2
+## 駆け付けで動かせる歩数（前衛のいたマスから）。
+const INTERPOSE_RANGE := 4
 ## 号令の届く歩数（自分の将から）。
-const ORDERS_RANGE := 2
+const ORDERS_RANGE := 3
 
 ## 共通の札（どの軍も選べる）。並びは一覧の並び。軍の札と必殺の札は、軍の表（Armies.cards・specials）が持つ。
 const COMMON: Array[Id] = [Id.SHOVE, Id.PULL, Id.SWAP, Id.RETREAT, Id.SNARE, Id.RESTOCK, Id.DISRUPT]
@@ -188,6 +190,8 @@ static func summary_args(id: Id) -> Dictionary:
 			return {"range": RIFT_RANGE}
 		Id.CHALLENGE:
 			return {"range": CHALLENGE_RANGE}
+		Id.INTERPOSE:
+			return {"range": INTERPOSE_RANGE}
 		Id.MOURN:
 			return {"damage": MOURN_DAMAGE}
 		Id.ORDERS:

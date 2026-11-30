@@ -400,7 +400,7 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 		Card.Id.SPOTTER:
 			return UnitKind.role(unit.kind) == UnitKind.Role.REARGUARD and not unit.acted and not Statuses.has(unit, Status.Type.AIM)
 		Card.Id.WARD:
-			return not Statuses.has(unit, Status.Type.BARRIER)
+			return not king and not Statuses.has(unit, Status.Type.BARRIER)
 		Card.Id.MOURN:
 			return unit.slew_sides & (1 << side) != 0
 		Card.Id.MEDITATE:
@@ -483,7 +483,7 @@ static func spots(battle: Battle, card: Card.Id, target: Vector2i) -> Array[Vect
 				if unit == mover or unit.side != side or (card == Card.Id.FALL_IN and unit.kind != mover.kind):
 					continue
 				for cell in _ring(battle, unit.cell, 1):
-					if not cells.has(cell):
+					if not cells.has(cell) and (card == Card.Id.FALL_IN or Combat.distance(cell, target) <= Card.INTERPOSE_RANGE):
 						cells.append(cell)
 		Card.Id.RIFT:
 			for unit in battle.units:
@@ -550,6 +550,11 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			unit.cell = spot
 			events.append(UnitTeleportedEvent.new(unit.id, target, spot))
 			events.append_array(Statuses.displace(unit))
+			if card == Card.Id.FALL_IN:
+				# 隊列を組む: 動いた兵と、隣の同じ兵種の味方に構え（受ける攻撃 -Hand.BRACE_GUARD。次の自分の番の始めまで）。
+				for friend in battle.units:
+					if friend.side == me and friend.kind == unit.kind and (friend == unit or Combat.distance(friend.cell, spot) == 1) and not Statuses.has(friend, Status.Type.BRACE):
+						events.append(Statuses.add(friend, Status.Type.BRACE, BRACE_TURNS))
 		Card.Id.SWAP, Card.Id.RIFT:
 			var other := battle.unit_at(spot)
 			unit.cell = spot
