@@ -29,9 +29,9 @@ const THREAD := Palette.MONSTER_GLOW
 ## 夜の竜の腹（熾火の色）。
 const EMBER := Color("b0432a")
 ## 機械の兵の真鍮（歯車兵）、焼けた真鍮（杭打ち）、明るい真鍮（巻き手）。
-const BRASS := Color("b08a3e")
-const BRONZE := Color("8a6230")
-const BRASS_LIGHT := Color("d0b062")
+const BRASS := Color("9a7330")
+const BRONZE := Color("7a5228")
+const BRASS_LIGHT := Color("b8964a")
 const ROBOT := "res://assets/quaternius/robot/Robot.fbx"
 const ROBOT_MOVES := {
 	&"idle": &"RobotArmature|Robot_Idle", &"run": &"RobotArmature|Robot_Walking", &"attack": &"RobotArmature|Robot_Punch",
@@ -93,9 +93,9 @@ const MODELS := {
 		"moves": {&"idle": &"MonsterArmature|Idle"},
 		"recolor": {"texture": CUTE + "Mushroom_Texture.png", "hue": 0.05, "width": 0.045, "value": 0.31, "tint": Color(1.5, 1.45, 1.3), "glow": 0.35},
 	},
-	UnitKind.Id.COG: {"path": ROBOT, "raw": 4.6, "size": 0.62, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS, "Grey": "team"}},
-	UnitKind.Id.PILE: {"path": ROBOT, "raw": 4.6, "size": 0.52, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRONZE, "Grey": "team"}},
-	UnitKind.Id.WINDER: {"path": ROBOT, "raw": 4.6, "size": 0.48, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS_LIGHT, "Grey": "team"}},
+	UnitKind.Id.COG: {"path": ROBOT, "raw": 4.6, "size": 0.85, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS, "Grey": "team"}},
+	UnitKind.Id.PILE: {"path": ROBOT, "raw": 4.6, "size": 0.75, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRONZE, "Grey": "team"}},
+	UnitKind.Id.WINDER: {"path": ROBOT, "raw": 4.6, "size": 0.7, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS_LIGHT, "Grey": "team"}},
 }
 
 ## 塗り替えたマテリアルの使い回し（"面:色:暗さ" -> Material）。

@@ -29,7 +29,7 @@ func remove_barrel(cell: Vector2i) -> void:
 
 
 ## 盤の上の効果を描く。盾は持ち主の色の堅い板、煙幕は灰色の靄、聖域は持ち主の色の淡い光の床、
-## 結び目は床に置いた糸の輪 2 つ（青白く光る。持ち主の色の小さな芯）。残骸は床の暗い真鍮の歯車と、散った部品 2 つ（1 つは持ち主の色）。
+## 結び目は床に置いた糸の輪 2 つ（青白く光る。持ち主の色の小さな芯）。残骸は歯車の台に倒れた機械の兵（暗い真鍮。wreck_body.gd）。
 ## どれもマスの上、駒の下（聖域と煙幕の床は駒の足元より低く、煙幕の靄は駒を包む高さで薄く）。
 ## 盾には、残りの耐久の棒を付ける（durability。置いたばかりなら省ける = いっぱい）。
 func add_field_effect(effect_id: int, type: FieldEffect.Type, side: Unit.Side, cells: Array[Vector2i], durability := FieldEffects.BARRICADE_DURABILITY) -> void:
@@ -93,19 +93,11 @@ func add_field_effect(effect_id: int, type: FieldEffect.Type, side: Unit.Side, c
 				high.rotation_degrees = Vector3(0.0, 90.0, -18.0)
 				_add_part(root, core, _material(color), at + Vector3(0.0, 0.08, 0.0))
 		FieldEffect.Type.WRECK:
-			var gear := CylinderMesh.new()
-			gear.top_radius = 0.3
-			gear.bottom_radius = 0.32
-			gear.height = 0.06
-			var part := BoxMesh.new()
-			part.size = Vector3(0.16, 0.1, 0.12)
-			var brass := _material(COLOR_WRECK.darkened(0.35))
 			for cell in cells:
-				var at := cell_center(cell)
-				_add_part(root, gear, brass, at + Vector3(0.0, 0.03, 0.0))
-				_add_part(root, part, _material(COLOR_WRECK), at + Vector3(-0.12, 0.11, 0.05)).rotation_degrees = Vector3(0.0, 25.0, 0.0)
-				_add_part(root, part, _material(color.darkened(0.2)), at + Vector3(0.1, 0.11, -0.08)).rotation_degrees = Vector3(0.0, -40.0, 0.0)
-	if type != FieldEffect.Type.BARRICADE:
+				var wreck := WreckBody.build(color)
+				wreck.position = cell_center(cell)
+				root.add_child(wreck)
+	if type != FieldEffect.Type.BARRICADE and type != FieldEffect.Type.WRECK:  # 残骸の形は、自分で影を消す
 		for part: GeometryInstance3D in root.get_children():
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -125,6 +117,65 @@ func barricade_durability(effect_id: int) -> int:
 
 
 ## 消えた効果を取り除く。
+## 残骸の直る兆し（docs/machines.md。隣に巻き手がいて、次の持ち主の番の始めに立つ）を、残骸の周りを回る明るい真鍮の輪と、上の「直る」で見せる。
+## 残骸でない効果・描いていない効果なら何もしない。
+func set_wreck_sign(effect_id: int, marked: bool) -> void:
+	if not _field_effects.has(effect_id):
+		return
+	var root: Node3D = _field_effects[effect_id]
+	var sign := root.get_node_or_null(^"RepairSign") as Node3D
+	if marked and sign == null:
+		sign = Node3D.new()
+		sign.name = &"RepairSign"
+		var first := root.get_child(0) as Node3D
+		sign.position = first.position if first != null else Vector3.ZERO
+		root.add_child(sign)
+		var spin := Node3D.new()
+		sign.add_child(spin)
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.42
+		ring.outer_radius = 0.52
+		var glow := _material(COLOR_REPAIR)
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		# 輪を 4 つに切った弧に見せる（回っているのが分かるように、歯の形の小さな箱を 4 つ載せる）。
+		_add_part(spin, ring, glow, Vector3(0.0, 0.05, 0.0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var tooth := BoxMesh.new()
+		tooth.size = Vector3(0.12, 0.06, 0.08)
+		for i in 4:
+			var at := Vector3(0.43, 0.06, 0.0).rotated(Vector3.UP, TAU * i / 4.0)
+			var part := _add_part(spin, tooth, glow, at)
+			part.rotation.y = -TAU * i / 4.0
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var tag := Label3D.new()
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.no_depth_test = true
+		tag.fixed_size = true
+		tag.pixel_size = 0.00045
+		tag.font_size = REPAIR_FONT_SIZE
+		tag.outline_size = 12
+		tag.outline_modulate = Color(0.1, 0.07, 0.02)
+		tag.modulate = COLOR_REPAIR
+		tag.render_priority = 3
+		tag.outline_render_priority = 2
+		tag.text = Text.t("battle.board.repair_mark")
+		tag.position.y = 0.55
+		sign.add_child(tag)
+		var turning := sign.create_tween().set_loops()
+		turning.tween_property(spin, "rotation:y", TAU, REPAIR_SPIN).from(0.0)
+	if sign != null:
+		sign.visible = marked
+
+
+## 直る兆しが出ている残骸の効果の番号（検査用）。
+func wreck_signed_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for effect_id: int in _field_effects:
+		var sign := (_field_effects[effect_id] as Node3D).get_node_or_null(^"RepairSign") as Node3D
+		if sign != null and sign.visible:
+			ids.append(effect_id)
+	return ids
+
+
 func remove_field_effect(effect_id: int) -> void:
 	if _field_effects.has(effect_id):
 		_field_effects[effect_id].queue_free()
