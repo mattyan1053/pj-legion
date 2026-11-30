@@ -279,6 +279,7 @@ func _check_story_talk(talk: Node, scene: RefCounted, last: bool, app: Node, epi
 ## （対戦の前の会話は 1 度だけなので、もう出ない）。2 度目の決着の画面を返す。
 func _story_battle_twice(screen: Node, app: Node, episode: RefCounted, shared: Dictionary) -> Node:
 	var chosen: Deck = shared["chosen"] if shared["chosen"] != null else screen.source.human_deck
+	_check_story_in_battle_log(screen, "出撃")
 	var result: Node = await _win_story_battle(app, screen, episode, chosen, shared["first_at"], true)
 	_expect(result.leave_text() == "話の一覧へ" and not result.enabled_buttons().has("タイトルへ"), "話の決着の画面の行き先が「話の一覧へ」でない: %s" % result.leave_text())
 	_expect(result.remark_texts().is_empty(), "勝った話の決着の画面に、負けたときの台詞が出る")
@@ -295,9 +296,24 @@ func _story_battle_twice(screen: Node, app: Node, episode: RefCounted, shared: D
 	_expect(app.current_id() == SceneFlow.BATTLE, "「部隊を選び直す」のあとの「出撃」で、対戦の前の会話を出さずに対戦へ進まない（いまは %s）" % app.current_id())
 	if app.current_id() != SceneFlow.BATTLE:
 		return null
+	_check_story_in_battle_log(app.current_scene(), "出撃し直し")
 	result = await _win_story_battle(app, app.current_scene(), episode, chosen, Vector2i(-1, -1), true)
 	shared["won"] = true
 	return result
+
+
+## 話の対戦の画面のログの頭に、その話の前の会話（場面の見出しと文）が、対戦の行より前に並ぶ（docs/story.md の「会話のログ」）。
+## 出撃し直した対戦でも同じで、前の対戦の行は残らない。
+func _check_story_in_battle_log(screen: Node, when: String) -> void:
+	var before: Array = screen.source.story_before()
+	_expect(not before.is_empty(), "%s: 話の前の会話の控えが空" % when)
+	var entries: Array = screen.battle_log.entries
+	var story := entries.filter(func(entry: RefCounted) -> bool: return entry.turn == 0)
+	_expect(story.size() == before.size() and entries.size() > story.size() and entries[story.size()].turn >= 1,
+		"%s: 対戦のログの頭に、話の前の会話が無い（%d 行 / 控え %d 行）" % [when, story.size(), before.size()])
+	var last: Variant = before[-1]
+	_expect(not story.is_empty() and story[-1].text.contains(last if last is String else last.text),
+		"%s: 対戦のログの、前の会話のいちばん新しい行が控えと違う: %s" % [when, story[-1].text if not story.is_empty() else ""])
 
 
 ## _visit_story の最後の場面の行き先の選択（「次の話へ」「話の一覧へ」）: 選ぶ間は「スキップ」を出さない。
