@@ -285,7 +285,7 @@ static func can_play(battle: Battle, card: Card.Id) -> bool:
 			return battle.units.any(func(unit: Unit) -> bool:
 				return unit.side == me and not Statuses.has(unit, Status.Type.BARRIER))
 		Card.Id.GREAT_STITCH:
-			return _foes(battle, me, false).any(func(unit: Unit) -> bool: return not Statuses.has(unit, Status.Type.SNARE))
+			return _foes(battle, me, true).any(func(unit: Unit) -> bool: return not Statuses.has(unit, Status.Type.SNARE))
 		Card.Id.SANCTUM:
 			return _king_of(battle, me) != null
 	return true
@@ -622,7 +622,7 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 					foe_unit.skill_cooldown += Card.SUPPRESS_TURNS
 					events.append(SkillSealedEvent.new(foe_unit.id, foe_unit.skill_cooldown))
 		Card.Id.GREAT_STITCH:
-			for foe_unit in _foes(battle, me, false):
+			for foe_unit in _foes(battle, me, true):
 				if not Statuses.has(foe_unit, Status.Type.SNARE):
 					events.append(Statuses.add(foe_unit, Status.Type.SNARE, Card.SNARE_TURNS))
 		Card.Id.WARCRY:
@@ -685,7 +685,7 @@ static func blasted_effect(battle: Battle, cell: Vector2i) -> FieldEffect:
 	return null
 
 
-## 兵 kind（レベル level）を、side の陣営の兵として cell に置く（予備隊・帰還。行動済みで加わる）。half なら HP は最大の半分。
+## 兵 kind（レベル level）を、side の陣営の兵として cell に置く（予備隊・帰還。行動済みで加わる）。half なら HP は最大の 1 / Card.RECALL_HP_DIVISOR。
 static func _join(battle: Battle, side: Unit.Side, kind: UnitKind.Id, level: int, cell: Vector2i, half: bool) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
 	var unit := battle.add_unit(kind, side, cell)
@@ -694,7 +694,7 @@ static func _join(battle: Battle, side: Unit.Side, kind: UnitKind.Id, level: int
 	Growth.grow_to(unit, level)
 	if half:
 		@warning_ignore("integer_division")
-		unit.hp = maxi(1, unit.max_hp() / 2)
+		unit.hp = maxi(1, unit.max_hp() / Card.RECALL_HP_DIVISOR)
 	unit.acted = true
 	events.append(UnitSpawnedEvent.new(unit))
 	return events

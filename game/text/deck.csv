@@ -107,3 +107,4 @@ deck.pile.auto_note,未選択: 対戦では CPU と同じ選び方
 deck.pile.kind.common,共通
 deck.pile.kind.army,軍
 deck.pile.kind.special,必殺
+deck.specials,必殺の札 {count} / {max}（手札ありの対戦では必殺技の代わり）

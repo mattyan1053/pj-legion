@@ -36,6 +36,9 @@ const TraitIcon := preload("res://game/trait_icon.gd")
 const TraitTag := preload("res://game/trait_tag.gd")
 const TraitSentence := preload("res://game/trait_sentence.gd")
 const CardPileWindow := preload("res://game/card_pile_window.gd")
+const CardFace := preload("res://game/card_face.gd")
+## 必殺技の欄に並べる、必殺の札の小さな札の大きさ（手札ありの対戦用の部隊。docs/hand-cards.md の「部隊編成」）。
+const SPECIAL_CARD_SIZE := Vector2(44.0, 60.0)
 
 
 ## 「タイトルへ戻る」で &"back"（流れの中なら Run.NEXT）。
