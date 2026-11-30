@@ -79,6 +79,11 @@ func guide_text() -> String:
 	return _hud.guide_text()
 
 
+## ターン終了のボタンの文字。検査用。
+func end_turn_text() -> String:
+	return _hud.end_turn_text()
+
+
 ## 上の帯の陣営の欄のうち、幅が足りずに省かれている文（battle_hud.gd）。検査用。
 func top_bar_cut_texts() -> Array[String]:
 	return _hud.top_bar_cut_texts()
