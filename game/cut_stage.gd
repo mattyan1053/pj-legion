@@ -207,6 +207,7 @@ func _sync_views() -> void:
 		shown.scale = Vector3.ONE
 		shown.set_hp(piece.hp)
 		shown.set_status_mark(not piece.statuses.is_empty())
+		shown.set_snare_mark(piece.statuses.has(Status.Type.SNARE))
 
 
 ## 立たせたときの向き: 相手の陣営の本陣のほう（中立は手前）。本陣の無い盤なら、盤の真ん中のほう。

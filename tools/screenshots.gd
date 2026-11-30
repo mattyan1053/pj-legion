@@ -348,6 +348,10 @@ func _ready() -> void:
 			if not _after_shot_known(name):
 				_quit("screenshots: 知らない対戦のあとの場面: %s（%s）" % [name, AFTER_SHOT_USAGE], 1)
 				return
+		elif name.begins_with(CARD_SHOT):
+			if not _card_shot_known(name):
+				_quit("screenshots: 知らない札の場面: %s（%s）" % [name, CARD_SHOT_USAGE], 1)
+				return
 		elif not SCENES.has(name):
 			_quit("screenshots: 知らない場面: %s（場面: %s）" % [name, ", ".join(SCENES.keys())], 1)
 			return
@@ -369,6 +373,8 @@ func _run() -> void:
 				ok = await _talk_shot(name)
 			elif name.begins_with(AFTER_SHOT):
 				ok = await _after_shot(name)
+			elif name.begins_with(CARD_SHOT):
+				ok = await _card_shot(name)
 			else:
 				ok = await call("_scene_" + name)
 			if ok:

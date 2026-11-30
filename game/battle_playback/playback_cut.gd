@@ -1,4 +1,4 @@
-extends "res://game/battle_playback/playback_skills.gd"
+extends "res://game/battle_playback/playback_cards.gd"
 ## 台本の出来事（カットシーンの台本だけが出す。game/cut_events/。docs/battle-view.md の「盤のカットシーン」）の再生:
 ## 光を出さずに置く、倒れずに去る、向きを変える、カメラを寄せる、歩く速さ、待つ。
 
