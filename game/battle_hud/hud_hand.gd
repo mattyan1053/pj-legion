@@ -39,10 +39,10 @@ const HAND_NOTE_SIZE := Vector2(620.0, 84.0)
 const HAND_GAP := 6.0
 const HAND_FONT := 16
 const HAND_FONT_SMALL := 13
-## 必殺の札の欄（画面の右下、下の帯のすぐ上。手札の帯の右）。見出し（「必殺 50%」）と、縦長の札が SPECIAL_SLOTS 枚（少し重ねて横に並ぶ）。
+## 必殺の札の欄（画面の右下、下の帯のすぐ上。手札の帯の右）。見出し（「必殺 50%」）の下に、縦長の札が SPECIAL_SLOTS 枚（重ねずに横に並ぶ。名前まで読める）。
 const SPECIAL_SLOTS := 3
-const SPECIAL_CARD_SIZE := Vector2(58.0, 82.0)
-const SPECIAL_STEP := 50.0
+const SPECIAL_CARD_SIZE := Vector2(60.0, 84.0)
+const SPECIAL_STEP := SPECIAL_CARD_SIZE.x + 6.0
 const SPECIAL_SIZE := Vector2(SPECIAL_CARD_SIZE.x + SPECIAL_STEP * (SPECIAL_SLOTS - 1) + 14.0, SPECIAL_CARD_SIZE.y + 36.0)
 
 var _hand_panel: PanelContainer
@@ -234,8 +234,7 @@ func _paint_specials() -> void:
 		var hovered := index == _special_hover and not used
 		slot.disabled = used or not card["usable"]
 		slot.z_index = 2 if hovered else 0
-		slot.position = Vector2(SPECIAL_STEP * index, -5.0 if hovered else 0.0)
-		slot.scale = Vector2.ONE * (1.05 if hovered else 1.0)
+		_lift_face(_special_faces[index], 5.0 if hovered else 0.0, 1.05 if hovered else 1.0)
 		_special_faces[index].show_card(card["card"], card["usable"] or used, hovered, card["chosen"],
 			Text.t("battle.hand.confirm") if card["confirming"] else "", card["usable"], used)
 
@@ -339,11 +338,24 @@ func _paint_hand() -> void:
 		var middle := (count - 1) / 2.0
 		var lift := HAND_LIFT if hovered else (10.0 if card["chosen"] else 0.0)
 		slot.disabled = not card["usable"]
-		slot.position = Vector2(left + step * index, base - lift - (middle * middle - (index - middle) * (index - middle)) * HAND_ARC)
-		slot.scale = Vector2.ONE * (HAND_LIFT_SCALE if hovered else 1.0)
+		# 押す所（ボタン）は動かさず、札の顔だけを持ち上げる（ボタンごと動かすと、ポインタが外れて、乗せる・外れるを繰り返す）。
+		slot.position = Vector2(left + step * index, base - (middle * middle - (index - middle) * (index - middle)) * HAND_ARC)
 		slot.z_index = 3 if hovered else 0
+		_lift_face(_hand_faces[index], lift, HAND_LIFT_SCALE if hovered else 1.0)
 		_hand_faces[index].show_card(card["card"], card["usable"], hovered and card["usable"], card["chosen"],
 			Text.t("battle.hand.confirm") if card["confirming"] else "")
+
+
+## 札の顔 face を、押す所の中で lift だけ持ち上げ、下の縁の真ん中を軸に grow 倍にする。
+func _lift_face(face: CardFace, lift: float, grow: float) -> void:
+	face.pivot_offset = Vector2(face.size.x / 2.0, face.size.y)
+	face.position = Vector2(0.0, -lift)
+	face.scale = Vector2.ONE * grow
+
+
+## 手札の index 枚目の押す所の四角（乗せても動かない）。検査用。
+func hand_card_rect(index: int) -> Rect2:
+	return _hand_slots[index].get_global_rect()
 
 
 func _style_hand_slot(slot: Button, fill: Color, border: Color, width: int) -> void:

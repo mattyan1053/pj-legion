@@ -41,3 +41,20 @@ func test_every_card_name_fits_every_card_size() -> void:
 			face.show_card(card)
 			assert_true(face.name_fits(), "札の名前が %s の札に収まらない: %s" % [card_size, Card.key(card)])
 			face.free()
+
+
+## 手札の札に乗せると、札の顔は持ち上がるが、押す所（当たり判定）は動かない（動くと、ポインタが外れて、乗せる・外れるを繰り返す）。
+func test_hovering_a_hand_card_keeps_its_hitbox_still() -> void:
+	UiTheme.install()
+	var hud := BattleHud.new()
+	hud.setup([Color.BLUE, Color.RED, Color.GRAY] as Array[Color])
+	var cards: Array[Dictionary] = []
+	for card: int in [Card.Id.SHOVE, Card.Id.PULL, Card.Id.SNARE]:
+		cards.append({"card": card, "usable": true, "off": "", "chosen": false, "confirming": false})
+	hud.set_hand(true, cards, 3, 0)
+	await settle(hud)
+	var before: Rect2 = hud.hand_card_rect(1)
+	hud.hover_hand(1)
+	await settle(hud)
+	assert_eq(hud.hand_card_rect(1), before, "乗せると、押す所が動いた")
+	hud.free()
