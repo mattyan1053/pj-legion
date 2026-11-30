@@ -14,6 +14,12 @@ const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Crest := preload("res://game/crest.gd")
 
+## 名前の代わりに出す文（「もう一度押して使用」など。改行で 2 行に分けて書く）の字の大きさの上限と、行の間。
+const NOTE_FONT := 10
+const NOTE_LINE_SPACING := -3
+## 置き換えた文を出す間の、名前の札の高さの下限（2 行が入る）。
+const NOTE_PLATE := 30.0
+
 var card := -1
 var usable := true
 var lifted := false
@@ -71,15 +77,28 @@ func text() -> String:
 	return _name.text if visible else ""
 
 
-## 名前が、名前の札に、読める大きさ（9 以上）の字で収まっているか。検査用。
+## 名前（置き換えた文も）が、名前の札に、読める大きさ（名前は 9 以上、置き換えた文は 8 以上）の字で収まっているか。検査用。
 func name_fits() -> bool:
 	var font_size := _name.get_theme_font_size(&"font_size")
-	return font_size >= 9 and UiTheme.FONT_BOLD.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= _plate().size.x - 4.0
+	return font_size >= (8 if note != "" else 9) and _plate_holds(_name.text, font_size, _plate())
+
+
+## text（改行で分けた行）が、font_size の字で名前の札 plate に、幅も高さも収まるか。
+func _plate_holds(shown: String, font_size: int, plate: Rect2) -> bool:
+	var lines := shown.split("\n")
+	var font: Font = UiTheme.FONT_BOLD
+	for line in lines:
+		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > plate.size.x - 4.0:
+			return false
+	var spacing := NOTE_LINE_SPACING if lines.size() > 1 else 0
+	return font.get_height(font_size) * lines.size() + spacing * (lines.size() - 1) <= plate.size.y + 2.0
 
 
 ## 名前の札の四角（下の帯）。
 func _plate() -> Rect2:
 	var h := maxf(18.0, size.y * 0.24)
+	if note != "":
+		h = maxf(h, NOTE_PLATE)  # 置き換えた文は 2 行（絵の枠が、そのぶん縮む）
 	return Rect2(Vector2(4.0, size.y - h - 4.0), Vector2(size.x - 8.0, h))
 
 
@@ -96,13 +115,13 @@ func _layout() -> void:
 	_name.position = plate.position
 	_name.size = plate.size
 	var long := note != ""
-	var font_size := 10 if long else int(clampf(size.x * 0.17, 11.0, 26.0))
-	if not long:
-		# 名前が名前の札の幅に収まるまで、字を小さくする（狭い札でも切れない）。
-		while font_size > 8 and UiTheme.FONT_BOLD.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > plate.size.x - 4.0:
-			font_size -= 1
+	var font_size := NOTE_FONT if long else int(clampf(size.x * 0.17, 11.0, 26.0))
+	# 名前（置き換えた文は、改行で分けた行の全部）が名前の札に収まるまで、字を小さくする（狭い札でも切れない）。
+	while font_size > 8 and not _plate_holds(_name.text, font_size, plate):
+		font_size -= 1
 	_name.add_theme_font_size_override("font_size", font_size)
-	_name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY if long else TextServer.AUTOWRAP_OFF
+	_name.add_theme_constant_override("line_spacing", NOTE_LINE_SPACING if long else 0)
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if _crest != null:
 		var side := clampf(size.x * 0.2, 10.0, 30.0)
 		_crest.custom_minimum_size = Vector2.ONE * side

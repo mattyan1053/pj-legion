@@ -43,6 +43,17 @@ func test_every_card_name_fits_every_card_size() -> void:
 			face.free()
 
 
+## 相手を選ばない札を 1 回押したときの「もう一度押して使用」は、名前の代わりに名前の札に出る。手札の札と必殺の札の大きさで、切れずに収まる。
+func test_the_confirm_note_fits_the_hand_and_special_cards() -> void:
+	UiTheme.install()
+	var Text: GDScript = load("res://game/text.gd")
+	for card_size: Vector2 in [BattleHud.HAND_CARD_SIZE, BattleHud.SPECIAL_CARD_SIZE]:
+		var face := CardFace.new(card_size)
+		face.show_card(Card.Id.RESTOCK, true, false, true, Text.t("battle.hand.confirm"))
+		assert_true(face.name_fits(), "「%s」が %s の札に収まらない" % [Text.t("battle.hand.confirm"), card_size])
+		face.free()
+
+
 ## 手札の札に乗せると、札の顔は持ち上がるが、押す所（当たり判定）は動かない（動くと、ポインタが外れて、乗せる・外れるを繰り返す）。
 func test_hovering_a_hand_card_keeps_its_hitbox_still() -> void:
 	UiTheme.install()
