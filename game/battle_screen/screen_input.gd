@@ -111,6 +111,13 @@ func view_cells() -> Dictionary:
 	return cells
 
 
+## 直る兆しが出ている残骸の効果の番号（小さい順。docs/machines.md）。検査用。
+func wreck_signed_ids() -> Array[int]:
+	var ids := _board_view.wreck_signed_ids()
+	ids.sort()
+	return ids
+
+
 ## 変身の兆しが出ている駒の番号（小さい順）。検査用。
 func shift_signed_ids() -> Array[int]:
 	var ids: Array[int] = []

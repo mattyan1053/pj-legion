@@ -2,7 +2,7 @@
 
 クレジット（タイトルの「クレジット」の窓と、書き出しに添える CREDITS.txt）に出す名前・作者・出どころ・ライセンスは、`game/credits.csv` に 1 行ずつ置いてある（`docs/credits.md`）。ここの素材を足したら、そこにも足す。
 
-機械の国の兵の音の候補（`docs/asset-candidates.md`）。**まだどこでも鳴らしていない**（`game/sound_catalog.gd` に載せるのは、使う仕事で）。
+機械の国の兵の音（`docs/asset-candidates.md`）。`clank1` は残骸になった音（`wreck`）、`multiwind2` は巻き手が直した音（`repair`）として鳴らす（`game/sound_catalog.gd`。`docs/machines.md`）。`mechanical1` は、まだどこでも鳴らしていない。
 
 - 作者: BMacZero（OpenGameArt のユーザー。配布元のページの「Author」）
 - 配布元: Clock Wind Sounds — https://opengameart.org/content/clock-wind-sounds 、Mechanical Sounds — https://opengameart.org/content/mechanical-sounds （どちらも WAV を 1 つずつ配っている）

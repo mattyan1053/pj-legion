@@ -92,6 +92,11 @@ static var _column_mesh: CylinderMesh
 
 
 ## 駒の種類ごとの当たり方。前衛と将は叩く、奇襲は斬る、射撃の後衛（スナイパー、骸骨射手、糸針）は撃つ、魔法の後衛・プリースト・中ボス・杖を持つ魔物（骸骨術師、骸骨鼓手）は魔法。
+## 駒の種類ごとの、当たる瞬間の音。機械の兵（倒れると残骸を残す魔物。docs/machines.md）は金属を打つ音、ほかは空（当たり方の音）。
+static func hit_sound(kind: UnitKind.Id) -> StringName:
+	return &"hit_machine" if Monsters.kind_traits(kind).has(Evolution.Trait.WRECK_ON_FALL) else &""
+
+
 static func hit_style(kind: UnitKind.Id) -> Style:
 	match kind:
 		UnitKind.Id.SNIPER, UnitKind.Id.SKELETON_ARCHER, UnitKind.Id.NEEDLE, UnitKind.Id.PILE:
@@ -109,7 +114,8 @@ static func hit_style(kind: UnitKind.Id) -> Style:
 ## 攻撃が当たる形を出す。from は攻撃する駒の足元、to は当たる相手の足元（どちらも盤の上の位置）。
 ## hit_in は、攻撃の動きを始めてから当たる瞬間までの秒数（弾は、それに間に合うように撃ち出す）。
 ## 当たったところの形は、hit_in 秒後に出る。
-func strike(style: Style, from: Vector3, to: Vector3, hit_in: float) -> void:
+## sound は当たる瞬間の音（空なら当たり方の音。機械の兵は hit_sound が金属の音を返す）。
+func strike(style: Style, from: Vector3, to: Vector3, hit_in: float, sound := &"") -> void:
 	var color: Color = STYLE_COLORS[style]
 	var body := to + Vector3(0.0, BODY_HEIGHT, 0.0)
 	match style:
@@ -120,7 +126,7 @@ func strike(style: Style, from: Vector3, to: Vector3, hit_in: float) -> void:
 	await _wait(hit_in)
 	if not is_inside_tree():
 		return
-	_sound(STYLE_SOUNDS[style])
+	_sound(STYLE_SOUNDS[style] if sound == &"" else sound)
 	match style:
 		Style.SLAM:
 			_ring(to + Vector3(0.0, 0.06, 0.0), color, 0.4, 2.1, 0.36)

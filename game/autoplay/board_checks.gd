@@ -820,6 +820,35 @@ func _queue_shift_scene() -> void:
 		_expect(_scene.shift_signed_ids().is_empty(), "変わったあとも兆しの印が残っている"))
 
 
+## 機械の兵の残骸（docs/machines.md）。スナイパーが巻き手の隣の歯車兵を倒すと、残骸に直る兆しが付き、番を終えると、相手の番の始めに直って立つ。
+func _queue_repair_scene() -> void:
+	var battle := Battle.new(_small_board(Vector2i(8, 4)))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(7, 0))
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(0, 1))
+	var cog := battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(4, 1))
+	var winder := battle.add_unit(UnitKind.Id.WINDER, Unit.Side.PLAYER2, Vector2i(5, 1))
+	cog.hp = 1
+	var cell := cog.cell
+	var spawned: Script = UnitSpawnedEvent
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void: _scene.click_cell(sniper.cell))
+	_scripted.append(func() -> void: _scene.click_cell(cell))
+	_scripted.append(func() -> void:
+		var wreck := Monsters.wreck_at(battle, cell)
+		_expect(wreck != null, "残骸が残らなかった")
+		_expect(wreck != null and _scene.wreck_signed_ids() == [wreck.id], "直る兆しが出ていない: %s" % [_scene.wreck_signed_ids()])
+		_end_turn())
+	_scripted.append(func() -> void:
+		var risen := battle.unit_at(cell)
+		_expect(risen != null and risen.kind == UnitKind.Id.COG, "歯車兵が立たなかった")
+		_expect(_scene.played.get(spawned, 0) >= 1, "立ったのを再生しなかった")
+		_expect(winder.acted, "直した巻き手が行動済みでない")
+		_expect(_scene.wreck_signed_ids().is_empty(), "直ったあとも兆しが残っている"))
+
+
 ## 行動の流れを変えるスキル。シャドウステップで敵と入れ替わってから攻撃し、アドレナリン注射で、行動済みの駒をもう一度動かす。
 func _queue_extra_action_scene() -> void:
 	var board := _small_board(Vector2i(9, 4))

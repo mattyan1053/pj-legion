@@ -158,6 +158,7 @@ func _refresh() -> void:
 		if _views.has(shown.id):
 			_view(shown.id).set_status_mark(not Statuses.types_of(shown).is_empty())
 			_view(shown.id).set_shift_sign(Shift.is_due(shown))  # 次の番の始めに変身する（docs/shifters.md）
+	_refresh_wreck_signs(battle)
 	_refresh_traits()
 	_refresh_status(battle.turn, battle.phase)
 	var guide: Array[Dictionary] = []
@@ -606,3 +607,17 @@ func _cell_at(at: Vector2) -> Vector2i:
 		return NO_CELL
 	var point: Vector3 = hit
 	return BoardView.cell_of(point)
+
+
+## 残骸の直る兆し（隣に巻き手がいて、次の持ち主の番の始めに立つ。docs/machines.md）。新しく兆しが付いたら、時計の刻みを鳴らす。
+func _refresh_wreck_signs(battle: Battle) -> void:
+	var before := _board_view.wreck_signed_ids()
+	var ticking := false
+	for effect in battle.board.field_effects:
+		if effect.type != FieldEffect.Type.WRECK:
+			continue
+		var due := Monsters.repairer_of(battle, effect, true) != null
+		_board_view.set_wreck_sign(effect.id, due)
+		ticking = ticking or (due and not before.has(effect.id))
+	if ticking:
+		context.play_sound(&"repair_due")
