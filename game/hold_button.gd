@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(_gauge)
 	button_down.connect(_on_down)
 	button_up.connect(_on_up)
+	mouse_exited.connect(cancel)  # 押したまま外へ出たら、長押しをやめる（離すのを待たない）
 
 
 ## 長押しのゲージのたまり具合（0〜1。押していなければ 0）。
@@ -57,9 +58,16 @@ func release() -> void:
 	_on_up(true)
 
 
+## 長押しをやめる（何も出さない）。押したままボタンの外へ出たとき。
+func cancel() -> void:
+	if _holding:
+		_stop()
+
+
 ## 押したまま seconds 進める（検査用。_process と同じ）。
 func hold_for(seconds: float) -> void:
-	_advance(seconds)
+	if _holding:
+		_advance(seconds)
 
 
 func _process(delta: float) -> void:

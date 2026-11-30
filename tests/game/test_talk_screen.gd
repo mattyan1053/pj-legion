@@ -370,6 +370,23 @@ func test_skip_click_skips_one_scene_and_a_long_press_skips_the_reading() -> voi
 	assert_true(ended[0] == 2 and context.skipping_reading, "たまりきったら、この場面を終え、続く場面も飛ばす印を立てる")
 	assert_eq(button.text, Text.t("talk.skip"), "離したら、文は元に戻る")
 	second.free()
+	# 押したまま外へ出たら、長押しをやめる（たまりきる時間を過ぎても飛ばさない。離しても飛ばさない）。
+	var third := TalkScreen.new()
+	third.context = context
+	context.skipping_reading = false
+	third.talk = _narration_talk(TalkScene.Shape.MAP, ["六。", "七。"])
+	third.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(third)
+	button = third.skip_button()
+	button.press_down()
+	button.hold_for(HoldButton.HOLD_SECONDS * 0.5)
+	button.mouse_exited.emit()
+	assert_false(button.is_holding(), "外へ出たら、長押しをやめる")
+	button.hold_for(HoldButton.HOLD_SECONDS * 2.0)
+	button.release()
+	assert_true(ended[0] == 2 and not context.skipping_reading, "外へ出たあとは、時間が過ぎても離しても飛ばさない")
+	assert_eq(button.text, Text.t("talk.skip"), "外へ出たら、文は元に戻る")
+	third.free()
 
 
 ## 長押しの飛ぶ先の文は、流れの先の場面で決まる（出撃準備・対戦・話の最後）。
