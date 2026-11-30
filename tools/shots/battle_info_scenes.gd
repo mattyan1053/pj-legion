@@ -419,6 +419,17 @@ func _scene_hand() -> bool:
 	return _scene.hand_note_text() != ""
 
 
+func _scene_hand_special() -> bool:
+	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
+	var ready := func() -> bool:
+		return _battle.phase == Unit.Side.PLAYER1 and Hand.can_afford_special(_battle) and Hand.specials_of(_battle, Unit.Side.PLAYER1).size() == Card.SPECIAL_COUNT
+	if not _advance(ready):
+		return false
+	_show()
+	_scene.hover_special(0)
+	return _scene.hand_note_text() != ""
+
+
 func _scene_hand_target() -> bool:
 	var index := _hand_battle(func(card: int) -> bool: return Card.aim(card as Card.Id) == Card.Aim.UNIT)
 	if index < 0:
@@ -447,7 +458,7 @@ func _scene_hand_many() -> bool:
 	var index := _hand_battle(func(card: int) -> bool: return card >= 0)
 	if index < 0:
 		return false
-	for card: int in [Card.Id.RESTOCK, Card.Id.FLOOD, Card.Id.KEEP, Card.Id.SURGE]:
+	for card: int in [Card.Id.RESTOCK, Card.Id.DISRUPT, Card.Id.BARRAGE, Card.Id.SANDBAG]:
 		_battle.hands[Unit.Side.PLAYER1].append(card)  # 札で引いた形（撮るためだけ）
 	_show()
 	_scene.hover_hand(2)
@@ -469,7 +480,7 @@ func _scene_hand_discard() -> bool:
 	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
 		return false
 	while Hand.of(_battle, Unit.Side.PLAYER1).size() <= Hand.KEEP + 1:
-		_battle.hands[Unit.Side.PLAYER1].append(Card.pool()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
+		_battle.hands[Unit.Side.PLAYER1].append(Card.all()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
 	_show()
 	_scene.press_end_turn()
 	_scene.pass_confirm_guard()

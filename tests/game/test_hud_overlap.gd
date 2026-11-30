@@ -43,6 +43,7 @@ func test_replay_bar_hand_band_and_corner_buttons_never_overlap() -> void:
 		var unit: Unit = hud.battle.units[0]
 		hud.show_unit(unit, BattleTexts.unit_state(hud.battle, unit), "")
 		hud.set_hand(true, _cards(), 20, 3)
+		hud.set_specials(true, _cards().slice(0, 3), 50)
 		await settle(hud)
 		var at := "（窓 %dx%d、論理 %s）" % [window.x, window.y, screen]
 		var area := Rect2(Vector2.ZERO, screen)
@@ -54,10 +55,14 @@ func test_replay_bar_hand_band_and_corner_buttons_never_overlap() -> void:
 		assert_true(area.encloses(hand) and hand.end.y <= screen.y - BattleHud.BOTTOM_BAR_HEIGHT, "手札の帯が画面か下の帯にはみ出す: %s%s" % [hand, at])
 		for other: Rect2 in [info, log_rect, _corner(screen)]:
 			assert_false(hand.intersects(other), "手札の帯が %s に重なる%s" % [other, at])
+		var specials := hud.specials_rect()
+		assert_true(hud.specials_shown() and area.encloses(specials) and specials.end.y <= screen.y - BattleHud.BOTTOM_BAR_HEIGHT, "必殺の札の欄が出ないか、はみ出す: %s%s" % [specials, at])
+		for other: Rect2 in [hand, info, log_rect, _corner(screen), hud.minimap_rect()]:
+			assert_false(other.has_area() and specials.intersects(other), "必殺の札の欄が %s に重なる%s" % [other, at])
 
 		hud.show_replay_bar(true)
 		await settle(hud)
-		assert_false(hud.hand_shown(), "リプレイの帯を出しても、手札の帯が出ている" + at)
+		assert_false(hud.hand_shown() or hud.specials_shown(), "リプレイの帯を出しても、手札の帯か必殺の札の欄が出ている" + at)
 		hud.set_hand(true, _cards(), 20, 3)  # 盤を描き直したとき（_refresh）も出さない
 		await settle(hud)
 		assert_false(hud.hand_shown(), "リプレイの間に描き直すと、手札の帯が出る" + at)

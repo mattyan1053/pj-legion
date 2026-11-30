@@ -54,6 +54,7 @@ func _ready() -> void:
 	_hud.ult_pressed.connect(press_ult)
 	_hud.card_pressed.connect(press_card)
 	_hud.brace_pressed.connect(press_brace)
+	_hud.special_pressed.connect(press_special)
 	_hud.end_turn_pressed.connect(press_end_turn)
 	_hud.restart_pressed.connect(_on_restart_pressed)
 	_hud.evolution_chosen.connect(choose_evolution)

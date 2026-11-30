@@ -41,6 +41,7 @@ func choose_new_army(army: UnitKind.Army) -> void:
 	var deck := Deck.new(army, rules)
 	if rules.id == DeckRules.versus().id and army != UnitKind.Army.NONE:
 		deck.cards = CpuCards.choose_cards(deck)  # 新しい対戦用の部隊は、CPU の決め方の山から（docs/hand-cards.md）
+		deck.specials = CpuCards.choose_specials(deck)
 	_open_editor("", _library.default_name(), deck)
 
 

@@ -100,10 +100,10 @@ deck.trait.oath_tag,誓い
 deck.trait.oath_tag_bound,誓い {number}
 deck.trait.partner,誓いの相手: {unit}
 deck.pile.title,山
-deck.pile.count,{count} / {max}
+deck.pile.count,山 {count} / {max}　必殺 {specials} / {special_max}
 deck.pile.edit,変更
 deck.pile.auto,おまかせ
 deck.pile.auto_note,未選択: 対戦では CPU と同じ選び方
-deck.pile.kind.board,動かす
-deck.pile.kind.deck,手札と山
-deck.pile.kind.stroke,一手
+deck.pile.kind.common,共通
+deck.pile.kind.army,軍
+deck.pile.kind.special,必殺

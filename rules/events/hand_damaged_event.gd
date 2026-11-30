@@ -6,7 +6,7 @@ extends UnitDamagedEvent
 enum Reason {
 	REBUILD,  ## 山を再構築した（軽い。将が受ける）。直前に PileShuffledEvent
 	NO_DRAW,  ## 山が 0 枚のまま引いた（重い。散る。何も引けない）
-	ECHO,  ## 札の残響（捨て札の枚数ぶん。敵 1 体）
+	CARD,  ## 札の効果（砲撃・弔い・一斉砲撃・星落とし）
 }
 
 var side: Unit.Side

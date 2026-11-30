@@ -39,17 +39,26 @@ static func build(army: UnitKind.Army, rules: DeckRules, squad_seed: int) -> Dec
 			continue
 		(open[rng.randi_range(0, open.size() - 1)] as DeckEntry).equip(item)
 	CpuDeck.pick_trait(deck)  # 乱数は引かない（駒と装備は、軍略の無かったときと同じ）
-	deck.cards = random_cards(squad_seed)
+	deck.cards = random_cards(squad_seed, deck.army)
+	deck.specials = random_specials(squad_seed, deck.army)
 	return deck
 
 
-## 種 squad_seed で決まる、手札の山（21 種から Card.DECK_SIZE 枚。docs/hand-cards.md）。駒と装備の乱数とは別に引く（手札が無かったときと同じ部隊）。
-static func random_cards(squad_seed: int) -> Array[int]:
+## 種 squad_seed で決まる、軍 army の手札の山（共通とその軍の札から Card.DECK_SIZE 枚。docs/hand-cards.md）。駒と装備の乱数とは別に引く（手札が無かったときと同じ部隊）。
+static func random_cards(squad_seed: int, army: UnitKind.Army) -> Array[int]:
+	return _pick(hash([&"cards", squad_seed]), Card.pool(army), Card.DECK_SIZE)
+
+
+## 種 squad_seed で決まる、軍 army の必殺の札（Card.SPECIAL_COUNT 枚）。
+static func random_specials(squad_seed: int, army: UnitKind.Army) -> Array[int]:
+	return _pick(hash([&"specials", squad_seed]), Card.specials_of(army), Card.SPECIAL_COUNT)
+
+
+static func _pick(rng_seed: int, pool: Array[int], count: int) -> Array[int]:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([&"cards", squad_seed])
-	var pool := Card.pool()
+	rng.seed = rng_seed
 	var cards: Array[int] = []
-	while cards.size() < Card.DECK_SIZE and not pool.is_empty():
+	while cards.size() < count and not pool.is_empty():
 		cards.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
 	cards.sort()
 	return cards

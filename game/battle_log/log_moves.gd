@@ -83,6 +83,9 @@ func _read_acted(event: UnitActedEvent) -> void:
 
 
 func _read_barrel_exploded(event: BarrelExplodedEvent) -> void:
+	if event.attacker_id == 0:  # 札の発破（docs/hand-cards.md）。起こした駒はいない。札の行の細目に続ける
+		_detail(Text.t("battle.log.barrel_card", {"cell": cell_text(event.cell)}), -1, event.cell)
+		return
 	_did_something[event.attacker_id] = true
 	var key := "battle.log.barrel_alone" if event.victim_ids.is_empty() else "battle.log.barrel"
 	var text := Text.t(key, {"attacker": unit_name(event.attacker_id), "cell": cell_text(event.cell)})

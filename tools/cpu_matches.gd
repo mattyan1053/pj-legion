@@ -343,7 +343,7 @@ func _initialize() -> void:
 		for side in 2:
 			if not battle.hand_on:
 				break
-			for card: int in Card.pool():
+			for card: int in Card.all():
 				var row: Array = card_rows.get_or_add(card, [0, 0, 0, 0, 0, 0, 0, 0, 0])
 				var used: int = outcome.cards[side].get(card, 0)
 				row[0] += used
@@ -353,12 +353,13 @@ func _initialize() -> void:
 					if outcome.winner >= 0:
 						row[2] += 1
 						row[3] += 1 if outcome.winner == side else 0
-				if setup.cards_of(side as Unit.Side).has(card):
+				if setup.cards_of(side as Unit.Side).has(card) or setup.specials_of(side as Unit.Side).has(card):
 					row[5] += 1
 					if outcome.winner >= 0:
 						row[6] += 1
 						row[7] += 1 if outcome.winner == side else 0
-				if CpuCards.choose_cards(setup.deck_of(side as Unit.Side)).has(card):
+				var cpu_deck := setup.deck_of(side as Unit.Side)
+				if CpuCards.choose_cards(cpu_deck).has(card) or CpuCards.choose_specials(cpu_deck).has(card):
 					row[8] += 1
 		if (random_squads or one_squad) and episode == null and outcome.winner >= 0:
 			for side: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
@@ -515,7 +516,7 @@ func _initialize() -> void:
 		])
 		print("札ごと（使った・捨てた回数は 1 軍・1 局あたり。勝率は決着した局の、その札を使った部隊 / 山に入れた部隊の勝ち。CPU は、その部隊なら CPU の組み方で山に選ぶ割合）")
 		var sides: int = 2 * hand_games[0]
-		for id: int in Card.pool():
+		for id: int in Card.all():
 			var row: Array = card_rows[id]
 			print("  %-8s 使った %.2f  捨てた %.2f  使った部隊 %5.1f%%（勝率 %5.1f%%）  山に入れた部隊 %5.1f%%（勝率 %5.1f%%）  CPU %5.1f%%" % [
 				Card.key(id as Card.Id), float(row[0]) / sides, float(row[4]) / sides, 100.0 * row[1] / sides, 100.0 * row[3] / maxi(1, row[2]),
