@@ -38,7 +38,7 @@ var drawn_side := Unit.Side.PLAYER1
 ## 行ごとの、人が決めた初期位置（本陣からのずれ。部隊の並びの順。空ならいつもの置き方。MatchSetup.placements）。
 ## その行が先手（下の本陣）として決めたもの。後手として対戦する（手番がランダム）ときは、上下を返して使う。部隊を替えたら空に戻す。
 var placements: Array[Array] = [[], []]
-## 入にした選べる決まり（OptionalRules の名前。既定は OptionalRules.DEFAULTS = 拠点あり・縫い目の様子はランダム。docs/match-setup.md の「選べる決まり」）。
+## 入にした選べる決まり（OptionalRules の名前。既定は OptionalRules.DEFAULTS = 拠点あり・縫い目の様子はランダム・手札あり。docs/match-setup.md の「選べる決まり」）。
 var rules: Array[StringName] = OptionalRules.DEFAULTS.duplicate()
 
 

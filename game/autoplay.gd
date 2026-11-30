@@ -112,7 +112,11 @@ func _sweep(args: PackedStringArray) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _finished or _leaving or _scene.is_busy():
+	if _finished or _leaving:
+		return
+	if _phase == Phase.GAME or _phase == Phase.STAGES:
+		_answer_hand_windows()
+	if _scene.is_busy():
 		return
 	if _scene.notice_text() != "":
 		# 対戦の始めの「対戦ルール」は、閉じるまで手番が始まらない（人が閉じるもの）。自動の対戦は、ここで閉じる
@@ -237,6 +241,24 @@ func _end() -> void:
 		_finish("autoplay: OK", 0)
 	else:
 		_finish("autoplay: 失敗した場面がある（%d 件）:\n  %s" % [_failures.size(), "\n  ".join(_failures)], 1)
+
+
+## 人の番の手札の窓（docs/hand-cards.md の「画面」）。開いている間は重なる画面で手が進まないので、ここで答える:
+## 番を終えるときに捨てる札は前から選び、山が 0 枚のときは、再構築と引かないを交互に選ぶ。
+func _answer_hand_windows() -> void:
+	var discard: Control = _scene.discard_window()
+	if discard != null and discard.visible:
+		for i: int in discard.need_count():
+			discard.toggle(i)
+		_expect(discard.can_decide(), "捨てる札を選んでも、決められない")
+		discard.press_ok()
+	var pile: Control = _scene.pile_window()
+	if pile != null and pile.visible:
+		_pile_choices += 1
+		if _pile_choices % 2 == 1:
+			pile.press_rebuild()
+		else:
+			pile.press_no_draw()
 
 
 func _step(battle: Battle) -> void:

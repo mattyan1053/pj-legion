@@ -43,7 +43,7 @@ extends "res://tools/cpu_matches_base.gd"
 ##                   軍略ごとの勝率・選ばれた数・効いた回数と、--list=1 の TRAIT の行も出す
 ##   --rules=NAME   選べる決まり（OptionalRules の名前。stronghold = 拠点、seam = 縫い目の様子のランダム。`,` で並べられる）をそれだけ入にして回す。none で全部切。
 ##                   縫い目の様子のある局があれば、札ごと・札の組ごとの集計と、--list=1 の SIGNS の行（めくった札）も出す
-##                   付けなければ、対戦モードの既定（OptionalRules.DEFAULTS = 拠点あり・縫い目の様子はランダム）。話（--episode）は、付けなければ切（docs/match-setup.md の「選べる決まり」）
+##                   付けなければ、対戦モードの既定（OptionalRules.DEFAULTS = 拠点あり・縫い目の様子はランダム・手札あり）。話（--episode）は、付けなければ切（docs/match-setup.md の「選べる決まり」）
 ##   --stronghold=X,Y  拠点を、マス (X, Y) に置いて回す（測るためだけ。拠点が入の対戦だけ）。lean:K なら、道のりの寄せ K（Board.stronghold_lean。
 ##                   先手の本陣からの道のり - 後手の本陣からの道のり の、ねらう値）で選ぶ
 ##   --signs=KEYS    縫い目の様子を、めくらずにこの札（Seam.KEYS の鍵。haze,brim のように 2 つまで）に決めて回す（測るためだけ。
