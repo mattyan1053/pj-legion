@@ -79,6 +79,11 @@ func guide_text() -> String:
 	return _hud.guide_text()
 
 
+## ターン終了のボタンの文字。検査用。
+func end_turn_text() -> String:
+	return _hud.end_turn_text()
+
+
 ## 上の帯の陣営の欄のうち、幅が足りずに省かれている文（battle_hud.gd）。検査用。
 func top_bar_cut_texts() -> Array[String]:
 	return _hud.top_bar_cut_texts()
@@ -109,6 +114,13 @@ func view_cells() -> Dictionary:
 		var corner := 0.5 * (view.footprint - 1)
 		cells[unit_id] = BoardView.cell_of(view.position - Vector3(corner, 0.0, corner))
 	return cells
+
+
+## 直る兆しが出ている残骸の効果の番号（小さい順。docs/machines.md）。検査用。
+func wreck_signed_ids() -> Array[int]:
+	var ids := _board_view.wreck_signed_ids()
+	ids.sort()
+	return ids
 
 
 ## 変身の兆しが出ている駒の番号（小さい順）。検査用。

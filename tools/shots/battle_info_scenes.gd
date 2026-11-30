@@ -160,7 +160,7 @@ func _scene_shift_sign() -> bool:
 
 
 ## 番の知らせの帯が引いてから撮るまでの秒数（時間は 0.25 倍）。
-const SHIFT_SHOT_AT := 0.0
+const SHIFT_SHOT_AT := 0.5
 
 
 func _scene_shift_mid() -> bool:
@@ -181,6 +181,75 @@ func _scene_shift_mid() -> bool:
 	await get_tree().create_timer(SHIFT_SHOT_AT).timeout
 	_mid_animation = true
 	return true
+
+
+## 機械の兵の盤（docs/machines.md）: スナイパーが届く所に、HP 1 の歯車兵と、その隣の巻き手、後ろの杭打ち。[スナイパー, 歯車兵]
+func _machine_board() -> Array[Unit]:
+	var board := Board.new(Vector2i(9, 6))
+	board.hq_cells = [Vector2i(0, 5), Vector2i(8, 0)]
+	_battle = Battle.new(board)
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(8, 0))
+	var sniper := _battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(2, 4))
+	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
+	var cog := _battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(4, 2))
+	_battle.add_unit(UnitKind.Id.WINDER, Unit.Side.PLAYER2, Vector2i(5, 2))
+	_battle.add_unit(UnitKind.Id.PILE, Unit.Side.PLAYER2, Vector2i(5, 1))
+	cog.hp = 1
+	_stats = BattleStats.new(_battle)
+	_show()
+	_scene.hide_notice()
+	return [sniper, cog]
+
+
+func _scene_wreck_forecast() -> bool:
+	var pair := _machine_board()
+	await _idle()
+	_scene.click_cell(pair[0].cell)
+	await _idle()
+	await _settle_camera(pair[1].cell)
+	if not _scene.press_menu(&"attack"):
+		return false
+	_scene.hover(pair[1].cell)
+	return true
+
+
+func _scene_wreck_sign() -> bool:
+	var pair := _machine_board()
+	var cell := pair[1].cell
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	if Monsters.wreck_at(_battle, cell) == null:
+		return false
+	await _settle_camera(cell)
+	_scene.hover(cell)
+	return true
+
+
+func _scene_wreck_repair_mid() -> bool:
+	var pair := _machine_board()
+	var cell := pair[1].cell
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	await _settle_camera(cell)
+	_park_mouse()
+	_scene.set_time_scale_base(0.25)
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	for i in 600:  # 番の知らせの帯が出て、引くまで
+		await get_tree().process_frame
+		if i > 10 and not _scene.is_banner_shown():
+			break
+	await get_tree().create_timer(WRECK_SHOT_AT).timeout
+	_mid_animation = true
+	return true
+
+
+## 番の知らせの帯が引いてから、直る所を撮るまでの秒数（時間は 0.25 倍）。
+const WRECK_SHOT_AT := 0.15
 
 
 func _scene_forecast_heal() -> bool:

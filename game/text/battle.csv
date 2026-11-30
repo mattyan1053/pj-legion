@@ -48,6 +48,9 @@ battle.log.effect_expired,{effect}が消えた
 battle.log.knot_placed,{cell} に{effect}が残った（{turns} ターンで立ち直る）
 battle.log.knot_untied,{effect}が踏まれて、ほどけた
 battle.log.knot_reformed,{effect}から、{unit}が立ち直った（{cell}）
+battle.log.wreck_placed,{cell} に{unit}の{effect}が残った
+battle.log.wreck_crushed,{effect}が踏まれて、潰れた
+battle.log.wreck_repaired,{effect}が直り、{unit}が立った（{cell}）
 battle.log.rally,{unit}が倒れ、周りの {count} 体が奮起した
 battle.log.burst,{unit}が倒れ、腹の糸が弾けた
 battle.log.burst_alone,{unit}が倒れ、腹の糸が弾けた（巻き込みなし）
@@ -157,6 +160,7 @@ battle.cell.shielded,間の盾が射線を遮っている（盾を壊せば撃�
 battle.cell.smoke.note,{side}。残り {turns} ターン / 中の味方への、離れたところからの攻撃を無効
 battle.cell.sanctuary.note,{side}。残り {turns} ターン / 自分の番の始めに中の味方が HP {heal} 回復
 battle.cell.knot.note,{side}。残り {turns} ターンで{unit}が立ち直る / 相手の兵が乗っていると、ほどける
+battle.cell.wreck.note,{side}の{unit}。隣に巻き手がいると、次の番に立つ / 相手の兵が乗っていると、潰れる
 battle.cell.line,{title}　{notes}
 battle.cell.separator,　
 battle.hud.phase,{side}の番
@@ -238,6 +242,8 @@ battle.pop.exploded,爆発
 battle.pop.barricade_broken,盾が壊れた
 battle.pop.knot_untied,ほどけた
 battle.pop.knot_reformed,立ち直った
+battle.pop.wreck_crushed,潰れた
+battle.pop.wreck_repaired,直った
 battle.pop.rally,旗が倒れた
 battle.pop.burst,弾けた
 battle.pop.durability,耐久 -{amount}
@@ -277,6 +283,7 @@ battle.pop.trait_up,{effect} +{amount}
 battle.pop.trait_down,{effect} -{amount}
 battle.board.trait_mark,+{amount}
 battle.board.shift_mark,変身
+battle.board.repair_mark,直る
 battle.pop.status_expired,{status}が消えた
 battle.pop.capture,占拠 {turns} / {needed}
 battle.pop.capture_broken,占拠が途切れた
@@ -297,6 +304,7 @@ battle.hud.relic_note,{relic}: {effect}
 battle.hud.relic_held,{relic}（持っている）: {effect}
 battle.hud.relic_missing,{relic}（持っていない）: {effect}
 battle.forecast.place,{effect}を置く
+battle.forecast.wreck,{effect}が残る
 battle.forecast.place_area,{effect}を置く（中の味方 {count} 体）
 battle.forecast.smoked,煙幕に阻まれる（隣からなら当たる）
 battle.forecast.blocked,{status}が防ぐ（{status}は消える）

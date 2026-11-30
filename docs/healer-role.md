@@ -50,6 +50,7 @@
 | --- | --- | --- |
 | 衛生兵 | 4 | `UnitKind.MEDIC_STRIKE` |
 | プリースト | 4 | `UnitKind.PRIEST_STRIKE` |
+| 巻き手（魔物。`docs/machines.md`） | 4 | `UnitKind.WINDER_STRIKE` |
 
 - 前衛（シールドトルーパー 6、パラディン 8）の半分ほど。2 体目からの回復役が、治す相手のいない番に何もできないのを埋める（実測は `docs/cpu-ai.md` の「回復役の攻撃」）。
   強くすると、回復役を並べた部隊が攻める部隊と同じになるので、弱いままにする。数を選んだ実測は `docs/cpu-ai.md` の「いまの集計」。

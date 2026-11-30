@@ -309,6 +309,9 @@ static func field_effect_item(effect: FieldEffect) -> Array:
 		FieldEffect.Type.KNOT:
 			args["unit"] = Names.kind(UnitKind.Id.FRAY)
 			return [Names.field_effect(effect.type), Text.t("battle.cell.knot.note", args)]
+		FieldEffect.Type.WRECK:
+			args["unit"] = Names.kind(effect.wreck_kind as UnitKind.Id)
+			return [Names.field_effect(effect.type), Text.t("battle.cell.wreck.note", args)]
 	return [Names.field_effect(effect.type), Text.t("battle.cell.sanctuary.note", args)]
 
 

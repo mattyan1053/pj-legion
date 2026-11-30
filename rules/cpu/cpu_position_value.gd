@@ -40,6 +40,7 @@ func _position_value(unit: Unit, cell: Vector2i, ignored_id: int, acting: bool) 
 	var knot := Monsters.knot_at(_battle, cell)
 	if knot != null and knot.side != _me:
 		value += KNOT_STEP_VALUE
+	value += _wreck_value(unit, cell)
 	var threat := _threat_at(unit, cell, ignored_id)
 	value -= (_danger_weight if acting else _idle_danger_weight) * threat
 	if threat >= unit.hp:
@@ -414,3 +415,18 @@ func _ranked_count(unit: Unit, cell: Vector2i) -> int:
 				count += 1
 				break
 	return count + (1 if beside else 0)
+
+
+## 残骸（docs/machines.md）: 相手の残骸に乗る価値（相手に巻き手がいるとき）と、巻き手が自分の残骸の隣にいる価値（直せる残骸 1 つぶん）。
+func _wreck_value(unit: Unit, cell: Vector2i) -> float:
+	var value := 0.0
+	var wreck := Monsters.wreck_at(_battle, cell)
+	if wreck != null and wreck.side != _me and Monsters.has_repairer(_battle, wreck.side):
+		value += WRECK_STEP_VALUE
+	if unit.has_trait(Evolution.Trait.REPAIRS):
+		for effect in _board.field_effects:
+			if effect.type == FieldEffect.Type.WRECK and effect.side == _me and Footprint.gap(cell, unit.size, effect.center, 1) == 1:
+				var standing := _battle.unit_at(effect.center)
+				if standing == null or standing == unit:
+					return value + WRECK_TEND_VALUE
+	return value

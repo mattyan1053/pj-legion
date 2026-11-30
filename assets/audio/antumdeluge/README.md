@@ -2,7 +2,7 @@
 
 クレジット（タイトルの「クレジット」の窓と、書き出しに添える CREDITS.txt）に出す名前・作者・出どころ・ライセンスは、`game/credits.csv` に 1 行ずつ置いてある（`docs/credits.md`）。ここの素材を足したら、そこにも足す。
 
-機械の国の音の候補（`docs/asset-candidates.md`）。**まだどこでも鳴らしていない**。
+機械の国の音（`docs/asset-candidates.md`）。残骸に直る兆しが付いたときの音（`repair_due`。`game/sound_catalog.gd`、`docs/machines.md`）として鳴らす。
 
 - 作者: AntumDeluge（OpenGameArt のユーザー。配布元のページの「Author」）
 - 配布元: Ticking Clock — https://opengameart.org/content/ticking-clock-0 （`ticking_clock.zip`。中身は `clock-1.ogg`・`clock-1.wav`・`LICENSE.txt`）

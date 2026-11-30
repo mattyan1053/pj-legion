@@ -52,6 +52,8 @@ static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summar
 	var summary := Summary.new()
 	for placed in forecast.placed:
 		var line := Text.t("battle.forecast.place", {"effect": Names.field_effect(placed.type)})
+		if placed.type == FieldEffect.Type.WRECK:
+			line = Text.t("battle.forecast.wreck", {"effect": Names.field_effect(placed.type)})  # 倒れた側が残す（置くのでなく、残る）
 		if placed.cells.size() > 1:
 			var inside := 0
 			for unit in battle.units:

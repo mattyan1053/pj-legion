@@ -207,6 +207,7 @@ static func event_players() -> Dictionary:
 		BarricadePlacedEvent: &"_play_field_effect_placed",
 		AreaEffectPlacedEvent: &"_play_field_effect_placed",
 		KnotPlacedEvent: &"_play_field_effect_placed",
+		WreckPlacedEvent: &"_play_field_effect_placed",
 		RallyEvent: &"_play_rally",
 		BurstEvent: &"_play_burst",
 		FieldEffectTickedEvent: &"_play_field_effect_ticked",
@@ -300,7 +301,7 @@ func _camera_follows(side: int) -> bool:
 func _strike(attacker: UnitView, at: Vector3) -> void:
 	_acted_with_effect = true
 	var hit_in := attacker.play_attack()
-	_effects.strike(BattleEffects.hit_style(attacker.unit_kind()), attacker.position, at, hit_in)
+	_effects.strike(BattleEffects.hit_style(attacker.unit_kind()), attacker.position, at, hit_in, BattleEffects.hit_sound(attacker.unit_kind()))
 	await after(hit_in)
 
 

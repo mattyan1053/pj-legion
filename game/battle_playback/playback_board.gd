@@ -23,6 +23,8 @@ func _play_barrel_exploded(event: BarrelExplodedEvent) -> void:
 ## 盤の上に効果が置かれた。描いて、中心に光を出す。
 func _play_field_effect_placed(event: FieldEffectPlacedEvent) -> void:
 	_board_view.add_field_effect(event.effect_id, event.type, event.side, event.cells)
+	if event.type == FieldEffect.Type.WRECK:
+		_sound(&"wreck")
 	var at := BoardView.cell_center(event.center)
 	_flash(at + Vector3(0.0, 0.3, 0.0), team_colors[event.side], 1.2 if event.type == FieldEffect.Type.BARRICADE else 2.4)
 	if not _after_skill:
@@ -51,6 +53,15 @@ func _play_field_effect_removed(event: FieldEffectRemovedEvent) -> void:
 		FieldEffectRemovedEvent.Reason.REFORMED:
 			_flash(at + Vector3(0.0, 0.3, 0.0), Palette.MONSTER_GLOW, 2.0)
 			_pop_number(at, Text.t("battle.pop.knot_reformed"), Palette.MONSTER_GLOW)
+			await after(0.3)
+		FieldEffectRemovedEvent.Reason.CRUSHED:
+			_flash(at + Vector3(0.0, 0.2, 0.0), Color("d8d0c0"), 1.2)
+			_pop_number(at, Text.t("battle.pop.wreck_crushed"), Color("d8d0c0"))
+			await after(0.3)
+		FieldEffectRemovedEvent.Reason.REPAIRED:
+			_sound(&"repair")
+			_flash(at + Vector3(0.0, 0.3, 0.0), BoardView.COLOR_WRECK, 2.0)
+			_pop_number(at, Text.t("battle.pop.wreck_repaired"), BoardView.COLOR_WRECK)
 			await after(0.3)
 
 

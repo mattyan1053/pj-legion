@@ -592,6 +592,7 @@ static func skipped_events() -> Array[Script]:
 		AreaEffectPlacedEvent,
 		BarricadePlacedEvent,
 		KnotPlacedEvent,
+		WreckPlacedEvent,
 		FieldEffectRemovedEvent,
 		FieldEffectTickedEvent,
 		HealerHealedEvent,

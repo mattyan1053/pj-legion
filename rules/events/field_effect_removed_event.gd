@@ -8,6 +8,8 @@ enum Reason {
 	UNTIED,  ## 持ち主のフェーズの始めに、ほかの陣営の駒が乗っていて、ほどけた（結び目）
 	DISPELLED,  ## 札（撤去）で消された
 	REFORMED,  ## 残りのターン数が 0 になり、そこに駒が立ち直った（結び目。続けて UnitSpawnedEvent）
+	CRUSHED,  ## 持ち主のフェーズの始めに、ほかの陣営の駒が乗っていて、潰れた（残骸）
+	REPAIRED,  ## 持ち主のフェーズの始めに、隣の巻き手が直し、そこに駒が立った（残骸。続けて UnitSpawnedEvent・HealerHealedEvent・巻き手の UnitActedEvent）
 }
 
 var effect_id: int
