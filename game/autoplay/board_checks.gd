@@ -253,6 +253,7 @@ func _queue_replay_scene() -> void:
 		var controls: Array = _scene.replay_controls()
 		_expect(_scene.is_replaying() and controls[0], "「もう一度見る」でリプレイの帯が出ない")
 		_expect(not controls[5], "リプレイの間も、ターン終了のボタンが出ている")
+		_expect(not _scene.hand_rect().has_area(), "リプレイの間も、手札の帯が出ている（リプレイの帯に重なる）")
 		_expect(_scene.result_title() == "", "リプレイの間も、リザルトが出ている")
 		_expect(_scene.battle != ended[0] and _scene.battle.turn == record.turn_at(0), "リプレイが頭から始まらない")
 		_expect(_scene.battle.units.size() == record.battle_at(0).units.size(), "リプレイの始めの盤の兵の数が違う")
