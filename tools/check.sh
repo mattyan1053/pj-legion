@@ -153,13 +153,11 @@ if want rest; then
   start autoplay_ui_wide --fixed-fps 60 --quit-after 20000 -- --autoplay --only "$([ -n "$full" ] && echo ui || echo "$UI_WIDE")" --size 3440x1440
 fi
 if [ -n "$full" ] && want rest; then
-  # 長いテスト（`test_long_`）は 5 つのまとまりに分ける。全マップで CPU どうしが最後まで進むテストは、
-  # 軍の並びごとに 1 つずつ（マップが増えると、この 2 つが伸びる）。どの話も人の側が勝てるテストは、
-  # 物語ごとに 2 つ（MILITARY の物語と、ほかの物語。話が増えると、この 2 つが伸びる）。残りは、ほかの長いテスト全部。
+  # 長いテスト（`test_long_`）は、ここで 3 つのまとまりに分ける。全マップで CPU どうしが最後まで進むテストは、
+  # 軍の並びごとに 1 つずつ（マップが増えると、この 2 つが伸びる）。残りは、ほかの長いテスト全部
+  # （どの話も人の側が勝てるテストは、下の --part=sweeps の側で回す）。
   start tests_long_maps_military -s res://tools/run_tests.gd -- --long-only --only=on_every_map_finish_military_first
   start tests_long_maps_fantasy -s res://tools/run_tests.gd -- --long-only --only=on_every_map_finish_fantasy_first
-  start tests_long_story_military -s res://tools/run_tests.gd -- --long-only --only=every_story_battle_military
-  start tests_long_story_others -s res://tools/run_tests.gd -- --long-only --only=every_story_battle_other_stories
   start tests_long_rest -s res://tools/run_tests.gd -- --long-only --except=on_every_map_finish_,every_story_battle_
 fi
 if [ -n "$full" ] && want sweeps; then
@@ -168,6 +166,10 @@ if [ -n "$full" ] && want sweeps; then
   start sweep_story_1 --fixed-fps 60 -- --autoplay --story-all --story-part=1/2
   start sweep_story_2 --fixed-fps 60 -- --autoplay --story-all --story-part=2/2
   start sweep_versus --fixed-fps 60 -- --autoplay --versus-all
+  # どの話も人の側が勝てる長いテスト（tests/tools/test_story_winnable.gd）。物語ごとに 2 つ（MILITARY の物語と、ほかの物語）。
+  # 話を回すものなので、通しの点検と同じ部分に置く（--part=rest がこれで重くなりすぎないように）。
+  start tests_long_story_military -s res://tools/run_tests.gd -- --long-only --only=every_story_battle_military
+  start tests_long_story_others -s res://tools/run_tests.gd -- --long-only --only=every_story_battle_other_stories
   start shots_a -- --shots "$SHOTS_IN_FULL_A" --dry-run
   start shots_b -- --shots "$SHOTS_IN_FULL_B" --dry-run
 fi
