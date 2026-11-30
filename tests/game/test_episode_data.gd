@@ -649,6 +649,17 @@ func test_enemy_monsters_can_be_big() -> void:
 	assert_eq(ally.problems.size(), 1, "人の側は大きくできない（魔物でもない）")
 
 
+
+## 敵の駒の行の「shift 種類 大きさ」（変身。docs/shifters.md）が、部隊の駒へ写る。人の側には書けない。
+func test_a_shifting_enemy_reads_into_the_deck() -> void:
+	var episode: Episode = Episode.parse(PROBE.replace("unit = priest", "unit = priest, level 2, shift dragon 2"))
+	assert_eq(episode.problems, PackedStringArray())
+	var entry: DeckEntry = episode.enemy_deck().entries.filter(func(e: DeckEntry) -> bool: return e.kind == UnitKind.Id.PRIEST)[0]
+	assert_eq([entry.shift_kind, entry.shift_size], [UnitKind.Id.DRAGON, 2])
+	var ally: Episode = Episode.parse(PROBE.replace("[enemy]", "[ally]\nunit = sniper, shift dragon\n\n[enemy]"))
+	assert_eq(ally.problems.size(), 1, "人の側は変身しない")
+
+
 ## わざと壊した話を、書き間違いの行で弾くこと。[壊し方の名前] = [見本の中の文, 置き換える文, 弾く行]。
 func test_broken_episodes_are_caught_on_their_line() -> void:
 	var cases := {
@@ -668,6 +679,10 @@ func test_broken_episodes_are_caught_on_their_line() -> void:
 		"育たない駒": ["unit = priest", "unit = elite_minion, level 2", 19],
 		"大きくできない駒": ["unit = priest", "unit = priest, size 2", 19],
 		"大きさの上限": ["unit = priest", "unit = skeleton, size 4", 19],
+		"変身の先が魔物でない": ["unit = priest", "unit = priest, shift paladin", 19],
+		"知らない変身の先": ["unit = priest", "unit = priest, shift wyvern 2", 19],
+		"変身の大きさ": ["unit = priest", "unit = priest, shift dragon 4", 19],
+		"変身の書き方": ["unit = priest", "unit = priest, shift", 19],
 		"知らない持ち物": ["paladin + iron_shield + iron_shield", "paladin + iron_shild", 18],
 		"魔物に持ち物": ["unit = priest", "unit = skeleton + iron_shield", 19],
 		"知らない軍": ["army = fantasy", "army = elves", 17],

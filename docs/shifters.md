@@ -26,6 +26,13 @@
 - 変わったときの出来事は `UnitShiftedEvent`（変わる前と後の種類・左上・大きさ、変わったあとの最大 HP・HP・攻撃力・移動力・射程）。
 - 縫い目の様子の札（`docs/seam-signs.md`。役割で掛かる）は、変わった先の役割で付け直す。砲台の射程の伸びも、変わったあとのマスで付け直す。
 
+## 話のファイル
+
+敵の駒の行に `, shift dragon 2`（`docs/story.md` の「変身する敵」）。読むのは `game/episode/episode_sides.gd` の `_shift_of`（増援は `episode_joins.gd`）。
+決め打ちの部隊の駒（`DeckEntry.shift_kind`・`shift_size`）と増援の兵が持ち、置くとき駒へ写す（`Shift.prepare`）。
+出撃準備の敵の額に乗せると「HP 半分で夜の竜（2×2）に変わる」（`game/sortie_screen/sortie_choice.gd`）。
+使っている話は、番外の 6 話目「夜のにじむ森」（試し。長が 2x2 の夜の竜に変わる）。
+
 ## 予測・脅威範囲・ログ・リプレイ
 
 - **予測**（`docs/battle-forecast.md`）: その行動で HP が半分を切り、倒れずに残る駒は `Forecast.UnitOutcome.shifts` が真（もう兆しのある駒では偽）。
