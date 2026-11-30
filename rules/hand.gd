@@ -48,6 +48,7 @@ static func arm(battle: Battle, decks: Array, battle_seed: int, specials: Array 
 		battle.hands[side] = []
 		battle.discards[side] = []
 		battle.specials[side] = specials[side].duplicate()
+		battle.specials_used[side] = []
 		battle.specials_played[side] = 0
 		battle.braces[side] = 0
 		battle.reshuffles[side] = 0
@@ -524,6 +525,7 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 	var foe := _foe(me)
 	if Card.is_special(card):
 		battle.specials[me].erase(card)
+		battle.specials_used[me].append(card)
 		battle.specials_played[me] += 1
 		battle.ult_gauge[me] -= Card.SPECIAL_COST
 	else:

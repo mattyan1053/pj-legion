@@ -257,6 +257,8 @@ func _refresh_hand(cpu_turn: bool) -> void:
 			off = Text.t("battle.hand.off.target")
 		var chosen := _ui.card == id
 		specials.append({"card": id, "usable": usable, "off": off, "chosen": chosen, "confirming": chosen and Card.aim(card) == Card.Aim.NONE})
+	for id: int in battle.specials_used[side]:  # 使った札は裏で、欄の後ろに
+		specials.append({"card": id, "usable": false, "off": "", "chosen": false, "confirming": false, "used": true})
 	_hud.set_specials(true, specials, Ults.percent(battle, side))
 
 

@@ -1,25 +1,25 @@
 extends Control
-## 手札の札 1 枚の顔（docs/hand-cards.md の「画面」）。絵は使わず、ここで描く: 地と枠、札ごとの印（glyph）、名前。
+## 手札の札 1 枚の顔（docs/hand-cards.md の「画面」）。縦長のカード。絵の素材は使わず、ここで描く。
 ## 手札の帯・必殺の札の欄・部隊編成の山の窓・札を使ったときに盤へ飛ぶ札が、同じ顔を使う。大きさは置く側が決め、中身で変えない。
 ##
-## - 枠の色: 共通の札は水色、軍の札はその軍の色、必殺の札は金（二重の枠と、斜めの光の筋）。左上に、軍の札・必殺の札は軍の紋。
-## - 印: 札が何をするかの形（動かす矢印、爆ぜる星、盾、結び目、札の束など。CardLooks.glyph_of）。
-## - 横長なら印を左・名前を右に、縦長なら印を上・名前を下に置く。
-## - 状態: usable が偽なら沈める。lifted（マウスを乗せている）なら縁を明るく、少し持ち上げる。chosen（相手を選んでいる途中）なら金の光の輪。
+## - 上の大きな枠に札の絵（game/card_art.gd。札ごとに、効果が形で分かる絵）。下に名前の札。
+## - 地: 共通の札は水色の細い縦の線、軍の札はその軍の色の斜めの刻みと、絵の枠の隅に軍の紋。必殺の札は金の二重の縁と、絵の後ろの光の筋。
+## - 状態: usable が偽なら沈める。lifted（マウスを乗せている）なら縁を明るく。chosen（相手を選んでいる途中・山に入れた）なら金の光の輪。
+##   glowing（必殺の札を使える）なら金の光の輪を薄く。face_down なら裏（使った必殺の札）。
 
 const CardLooks := preload("res://game/card_looks.gd")
+const CardArt := preload("res://game/card_art.gd")
 const Names := preload("res://game/names.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Crest := preload("res://game/crest.gd")
 
-## 持ち上げる高さ（px）。
-const LIFT := 4.0
-
 var card := -1
 var usable := true
 var lifted := false
 var chosen := false
+var glowing := false
+var face_down := false
 ## 名前の代わりに出す文（「もう一度押して使用」など。空なら札の名前）。
 var note := ""
 
@@ -27,7 +27,7 @@ var _name: Label
 var _crest: Control
 
 
-func _init(size_ := Vector2(92.0, 50.0)) -> void:
+func _init(size_ := Vector2(72.0, 100.0)) -> void:
 	custom_minimum_size = size_
 	size = size_
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -43,111 +43,125 @@ func _init(size_ := Vector2(92.0, 50.0)) -> void:
 	resized.connect(_layout)
 
 
-## 札 id を出す（負なら空の欄）。
-func show_card(id: int, can_use := true, is_lifted := false, is_chosen := false, replaced := "") -> void:
+## 札 id を出す（負なら出さない）。
+func show_card(id: int, can_use := true, is_lifted := false, is_chosen := false, replaced := "", is_ready := false, down := false) -> void:
 	card = id
 	usable = can_use
 	lifted = is_lifted
 	chosen = is_chosen
 	note = replaced
+	glowing = is_ready
+	face_down = down
 	if _crest != null:
 		_crest.queue_free()
 		_crest = null
-	if card >= 0 and Card.army_of(card) != UnitKind.Army.NONE:
-		_crest = Crest.new(Card.army_of(card), 14.0, CardLooks.card_color(card))
+	if card >= 0 and not face_down and Card.army_of(card) != UnitKind.Army.NONE:
+		_crest = Crest.new(Card.army_of(card), 14.0, Color(CardLooks.card_color(card), 0.9))
 		add_child(_crest)
-	_name.text = "" if card < 0 else (note if note != "" else Names.card(card))
+	_name.text = "" if card < 0 or face_down else (note if note != "" else Names.card(card))
 	_name.add_theme_color_override("font_color", Palette.ACCENT if card >= 0 and Card.is_special(card) else Palette.TEXT)
-	modulate = Color(1, 1, 1, 1.0 if usable or card < 0 else 0.5)
+	visible = card >= 0
+	modulate = Color(1, 1, 1, 1.0 if usable or face_down else 0.55)
 	_layout()
 	queue_redraw()
 
 
-## いま出している文（札の名前か、置き換えた文。空の欄は空）。検査用。
+## いま出している文（札の名前か、置き換えた文。裏や空なら空）。検査用。
 func text() -> String:
-	return _name.text
+	return _name.text if visible else ""
 
 
-## 並べ方: 横長で名前の入る幅があれば印を左・名前を右（SIDE）、横長で幅が足りなければ印を左上の隅に小さく・名前を幅いっぱい（COMPACT）、縦長なら印を上・名前を下（TALL）。
-enum Layout { SIDE, COMPACT, TALL }
+## 名前が、名前の札に、読める大きさ（9 以上）の字で収まっているか。検査用。
+func name_fits() -> bool:
+	var font_size := _name.get_theme_font_size(&"font_size")
+	return font_size >= 9 and UiTheme.FONT_BOLD.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= _plate().size.x - 4.0
 
 
-func _layout_kind() -> Layout:
-	if size.x < size.y * 1.4:
-		return Layout.TALL
-	return Layout.SIDE if size.x - size.y * 0.62 - 12.0 >= 5.0 * clampf(size.y * 0.34, 13.0, 18.0) else Layout.COMPACT
+## 名前の札の四角（下の帯）。
+func _plate() -> Rect2:
+	var h := maxf(18.0, size.y * 0.24)
+	return Rect2(Vector2(4.0, size.y - h - 4.0), Vector2(size.x - 8.0, h))
 
 
-func _wide() -> bool:
-	return _layout_kind() != Layout.TALL
+## 絵の枠の四角（上の大きな枠）。
+func _art_box() -> Rect2:
+	var plate := _plate()
+	return Rect2(Vector2(5.0, 6.0), Vector2(size.x - 10.0, plate.position.y - 9.0))
 
 
 func _layout() -> void:
 	if _name == null:
 		return
-	var lift := -LIFT if lifted else 0.0
+	var plate := _plate()
+	_name.position = plate.position
+	_name.size = plate.size
 	var long := note != ""
-	var kind := _layout_kind()
-	if kind == Layout.SIDE:
-		var glyph := size.y * 0.62
-		_name.position = Vector2(glyph + 8.0, lift)
-		_name.size = Vector2(size.x - glyph - 12.0, size.y)
-		_name.add_theme_font_size_override("font_size", 11 if long else int(clampf(size.y * 0.34, 13.0, 18.0)))
-		_name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY if long else TextServer.AUTOWRAP_OFF
-	elif kind == Layout.COMPACT:
-		_name.position = Vector2(4.0, size.y * 0.3 + lift)
-		_name.size = Vector2(size.x - 8.0, size.y * 0.66)
-		_name.add_theme_font_size_override("font_size", 11 if long else 15)
-		_name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY if long else TextServer.AUTOWRAP_OFF
-	else:
-		_name.position = Vector2(4.0, size.y * 0.68 + lift)
-		_name.size = Vector2(size.x - 8.0, size.y * 0.28)
-		_name.add_theme_font_size_override("font_size", int(clampf(size.x * 0.13, 13.0, 26.0)))
-		_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var font_size := 10 if long else int(clampf(size.x * 0.17, 11.0, 26.0))
+	if not long:
+		# 名前が名前の札の幅に収まるまで、字を小さくする（狭い札でも切れない）。
+		while font_size > 8 and UiTheme.FONT_BOLD.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > plate.size.x - 4.0:
+			font_size -= 1
+	_name.add_theme_font_size_override("font_size", font_size)
+	_name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY if long else TextServer.AUTOWRAP_OFF
 	if _crest != null:
-		var side := clampf(minf(size.x, size.y) * 0.24, 10.0, 26.0)
+		var side := clampf(size.x * 0.2, 10.0, 30.0)
 		_crest.custom_minimum_size = Vector2.ONE * side
 		_crest.size = Vector2.ONE * side
-		_crest.position = Vector2(size.x - side - 4.0, 3.0 + lift)
+		var art := _art_box()
+		_crest.position = art.position + Vector2(art.size.x - side - 2.0, 2.0)
 
 
 func _draw() -> void:
-	var lift := Vector2(0.0, -LIFT if lifted else 0.0)
-	var rect := Rect2(lift + Vector2(1, 1), size - Vector2(2, 2))
 	if card < 0:
-		draw_style_box(UiTheme.box(Color(Palette.PANEL, 0.7), Color(Palette.BORDER, 0.45), 1, UiTheme.CORNER), rect)
 		return
+	var rect := Rect2(Vector2.ZERO, size)
 	var color := CardLooks.card_color(card)
 	var special := Card.is_special(card)
-	if chosen:
-		draw_style_box(UiTheme.box(Color(0, 0, 0, 0), Color(Palette.ACCENT, 0.85), 3, UiTheme.CORNER + 2), rect.grow(1.0))
-	var fill := Palette.RAISED.lerp(color, 0.16) if usable else Palette.PANEL
-	if special:
-		fill = Color("2a1d0c").lerp(Palette.CHOSEN, 0.5)
-	var border := color.lightened(0.25) if lifted else color
-	draw_style_box(UiTheme.box(fill, border, 2, UiTheme.CORNER), rect)
-	# 上の縁の帯（札の種類の色）。必殺の札は、斜めの光の筋と、内側の二重の枠。
-	draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(rect.size.x - 6, 3)), Color(color, 0.9))
-	if special:
-		var inner := rect.grow(-4.0)
-		draw_style_box(UiTheme.box(Color(0, 0, 0, 0), Color(Palette.ACCENT, 0.55), 1, maxi(UiTheme.CORNER - 2, 2)), inner)
+	if face_down:
+		_draw_back(rect, color)
+		return
+	if chosen or (glowing and usable):
+		var glow := Palette.ACCENT if chosen else Color(Palette.ACCENT, 0.6)
 		for i in 3:
-			var x := inner.position.x + inner.size.x * (0.25 + 0.22 * i)
-			var top := Vector2(x, inner.position.y + 2)
-			var bottom := Vector2(x - inner.size.y * 0.5, inner.end.y - 2)
-			draw_line(top, bottom, Color(Palette.ACCENT, 0.08), 6.0)
-	var center: Vector2
-	var radius: float
-	var kind := _layout_kind()
-	if kind == Layout.SIDE:
-		radius = size.y * 0.3
-		center = lift + Vector2(4.0 + radius + 2.0, size.y * 0.5 + 1.0)
-	elif kind == Layout.COMPACT:
-		radius = size.y * 0.16
-		center = lift + Vector2(6.0 + radius, 8.0 + radius)
+			draw_style_box(UiTheme.box(Color(0, 0, 0, 0), Color(glow, 0.45 - i * 0.13), 2, UiTheme.CORNER + 3 + i), rect.grow(2.0 + i * 2.0))
+	var fill := Color("2b1f0b") if special else Palette.PANEL.lerp(color, 0.12)
+	var border := color.lightened(0.3) if lifted else color
+	draw_style_box(UiTheme.box(fill, border, 2, UiTheme.CORNER + 1), rect)
+	var inner := rect.grow(-4.0)
+	if special:
+		draw_style_box(UiTheme.box(Color(0, 0, 0, 0), Color(Palette.ACCENT, 0.6), 1, UiTheme.CORNER), inner)
+	elif Card.army_of(card) != UnitKind.Army.NONE:
+		# 軍の札: 斜めの刻み（地の中に、短い斜めの線を並べる）。
+		var step := maxf(6.0, size.x * 0.1)
+		var y := inner.position.y + step * 0.5
+		while y < inner.end.y:
+			var x := inner.position.x + step * 0.5
+			while x < inner.end.x - step * 0.4:
+				draw_line(Vector2(x, y + step * 0.3), Vector2(x + step * 0.4, y - step * 0.1), Color(color, 0.16), 1.0)
+				x += step
+			y += step
 	else:
-		radius = minf(size.x, size.y) * 0.24
-		center = lift + Vector2(size.x * 0.5, size.y * 0.38)
-	draw_circle(center, radius, Color(Palette.INK, 0.75))
-	draw_arc(center, radius, 0.0, TAU, 32, Color(color, 0.8), maxf(1.5, radius * 0.08), true)
-	CardLooks.draw_glyph(self, CardLooks.glyph_of(card), center, radius * 0.68, color.lightened(0.35))
+		var gap := maxf(6.0, size.x * 0.12)
+		var gx := inner.position.x + gap
+		while gx < inner.end.x:
+			draw_line(Vector2(gx, inner.position.y), Vector2(gx, inner.end.y), Color(color, 0.07), 1.0)
+			gx += gap
+	var art := _art_box()
+	draw_style_box(UiTheme.box(Palette.INK.lerp(color, 0.1), Color(color, 0.55), 1, maxi(UiTheme.CORNER - 1, 2)), art)
+	if special:
+		var c := art.get_center()
+		for i in 10:
+			var d := Vector2.UP.rotated(i * TAU / 10.0)
+			draw_line(c + d * art.size.x * 0.12, c + d * minf(art.size.x, art.size.y) * 0.48, Color(Palette.ACCENT, 0.14), art.size.x * 0.05)
+	CardArt.draw(self, card, art.grow(-2.0), color.lightened(0.15))
+	draw_style_box(UiTheme.box(Color(Palette.INK, 0.85), Color(color, 0.5), 1, maxi(UiTheme.CORNER - 2, 2)), _plate())
+
+
+## 裏（使った必殺の札）: 暗い地に、金の菱形の模様。
+func _draw_back(rect: Rect2, color: Color) -> void:
+	draw_style_box(UiTheme.box(Color("1a1408"), Color(color, 0.45), 2, UiTheme.CORNER + 1), rect)
+	var c := rect.get_center()
+	var r := minf(rect.size.x, rect.size.y) * 0.3
+	for i in 3:
+		var s := r * (1.0 - i * 0.3)
+		draw_polyline(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.7, 0), c + Vector2(0, s), c + Vector2(-s * 0.7, 0), c + Vector2(0, -s)]), Color(Palette.ACCENT, 0.25), 1.5, true)

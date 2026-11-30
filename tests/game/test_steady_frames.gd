@@ -255,7 +255,8 @@ func test_info_panel_is_a_status_card() -> void:
 	hud.free()
 
 
-## 手札の帯: 枚数が 0〜12 枚のどれでも（5 枚ずつ送る）、構えのボタンがどの状態でも、どの札でも、押せても押せなくても、同じ大きさ。札の名前は欄に収まり、効果の文は説明の枠の 2 行に収まる。
+## 手札の帯: 枚数が 0〜12 枚のどれでも（重ねて全部並べる）、構えのボタンがどの状態でも、どの札でも、押せても押せなくても、同じ大きさ。
+## 札は帯の中に横に収まり、札の名前は札に収まり、効果の文は説明の枠の 2 行に収まる。説明の枠は画面に収まる。
 func test_hand_band_keeps_its_size_for_any_hand() -> void:
 	var hud := _hud()
 	hud.set_hand(true, [], 20, 0)
@@ -264,7 +265,7 @@ func test_hand_band_keeps_its_size_for_any_hand() -> void:
 	var note := _frame(hud, "battle.hand_note")
 	assert_eq(band.size, BattleHud.HAND_SIZE)
 	var place := band.get_global_rect()
-	var font := UiTheme.FONT_BOLD
+	var screen := Rect2(Vector2.ZERO, hud.screen_size())
 	for count: int in [0, 1, 3, 5, 6, 12]:
 		for id: int in Card.Id.values():
 			for usable: bool in [true, false]:
@@ -273,25 +274,16 @@ func test_hand_band_keeps_its_size_for_any_hand() -> void:
 					cards.append({"card": id, "usable": usable, "off": "" if usable else Text.t("battle.hand.off.turn"),
 						"chosen": i == 0 and usable, "confirming": i == 0 and usable and Card.aim(id as Card.Id) == Card.Aim.NONE})
 				hud.set_hand(true, cards, 20 - count, count, Unit.Side.PLAYER1, count, (count % 3) as BattleHud.Brace)
-				hud.hover_hand(mini(count, BattleHud.HAND_SLOTS) - 1)
+				hud.hover_hand(count - 1)
 				await settle(hud)
 				assert_eq(band.get_global_rect(), place, "%d 枚の %s" % [count, Names.card(id)])
+				assert_eq(hud.hand_texts().filter(func(text: String) -> bool: return text != "").size(), count, "%d 枚が全部並ばない" % count)
 				if count > 0:
 					assert_eq(note.size, BattleHud.HAND_NOTE_SIZE, "説明の枠: %s" % Names.card(id))
 					assert_false(hud.hand_note_cut(), "効果の文が、説明の枠の行に収まらない: %s" % Names.card_summary(id))
+					assert_true(screen.encloses(hud.hand_note_rect()), "説明の枠が画面からはみ出す: %s" % hud.hand_note_rect())
 				assert_eq(hud.hand_note_text() != "", count > 0)
-				assert_eq(hud.hand_can_turn(), count > BattleHud.HAND_SLOTS, "%d 枚で送れるか" % count)
-				if count > BattleHud.HAND_SLOTS:
-					hud.turn_hand_page()
-					await settle(hud)
-					assert_eq(band.get_global_rect(), place, "送ったあと: %d 枚" % count)
-					assert_eq(hud.hand_page(), 1)
-					while hud.hand_page() != 0:
-						hud.turn_hand_page()
 		hud.hover_hand(-1)
-	for id: int in Card.Id.values():
-		assert_true(font.get_string_size(Names.card(id), HORIZONTAL_ALIGNMENT_LEFT, -1, BattleHud.HAND_FONT).x <= BattleHud.HAND_SLOT_SIZE.x - 10.0,
-			"札の名前が欄に収まらない: %s" % Names.card(id))
 	hud.set_hand(false)
 	await settle(hud)
 	assert_false(band.visible)
@@ -592,14 +584,10 @@ func test_pile_choice_window_keeps_its_size() -> void:
 		assert_false(window.cut(), "選択肢の文が切れる: %s" % [window.texts()])
 
 
-## 部隊編成の山の窓（docs/hand-cards.md）: どの札の名前も札に収まり、どの札の効果の文も説明の枠の 1 行に収まる。窓の板は決まった大きさ。
+## 部隊編成の山の窓（docs/hand-cards.md）: どの札の効果の文も説明の枠の 1 行に収まる。窓の板は決まった大きさ。
 func test_pile_window_fits_every_card() -> void:
 	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
 	UiTheme.install()
-	var font: Font = UiTheme.FONT_BODY
-	for id: int in Card.all():
-		assert_true(font.get_string_size(Names.card(id), HORIZONTAL_ALIGNMENT_LEFT, -1, CardPileWindow.CARD_FONT).x <= CardPileWindow.CARD_SIZE.x - 16.0,
-			"山の窓の札に名前が収まらない: %s" % Names.card(id))
 	var window: Control = CardPileWindow.new()
 	window.setup(null)
 	var deck := CpuDeck.build(UnitKind.Army.MILITARY)

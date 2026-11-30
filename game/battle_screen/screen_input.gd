@@ -368,15 +368,7 @@ func hover_special(index: int) -> void:
 	_hud.hover_special(index)
 
 
-## 手札を次の 5 枚へ送る・送れるか・構えのボタン（検査とスクリーンショットの道具用）。
-func turn_hand_page() -> void:
-	_hud.turn_hand_page()
-
-
-func hand_can_turn() -> bool:
-	return _hud.hand_can_turn()
-
-
+## 構えのボタン（検査とスクリーンショットの道具用）。
 func brace_state() -> Array[bool]:
 	return _hud.brace_state()
 

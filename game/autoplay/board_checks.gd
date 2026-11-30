@@ -612,7 +612,7 @@ func _queue_traits_scene() -> void:
 		_scene.click_cell(trooper.cell))
 
 
-## 手札（docs/hand-cards.md）。発破で盾を消し、足止めを選んで敵に使い、押し出しを 2 段（敵 → 動かす先）で使い、
+## 手札（docs/hand-cards.md）。8 枚を重ねて全部並べ、発破で盾を消し、足止めを選んで敵に使い、押し出しを 2 段（敵 → 動かす先）で使い、
 ## 補給で捨て札を山に戻し、補充で山切れ（捨て札が山に戻り、将がダメージ）を起こし、持っていられる枚数を超えたまま番を終えて捨てる。帯の大きさは、枚数が変わっても同じ。
 func _queue_hand_scene() -> void:
 	var board := _small_board(Vector2i(7, 3))
@@ -652,11 +652,7 @@ func _queue_hand_scene() -> void:
 		_expect(frame[0].has_area(), "手札の帯が出ない")
 		_expect(_scene.hand_texts().slice(0, 2) == [Names.card(Card.Id.BLAST), Names.card(Card.Id.SNARE)], "手札の帯の札が違う: %s" % [_scene.hand_texts()])
 		_expect(_scene.hand_usable().slice(0, 2) == [true, true], "使える札が押せない: %s" % [_scene.hand_usable()])
-		_expect(_scene.hand_can_turn(), "5 枚を超える手札なのに、送れない")
-		_scene.turn_hand_page()
-		_expect(_scene.hand_texts().slice(0, 4) == [Names.card(Card.Id.WARD), Names.card(Card.Id.MEDITATE), Names.card(Card.Id.ORDERS), ""], "送った先に 6 枚目からが出ない: %s" % [_scene.hand_texts()])
-		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、送ると変わった")
-		_scene.turn_hand_page()
+		_expect(_scene.hand_texts().slice(5, 9) == [Names.card(Card.Id.WARD), Names.card(Card.Id.MEDITATE), Names.card(Card.Id.ORDERS), ""], "8 枚の手札が全部並ばない: %s" % [_scene.hand_texts()])
 		_scene.hover_hand(1)
 		_expect(_scene.hand_note_text().contains(Names.card_summary(Card.Id.SNARE)), "札に乗せても、効果の文が出ない: %s" % _scene.hand_note_text())
 		_scene.hover_hand(-1)
