@@ -106,3 +106,13 @@ func size() -> int:
 
 func is_done() -> bool:
 	return index >= _steps.size()
+
+
+## いまの場面より後で、場面の名前が skip_over でない最初の場面の名前（1 度通り過ぎた once の場面は飛ばす）。無ければ exit。
+## 会話の「スキップ」の長押しが、どこまで飛ぶかを見せる（続く会話の場面を飛ばして、出撃準備・対戦か、話の終わりまで）。
+func next_scene_other_than(skip_over: StringName) -> StringName:
+	for at in range(index + 1, _steps.size()):
+		if _skipped(at) or _steps[at]["scene"] == skip_over:
+			continue
+		return _steps[at]["scene"]
+	return exit

@@ -270,11 +270,16 @@ func _build_corner(layer: CanvasLayer, cut: bool) -> void:
 	_log_button.pressed.connect(open_log)
 	corner.add_child(_log_button)
 	_place_in_band(_log_button, CORNER_WIDTH, SystemMenu.BESIDE_SIZE)
-	_skip = Button.new()
+	# 「スキップ」: クリックでこの場面だけ、長押しで続く会話の場面もまとめて（出撃準備・対戦か、話の終わりまで）。
+	_skip = HoldButton.new()
 	_skip.text = Text.t("talk.skip")
+	var reach: Array = SKIP_REACH_TEXTS[_skip_reach()]
+	_skip.held_text = Text.t(reach[0])
+	_skip.tooltip_text = Text.t(reach[1])
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.add_theme_font_size_override("font_size", 15)
-	_skip.pressed.connect(press_skip_reading)
+	_skip.tapped.connect(press_skip_scene)
+	_skip.held.connect(press_skip_reading)
 	corner.add_child(_skip)
 	_place_in_band(_skip, _log_button.position.x - CORNER_GAP, SKIP_SIZE)
 	if cut:
@@ -422,8 +427,41 @@ func press_back() -> void:
 	_ask_if_due()
 
 
+## 長押しの飛ぶ先 -> [押している間の文の鍵, ツールチップの鍵]。
+const SKIP_REACH_TEXTS := {
+	"sortie": ["talk.skip.held.sortie", "talk.skip.tooltip.sortie"],
+	"battle": ["talk.skip.held.battle", "talk.skip.tooltip.battle"],
+	"end": ["talk.skip.held.end", "talk.skip.tooltip.end"],
+}
+
+
+## 「スキップ」の長押しが飛ぶ先: sortie（出撃準備）、battle（対戦）、end（話の終わり）。流れの外の場面（検査で置いた場面）は end。
+func _skip_reach() -> String:
+	var run: RefCounted = context.run if context != null else null
+	if run == null or run.scene() != SceneFlow.TALK:
+		return "end"
+	match run.next_scene_other_than(SceneFlow.TALK):
+		SceneFlow.SORTIE:
+			return "sortie"
+		SceneFlow.BATTLE:
+			return "battle"
+	return "end"
+
+
+## 「スキップ」のクリック: この場面の残りだけを飛ばす（次の場面は頭から。Issue #46 の 11/30「一気に２シーンくらいスキップされた」）。
+func press_skip_scene() -> void:
+	if is_asking() or _ended:
+		return
+	press_skip()
+
+
+## 「スキップ」のボタン（検査用）。
+func skip_button() -> Button:
+	return _skip
+
+
 ## 「飛ばす」: 残りを読まずに会話を終える。この先に知らせの行か、選ばせる行、名前を聞く行があれば、そこへ飛ぶ（知らせは読ませ、答えは選ばせ、名前は聞く）。
-## 「スキップ」のボタン: この場面の残りと、続く会話の場面（読み物）をまとめて飛ばす（出撃準備・対戦、か話の終わりまで）。
+## 「スキップ」の長押し: この場面の残りと、続く会話の場面（読み物）をまとめて飛ばす（出撃準備・対戦、か話の終わりまで）。
 ## 続く場面は、開いたらすぐ press_skip する（_ready）。選ばせる行・名前を聞く行・知らせ・行き先の選択で止まる（止まったら下ろす）。
 func press_skip_reading() -> void:
 	if is_asking() or _ended:

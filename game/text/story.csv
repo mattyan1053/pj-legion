@@ -44,6 +44,12 @@ sortie.option.default,既定の部隊
 sortie.option.saved.note,{count} 体・コスト {cost} / {budget}
 sortie.option,{name}　　{note}
 talk.skip,スキップ
+talk.skip.held.sortie,出撃準備へ
+talk.skip.held.battle,対戦へ
+talk.skip.held.end,最後へ
+talk.skip.tooltip.sortie,長押し: 出撃準備まで
+talk.skip.tooltip.battle,長押し: 対戦まで
+talk.skip.tooltip.end,長押し: 話の最後まで
 talk.log,ログ
 talk.log.tooltip,会話のログ（ホイール・L）
 talk.log.title,会話のログ
