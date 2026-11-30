@@ -2,6 +2,7 @@ extends "res://tests/base_test.gd"
 ## 戦闘予測の文（game/forecast_text.gd）: どの行動の予測も文にでき、起きることが文に出ること。
 
 const Names := preload("res://game/names.gd")
+const Text := preload("res://game/text.gd")
 const Maps := preload("res://tests/support/maps.gd")
 const ForecastText := preload("res://game/forecast_text.gd")
 
@@ -124,3 +125,21 @@ func test_an_attack_that_wakes_a_shift_says_so() -> void:
 	var summary := ForecastText.summarize(battle, Forecast.of(battle, AttackAction.new(commando.id, chief.id)), commando)
 	var row: Variant = summary.rows.filter(func(r: Variant) -> bool: return r.unit_id == chief.id)[0]
 	assert_true(row.effects.has("次の番に夜の竜に変わる"), "%s" % [row.effects])
+
+
+## 札の予測（docs/hand-cards.md の「画面」の「乗せると予測のパネル」）: どの札も、使える場面で「何も起きない」と出さない。
+## 札は駒を選ばずに使うので、行動する駒は null（番の陣営の側から読む）。聖域の砦（中の味方を数える）で止まらない。
+## 必殺の札は、使うゲージも出す。場面は札の足し忘れの見張り（test_card_coverage.gd）のものを借りる。
+func test_every_card_forecast_says_what_happens() -> void:
+	var coverage: Object = load("res://tests/rules/test_card_coverage.gd").new()
+	var nothing := Text.t("battle.forecast.nothing")
+	for card: int in Card.all():
+		var battle: Battle = coverage.call(&"_battle", card)
+		var target: Vector2i = coverage.call(&"_scene", card, battle)
+		var spot := Board.NO_CELL
+		if Card.aim(card) == Card.Aim.UNIT_THEN_CELL:
+			spot = Hand.spots(battle, card, target)[0]
+		var text := _text(battle, PlayCardAction.new(card, target, spot), null)
+		assert_false(text.contains(nothing), "札 %s の予測が「何も起きない」: %s" % [Card.key(card), text])
+		if Card.is_special(card):
+			assert_true(text.contains(Text.t("battle.forecast.gauge", {"before": 100, "after": 50})), "必殺の札 %s の予測に、使うゲージが出ない: %s" % [Card.key(card), text])

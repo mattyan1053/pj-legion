@@ -48,8 +48,10 @@ class Summary:
 
 ## 行動の見込み（戦闘予測）を、駒ごとの行と、駒に属さない行に分ける。どの行動にも同じ読み方を使う。
 ## viewer は、必殺技のゲージの変わり方を出すプレイヤー（ふつうは行動する駒の持ち主）。
+## actor は行動する駒。札（駒を選ばずに使う）は null で、そのときは番の陣営の側から読む。
 static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summary:
 	var summary := Summary.new()
+	var acting_side := actor.side if actor != null else battle.phase
 	for placed in forecast.placed:
 		var line := Text.t("battle.forecast.place", {"effect": Names.field_effect(placed.type)})
 		if placed.type == FieldEffect.Type.WRECK:
@@ -57,7 +59,7 @@ static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summar
 		if placed.cells.size() > 1:
 			var inside := 0
 			for unit in battle.units:
-				if unit.side == actor.side and placed.cells.has(unit.cell):
+				if unit.side == acting_side and placed.cells.has(unit.cell):
 					inside += 1
 			line = Text.t("battle.forecast.place_area", {"effect": Names.field_effect(placed.type), "count": inside})
 		summary.lines.append(line)
@@ -131,8 +133,9 @@ static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summar
 			summary.lines.append(Text.t("battle.forecast.barricade_hit", {"before": barricade.durability_before, "after": barricade.durability_after}))
 	for relic in forecast.relics:
 		summary.lines.append(Text.t("battle.forecast.relic", {"relic": Names.relic(relic.relic), "effect": Names.relic_summary(relic.relic)}))
-	if actor != null and actor.side != Unit.Side.NEUTRAL:
-		var side := actor.side
+	summary.lines.append_array(_card_lines(battle, forecast, acting_side))
+	if acting_side != Unit.Side.NEUTRAL:
+		var side := acting_side
 		var before := _percent(forecast.gauge_before[side])
 		var after := _percent(forecast.gauge_after[side])
 		if forecast.accepted and after != before and Ults.of(battle, side) != null:
@@ -144,6 +147,40 @@ static func summarize(battle: Battle, forecast: Forecast, actor: Unit) -> Summar
 		summary.lines.append(Text.t("battle.forecast.win", {"side": Names.side(forecast.winner)}))
 		summary.decides = true
 	return summary
+
+
+## 札の効果のうち、駒ごとの行に出ないもの（引く・捨てさせる・山に戻す・加わる駒・消える効果・スキルの待ち）。
+## Forecast はこれをまとめないので、起きたことの列（events）を直に読む（docs/battle-forecast.md の「読めるもの」）。
+static func _card_lines(battle: Battle, forecast: Forecast, side: Unit.Side) -> Array[String]:
+	var lines: Array[String] = []
+	var drawn := 0
+	var dropped := 0
+	for event in forecast.events:
+		if event is CardDrawnEvent and (event as CardDrawnEvent).side == side:
+			drawn += 1
+		elif event is CardDiscardedEvent and (event as CardDiscardedEvent).side != side:
+			dropped += 1
+		elif event is PileShuffledEvent and (event as PileShuffledEvent).side == side:
+			lines.append(Text.t("battle.forecast.recycle"))
+		elif event is UnitSpawnedEvent:
+			var spawned := event as UnitSpawnedEvent
+			lines.append(Text.t("battle.forecast.spawn", {"kind": Names.kind(spawned.kind), "x": spawned.cell.x, "y": spawned.cell.y}))
+		elif event is FieldEffectRemovedEvent and (event as FieldEffectRemovedEvent).reason == FieldEffectRemovedEvent.Reason.DISPELLED:
+			lines.append(Text.t("battle.forecast.effect_removed", {"effect": Names.field_effect((event as FieldEffectRemovedEvent).type)}))
+		elif event is SkillReadyEvent:
+			var unit := battle.unit_by_id((event as SkillReadyEvent).unit_id)
+			if unit != null:
+				lines.append(Text.t("battle.forecast.skill_ready", {"unit": Names.unit(unit)}))
+		elif event is SkillSealedEvent:
+			var sealed := event as SkillSealedEvent
+			var unit := battle.unit_by_id(sealed.unit_id)
+			if unit != null:
+				lines.append(Text.t("battle.forecast.skill_sealed", {"unit": Names.unit(unit), "turns": sealed.cooldown}))
+	if drawn > 0:
+		lines.push_front(Text.t("battle.forecast.cards_drawn", {"count": drawn}))
+	if dropped > 0:
+		lines.push_front(Text.t("battle.forecast.cards_dropped", {"count": dropped}))
+	return lines
 
 
 ## 必殺技のゲージを、100 をいっぱいとした値で（Ults.percent と同じ切り捨て）。
