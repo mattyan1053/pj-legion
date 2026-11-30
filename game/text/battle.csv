@@ -328,6 +328,13 @@ battle.forecast.heal,+{amount} → HP {hp} / {max_hp}
 battle.forecast.self,自分
 battle.forecast.row,{unit}: {text}
 battle.forecast.nothing,何も起きない
+battle.forecast.cards_drawn,札を {count} 枚引く
+battle.forecast.cards_dropped,相手の札を {count} 枚捨てさせる
+battle.forecast.recycle,捨て札を山に戻して混ぜる
+battle.forecast.spawn,"{kind}が加わる（{x}, {y}）"
+battle.forecast.effect_removed,{effect}が消える
+battle.forecast.skill_ready,{unit}: スキルがすぐ使える
+battle.forecast.skill_sealed,{unit}: スキルのクールダウン {turns}
 battle.goal.win,{conditions}勝ち。
 battle.goal.lose,{conditions}負け。
 battle.goal.or,か、
