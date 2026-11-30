@@ -273,7 +273,14 @@ static func rule_cards(battle: Battle, side: Unit.Side) -> Array[Array]:
 	var cards := goal_cards(battle.win_conditions, battle.hold_turns, side)
 	for sign in battle.signs:
 		cards.append([&"sign", sign, Names.sign_name(sign), Names.sign_summary(sign)])
+	if battle.hand_on:
+		cards.append([&"hand", hand_rule_line()])
 	return cards
+
+
+## 手札の決まりの 1 行（「対戦ルール」の手札の段。docs/hand-cards.md）。
+static func hand_rule_line() -> String:
+	return Text.t("battle.notice.hand.line", {"deck": Card.DECK_SIZE, "draw": Hand.DRAW_PER_PHASE, "keep": Hand.KEEP})
 
 
 ## 勝利条件の札（[&"goal", 勝ち方, 短い名前, 1 行]）だけ。conditions はプレイヤーごとの勝ちの条件の列、hold_turns は守り切るのターン数。

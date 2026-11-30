@@ -94,19 +94,22 @@ func test_notice_keeps_its_size_and_fits_any_cards() -> void:
 		GameWonEvent.Reason.TURNS_HELD, GameWonEvent.Reason.ROUTED, GameWonEvent.Reason.BOSS_SLAIN]
 	for goal_count: int in [1, 2, 3]:
 		for sign_count: int in [0, 2]:
-			var cards: Array[Array] = []
-			for i in goal_count:
-				cards.append([&"goal", goals[i], "名前", "3 ターン、敵の本陣を占拠し続ける"])
-			for i in sign_count:
-				cards.append([&"sign", i, "名前", "森にいる駒が受けるダメージ 0.6 倍"])
-			hud.show_notice(cards)
-			await settle(hud)
-			sizes[hud.notice_rect().size] = true
-			var column := hud._notice.get_child(0) as Control
-			assert_true(column.get_combined_minimum_size().y + 28.0 <= BattleHud.NOTICE_SIZE.y,
-				"中身が収まらない（勝利条件 %d・様子 %d）: %s" % [goal_count, sign_count, column.get_combined_minimum_size()])
-			assert_eq(hud.notice_cut_texts(), [] as Array[String])
-			assert_eq(hud.notice_text().split("\n").size(), goal_count + sign_count)
+			for hand: bool in [false, true]:
+				var cards: Array[Array] = []
+				for i in goal_count:
+					cards.append([&"goal", goals[i], "名前", "3 ターン、敵の本陣を占拠し続ける"])
+				for i in sign_count:
+					cards.append([&"sign", i, "名前", "森にいる駒が受けるダメージ 0.6 倍"])
+				if hand:
+					cards.append([&"hand", BattleTexts.hand_rule_line()])
+				hud.show_notice(cards)
+				await settle(hud)
+				sizes[hud.notice_rect().size] = true
+				var column := hud._notice.get_child(0) as Control
+				assert_true(column.get_combined_minimum_size().y + 28.0 <= BattleHud.NOTICE_SIZE.y,
+					"中身が収まらない（勝利条件 %d・様子 %d・手札 %s）: %s" % [goal_count, sign_count, hand, column.get_combined_minimum_size()])
+				assert_eq(hud.notice_cut_texts(), [] as Array[String])
+				assert_eq(hud.notice_text().split("\n").size(), goal_count + sign_count + (1 if hand else 0))
 	assert_eq(sizes.keys(), [BattleHud.NOTICE_SIZE])
 	hud.hide_notice()
 	assert_eq(hud.notice_text(), "")
@@ -129,6 +132,11 @@ func test_rule_cards_list_the_live_win_conditions() -> void:
 	assert_true(cards[1][3].contains("10"), cards[1][3])
 	cards = BattleTexts.rule_cards(battle, Unit.Side.PLAYER2)
 	assert_eq(cards.map(func(card: Array) -> int: return card[1]), [GameWonEvent.Reason.TURNS_HELD, GameWonEvent.Reason.KING_DEFEATED])
+	# 手札のある対戦は、手札の決まりの 1 行が最後に付く（山の枚数、番の始めに引く枚数、持っていられる枚数）。
+	battle.hand_on = true
+	cards = BattleTexts.rule_cards(battle, Unit.Side.PLAYER1)
+	assert_eq(cards[-1][0], &"hand")
+	assert_true(cards[-1][1].contains(str(Card.DECK_SIZE)) and cards[-1][1].contains(str(Hand.KEEP)), cards[-1][1])
 
 
 ## 実際の札の文（どの勝利条件も、どの縫い目の様子も）が、札の欄に収まる（説明は 2 行まで）。

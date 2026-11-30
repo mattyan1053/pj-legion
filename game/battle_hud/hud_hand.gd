@@ -70,6 +70,8 @@ func _build_hand() -> void:
 	row.add_theme_constant_override("separation", 6)
 	_hand_panel.add_child(row)
 	_hand_pile = _hand_side_label(row, Text.t("battle.hand.title"))
+	_hand_pile.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hand_pile.tooltip_text = Text.t("battle.hand.pile.tooltip", {"draw": Hand.DRAW_PER_PHASE})
 	for index in HAND_SLOTS:
 		var slot := Button.new()
 		slot.custom_minimum_size = HAND_SLOT_SIZE
