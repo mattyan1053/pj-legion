@@ -89,8 +89,9 @@ var discards: Array[Array] = [[], []]
 ## プレイヤーごとの、この番に札を捨てて構えた回数と、この番に使った必殺の札の枚数（自分の番の始めに 0 に戻る）。
 var braces: Array[int] = [0, 0]
 var specials_played: Array[int] = [0, 0]
-## プレイヤーごとの、まだ使っていない必殺の札（Card.Id の並び。山には入らない。1 回きり）。
+## プレイヤーごとの、まだ使っていない必殺の札と、使った必殺の札（Card.Id の並び。山には入らない。1 回きり。使った札は画面が裏で出す）。
 var specials: Array[Array] = [[], []]
+var specials_used: Array[Array] = [[], []]
 ## プレイヤーごとの、倒れた将でない兵（[種類, レベル] の並び。倒れた順）。帰還の札（Card.Id.RECALL）が読む。手札が入の対戦だけ数える。
 var fallen_units: Array[Array] = [[], []]
 ## 番の始めに山が 0 枚で、山をどうするかを選ぶのを待っているプレイヤー（-1 なら待っていない。PileChoiceAction）。

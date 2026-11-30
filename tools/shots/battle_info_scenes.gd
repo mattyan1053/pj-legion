@@ -462,7 +462,7 @@ func _scene_hand_many() -> bool:
 		_battle.hands[Unit.Side.PLAYER1].append(card)  # 札で引いた形（撮るためだけ）
 	_show()
 	_scene.hover_hand(2)
-	return _scene.hand_can_turn()
+	return _scene.hand_texts()[Hand.of(_battle, Unit.Side.PLAYER1).size() - 1] != ""
 
 
 func _scene_hand_brace() -> bool:
