@@ -67,8 +67,9 @@ static func percent(battle: Battle, side: Unit.Side) -> int:
 
 
 ## side のゲージがいっぱいで、必殺技を持っているか（自分の番かどうかは見ない）。
+## 手札が入の対戦では、必殺技は必殺の札に替わる（ゲージは札を使う元手。docs/hand-cards.md の「必殺の札」）ので、いつも偽。
 static func is_ready(battle: Battle, side: Unit.Side) -> bool:
-	return of(battle, side) != null and gauge(battle, side) >= GAUGE_MAX
+	return not battle.hand_on and of(battle, side) != null and gauge(battle, side) >= GAUGE_MAX
 
 
 ## いまのフェーズのプレイヤーが、いま必殺技を使えるか（UseUltAction が受け付けるか）。

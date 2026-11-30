@@ -208,35 +208,63 @@ card.retreat,退却
 card.retreat.summary,味方 1 体を本陣の隣へ戻す
 card.snare,足止め
 card.snare.summary,敵 1 体は相手の次の番に動けない（攻撃はできる）
-card.clear,撤去
-card.clear.summary,相手の盾・煙幕・聖域を 1 つ消す
 card.restock,補充
 card.restock.summary,札を {count} 枚引く
-card.flood,押し付け
-card.flood.summary,相手に札を {count} 枚引かせる
-card.salvage,回収
-card.salvage.summary,最後に捨てた札を手札に戻す。この札は使うと無くなる
 card.disrupt,撹乱
 card.disrupt.summary,相手が最後に手札に入れた札を捨てさせる
-card.redraw,引き直し
-card.redraw.summary,ほかの手札を全部捨てて、同じ枚数を引く
-card.recycle,再編
-card.recycle.summary,捨て札を全部山に戻して混ぜる。この札は使うと無くなる
-card.keep,温存
-card.keep.summary,このターンの終わりに持てる札 +{count} 枚
-card.seal,封印
-card.seal.summary,敵 1 体のスキルのクールダウン +{turns}
-card.ready,準備
-card.ready.summary,味方 1 体のスキルをすぐ使えるようにする
-card.strip,剥奪
-card.strip.summary,敵 1 体のバリア・照準・突撃・奮起・構えを外す
-card.cleanse,解放
-card.cleanse.summary,味方 1 体の絡み・反動を外す
-card.surge,気勢
-card.surge.summary,必殺技のゲージ +{gauge}%
-card.sap,消沈
-card.sap.summary,相手の必殺技のゲージ -{gauge}%
-card.train,鍛錬
-card.train.summary,味方 1 体の経験値 +{experience}
-card.echo,残響
-card.echo.summary,敵 1 体に、捨て札の枚数 × {damage} のダメージ
+card.barrage,砲撃
+card.barrage.summary,味方から {range} マス以内の敵 1 体と、その上下左右の敵に {damage} ダメージ
+card.sandbag,土嚢
+card.sandbag.summary,味方の隣の空いたマスに盾を置く
+card.blast,発破
+card.blast.summary,相手の盾・煙幕・聖域を 1 つ消すか、起爆樽を 1 つ爆発させる
+card.orders,号令
+card.orders.summary,将の隣の、行動を終えた兵 1 体がもう一度行動できる
+card.fall_in,整列
+card.fall_in.summary,味方の兵 1 体を、同じ兵種の味方の隣へ移す
+card.spotter,観測
+card.spotter.summary,まだ行動していない味方の後衛 1 体に照準を付ける
+card.supply,補給
+card.supply.summary,捨て札を全部山に戻して混ぜ、{count} 枚引く
+card.interpose,駆け付け
+card.interpose.summary,味方の前衛 1 体を、ほかの味方の隣へ移す
+card.ward,加護
+card.ward.summary,味方 1 体にバリアを付ける
+card.rift,ほころび
+card.rift.summary,味方から {range} マス以内の敵の兵 1 体と、味方の兵 1 体の場所を入れ替える
+card.challenge,名乗り
+card.challenge.summary,敵の兵 1 体を、{range} マス以内の味方の前衛の隣へ引き寄せる
+card.mourn,弔い
+card.mourn.summary,味方を倒した敵 1 体に {damage} ダメージ
+card.stitch,縫い留め
+card.stitch.summary,敵の兵 1 体と、その上下左右の敵の兵は、相手の次の番に動けない
+card.meditate,瞑想
+card.meditate.summary,味方 1 体のスキルをすぐ使えるようにする
+card.assault,総員突撃
+card.assault.summary,このターンの間、味方全員の移動力 +{move}、攻撃力・回復量 +{power}
+card.reserves,予備隊
+card.reserves.summary,本陣の隣にシールドトルーパーが 1 体加わる（このターンは動けない）
+card.bombard,一斉砲撃
+card.bombard.summary,将のほかの敵全員に {damage} ダメージ
+card.resupply,大補給
+card.resupply.summary,捨て札を全部山に戻して混ぜ、{count} 枚引く
+card.second_wave,再攻撃命令
+card.second_wave.summary,行動を終えた兵全員がもう一度行動できる（反動が付く）
+card.blockade,封鎖
+card.blockade.summary,相手の手札を全部捨てさせる
+card.suppress,制圧射撃
+card.suppress.summary,敵全員のスキルのクールダウン +{turns}
+card.eruption,魔力解放
+card.eruption.summary,味方全員のスキルのクールダウンを 0 にする（このターンから使える）
+card.aegis,聖盾
+card.aegis.summary,味方全員にバリアを付ける
+card.recall,帰還
+card.recall.summary,最後に倒れた味方の兵が、本陣の隣に HP 半分で戻る（このターンは動けない）
+card.starfall,星落とし
+card.starfall.summary,敵 1 体と、その周りの敵に {damage} ダメージ
+card.great_stitch,大縫い留め
+card.great_stitch.summary,将のほかの敵全員は、相手の次の番に動けない
+card.warcry,鬨の声
+card.warcry.summary,このターンの間、味方全員の攻撃力・回復量 +{power}
+card.sanctum,聖域の砦
+card.sanctum.summary,将のマスを中心に聖域を置く

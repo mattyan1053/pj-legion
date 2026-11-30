@@ -23,6 +23,11 @@ func note_battle_start() -> void:
 		transcript.begin(self, Text.t("talk.log.battle"))
 
 
+## 話の中で、この対戦より前に読んだ文（対戦のログの頭に置く。BattleLog.put_story）。控えが無ければ空。
+func story_before() -> Array:
+	return transcript.entries_before(self) if transcript != null else []
+
+
 ## 対戦の途中の台詞 line を出した。控えに書く（あとの会話のログで遡れる）。
 func note_said(line: BattleCues.Line) -> void:
 	if transcript != null:

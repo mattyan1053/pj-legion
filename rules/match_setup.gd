@@ -125,7 +125,15 @@ func cards_of(side: Unit.Side) -> Array[int]:
 	var deck := deck_of(side)
 	if deck == null:
 		return []
-	return deck.cards.duplicate() if Card.is_deck(deck.cards) else CpuCards.fill(deck)
+	return deck.cards.duplicate() if Card.is_deck(deck.cards, deck.army) else CpuCards.fill(deck)
+
+
+## side の必殺の札（Card.Id の並び）。部隊の必殺の札が 3 枚に足りなければ、CPU の決め方で足す（CpuCards.fill_specials）。
+func specials_of(side: Unit.Side) -> Array[int]:
+	var deck := deck_of(side)
+	if deck == null:
+		return []
+	return deck.specials.duplicate() if Card.is_specials(deck.specials, deck.army) else CpuCards.fill_specials(deck)
 
 
 ## side の軍略（Traits.Id。docs/troop-traits.md）。戦いの定義が決めていればそれ（ストーリーの話）、
@@ -192,7 +200,8 @@ func create_battle() -> Battle:
 			battle.win_conditions[side].append(GameWonEvent.Reason.STRONGHOLD_HELD)
 		battle.ult_gauge[side] = scenario.start_gauge[side]
 	if rules.has(OptionalRules.HAND):
-		Hand.arm(battle, [cards_of(Unit.Side.PLAYER1), cards_of(Unit.Side.PLAYER2)], battle_seed)
+		Hand.arm(battle, [cards_of(Unit.Side.PLAYER1), cards_of(Unit.Side.PLAYER2)], battle_seed,
+				[specials_of(Unit.Side.PLAYER1), specials_of(Unit.Side.PLAYER2)])
 	battle.hold_turns = scenario.hold_turns
 	battle.spares_bosses = scenario.spares_bosses.duplicate()
 	battle.reinforcements = scenario.reinforcements.duplicate()
