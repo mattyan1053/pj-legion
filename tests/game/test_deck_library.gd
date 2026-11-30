@@ -296,10 +296,15 @@ func test_card_piles_read_back_the_same() -> void:
 	assert_eq(DeckLibrary.deck_to_record(deck)["cards"], ["snare", "barrage", "orders"])
 	assert_eq(DeckLibrary.deck_to_record(deck)["specials"], ["bombard"])
 	assert_false(DeckLibrary.deck_to_record(_deck()).has("cards"), "山が空なら書かない")
+	var no_specials := _deck()
+	no_specials.cards = [Card.Id.SNARE, Card.Id.SHOVE]
+	assert_eq(DeckLibrary.deck_to_record(no_specials)["specials"], [], "山があれば、必殺の札が空でも書く（版 2 の山と見分ける）")
+	library.add("必殺の無い隊", no_specials)
 	var items := _loaded().items()
 	assert_eq(items[0].deck.cards, [Card.Id.SNARE, Card.Id.BARRAGE, Card.Id.ORDERS] as Array[int])
 	assert_eq(items[0].deck.specials, [Card.Id.BOMBARD] as Array[int])
 	assert_eq(items[1].deck.cards, [] as Array[int])
+	assert_eq([items[2].deck.cards, items[2].deck.specials], [[Card.Id.SNARE, Card.Id.SHOVE], []], "版 3 の、必殺の札を選んでいない山は、そのまま読む（組み直さない）")
 	_write_raw(JSON.stringify({"name": "decks", "version": 2, "data": {"decks": [
 		{"id": "1", "name": "古い", "rules": "versus", "army": "MILITARY", "units": [{"kind": "SNIPER"}]},
 		{"id": "2", "name": "おかしな山", "rules": "versus", "army": "MILITARY", "units": [{"kind": "SNIPER"}],

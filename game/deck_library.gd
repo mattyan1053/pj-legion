@@ -318,8 +318,8 @@ static func deck_to_record(deck: Deck) -> Dictionary:
 	if not deck.cards.is_empty():
 		# 手札の山（docs/hand-cards.md）は、札の鍵の並びで書く（版 2 から）。
 		record["cards"] = deck.cards.map(func(card: int) -> String: return String(Card.key(card as Card.Id)))
-	if not deck.specials.is_empty():
-		# 必殺の札（版 3 から）。
+	if not deck.specials.is_empty() or not deck.cards.is_empty():
+		# 必殺の札（版 3 から）。山があれば、必殺の札が空でも書く（空の欄が無い山は、版 2 までの山として組み直すため。_from_record）。
 		record["specials"] = deck.specials.map(func(card: int) -> String: return String(Card.key(card as Card.Id)))
 	return record
 
