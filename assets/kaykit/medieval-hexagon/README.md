@@ -26,6 +26,8 @@
     - `buildings/neutral/` の `wall_straight`（城壁）・`fence_stone_straight`（石の柵）
     - `decoration/props/` の `barrel`（樽）・`sack`（袋）・`bucket_water`（水桶）・`crate_open`（開いた木箱）・`resource_lumber`（薪の山）・`flag_blue` / `flag_green`（旗）
     - `decoration/nature/` の `hills_A_trees`（木の茂る丘）・`hills_B`（低い丘）
+  - `buildings/yellow/` の `building_watermill_yellow`（水車小屋）・`building_lumbermill_yellow`（製材所。のこぎりと歯車）:
+    機械の国の工房の町の候補（2026-11-30。コミットは同じ `84fa4e9`。**まだどこでも使っていない**。`docs/asset-candidates.md`）
   - `hexagons_medieval.png`: 上の全部が共通で使うテクスチャ
 - 確かめた日: 2026-11-16（`mountain_B` から下を足したとき。コミット `84fa4e9`）
 
