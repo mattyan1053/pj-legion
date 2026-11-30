@@ -551,11 +551,16 @@ func _scene_story_battle_menu() -> bool:
 
 
 func _scene_story_unlock() -> bool:
-	if not await _scene_story_after():
-		return false
-	var talk: Node = _app.current_scene()
-	talk.press_skip()
-	return talk.speaker() == Story.notice_name()
+	# 駒が増える話のうち、知らせのいちばん多い話（駒とコスト上限など、札が並ぶ）。
+	var best: RefCounted = null
+	var most := 0
+	for campaign: RefCounted in Story.campaigns():
+		for each: RefCounted in campaign.episodes:
+			var news: Array = Story.unlocked_before(each).news_of(each)
+			if not each.unlock_kinds.is_empty() and news.size() > most:
+				best = each
+				most = news.size()
+	return best != null and await _news_talk(best)
 
 
 ## 知らせのある最後の話（ストーリー専用の持ち物が手に入る）の、あとの会話の知らせの行。対戦はせず、会話の場面だけを流れで始める。
@@ -565,8 +570,11 @@ func _scene_story_item_unlock() -> bool:
 	for each: RefCounted in campaign.episodes:
 		if not Story.unlocked_before(each).news_of(each).is_empty():
 			episode = each  # 知らせのある最後の話（話が増えても、知らせの無い話を選ばない）
-	if episode == null:
-		return false
+	return episode != null and await _news_talk(episode)
+
+
+## 話 episode のあとの会話の、知らせの行（解放の窓）だけの会話の場面を、流れで始める。
+func _news_talk(episode: RefCounted) -> bool:
 	var talk := Story.talk_of(episode, [])
 	talk.lines.append_array(Story.unlocked_before(episode).news_of(episode))
 	var run := Run.new()
@@ -575,7 +583,7 @@ func _scene_story_item_unlock() -> bool:
 	_app.context.start_run(run)
 	await _app.scene_changed
 	var screen: Node = _app.current_scene()
-	return _app.current_id() == SceneFlow.TALK and screen.speaker() == Story.notice_name()
+	return _app.current_id() == SceneFlow.TALK and screen.unlock_window().is_open()
 
 
 ## FANTASY の物語を全部クリアしたあとの部隊編成。パラディン（前衛）を選び、持ち物を持たせたところ。

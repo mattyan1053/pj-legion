@@ -94,6 +94,9 @@ class Line:
 	var unit_kind := -1
 	var item := -1
 	var troop_trait := -1
+	## コスト上限の知らせの行の、上がったあとの上限と、上がった量（ほかの行は -1 と 0）。
+	var budget := -1
+	var budget_up := 0
 
 	func _init(line_side := 0, speaker := "", said := "", number := WHO_OF_SIDE) -> void:
 		side = line_side

@@ -192,7 +192,7 @@ func test_an_episode_may_end_with_a_cutscene() -> void:
 		closing.battle = null
 		screen.talk = closing
 		await settle(screen)
-		assert_true(screen.line_count() == 1 and screen.line_text() == "知らせ" and screen.figures().is_empty())
+		assert_true(screen.line_count() == 1 and screen.unlock_window().is_open() and screen.figures().is_empty(), "知らせだけの場面は、開いてすぐ解放の窓")
 		screen.free()
 
 

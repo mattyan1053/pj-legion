@@ -61,6 +61,8 @@ class Unlocked:
 		var more := episode.budget_up
 		if more > 0:
 			lines.append(_notice(Text.t("story.news.budget", {"budget": budget + more})))
+			lines.back().budget = budget + more
+			lines.back().budget_up = more
 		return lines
 
 	static func _notice(said: String) -> TalkScene.Line:

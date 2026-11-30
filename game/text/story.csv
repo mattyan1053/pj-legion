@@ -71,6 +71,15 @@ story.news.unit,新しい兵種「{unit}」を雇えるようになりました�
 story.news.item,新しい持ち物「{item}」を持たせられるようになりました。効果: {effect}
 story.news.trait,軍略「{name}」を選べるようになりました。効果: {text}
 story.news.budget,コスト上限が {budget} に上がりました。
+story.unlock.title,解放
+story.unlock.kind.unit,新しい兵種
+story.unlock.kind.item,新しい持ち物
+story.unlock.kind.trait,新しい軍略
+story.unlock.kind.budget,コスト上限
+story.unlock.kind.other,解放
+story.unlock.unit_text,{skill}: {summary}
+story.unlock.budget,{budget}
+story.unlock.budget_text,部隊に入れられるコストが +{more}
 slots.heading,ストーリー
 slots.sub,セーブデータ選択
 slots.resume,セーブデータ選択へ戻る
