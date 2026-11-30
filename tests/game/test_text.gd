@@ -173,6 +173,18 @@ func test_texts_call_troop_traits_gunryaku() -> void:
 				assert_true(old_word.search(text) == null, "%s の話 %s: 「軍略」を古い言葉で呼んでいる（%s）" % [campaign.id, episode.id, text])
 
 
+## 必殺技（必殺の札）のためにたまる量は、画面のどこでも「必殺のゲージ」と呼ぶ（docs/wording.md の表）。
+func test_texts_call_the_gauge_one_name() -> void:
+	var old_word := RegEx.create_from_string("必殺技のゲージ|必殺ゲージ")
+	var named := 0
+	for file: String in _table():
+		for key: String in _table()[file]:
+			assert_true(old_word.search(Text.t(key)) == null, "%s の %s: ゲージを別の名前で呼んでいる（%s）" % [file, key, Text.t(key)])
+			if Text.t(key).contains("必殺のゲージ"):
+				named += 1
+	assert_true(named >= 4, "「必殺のゲージ」と呼ぶ文が見つからない")
+
+
 ## 差し込んだ名前（駒・陣営・スキルなど）と、前後の かな・漢字 の間に空白を置かない（docs/wording.md の 8。「スペルブレード を表示中」にしない）。
 ## 英字や数で終わりうる名前（軍の名前 {army}・{origin}、部隊の名前 {name}）と、数・マスの座標は見ない。
 func test_no_space_between_a_name_and_kana() -> void:
