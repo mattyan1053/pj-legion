@@ -31,7 +31,7 @@ wins = hq_captured
 [talk 六日目の朝]
 place = boulder_pass
 look = mess_yard
-music = talk
+music = talk_calm
 > 6 日目の朝。演習は、今日で終わる。
 ドーソン: 少尉、今日の稽古は旗です。教導隊の旗を、引き倒してもらいます。
 ハーデン: 将を倒すのでは、足りないのか。
@@ -47,7 +47,7 @@ music = talk
 
 [talk 旗竿の下]
 place = drill_field
-music = talk
+music = talk_calm
 > 少尉たちが着く前。練兵場の旗竿の下で、教導隊の軍曹が待っていた。
 教導隊員: 早いですね、曹長。最後の日くらい、ゆっくり来ればいいのに。
 ドーソン: 最後の日だから早いんだ。旗の立て方を見に来た。

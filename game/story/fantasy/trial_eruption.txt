@@ -34,7 +34,7 @@ lesson = 「魔力解放」でスキルの待ち時間が消える。動かす�
 [talk 朝の庭]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 5 日目の朝。少年は、影刃のあとを庭じゅう付いて回っていた。
 ティオ: ねえさん、跳び方おしえて！ 1 回だけ！ こっちとあっちをつなぐやつ！
 セリス: だめ。騎士の家じゃ教えない技だって、じいさんが言ってただろ。
@@ -51,7 +51,7 @@ music = talk
 [talk 急ぐな]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 庭の石畳の目地が、いつもより明るい。糸が、浅い所まで上がってきていた。
 ウル: {hero}。満ちの稽古は、見習いのころ以来じゃな。覚えておるか。
 イェルダ: 覚えております。縫い代で隊が傷を負うと、糸が寄ってくる。寄りきった所で、解き放つ。

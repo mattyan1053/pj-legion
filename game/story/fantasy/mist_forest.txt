@@ -30,7 +30,7 @@ map = mist_forest
 
 [talk 森の砦]
 place = mist_forest
-music = talk
+music = talk_calm
 > 森の砦。丸太の見張り台の下で、見張りの騎士が駆け寄ってきた。
 砦の見張り: 騎士長どの！ お戻りを、お待ちしておりました。
 イェルダ: 連邦の旗を見た。どこまで来ている。
@@ -51,7 +51,7 @@ music = talk
 
 [talk 森の掟]
 place = mist_forest
-music = talk
+music = talk_calm
 > 砦の陰。騎士長は、掟の書の古い頁を開いた。
 ティオ: 騎士長、また掟の書ですか。
 イェルダ: 森の掟を、読み直している。

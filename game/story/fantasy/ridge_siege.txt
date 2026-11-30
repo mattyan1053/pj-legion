@@ -37,7 +37,7 @@ music = talk_calm
 
 [talk 尾根の下の朝]
 place = ridge_path
-music = talk
+music = talk_calm
 > 朝。尾根の下の木立で、隊は薄焼きを分けた。上座には、今朝も椀が 1 つ。
 ティオ: 騎士長、椀は木の根の上に置きました。平らな所が、そこしか無くて。
 イェルダ: よい。王も、根の上なら文句は言われまい。
@@ -56,7 +56,7 @@ music = talk
 
 [talk 登る前]
 place = ridge_path
-music = talk
+music = talk_calm
 > 登る前。少年は、杖を握ったり離したりしていた。
 セリス: 坊や。手が汗だらけだよ。
 ティオ: ねえさんは、ここで負けたんでしょ。こわくないの。

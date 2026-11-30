@@ -110,7 +110,7 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_eq(talks.map(func(scene: RefCounted) -> bool: return scene.once), [true, true, true, true, true, false, false, false], "対戦より前の会話は 1 度だけ")
 	# 対戦のあとにも、場面をいくつでも（盤の前の会話 → カットシーン → 別の場所の会話）。
 	assert_true(talks[5].place == null and not talks[5].cut and talks[6].cut and talks[7].place != null and episode.talk_after_battle() == talks[7] and episode.scene_after_battle() == talks[5])
-	assert_eq(talks.map(func(scene: RefCounted) -> StringName: return scene.music), [&"talk", &"talk_calm", &"talk_calm", &"talk_calm", &"talk", &"talk_bright", &"talk_calm", &"talk_bright"])
+	assert_eq(talks.map(func(scene: RefCounted) -> StringName: return scene.music), [&"talk_calm", &"talk_calm", &"talk_calm", &"talk_calm", &"battle_march", &"talk_bright", &"talk_calm", &"talk_bright"])
 	# 盤のカットシーン: 台本の兵と出来事の塊（文の行の数 + 1。[i] は i 番目の文の前）。
 	var board: RefCounted = talks[2]
 	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 5)
@@ -186,7 +186,7 @@ func test_scene_sections_are_checked() -> void:
 	var text := FileAccess.get_file_as_string(TEMPLATE.get_base_dir().path_join("scenes.txt"))
 	var cases := {
 		"[before] と混ぜる": [text + "\n[before]\nレオ: あ\n", "[before] は書かない"],
-		"before_music": [text.replace("map = ridge_path", "map = ridge_path\nbefore_music = talk"), "before_music は書かない"],
+		"before_music": [text.replace("map = ridge_path", "map = ridge_path\nbefore_music = talk_calm"), "before_music は書かない"],
 		"知らない場所": [text.replace("place = drill_field", "place = nowhere"), "マップ「nowhere」"],
 		"知らない設定": [text.replace("place = drill_field", "plase = drill_field"), "知らない設定「plase」"],
 		"設定があと": [text.replace("レオ: ああ。今夜は早く寝ておけ。", "レオ: ああ。\nmusic = talk_calm"), "会話の行より前"],
@@ -197,7 +197,7 @@ func test_scene_sections_are_checked() -> void:
 		"対戦のあとの出撃準備": [text.replace("[sortie]", "").replace("[cues]", "[sortie]\n[cues]"), "[sortie] は [battle] より前"],
 		"印の中身": [text.replace("[battle]", "[battle]\nレオ: あ"), "場面の順の印"],
 		"名前の無い会話": [text.replace("[talk 盤の前]", "[talk]"), "知らない節 [talk]"],
-		"空の会話": [text.replace("[sortie]", "[talk 空]\nmusic = talk\n[sortie]"), "[talk 空] の会話が無い"],
+		"空の会話": [text.replace("[sortie]", "[talk 空]\nmusic = talk_calm\n[sortie]"), "[talk 空] の会話が無い"],
 		"カットシーンに台詞": [text.replace("だれも、口をきかなかった。", "新兵: 眠いです。"), "書けるのは地の文だけ"],
 		"カットシーンに選択肢": [text.replace("だれも、口をきかなかった。", "(choice x)"), "書けるのは地の文だけ"],
 		"知らない色": [text.replace("color = night", "color = pink"), "知らない色"],
@@ -210,7 +210,7 @@ func test_scene_sections_are_checked() -> void:
 		"盤のカットシーンの知らない話し手": [text.replace("レオ: 撃て。", "隊長: 撃て。"), "知らない話し手「隊長」"],
 		"盤のカットシーンに選択肢": [text.replace("レオ: 撃て。", "レオ: 撃て。\n(choice shoot)"), "選択肢・条件は書けない"],
 		"盤のカットシーンに色": [text.replace("[board 尾根の朝]", "[board 尾根の朝]\ncolor = night"), "知らない設定「color」"],
-		"動きの無い盤のカットシーン": [text.replace("[sortie]", "[board 空]\nmusic = talk\nレオ: 行くぞ。\n[sortie]"), "兵の動き"],
+		"動きの無い盤のカットシーン": [text.replace("[sortie]", "[board 空]\nmusic = talk_calm\nレオ: 行くぞ。\n[sortie]"), "兵の動き"],
 	}
 	for name: String in cases:
 		var problems: PackedStringArray = Episode.parse(cases[name][0]).problems
@@ -219,7 +219,7 @@ func test_scene_sections_are_checked() -> void:
 
 ## 対戦の無い話: [battle] を書かない。敵の軍も、敵の話し手も要らない。
 func test_an_episode_without_a_battle_reads() -> void:
-	var episode: Episode = Episode.parse("[episode]\ntitle = 読むだけの話\nmap = ridge_path\n[cast]\n少尉 = ally\n[talk 夜]\nmusic = talk\n少尉: 静かだ。\n[talk 朝]\nplace = drill_field\nmusic = talk_calm\n> 朝になった。\n")
+	var episode: Episode = Episode.parse("[episode]\ntitle = 読むだけの話\nmap = ridge_path\n[cast]\n少尉 = ally\n[talk 夜]\nmusic = talk_calm\n少尉: 静かだ。\n[talk 朝]\nplace = drill_field\nmusic = talk_calm\n> 朝になった。\n")
 	assert_eq(episode.problems, PackedStringArray())
 	assert_false(episode.has_battle())
 	assert_eq(episode.scenes.size(), 2, "出撃準備も対戦も無い")
