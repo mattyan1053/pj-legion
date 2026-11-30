@@ -14,6 +14,8 @@ const Run := preload("res://game/run.gd")
 const TalkFigure := preload("res://game/talk_figure.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Steady := preload("res://game/steady.gd")
+const HoldButton := preload("res://game/hold_button.gd")
+const SceneFlow := preload("res://game/scene_flow.gd")
 const TalkLog := preload("res://game/talk_log.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
@@ -111,7 +113,7 @@ var _item_frame: PanelContainer
 var _trait_face: Control  # trait_icon.gd（軍略の知らせ。持ち物と同じ額に入れる）
 var _hint: KeyMarks
 var _count: Label
-var _skip: Button
+var _skip: HoldButton
 var _log_button: Button
 ## 右上の角（「スキップ」「ログ」のボタン）。
 var _corner: Control

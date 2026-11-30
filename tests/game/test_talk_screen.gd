@@ -332,6 +332,69 @@ func test_log_and_skip_sit_in_the_same_corner_in_every_kind_of_scene() -> void:
 
 
 ## 「スキップ」のボタンは、この場面の残りと、続く会話の場面（読み物）をまとめて飛ばす。続く場面は開いたらすぐ飛ばし、選ばせる行では止まる。
+## 「スキップ」のクリックは、この場面だけ（Issue #46 の 11/30「一気に２シーンくらいスキップされた」）。続く場面は頭から読める。
+## 長押しは、押している間ゲージがたまり、文が飛ぶ先に替わり、たまりきったら続く会話もまとめて飛ばす。ボタンの大きさは変わらない。
+func test_skip_click_skips_one_scene_and_a_long_press_skips_the_reading() -> void:
+	const HoldButton := preload("res://game/hold_button.gd")
+	var context := preload("res://game/app_context.gd").new()
+	context.story = Story.new()
+	var ended := [0]
+	var first := TalkScreen.new()
+	first.context = context
+	first.talk = _narration_talk(TalkScene.Shape.MAP, ["一。", "二。", "三。"])
+	first.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(first)
+	var button: HoldButton = first.skip_button()
+	var rest := button.size
+	button.press_down()
+	button.hold_for(HoldButton.SHOW_AFTER * 0.5)
+	button.release()
+	assert_true(ended[0] == 1 and not context.skipping_reading, "クリックは、この場面を終えるだけ（続く場面は飛ばさない）")
+	first.free()
+	var second := TalkScreen.new()
+	second.context = context
+	second.talk = _narration_talk(TalkScene.Shape.MAP, ["四。", "五。"])
+	second.finished.connect(func(_outcome: StringName) -> void: ended[0] += 1)
+	await settle(second)
+	await settle(second)
+	assert_true(ended[0] == 1 and second.line_index() == 0, "次の場面は、頭で止まって待つ")
+	button = second.skip_button()
+	button.press_down()
+	button.hold_for(HoldButton.HOLD_SECONDS * 0.5)
+	await settle(second)
+	assert_true(button.progress() > 0.3 and button.progress() < 0.7, "押している間、ゲージがたまる: %s" % button.progress())
+	assert_eq(button.text, Text.t("talk.skip.held.end"), "押している間、文が飛ぶ先に替わる")
+	assert_eq(button.size, rest, "押している間も、ボタンの大きさは変わらない")
+	assert_eq(ended[0], 1, "たまりきる前は、飛ばさない")
+	button.hold_for(HoldButton.HOLD_SECONDS)
+	assert_true(ended[0] == 2 and context.skipping_reading, "たまりきったら、この場面を終え、続く場面も飛ばす印を立てる")
+	assert_eq(button.text, Text.t("talk.skip"), "離したら、文は元に戻る")
+	second.free()
+
+
+## 長押しの飛ぶ先の文は、流れの先の場面で決まる（出撃準備・対戦・話の最後）。
+func test_the_long_press_names_where_it_skips_to() -> void:
+	const Run := preload("res://game/run.gd")
+	const SceneFlow := preload("res://game/scene_flow.gd")
+	for case: Array in [[SceneFlow.SORTIE, "talk.skip.held.sortie"], [SceneFlow.BATTLE, "talk.skip.held.battle"], [SceneFlow.EPISODES, "talk.skip.held.end"]]:
+		var context := preload("res://game/app_context.gd").new()
+		context.story = Story.new()
+		var talk := _narration_talk(TalkScene.Shape.MAP, ["一。"])
+		var run := Run.new()
+		run.add(SceneFlow.TALK, talk)
+		run.add(SceneFlow.TALK, _narration_talk(TalkScene.Shape.MAP, ["二。"]))
+		if case[0] != SceneFlow.EPISODES:
+			run.add(case[0])
+		context.run = run
+		var screen := TalkScreen.new()
+		screen.context = context
+		screen.talk = talk
+		await settle(screen)
+		assert_eq(screen.skip_button().held_text, Text.t(case[1]), String(case[0]))
+		assert_eq(screen.skip_button().tooltip_text, Text.t(case[1].replace(".held.", ".tooltip.")), String(case[0]))
+		screen.free()
+
+
 func test_skip_button_skips_the_following_reading_scenes_too() -> void:
 	var context := preload("res://game/app_context.gd").new()
 	context.story = Story.new()
