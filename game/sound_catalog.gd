@@ -146,6 +146,8 @@ const EFFECTS := {
 	&"portal": {"path": "res://assets/audio/rubberduck/spell_02.ogg", "volume_db": -14.0, "gap": 0.3},
 	## 聖遺物を手に入れた。
 	&"relic": {"path": "res://assets/audio/rubberduck/bell_03.ogg", "volume_db": -18.0, "gap": 1.0},
+	## 話のクリアで増えたものの窓（unlock_window.gd）。聖遺物と同じ鐘を、少し大きく。
+	&"unlock": {"path": "res://assets/audio/rubberduck/bell_03.ogg", "volume_db": -11.0, "gap": 0.5},
 	## 拠点の占拠が進んだ。
 	&"capture": {"path": "res://assets/audio/rubberduck/gong_02.ogg", "volume_db": -12.0, "gap": 0.5},
 	## レベルが上がった（竪琴）、進化した（光が満ちる音）。

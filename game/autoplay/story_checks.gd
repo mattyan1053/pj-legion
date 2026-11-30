@@ -270,8 +270,15 @@ func _check_story_talk(talk: Node, scene: RefCounted, last: bool, app: Node, epi
 	_expect(talk.line_count() == _shown_rows(scene, story).size() + news.size(), "あとの会話の文の数が違う（最後に、増えたものの知らせ）")
 	if not episode.unlock_kinds.is_empty():
 		talk.press_skip()
-		_expect(talk.line_index() == _shown_rows(scene, story).size() and talk.speaker() == Story.notice_name()
-				and talk.line_text().contains(Names.kind(episode.unlock_kinds[0])), "「飛ばす」が、解放した駒の知らせまで飛ばしている")
+		var window: CanvasLayer = talk.unlock_window()
+		_expect(talk.line_index() == _shown_rows(scene, story).size() + news.size() - 1 and window.is_open()
+				and window.card_texts().size() == news.size() and window.card_texts()[0][1] == Names.kind(episode.unlock_kinds[0]),
+			"「飛ばす」が、解放の窓を出さずに飛ばしている（か、窓の札が知らせと違う）: %s" % [window.card_texts()])
+		var screen_rect := Rect2(Vector2.ZERO, talk.get_viewport().get_visible_rect().size)
+		for card: Control in window.cards():
+			_expect(screen_rect.encloses(card.get_global_rect()), "解放の窓の札が、画面からはみ出す: %s" % card.get_global_rect())
+		await talk.get_tree().process_frame
+		_expect(app.current_id() == SceneFlow.TALK and window.is_open(), "解放の窓が、開いてすぐ閉じた")
 	_expect(story.is_cleared(episode.id), "あとの会話の間に、クリアの記録が無い")
 
 

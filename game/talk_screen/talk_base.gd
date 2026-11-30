@@ -14,6 +14,7 @@ const Run := preload("res://game/run.gd")
 const TalkFigure := preload("res://game/talk_figure.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Steady := preload("res://game/steady.gd")
+const UnlockWindow := preload("res://game/unlock_window.gd")
 const HoldButton := preload("res://game/hold_button.gd")
 const SceneFlow := preload("res://game/scene_flow.gd")
 const TalkLog := preload("res://game/talk_log.gd")
@@ -135,6 +136,9 @@ var _backdrop: Backdrop
 var _ended := false
 ## 動き出したら（_process の初め）この場面を飛ばすか（前の場面の「スキップ」の続き。talk_screen.gd の _ready）。
 var _skip_when_running := false
+## 解放の窓（unlock_window.gd）と、いま見せている知らせのまとまりの最初の行の番号。
+var _unlock: UnlockWindow
+var _news_first := -1
 
 
 ## 行 line の文を折り返す幅（px）。知らせの行は、アイコンのぶん狭い。
