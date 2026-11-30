@@ -802,10 +802,12 @@ func _queue_shift_scene() -> void:
 	_scripted.append(func() -> void: _scene.click_cell(chief.cell))
 	_scripted.append(func() -> void:
 		_expect(Shift.is_due(chief), "削っても兆しが付かなかった")
+		_expect(_scene.shift_signed_ids() == [chief.id], "兆しの印が出ていない: %s" % [_scene.shift_signed_ids()])
 		_end_turn())
 	_scripted.append(func() -> void:
 		_expect(_scene.played.get(shifted, 0) == 1, "変身を再生しなかった")
-		_expect(chief.kind == UnitKind.Id.DRAGON and chief.size == 2, "竜に変わらなかった"))
+		_expect(chief.kind == UnitKind.Id.DRAGON and chief.size == 2, "竜に変わらなかった")
+		_expect(_scene.shift_signed_ids().is_empty(), "変わったあとも兆しの印が残っている"))
 
 
 ## 行動の流れを変えるスキル。シャドウステップで敵と入れ替わってから攻撃し、アドレナリン注射で、行動済みの駒をもう一度動かす。

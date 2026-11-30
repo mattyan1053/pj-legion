@@ -177,8 +177,10 @@ func _play_evolved(event: UnitEvolvedEvent) -> void:
 
 
 ## 変身した（Shift。docs/shifters.md）。前の姿が夜の色の光の中で縮んで消え、同じ所から変わったあとの姿（大きさも）が膨らんで現れる。
-## 消えるのと現れるのは続けて 1 つずつ（同時に 2 つの物が進んで見えないように）。現れたら吠える声と、変わった先の名前。
+## 番の知らせの帯が引くのを待ってから始める。消えるのと現れるのは続けて 1 つずつ（同時に 2 つの物が進んで見えないように）。現れたら吠える声と、変わった先の名前。
 func _play_shifted(event: UnitShiftedEvent) -> void:
+	while _hud.is_banner_shown() and not _quiet_playback:  # 番の知らせの帯が引いてから（同時に 2 つが進んで見えないように）
+		await after(0.05)
 	var old := _view(event.unit_id)
 	var at := UnitView.spot_of(event.cell, event.size)
 	if not _quiet_playback:

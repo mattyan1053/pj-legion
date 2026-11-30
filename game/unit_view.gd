@@ -16,6 +16,7 @@ const PieceStyle := preload("res://game/piece_style.gd")
 const GaugeSprite := preload("res://game/gauge_sprite.gd")
 const TraitMark := preload("res://game/trait_mark.gd")
 const TraitPip := preload("res://game/trait_pip.gd")
+const Text := preload("res://game/text.gd")
 
 ## 行動済みの駒は、この明るさまで暗くする。
 const ACTED_SHADE := 0.42
@@ -30,6 +31,13 @@ const COLOR_STATUS := Color("7fe3ff")
 const TRAIT_RING_INNER := 0.58
 const TRAIT_RING_OUTER := 0.68
 const TRAIT_TAG_LIFT := 0.12
+## 変身の兆し（docs/shifters.md）: 足元のいちばん外の輪（深い赤。脈打つ）と、頭の上の文字（軍略の札より上）。
+const COLOR_SHIFT := Color("c2384f")
+const SHIFT_RING_INNER := 0.7
+const SHIFT_RING_OUTER := 0.8
+const SHIFT_TAG_LIFT := 0.5
+const SHIFT_PULSE := 0.9
+const SHIFT_FONT_SIZE := 50
 
 var _body: UnitBody
 var _kind: UnitKind.Id
@@ -51,6 +59,9 @@ var _trait_ring: MeshInstance3D
 var _trait_tag: TraitMark
 var _trait_pip: Sprite3D
 var _trait_pip_kind := TraitPip.Kind.NONE
+var _shift_ring: MeshInstance3D
+var _shift_tag: Label3D
+var _shift_pulse: Tween
 ## 占めるマスの大きさ（大きい魔物は 2・3。docs/big-monsters.md）。体と足元は _pivot ごと大きくし、駒の位置（position）は占めるマスの真ん中に置く（spot）。
 var footprint := 1
 ## 体・足元の円盤・輪・冠の親。大きい魔物は、これだけを大きさの倍にする（駒の position と scale は、動きの演出が使う）。
@@ -243,6 +254,37 @@ func has_trait_mark() -> bool:
 ## 頭の上の軍略の札の文（出ていなければ空。検査用）。
 func trait_mark_text() -> String:
 	return _trait_tag.text if _trait_tag != null and _trait_tag.visible else ""
+
+
+## 変身の兆し（HP が半分を切り、次の自分の番の始めに変わる。docs/shifters.md）を、足元の脈打つ深い赤の輪と、頭の上の文字で見せる。
+func set_shift_sign(marked: bool) -> void:
+	if marked and _shift_ring == null:
+		_shift_ring = _add_ring(SHIFT_RING_INNER, SHIFT_RING_OUTER, COLOR_SHIFT)
+		_shift_tag = Label3D.new()
+		_shift_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_shift_tag.no_depth_test = true
+		_shift_tag.fixed_size = true
+		_shift_tag.pixel_size = TraitMark.PIXEL
+		_shift_tag.font_size = SHIFT_FONT_SIZE
+		_shift_tag.outline_size = 12
+		_shift_tag.outline_modulate = Color(0.08, 0.02, 0.04)
+		_shift_tag.modulate = COLOR_SHIFT.lightened(0.45)
+		_shift_tag.render_priority = 3
+		_shift_tag.outline_render_priority = 2
+		_shift_tag.text = Text.t("battle.board.shift_mark")
+		_shift_tag.position.y = height() + SHIFT_TAG_LIFT
+		add_child(_shift_tag)
+		_shift_pulse = create_tween().set_loops()
+		_shift_pulse.tween_property(_shift_ring, "scale", Vector3.ONE * 1.08, SHIFT_PULSE / 2.0)
+		_shift_pulse.tween_property(_shift_ring, "scale", Vector3.ONE, SHIFT_PULSE / 2.0)
+	if _shift_ring != null:
+		_shift_ring.visible = marked
+		_shift_tag.visible = marked and not _dying
+
+
+## 変身の兆しが出ているか（検査用）。
+func has_shift_sign() -> bool:
+	return _shift_ring != null and _shift_ring.visible
 
 
 ## 足元の輪（平たい輪。光に左右されない色）。

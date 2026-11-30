@@ -111,6 +111,16 @@ func view_cells() -> Dictionary:
 	return cells
 
 
+## 変身の兆しが出ている駒の番号（小さい順）。検査用。
+func shift_signed_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for unit_id: int in _views:
+		if _views[unit_id].has_shift_sign():
+			ids.append(unit_id)
+	ids.sort()
+	return ids
+
+
 ## 画面の駒が持っている HP（駒の番号 -> HP。減っていれば、足元の棒に出る）。検査用。
 func view_hps() -> Dictionary:
 	var hps := {}
