@@ -96,7 +96,8 @@ func test_a_winder_repairs_the_wreck_next_turn() -> void:
 	var made := _cog_battle()
 	var battle: Battle = made[0]
 	var winder: Unit = made[3]
-	(made[2] as Unit).level = 2
+	Growth.grow_to(made[2], Growth.MAX_LEVEL)  # 最大のレベル（始めのレベルの上限より上）でも、そのまま立つ
+	(made[2] as Unit).hp = 1
 	_kill(made)
 	var result := battle.apply(EndPhaseAction.new())  # P2 の番の始め
 	var removed := _of_type(result.events, FieldEffectRemovedEvent)
@@ -104,7 +105,8 @@ func test_a_winder_repairs_the_wreck_next_turn() -> void:
 	assert_eq((removed[0] as FieldEffectRemovedEvent).reason, FieldEffectRemovedEvent.Reason.REPAIRED)
 	var risen := battle.unit_at(WRECK_CELL)
 	assert_true(risen != null and risen.kind == UnitKind.Id.COG and risen.side == P2)
-	assert_eq(risen.level, 2)
+	assert_eq(risen.level, Growth.MAX_LEVEL)
+	assert_eq(risen.max_hp(), (made[2] as Unit).max_hp(), "レベルのぶんの伸びも戻る")
 	assert_eq(risen.hp, Healing.limit(winder), "HP は巻き手の回復量")
 	assert_true(battle.can_act(risen), "そのフェーズから動ける")
 	assert_true(winder.acted, "直した巻き手は行動済み")
