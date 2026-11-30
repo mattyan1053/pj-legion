@@ -162,6 +162,17 @@ func test_blast_clears_a_foe_effect_or_sets_off_a_barrel() -> void:
 	assert_eq(battle.board.object_at(Vector2i(4, 1)), MapObject.Type.NONE)
 
 
+func test_blast_hurts_the_foes_inside_the_cleared_effect() -> void:
+	var battle := _battle([C.BLAST], [])
+	FieldEffects.place_smoke(battle, P2, Vector2i(5, 1))
+	var inside := battle.add_unit(UnitKind.Id.SORCERER, P2, Vector2i(5, 0))
+	var paladin := _paladin(battle)
+	var events := battle.apply(PlayCardAction.new(C.BLAST, Vector2i(5, 1))).events
+	assert_true(events[1] is FieldEffectRemovedEvent)
+	assert_eq(inside.hp, inside.max_hp() - Card.BLAST_DAMAGE, "消した煙幕の中の敵に")
+	assert_eq(paladin.hp, paladin.max_hp(), "煙幕の外の敵には当たらない")
+
+
 func test_orders_lets_a_spent_unit_near_the_king_act_again() -> void:
 	var battle := _battle([C.ORDERS], [])
 	var trooper := _trooper(battle)

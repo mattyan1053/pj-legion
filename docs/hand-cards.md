@@ -75,19 +75,19 @@
 | 足止め（`SNARE`） | 共通 | 相手の次の番に動けない（状態の絡み。`SNARE_TURNS`） | 敵（将は除く） |
 | 補充（`RESTOCK`） | 共通 | 2 枚（`RESTOCK_DRAW`）引く | 選ばない |
 | 撹乱（`DISRUPT`） | 共通 | 相手が最後に手札に入れた札を捨てさせる（`CardDiscardedEvent`。理由 `DISRUPTED`） | 選ばない（相手の手札が要る） |
-| 砲撃（`BARRAGE`） | 連邦 | その敵と、上下左右の敵に 4（`BARRAGE_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `CARD`） | 味方から 4 歩以内（`BARRAGE_RANGE`）の敵 |
+| 砲撃（`BARRAGE`） | 連邦 | その敵と、上下左右の敵に 6（`BARRAGE_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `CARD`） | 味方から 5 歩以内（`BARRAGE_RANGE`）の敵 |
 | 土嚢（`SANDBAG`） | 連邦 | 盾を置く（`BarricadePlacedEvent`。戦術バリケードと同じ盾） | 味方の隣の、盾を置ける空いたマス |
-| 発破（`BLAST`） | 連邦 | 相手の盾・煙幕・聖域を 1 つ消す（`FieldEffectRemovedEvent`）か、起爆樽を爆発させる（`BarrelExplodedEvent`。起こした駒はいない。周りの駒すべてに当たる） | 相手の効果のマスか、樽のマス |
-| 号令（`ORDERS`） | 連邦 | もう一度行動できる（`UnitReactivatedEvent`。反動は付かない） | 将の隣にいる、行動を終えた兵 |
-| 整列（`FALL_IN`） | 連邦 | 同じ兵種の味方の隣の空いたマスへ移す（`UnitTeleportedEvent`。隊列と噛み合う） | 味方の兵（動けない兵は除く） |
+| 発破（`BLAST`） | 連邦 | 相手の盾・煙幕・聖域を 1 つ消して、そのマスにいた相手の駒に 4（`BLAST_DAMAGE`）のダメージ（`FieldEffectRemovedEvent`、`HandDamagedEvent`）か、起爆樽を爆発させる（`BarrelExplodedEvent`。起こした駒はいない。周りの駒すべてに当たる） | 相手の効果のマスか、樽のマス |
+| 号令（`ORDERS`） | 連邦 | もう一度行動できる（`UnitReactivatedEvent`。反動は付かない） | 将から 3 歩以内（`ORDERS_RANGE`）にいる、行動を終えた兵 |
+| 整列（`FALL_IN`） | 連邦 | 同じ兵種の味方の隣の空いたマスへ移し、動いた兵と隣の同じ兵種の味方に構え（`UnitTeleportedEvent`・`StatusAppliedEvent`。隊列と噛み合う） | 味方の兵（動けない兵は除く） |
 | 観測（`SPOTTER`） | 連邦 | 照準を付ける（精密照準と同じ状態） | まだ行動していない味方の後衛 |
-| 補給（`SUPPLY`） | 連邦 | 捨て札を全部山に戻して混ぜ（`PileShuffledEvent`。理由 `RECYCLE`。ペナルティは無い）、1 枚（`SUPPLY_DRAW`）引く | 選ばない |
-| 駆け付け（`INTERPOSE`） | 騎士領 | ほかの味方の隣の空いたマスへ移す（`UnitTeleportedEvent`。守護と噛み合う） | 味方の前衛（動けない兵は除く） |
-| 加護（`WARD`） | 騎士領 | バリアを付ける（ディバインシールドと同じ状態） | バリアの無い味方 |
-| ほころび（`RIFT`） | 騎士領 | その敵と、3 歩以内（`RIFT_RANGE`）の味方の兵の場所を入れ替える（`UnitsSwappedEvent`） | 敵の兵（将は除く） |
+| 補給（`SUPPLY`） | 連邦 | 捨て札を全部山に戻して混ぜ（`PileShuffledEvent`。理由 `RECYCLE`。ペナルティは無い）、2 枚（`SUPPLY_DRAW`）引く | 選ばない |
+| 駆け付け（`INTERPOSE`） | 騎士領 | 4 歩以内（`INTERPOSE_RANGE`）の、ほかの味方の隣の空いたマスへ移す（`UnitTeleportedEvent`。守護と噛み合う） | 味方の前衛（動けない兵は除く） |
+| 加護（`WARD`） | 騎士領 | バリアを付ける（ディバインシールドと同じ状態） | バリアの無い味方の兵（将は除く） |
+| ほころび（`RIFT`） | 騎士領 | その敵と、2 歩以内（`RIFT_RANGE`）の味方の兵の場所を入れ替える（`UnitsSwappedEvent`） | 敵の兵（将は除く） |
 | 名乗り（`CHALLENGE`） | 騎士領 | 味方の前衛の隣の空いたマス（5 歩以内。`CHALLENGE_RANGE`）へ引き寄せる（`UnitPushedEvent`） | 敵の兵（将は除く） |
-| 弔い（`MOURN`） | 騎士領 | 7（`MOURN_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `CARD`。仇討ちと噛み合う） | 味方を倒した敵（`Unit.slew_sides`） |
-| 縫い留め（`STITCH`） | 騎士領 | その敵と、上下左右の敵の兵が、相手の次の番に動けない（絡み） | 敵の兵（将は除く） |
+| 弔い（`MOURN`） | 騎士領 | 4（`MOURN_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `CARD`。仇討ちと噛み合う） | 味方を倒した敵（`Unit.slew_sides`） |
+| 縫い留め（`STITCH`） | 騎士領 | その敵と、上下左右の敵の兵のうち攻撃力のいちばん高い 1 体が、相手の次の番に動けない（絡み） | 敵の兵（将は除く） |
 | 瞑想（`MEDITATE`） | 騎士領 | スキルのクールダウンを 0 に（`SkillReadyEvent`） | クールダウン中の味方 |
 
 ## 必殺の札
@@ -104,15 +104,15 @@
 | --- | --- | --- |
 | 総員突撃（`ASSAULT`） | 連邦 | 必殺技の総員突撃と同じ（このターンの間、味方全員の移動力・攻撃力が上がる） |
 | 予備隊（`RESERVES`） | 連邦 | 本陣の隣の空いたマス（選ぶ）に、シールドトルーパー（レベル 1）が加わる（`UnitSpawnedEvent`。加わった番は動けない） |
-| 一斉砲撃（`BOMBARD`） | 連邦 | 将のほかの敵全員に 4（`BOMBARD_DAMAGE`）のダメージ |
-| 大補給（`RESUPPLY`） | 連邦 | 捨て札を全部山に戻して混ぜ、3 枚（`RESUPPLY_DRAW`）引く |
+| 一斉砲撃（`BOMBARD`） | 連邦 | 将のほかの敵全員に 6（`BOMBARD_DAMAGE`）のダメージ |
+| 大補給（`RESUPPLY`） | 連邦 | 捨て札を全部山に戻して混ぜ、4 枚（`RESUPPLY_DRAW`）引く |
 | 再攻撃命令（`SECOND_WAVE`） | 連邦 | 行動を終えた兵（将のほか）全員が、もう一度行動できる。反動（アドレナリン注射と同じ）が付く |
 | 封鎖（`BLOCKADE`） | 連邦 | 相手の手札を全部捨てさせる |
-| 制圧射撃（`SUPPRESS`） | 連邦 | スキルを持つ敵全員のクールダウン +2（`SUPPRESS_TURNS`。`SkillSealedEvent`） |
+| 制圧射撃（`SUPPRESS`） | 連邦 | スキルを持つ敵全員のクールダウン +3（`SUPPRESS_TURNS`。`SkillSealedEvent`） |
 | 魔力解放（`ERUPTION`） | 騎士領 | 必殺技の魔力解放と同じ（味方全員のスキルのクールダウンを 0 に） |
 | 聖盾（`AEGIS`） | 騎士領 | 味方全員にバリア |
 | 帰還（`RECALL`） | 騎士領 | 最後に倒れた味方の兵が、本陣の隣の空いたマス（選ぶ）に、倒れたときのレベル・HP 半分で戻る（加わった番は動けない。持ち物は戻らない）。`Battle.fallen_units` |
-| 星落とし（`STARFALL`） | 騎士領 | 敵 1 体（どこでも）と、その周り 8 マスの敵に 8（`STARFALL_DAMAGE`）のダメージ |
+| 星落とし（`STARFALL`） | 騎士領 | 敵 1 体（どこでも）と、その周り 8 マスの敵に 5（`STARFALL_DAMAGE`）のダメージ |
 | 大縫い留め（`GREAT_STITCH`） | 騎士領 | 将のほかの敵全員が、相手の次の番に動けない |
 | 鬨の声（`WARCRY`） | 騎士領 | このターンの間、味方全員に奮起（攻撃力・回復量 +4。骸骨旗手の奮起と同じ状態） |
 | 聖域の砦（`SANCTUM`） | 騎士領 | 自分の将のマスを中心に聖域を置く（セイントプレイスと同じ聖域） |
@@ -146,17 +146,20 @@
 | `Card.SWAP_RANGE` | 3 | 入れ替えで届く歩数 |
 | `Card.RESTOCK_DRAW` | 2 | 補充で引く枚数 |
 | `Card.SNARE_TURNS` | 2 | 足止め・縫い留め・大縫い留めの残りのターン数（相手の番に 1 減り、次の自分の番の始めに外れる） |
-| `Card.BARRAGE_RANGE` | 4 | 砲撃で届く歩数（味方のどれかから） |
-| `Card.BARRAGE_DAMAGE` | 4 | 砲撃のダメージ |
-| `Card.SUPPLY_DRAW` | 1 | 補給で引く枚数 |
-| `Card.RIFT_RANGE` | 3 | ほころびで届く歩数 |
+| `Card.BARRAGE_RANGE` | 5 | 砲撃で届く歩数（味方のどれかから） |
+| `Card.BARRAGE_DAMAGE` | 6 | 砲撃のダメージ |
+| `Card.SUPPLY_DRAW` | 2 | 補給で引く枚数 |
+| `Card.RIFT_RANGE` | 2 | ほころびで届く歩数 |
 | `Card.CHALLENGE_RANGE` | 5 | 名乗りで届く歩数 |
-| `Card.MOURN_DAMAGE` | 7 | 弔いのダメージ |
-| `Card.BOMBARD_DAMAGE` | 4 | 一斉砲撃のダメージ |
-| `Card.RESUPPLY_DRAW` | 3 | 大補給で引く枚数 |
-| `Card.SUPPRESS_TURNS` | 2 | 制圧射撃で増えるクールダウン |
-| `Card.STARFALL_DAMAGE` | 8 | 星落としのダメージ |
+| `Card.MOURN_DAMAGE` | 4 | 弔いのダメージ |
+| `Card.BOMBARD_DAMAGE` | 6 | 一斉砲撃のダメージ |
+| `Card.RESUPPLY_DRAW` | 4 | 大補給で引く枚数 |
+| `Card.SUPPRESS_TURNS` | 3 | 制圧射撃で増えるクールダウン |
+| `Card.STARFALL_DAMAGE` | 5 | 星落としのダメージ |
 | `Card.SECOND_WAVE_FATIGUE` | 2 | 再攻撃命令の反動の残りのターン数 |
+| `Card.ORDERS_RANGE` | 3 | 号令の届く歩数（自分の将から） |
+| `Card.INTERPOSE_RANGE` | 4 | 駆け付けで動かせる歩数 |
+| `Card.BLAST_DAMAGE` | 4 | 発破で消した効果のマスにいた敵が受けるダメージ |
 
 決め方（数字は `docs/cpu-ai.md` の「いまの集計」の「手札」。CPU どうしの実測）:
 

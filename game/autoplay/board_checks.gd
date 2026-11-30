@@ -694,13 +694,13 @@ func _queue_hand_scene() -> void:
 		_scene.pass_confirm_guard()
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
-		_expect(seen.call(shuffled) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 3, "補給で、捨て札が山に戻らなかった")
+		_expect(seen.call(shuffled) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 4 - Card.SUPPLY_DRAW, "補給で、捨て札が山に戻らなかった")
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
 		_scene.pass_confirm_guard()
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
-		_expect(Hand.of(battle, Unit.Side.PLAYER1).size() == 6, "補充で引いていない: %s" % [Hand.of(battle, Unit.Side.PLAYER1)])
+		_expect(Hand.of(battle, Unit.Side.PLAYER1).size() == 5 + Card.SUPPLY_DRAW, "補充で引いていない: %s" % [Hand.of(battle, Unit.Side.PLAYER1)])
 		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
 		_expect(_scene.brace_state() == ([true, false] as Array[bool]), "構えのボタンが押せない")
 		_scene.press_brace())
@@ -720,12 +720,11 @@ func _queue_hand_scene() -> void:
 		_scene.press_end_turn()
 		# 窓が開いている間は自動の対戦の手が進まない（重なる画面）ので、同じ手の中で選んで決める。
 		var window: Control = _scene.discard_window()
-		_expect(window.visible and window.count_text() == "0 / 2" and not window.can_decide(), "持っていられる枚数を超えて番を終えるのに、捨てる札を選ぶ窓が出ない")
+		_expect(window.visible and window.count_text() == "0 / %d" % (Card.SUPPLY_DRAW + 1) and not window.can_decide(), "持っていられる枚数を超えて番を終えるのに、捨てる札を選ぶ窓が出ない")
 		_expect(window.keep_text().contains(str(Hand.keep_of(battle, Unit.Side.PLAYER1))), "捨てる札を選ぶ窓に、持っていられる枚数が出ない: %s" % window.keep_text())
-		window.toggle(0)
-		window.toggle(1)
-		window.toggle(2)
-		_expect(window.picked_cards().size() == 2, "超えたぶんより多く選べる")
+		for i in Card.SUPPLY_DRAW + 2:
+			window.toggle(i)
+		_expect(window.picked_cards().size() == Card.SUPPLY_DRAW + 1, "超えたぶんより多く選べる")
 		# 次の番の始めに山が 0 枚で、選ぶ窓が開く。窓が開いている間は自動の対戦の手が進まないので、開いたら、その場で確かめて再構築を選ぶ。
 		var choice: Control = _scene.pile_window()
 		choice.visibility_changed.connect(func() -> void:
@@ -749,7 +748,7 @@ func _queue_hand_scene() -> void:
 			return
 	_scripted.append(wait_choice.bind(wait_choice))
 	_scripted.append(func() -> void:
-		_expect(seen.call(discarded) == 3 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
+		_expect(seen.call(discarded) == Card.SUPPLY_DRAW + 2 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
 		_expect(battle.pile_choice == -1 and seen.call(hurt) >= 1 and seen.call(shuffled) == 2, "再構築しなかった")
 		_expect(Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "再構築した山から引かなかった"))
 
