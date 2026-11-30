@@ -622,6 +622,11 @@ func camera_yaw() -> float:
 	return _rig.target_yaw()
 
 
+## カメラの寄っていく距離。検査用。
+func camera_distance() -> float:
+	return _rig.target_distance()
+
+
 ## カメラの見下ろす角度（傾けていく先。度）。検査用。
 func camera_pitch() -> float:
 	return _rig.target_pitch()
