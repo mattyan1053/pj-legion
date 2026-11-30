@@ -665,17 +665,24 @@ static func _blast(battle: Battle, cell: Vector2i) -> Array[BattleEvent]:
 			if victim.hp == 0 and battle.units.has(victim):
 				events.append_array(battle.remove_unit(victim, null))
 		return events
+	var effect := blasted_effect(battle, cell)
+	if effect != null:
+		battle.board.remove_field_effect(effect)
+		events.append(FieldEffectRemovedEvent.new(effect, FieldEffectRemovedEvent.Reason.DISPELLED))
+		var caught: Array[Unit] = []
+		for unit in battle.units:
+			if unit.side == effect.side and effect.cells.has(unit.cell):
+				caught.append(unit)
+		events.append_array(_hurt(battle, battle.phase, caught, Card.BLAST_DAMAGE, HandDamagedEvent.Reason.CARD))
+	return events
+
+
+## 発破で cell を選んだとき消える相手の効果（cell に掛かる、消せる効果のうち最初の 1 つ）。無ければ null。CPU の読みも同じものを見る。
+static func blasted_effect(battle: Battle, cell: Vector2i) -> FieldEffect:
 	for effect in battle.board.field_effects:
 		if _clearable(battle, effect) and effect.cells.has(cell):
-			battle.board.remove_field_effect(effect)
-			events.append(FieldEffectRemovedEvent.new(effect, FieldEffectRemovedEvent.Reason.DISPELLED))
-			var caught: Array[Unit] = []
-			for unit in battle.units:
-				if unit.side == effect.side and effect.cells.has(unit.cell):
-					caught.append(unit)
-			events.append_array(_hurt(battle, battle.phase, caught, Card.BLAST_DAMAGE, HandDamagedEvent.Reason.CARD))
-			break
-	return events
+			return effect
+	return null
 
 
 ## 兵 kind（レベル level）を、side の陣営の兵として cell に置く（予備隊・帰還。行動済みで加わる）。half なら HP は最大の半分。
