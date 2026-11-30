@@ -7,6 +7,7 @@ const CrystalMesh := preload("res://game/crystal_mesh.gd")
 const Text := preload("res://game/text.gd")
 const CragMesh := preload("res://game/crag_mesh.gd")
 const WreckBody := preload("res://game/looks/wreck_body.gd")
+const OmenMotes := preload("res://game/omen_motes.gd")
 const StageLook := preload("res://game/stage_look.gd")
 const Scenery := preload("res://game/scenery.gd")
 const GROUND_SHADER := preload("res://game/ground.gdshader")
@@ -68,10 +69,9 @@ const COLOR_SMOKE := Color(0.62, 0.64, 0.68, 0.55)
 const COLOR_KNOT := preload("res://game/ui_palette.gd").MONSTER_GLOW
 ## 残骸（倒れた機械の兵が残すもの）の真鍮の色。
 const COLOR_WRECK := Color("b08a3e")
-## 直る兆し（隣に巻き手がいて、次の持ち主の番に立つ残骸）の輪と文字の色（明るい真鍮）。輪が 1 回りする秒数。
+## 直る兆し（隣に巻き手がいて、次の持ち主の番に立つ残骸）の輪の色（明るい真鍮）。輪が 1 回りする秒数。
 const COLOR_REPAIR := Color("f0d27a")
 const REPAIR_SPIN := 1.6
-const REPAIR_FONT_SIZE := 50
 ## 泉の波紋（1 回の秒数、いちばん濃いときの濃さ、1 つの泉の波紋の数）。
 const RIPPLE_PERIOD := 2.2
 const RIPPLE_ALPHA := 0.75
