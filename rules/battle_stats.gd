@@ -173,6 +173,13 @@ func feed(event: BattleEvent) -> void:
 			record.evolved_turn = _battle.turn
 			if _is_player(record.side):
 				sides[record.side].evolutions += 1
+	elif event is UnitShiftedEvent:
+		# 変身した駒は、変わったあとの姿で載せる（進化は外れる）。
+		var shifted := event as UnitShiftedEvent
+		var record := _record(shifted.unit_id)
+		if record != null:
+			record.kind = shifted.kind
+			record.evolution = Evolution.Id.NONE
 	elif event is UltUsedEvent:
 		var fired := event as UltUsedEvent
 		sides[fired.side].ult_uses += 1
@@ -317,6 +324,7 @@ static func read_events() -> Array[Script]:
 		FieldEffectPlacedEvent,
 		LevelUpEvent,
 		UnitEvolvedEvent,
+		UnitShiftedEvent,
 		UltUsedEvent,
 		RelicGainedEvent,
 		UnitSpawnedEvent,

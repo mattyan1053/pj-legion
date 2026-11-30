@@ -7,6 +7,9 @@ var kind: UnitKind.Id
 var equipment: Array[Equipment.Id] = []
 ## 占めるマスの大きさ（1・2・3。大きい魔物。docs/big-monsters.md）。ストーリーの話の決め打ちの敵だけが 1 でない。
 var size := 1
+## 変身（docs/shifters.md）: 変わる先の種類（UnitKind.Id。変わらなければ -1）と、変わったあとの大きさ。ストーリーの話の決め打ちの敵だけが持つ。
+var shift_kind := -1
+var shift_size := 1
 
 
 func _init(entry_kind: UnitKind.Id) -> void:

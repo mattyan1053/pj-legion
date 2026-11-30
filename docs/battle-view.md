@@ -159,6 +159,7 @@
 | `LevelUpEvent` | 最大 HP を新しくする。金の光と「レベル N！」（レベルは左下の駒の情報に出る） |
 | `EvolutionOfferedEvent` | 紫の光と「進化できる！」。選択肢は、再生が終わってから出す |
 | `UnitEvolvedEvent` | 最大 HP を新しくし、足元に金の輪を付ける。紫の光と、進化先の名前（進化先は左下の駒の情報に出る） |
+| `UnitShiftedEvent` | 前の姿が深い赤の光の中で縮んで消え、変わったあとの姿（大きさも）が膨らんで現れる。吠える声と、変わった先の名前（`docs/shifters.md`） |
 | `BarrelExplodedEvent` | 攻撃の動きと当たり方 → 樽を消し、爆発の届いたマスを橙に塗る（続くダメージの再生の間も塗ったまま） |
 | `BarricadePlacedEvent`、`AreaEffectPlacedEvent`、`KnotPlacedEvent` | 盤の上の効果を描き（下の「画面に出るもの」）、中心に持ち主の色の光と効果の名前を出す（スキルで置いたときは、名前は出さない。スキルの名前と形が見せている） |
 | `RallyEvent` | 倒れた骸骨旗手のマスに、魔物の色の光と「旗が倒れた」（続く奮起は `StatusAppliedEvent` が見せる。`docs/monsters.md`） |

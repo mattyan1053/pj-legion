@@ -32,6 +32,7 @@ const SCENES := {
 	"traits": "軍略（集中砲火の輪と、効いたときの札）",
 	"hand": "手札: 札を選んで相手を選ぶ、押し出しの 2 段、山切れ、番を終えるときに捨てる、帯の大きさ",
 	"monster_falls": "倒れると何か起きる魔物（骸骨旗手の奮起、ほつれの結び目）",
+	"shift": "変身（HP が半分を切った話の敵が、番の始めに 2x2 の竜へ変わる）",
 	"extra_action": "行動を終えないスキルと、行動済みの駒を戻すスキル",
 	"ult": "必殺技",
 	"neutral": "中立の駒（湧く、攻撃する、カメラが追う）",
@@ -53,7 +54,7 @@ const SCENES := {
 ## まとめて選べる名前。tools/check.sh は、この 2 つを別のプロセスで並べて回す。
 ## events はイベントを再生する場面（全部を回すと、全種類のイベントを 1 回は再生したかを確かめる）。ui は操作の決まりを確かめる場面。
 const GROUPS := {
-	"events": ["game", "result", "replay", "portal_and_spring", "capture", "barrel_draw", "reinforcement", "field_effect", "skill", "status", "traits", "hand", "monster_falls", "extra_action",
+	"events": ["game", "result", "replay", "portal_and_spring", "capture", "barrel_draw", "reinforcement", "field_effect", "skill", "status", "traits", "hand", "monster_falls", "shift", "extra_action",
 		"ult", "neutral", "mid_boss", "level_up", "evolution", "heal", "cpu_skip", "auto_turn"],
 	"ui": ["inspection", "setup", "system_menu", "minimap", "cpu", "title", "decks", "story"],
 }

@@ -193,6 +193,17 @@ func _read_evolved(event: UnitEvolvedEvent) -> void:
 		_cell_of(event.unit_id), [event.unit_id])
 
 
+## 変身した（Shift）。前の名前で「〜が〜に姿を変えた」。そのあとの行は、変わったあとの名前で呼ぶ。
+func _read_shifted(event: UnitShiftedEvent) -> void:
+	var before := unit_name(event.unit_id)
+	var known: Known = _units.get(event.unit_id)
+	if known != null:
+		known.kind = event.kind
+		known.evolution = Evolution.Id.NONE
+		known.cell = event.cell
+	_line(Text.t("battle.log.shifted", {"unit": before, "kind": Names.kind(event.kind)}), event.side, event.cell, [event.unit_id])
+
+
 func _read_won(event: GameWonEvent) -> void:
 	_group = null
 	_line(Text.t("battle.log.won", {"side": side_names[event.winner], "reason": Text.t(WIN_TEXTS[event.reason])}), event.winner)

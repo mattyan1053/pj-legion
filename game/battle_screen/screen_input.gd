@@ -101,11 +101,13 @@ func open_system_menu() -> void:
 	context.open_menu()
 
 
-## 画面の駒がいまいるマス（駒の番号 -> マス）。検査用。
+## 画面の駒がいまいるマス（駒の番号 -> マス。大きい駒は占めるマスの左上）。検査用。
 func view_cells() -> Dictionary:
 	var cells := {}
 	for unit_id: int in _views:
-		cells[unit_id] = BoardView.cell_of(_views[unit_id].position)
+		var view: UnitView = _views[unit_id]
+		var corner := 0.5 * (view.footprint - 1)
+		cells[unit_id] = BoardView.cell_of(view.position - Vector3(corner, 0.0, corner))
 	return cells
 
 

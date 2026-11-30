@@ -14,7 +14,8 @@
   中立のフェーズでは、中立の駒が自分で動いて攻撃し、結晶泉に新しく湧き、中ボスが現れる（`docs/neutral-minion.md`、`docs/neutral-mid-boss.md`）。
   中立の駒の攻撃で決着したら、そこで止まる（次のターンへは進まない）。
 - フェーズが始まるたびに `PhaseStartedEvent`（ターン番号と、どの陣営の番か）が出る。
-- プレイヤーのフェーズの始めに、回復の泉に乗っているそのプレイヤーの駒が HP を 12（`MapObject.SPRING_HEAL`）まで回復する（最大 HP を超えるぶんは切り捨て。`docs/map-objects.md`）。
+- プレイヤーのフェーズの始めに、まず HP が半分を切った変身する駒が変わる（ストーリーの話の敵だけ。`docs/shifters.md`）。
+  続けて、回復の泉に乗っているそのプレイヤーの駒が HP を 12（`MapObject.SPRING_HEAL`）まで回復する（最大 HP を超えるぶんは切り捨て。`docs/map-objects.md`）。
   続けて、再生の特性を持つ進化先の駒が回復する（`docs/branch-evolution.md`）。
   続けて、攻撃の覚え（集中砲火・誓い）を消し、補給線の陣営なら回復役と隣り合う駒が回復する（`docs/troop-traits.md`）。
   そのあと、そのプレイヤーの聖域の中の駒が回復し、そのプレイヤーの煙幕・聖域の残りのターン数が 1 減る（`docs/field-effects.md`）。

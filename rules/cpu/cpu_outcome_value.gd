@@ -390,4 +390,5 @@ static func skipped_events() -> Array[Script]:
 		UnitEvolvedEvent,
 		UnitSpawnedEvent,
 		UnitJoinedEvent,
+		UnitShiftedEvent,
 	]

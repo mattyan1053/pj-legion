@@ -86,6 +86,7 @@
 | 回復の原因 | `docs/battle.md` の「回復を 1 つ足すとき」（戦績で数えるかは `tests/rules/test_battle_stats.gd` の `HEAL_COUNTED`） |
 | 手札の札 | `docs/hand-cards.md` の「札を足すとき」 |
 | 話・物語 | `docs/story.md` の「話を 1 つ足す」「物語を 1 つ足す」 |
+| 変身（話の敵が手負いで姿を変える） | `docs/shifters.md`（変わる先は魔物。`docs/monsters.md` の「魔物を足すとき」） |
 | 増援（話の途中から加わる兵の組） | 話のファイルの `[join 名前]`（`docs/story.md` の「増援」。ルールは `docs/reinforcements.md`） |
 | きっかけ（増援と途中の台詞の「いつ」） | `rules/moment.gd` の `Kind` と `WORDS`、`is_met` に 1 つずつ（`docs/reinforcements.md` の表。どちらも同じ表を読む） |
 | 話の場面の型（カットシーンのようなもの） | `docs/story.md` の「場面の型を 1 つ足すとき」 |

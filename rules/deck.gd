@@ -185,6 +185,8 @@ func copy() -> Deck:
 		var twin := DeckEntry.new(entry.kind)
 		twin.equipment = entry.equipment.duplicate()
 		twin.size = entry.size
+		twin.shift_kind = entry.shift_kind
+		twin.shift_size = entry.shift_size
 		other.entries.append(twin)
 	for pair in oath_pairs():
 		other.oaths.append([other.entries[pair.x], other.entries[pair.y]])
