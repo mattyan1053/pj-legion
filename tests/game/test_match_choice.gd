@@ -300,10 +300,11 @@ func test_a_hand_map_makes_the_same_board_on_any_seed_with_the_versus_rules() ->
 # --- 選べる決まり ---
 
 
-## 既定は拠点あり・砲台なし（OptionalRules.DEFAULTS）。選んだものが対戦の設定に届く。
+## 既定は拠点あり・縫い目の様子はランダム・手札あり（OptionalRules.DEFAULTS）。選んだものが対戦の設定に届く。
 func test_rules_start_from_the_defaults_and_reach_the_setup() -> void:
 	var choice := MatchChoice.new()
-	assert_eq(choice.to_setup(1).rules, [OptionalRules.STRONGHOLD, OptionalRules.SEAM] as Array[StringName])
+	assert_eq(choice.to_setup(1).rules, [OptionalRules.STRONGHOLD, OptionalRules.SEAM, OptionalRules.HAND] as Array[StringName])
+	choice.set_rule(OptionalRules.HAND, false)
 	assert_true(choice.to_setup(1).create_battle().board.stronghold_cell != Board.NO_CELL, "既定の対戦に拠点がある")
 	choice.set_rule(OptionalRules.SEAM, false)
 	assert_false(choice.has_rule(OptionalRules.SEAM))
@@ -319,6 +320,33 @@ func test_rules_start_from_the_defaults_and_reach_the_setup() -> void:
 	assert_eq(choice.rules, [] as Array[StringName], "知らない決まり（前の組み方も）は入にできない")
 	var battle := choice.to_setup(1).create_battle()
 	assert_eq(battle.board.stronghold_cell, Board.NO_CELL, "拠点をなしにすれば置かない")
+
+
+## 手札は、対戦モードでは既定であり（Issue #47 の 11/30）。対戦設定はセーブに書かない（その場かぎり）ので、前の版から読み替えるものは無い:
+## 起動したては「あり」、自分で「なし」にしたら、その起動の間は（写し・再戦・新しいマップでも）なしのまま。
+## 部隊の山を組んでいない部隊（既定の編成・ランダム編成・前の版で取っておいた山の無い部隊）にも、7 枚の山が入る。
+func test_the_hand_is_on_by_default_and_turning_it_off_sticks() -> void:
+	var choice := MatchChoice.new()
+	assert_true(choice.has_rule(OptionalRules.HAND))
+	var battle := choice.make_setup(5).create_battle()
+	assert_true(battle.hand_on, "既定の対戦は手札あり")
+	for side in 2:
+		assert_eq(battle.hands[side].size() + battle.piles[side].size(), Card.DECK_SIZE, "山を組んでいない既定の編成にも 7 枚の山")
+	choice.choose_random(Unit.Side.PLAYER1)
+	var random_battle := choice.make_setup(5).create_battle()
+	assert_eq(random_battle.hands[0].size() + random_battle.piles[0].size(), Card.DECK_SIZE, "ランダム編成にも 7 枚の山")
+	var old := MatchSetup.default_deck(UnitKind.Army.MILITARY)
+	old.cards.clear()
+	choice.choose_deck(Unit.Side.PLAYER1, "1", old)
+	var old_battle := choice.make_setup(5).create_battle()
+	assert_eq(old_battle.hands[0].size() + old_battle.piles[0].size(), Card.DECK_SIZE, "山の無い、前の版の部隊にも 7 枚の山")
+	choice.set_rule(OptionalRules.HAND, false)
+	var again: RefCounted = choice.copy()
+	assert_false(again.has_rule(OptionalRules.HAND), "なしにしたら、写しもなし（対戦の場面に渡す選択・再戦）")
+	assert_false(again.make_setup(5).create_battle().hand_on, "同じマップで再戦しても、なしのまま")
+	again.choose_field(again.new_board_fields()[0])
+	assert_false(again.make_setup(6).create_battle().hand_on, "新しいマップでも、なしのまま")
+	assert_true(MatchChoice.new().has_rule(OptionalRules.HAND), "新しく選び始めれば、あり")
 
 
 ## 砲台はマップの物。置くマップでは 2 つで、点対称で、中ボスが届かない。生成のマップは、置かない盤でも場所は同じ形で持つ（置けば同じ）。

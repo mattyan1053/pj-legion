@@ -54,6 +54,8 @@ var _failed_scenes: Array[String] = []
 var _game := 0
 var _undone := {}  # 移動の取り消しを試した駒の番号
 var _confirm_tested := false
+## 対戦の途中で、山が 0 枚のときに選んだ回数（再構築と引かないを交互に選ぶ）。
+var _pile_choices := 0
 var _finished := false
 ## 決まった手順で進める場面の、残りの手（画面が操作を受け付けるたびに、先頭から 1 つずつ実行する）と、それぞれの場面の名前。
 var _scripted: Array[Callable] = []

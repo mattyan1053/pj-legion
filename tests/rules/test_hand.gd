@@ -111,7 +111,8 @@ func test_off_by_default_and_nothing_is_dealt() -> void:
 	assert_false(battle.can_apply(PlayCardAction.new(C.SNARE, battle.units[0].cell)))
 	var events := battle.apply(EndPhaseAction.new()).events
 	assert_true(_of(events, CardDrawnEvent).is_empty(), "切なら、札は引かない")
-	assert_false(OptionalRules.DEFAULTS.has(OptionalRules.HAND), "既定は切")
+	assert_true(OptionalRules.DEFAULTS.has(OptionalRules.HAND), "対戦モードの既定は入（Issue #47 の 11/30）")
+	assert_false(MatchSetup.new().rules.has(OptionalRules.HAND), "対戦設定（MatchSetup）の既定は切（ストーリーの話は入にしない）")
 	assert_true(OptionalRules.choosable().has(OptionalRules.HAND), "対戦設定で入にできる")
 	assert_eq(CpuCards.pick(battle), null, "切なら、CPU は札を使わない")
 

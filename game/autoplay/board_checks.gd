@@ -630,11 +630,16 @@ func _queue_hand_scene() -> void:
 	var offered: Script = PileChoiceOfferedEvent
 	var discarded: Script = CardDiscardedEvent
 	var frame := [Rect2()]
+	# 再生した数は場面をまたいで数えるので、この場面の始めからの数で見る（前の対戦でも札は捨てる）。
+	var before := {}
+	var seen := func(kind: Script) -> int: return _scene.played.get(kind, 0) - before.get(kind, 0)
 
 	_scripted.append(func() -> void:
 		_scene.set_opponent(false)
 		_scene.start_with(battle, StageLook.GRASSLAND, 1))
 	_scripted.append(func() -> void:
+		for kind: Script in [played, sealed, pushed, shuffled, hurt, offered, discarded]:
+			before[kind] = _scene.played.get(kind, 0)
 		frame[0] = _scene.hand_rect()
 		_expect(frame[0].has_area(), "手札の帯が出ない")
 		_expect(_scene.hand_texts().slice(0, 2) == [Names.card(Card.Id.CLEAR), Names.card(Card.Id.SEAL)], "手札の帯の札が違う: %s" % [_scene.hand_texts()])
@@ -660,7 +665,7 @@ func _queue_hand_scene() -> void:
 		_scene.click_cell(paladin.cell))
 	_scripted.append(func() -> void:
 		_expect(paladin.skill_cooldown == Card.SEAL_TURNS, "封印でクールダウンが増えなかった")
-		_expect(_scene.played.get(played, 0) == 2 and _scene.played.get(sealed, 0) == 1, "札を使ったこと・封印を再生しなかった")
+		_expect(seen.call(played) == 2 and seen.call(sealed) == 1, "札を使ったこと・封印を再生しなかった")
 		_expect(_scene.hand_rect() == frame[0], "手札の帯の大きさが、枚数で変わった")
 		_scene.press_card(0))
 	_scripted.append(func() -> void: _scene.click_cell(paladin.cell))
@@ -670,13 +675,13 @@ func _queue_hand_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(paladin.cell == Vector2i(4, 0), "押し出しで動かなかった")
 		_expect(_scene.view_cells()[paladin.id] == Vector2i(4, 0), "押し出された兵の見た目が、動いていない")
-		_expect(_scene.played.get(pushed, 0) == 1, "押し出しを再生しなかった")
+		_expect(seen.call(pushed) == 1, "押し出しを再生しなかった")
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
 		_scene.pass_confirm_guard()
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
-		_expect(_scene.played.get(shuffled, 0) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 4, "再編で、捨て札が山に戻らなかった")
+		_expect(seen.call(shuffled) == 1 and Hand.pile_left(battle, Unit.Side.PLAYER1) == 4, "再編で、捨て札が山に戻らなかった")
 		_scene.press_card(0))
 	_scripted.append(func() -> void:
 		_scene.pass_confirm_guard()
@@ -695,7 +700,7 @@ func _queue_hand_scene() -> void:
 		_expect(_scene.forecast_text().contains(Text.t("battle.hand.brace")), "構える兵に乗せても、構えの予測が出ない: %s" % _scene.forecast_text())
 		_scene.click_cell(king.cell))
 	_scripted.append(func() -> void:
-		_expect(Statuses.has(king, Status.Type.BRACE) and _scene.played.get(discarded, 0) == 1, "構えなかった")
+		_expect(Statuses.has(king, Status.Type.BRACE) and seen.call(discarded) == 1, "構えなかった")
 		_expect(_scene.brace_state() == ([false, false] as Array[bool]), "この番にもう構えたのに、構えのボタンが押せる")
 		_scene.press_end_turn()
 		_scene.pass_confirm_guard()
@@ -711,7 +716,7 @@ func _queue_hand_scene() -> void:
 		choice.visibility_changed.connect(func() -> void:
 			if not choice.visible:
 				return
-			_expect(battle.pile_choice == Unit.Side.PLAYER2 and _scene.played.get(offered, 0) == 1, "山が 0 枚の知らせを再生しなかった")
+			_expect(battle.pile_choice == Unit.Side.PLAYER2 and seen.call(offered) == 1, "山が 0 枚の知らせを再生しなかった")
 			_expect(choice.texts().size() == 2 and choice.texts()[0] != "" and choice.texts()[1] != "", "選ぶ窓に、何が起きるかの文が無い: %s" % [choice.texts()])
 			# 番の始めの知らせの帯を、時間を止めた窓の後ろに、止まったまま残さない（開き終えてから見る）。
 			(func() -> void:
@@ -721,7 +726,7 @@ func _queue_hand_scene() -> void:
 	var waited := [0]
 	var wait_choice := func(again: Callable) -> void:
 		waited[0] += 1
-		if battle.pile_choice != -1 or _scene.played.get(hurt, 0) == 0:
+		if battle.pile_choice != -1 or seen.call(hurt) == 0:
 			if waited[0] < 300:
 				_push_front(again.bind(again))
 			else:
@@ -729,8 +734,8 @@ func _queue_hand_scene() -> void:
 			return
 	_scripted.append(wait_choice.bind(wait_choice))
 	_scripted.append(func() -> void:
-		_expect(_scene.played.get(discarded, 0) == 2 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
-		_expect(battle.pile_choice == -1 and _scene.played.get(hurt, 0) >= 1 and _scene.played.get(shuffled, 0) == 2, "再構築しなかった")
+		_expect(seen.call(discarded) == 2 and Hand.of(battle, Unit.Side.PLAYER1).size() == Hand.KEEP, "番を終えるときに捨てなかった")
+		_expect(battle.pile_choice == -1 and seen.call(hurt) >= 1 and seen.call(shuffled) == 2, "再構築しなかった")
 		_expect(Hand.of(battle, Unit.Side.PLAYER2) == [Card.Id.SNARE], "再構築した山から引かなかった"))
 
 

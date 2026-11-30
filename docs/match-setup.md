@@ -14,7 +14,7 @@
 | `decks` | プレイヤーごとの選んだ編成（`Deck`。軍を含む）。戦いの定義が部隊を決め打ちにしているプレイヤーの分は使わない |
 | `controllers` | プレイヤーごとに、人（`HUMAN`）が動かすか CPU（`CPU`）が動かすか |
 | `placements` | プレイヤーごとの、人が決めた置き方（本陣からのずれ。空ならいつもの置き方。`docs/player-loadout.md`） |
-| `rules` | 入にする選べる決まり（`OptionalRules` の名前の並び。既定は空 = どれも切。対戦モードの対戦設定からは拠点あり・縫い目の様子はランダム。下の「選べる決まり」） |
+| `rules` | 入にする選べる決まり（`OptionalRules` の名前の並び。既定は空 = どれも切。対戦モードの対戦設定からは拠点あり・縫い目の様子はランダム・手札あり。下の「選べる決まり」） |
 
 - **先手・後手**は、どちらのプレイヤー番号を人が動かすかで表す。ルールでは、いつもプレイヤー1 から動く（`docs/turn-phase.md`）。
 - **CPU の編成**は、その軍の CPU の編成（`CpuDeck`。`docs/cpu-ai.md`）。`set_cpu(プレイヤー, 軍)` が作る。
@@ -60,7 +60,7 @@ CPU どうしの集計の道具（`tools/cpu_matches.gd`）が同じ入口を通
 
 対戦モードで、対戦設定から入・切できる決まり（Issue #47）。
 
-- **対戦モードの既定は、拠点あり・縫い目の様子はランダム**（`OptionalRules.DEFAULTS`。`game/match_choice.gd` の `rules` の始め）。拠点は、将の撃破・本陣の占拠と並ぶ勝ち方（人間の決定。Issue #47 の 11/22）。縫い目の様子は、マップに付く気候のような効果で、対戦ごとにランダム（人間の決定。Issue #47 の 11/23）。
+- **対戦モードの既定は、拠点あり・縫い目の様子はランダム・手札あり**（`OptionalRules.DEFAULTS`。`game/match_choice.gd` の `rules` の始め）。拠点は、将の撃破・本陣の占拠と並ぶ勝ち方（人間の決定。Issue #47 の 11/22）。縫い目の様子は、マップに付く気候のような効果で、対戦ごとにランダム（人間の決定。Issue #47 の 11/23）。手札は、人間の決定（Issue #47 の 11/30）。
 - **砲台は決まりでなく、マップの物**（回復の泉やポータルと同じ。人間の決定。Issue #47 の 11/23）。盤の出どころが置く（`docs/map-objects.md` の「砲台」）。
 - 軍略（`docs/troop-traits.md`）は決まりではなく、部隊が持つ（軍・部隊のものであって、対戦の決まりではない。入・切は無く、対戦設定に行は無い）。
 - `MatchSetup` の既定は空（どれも切）。**ストーリーの話は、入にしない**（縫い目の様子は、話のファイルが決めた様子を `Scenario.signs` で持つ。`docs/seam-signs.md`）。切のとき、対戦は 1 局も変わらない（盤も、駒も、CPU の手も）。
@@ -73,7 +73,7 @@ CPU どうしの集計の道具（`tools/cpu_matches.gd`）が同じ入口を通
 | --- | --- | --- |
 | `seam`（`OptionalRules.SEAM`） | 縫い目の様子のランダム。対戦ごとに、マップに付く効果が 0〜2 つめくられ、対戦のあいだずっと効く（`docs/seam-signs.md`） | 戦いの定義が様子を決めていなければ（`Scenario.signs`）、盤と種で札を引き（`Seam.draw`。対戦を作る前に `signs()` でも引ける）、対戦に入れる（`Seam.arm`。仮縫いのずれなら、拠点を置いたあとにポータルを組み直す） |
 | `stronghold`（`OptionalRules.STRONGHOLD`） | 拠点。盤ごとに決めたマス（両方の本陣から同じくらいの道のり）で、乗ったまま番を終えると確保が進み、決まった数で勝つ（`docs/map-objects.md` の「拠点」、`docs/win-conditions.md` の「拠点を確保し続ける」） | 盤ごとに決めたマスに拠点を置き（`Stronghold.arm`）、両方の勝ちの条件に拠点の確保を足す |
-| `hand`（`OptionalRules.HAND`） | 手札（既定は切）。部隊ごとの 7 枚の山から、自分の番の始めに引き、番の間は何枚でも使える。番を終えるときは 3 枚まで（`docs/hand-cards.md`） | 軍を置いたあと、部隊の山（`MatchSetup.cards_of`）を対戦の種で混ぜ、始めの手札を配る（`Hand.arm`。対戦の乱数は進めない） |
+| `hand`（`OptionalRules.HAND`） | 手札（対戦モードの既定は入）。部隊ごとの 7 枚の山から、自分の番の始めに引き、番の間は何枚でも使える。番を終えるときは 3 枚まで（`docs/hand-cards.md`） | 軍を置いたあと、部隊の山（`MatchSetup.cards_of`）を対戦の種で混ぜ、始めの手札を配る（`Hand.arm`。対戦の乱数は進めない） |
 
 決まりを足すとき: `OptionalRules` に名前（`ALL`。既定で入なら `DEFAULTS` にも）、`MatchSetup.create_battle()` に準備、`game/match_setup_panel/setup_panel_base.gd` の `RULE_ROWS` に行（入のボタンの文が「あり」でなければ `RULE_ON_KEYS` にも）、`game/text/menus.csv` に `setup.rule.<名前>.note`、ここの表に 1 行。
 

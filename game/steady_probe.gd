@@ -51,17 +51,24 @@ func _process(_delta: float) -> void:
 		_screen = screen
 		forget_all()
 		return
-	var spill_check := Engine.get_process_frames() % SPILL_EVERY == 0
-	if spill_check:
-		_cut_round += 1
 	for frame: Node in get_tree().get_nodes_in_group(Steady.GROUP):
 		_sample(frame as Control, true)
-		if spill_check:
-			_check_spill(frame as Control)
-			if (frame as Control).is_visible_in_tree():
-				_check_texts(frame as Control, frame, [frame as Control])
+	if Engine.get_process_frames() % SPILL_EVERY == 0:
+		# 中身は、このコマの並べ直し（コンテナの並べは遅れて走る）が済んでから見る。
+		# 同じコマに中身を替えた枠（検査の手が選び直した駒の札）を、並べる前の形で見ない。
+		_check_contents.call_deferred()
 	if _everything:
 		_walk(get_tree().root)
+
+
+func _check_contents() -> void:
+	_cut_round += 1
+	for frame: Node in get_tree().get_nodes_in_group(Steady.GROUP):
+		if not is_instance_valid(frame) or not frame.is_inside_tree():
+			continue
+		_check_spill(frame as Control)
+		if (frame as Control).is_visible_in_tree():
+			_check_texts(frame as Control, frame, [frame as Control])
 
 
 ## 控えを捨てる（窓の大きさが変わった、場面が替わった）。動いたものの記録は残す。

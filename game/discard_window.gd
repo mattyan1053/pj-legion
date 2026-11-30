@@ -164,3 +164,8 @@ func count_text() -> String:
 
 func can_decide() -> bool:
 	return not _ok.disabled
+
+
+## 選ぶ枚数（検査用）。
+func need_count() -> int:
+	return _need
