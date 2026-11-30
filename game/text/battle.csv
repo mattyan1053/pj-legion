@@ -282,8 +282,6 @@ battle.pop.status_broken,{status}が解けた
 battle.pop.trait_up,{effect} +{amount}
 battle.pop.trait_down,{effect} -{amount}
 battle.board.trait_mark,+{amount}
-battle.board.shift_mark,変身
-battle.board.repair_mark,直る
 battle.pop.status_expired,{status}が消えた
 battle.pop.capture,占拠 {turns} / {needed}
 battle.pop.capture_broken,占拠が途切れた
