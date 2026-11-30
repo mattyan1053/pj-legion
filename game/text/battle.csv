@@ -285,6 +285,8 @@ battle.notice.title,対戦ルール
 battle.notice.goals,勝利条件
 battle.notice.signs,縫い目の様子
 battle.notice.close,閉じる
+battle.notice.hand,手札
+battle.notice.hand.line,部隊の山 {deck} 枚から、番の始めに {draw} 枚引く。ターンの終わりは {keep} 枚まで
 battle.hud.troop_trait,{name}\n{text}
 battle.hud.relic_note,{relic}: {effect}
 battle.hud.relic_held,{relic}（持っている）: {effect}
@@ -460,12 +462,14 @@ battle.log.skill_sealed,{unit}のスキルのクールダウン {turns}
 battle.banner.pile_rebuilt,{side}　山を再構築
 battle.pop.sealed,封印 {turns}
 battle.hand.discards,捨て札 {count}
+battle.hand.pile.tooltip,山: 番の始めに {draw} 枚引く。0 枚なら、捨て札を戻すか選ぶ\n捨て札: 使った札・捨てた札
 battle.hand.brace,構え
 battle.hand.brace.tooltip,札を 1 枚捨てて、味方 1 体の受ける攻撃のダメージ -{guard}
 battle.guide.brace_card,捨てる札を選択
 battle.guide.brace_unit,構える兵を選択
 battle.discard.title,捨てる札を選択
 battle.discard.count,{count} / {need}
+battle.discard.keep,ターンの終わりの手札は {keep} 枚まで
 battle.discard.cancel,キャンセル
 battle.discard.ok,決定
 battle.log.pile_empty,{side}の山が 0 枚

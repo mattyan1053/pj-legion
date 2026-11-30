@@ -708,6 +708,7 @@ func _queue_hand_scene() -> void:
 		# 窓が開いている間は自動の対戦の手が進まない（重なる画面）ので、同じ手の中で選んで決める。
 		var window: Control = _scene.discard_window()
 		_expect(window.visible and window.count_text() == "0 / 1" and not window.can_decide(), "持っていられる枚数を超えて番を終えるのに、捨てる札を選ぶ窓が出ない")
+		_expect(window.keep_text().contains(str(Hand.keep_of(battle, Unit.Side.PLAYER1))), "捨てる札を選ぶ窓に、持っていられる枚数が出ない: %s" % window.keep_text())
 		window.toggle(0)
 		window.toggle(1)
 		_expect(window.picked_cards().size() == 1, "超えたぶんより多く選べる")

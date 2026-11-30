@@ -22,6 +22,7 @@ var _cards: Array[int] = []
 var _need := 0
 var _picked: Array[int] = []  ## 選んだ札の、手札の並びの添字
 var _slots: Array[Button] = []
+var _keep: Label
 var _count: Label
 var _ok: Button
 var _note_title: Label
@@ -48,6 +49,10 @@ func setup(overlays: RefCounted) -> void:
 	_count.custom_minimum_size = Vector2(110.0, 0.0)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	head.add_child(_count)
+	_keep = Label.new()
+	_keep.add_theme_font_size_override("font_size", 15)
+	_keep.add_theme_color_override("font_color", Palette.TEXT_DIM)
+	column.add_child(_keep)
 	column.add_child(UiTheme.window_rule())
 	var grid := GridContainer.new()
 	grid.columns = ROW
@@ -93,9 +98,11 @@ func setup(overlays: RefCounted) -> void:
 
 
 ## 手札 cards から need 枚を選ぶ窓を開く（SLOTS 枚より多い手札は、前から SLOTS 枚だけ並べる。選べるのは並べた札だけ）。
-func open_with(cards: Array[int], need: int) -> void:
+## keep は、番を終えるときに持っていられる枚数（見出しの下に出す。なぜ捨てるのかが分かるように）。
+func open_with(cards: Array[int], need: int, keep: int) -> void:
 	_cards = cards.slice(0, SLOTS)
 	_need = need
+	_keep.text = Text.t("battle.discard.keep", {"keep": keep})
 	_picked = []
 	_show_note(-1)
 	_refresh()
@@ -156,6 +163,11 @@ func picked_cards() -> Array[int]:
 	for i in _picked:
 		chosen.append(_cards[i])
 	return chosen
+
+
+## 見出しの下の、持っていられる枚数の文（検査用）。
+func keep_text() -> String:
+	return _keep.text
 
 
 func count_text() -> String:

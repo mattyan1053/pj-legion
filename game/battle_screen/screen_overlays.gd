@@ -22,7 +22,7 @@ func _open_discards() -> void:
 		return
 	_ui.confirming_end = false
 	_ui.clear_card()
-	_discard_window.open_with(Hand.of(battle, battle.phase), Hand.discards_needed(battle))
+	_discard_window.open_with(Hand.of(battle, battle.phase), Hand.discards_needed(battle), Hand.keep_of(battle, battle.phase))
 	context.play_sound(&"menu_open")
 	_on_overlay_opened()
 	_refresh()
