@@ -232,7 +232,7 @@ func _open_battle() -> void:
 ## 渡されたもの（source）が許せば「次へ」を出し、人が勝ったことを知らせる（ストーリーのクリアの記録）。
 func _on_result_shown(draw: bool, winner: Unit.Side) -> void:
 	_talk.clear()  # 決着の画面に、前の台詞を残さない
-	context.play_jingle(result_music(draw, winner, cpu_opponent, _human_side(), source.victory_mood()), source.after_result_music())
+	_play_result_music(draw, winner)
 	var won := cpu_opponent and not draw and winner == _human_side()
 	_hud.result_screen().set_continue(source.can_continue(won), source.retries_on_enter(won))
 	_hud.result_screen().set_replay(_record != null)
@@ -241,6 +241,11 @@ func _on_result_shown(draw: bool, winner: Unit.Side) -> void:
 	source.record_end(battle)
 	if won:
 		source.record_win(context)
+
+
+## 決着の曲を 1 回鳴らし、そのあと静かな曲へつなぐ（決着の画面が出たときと、リプレイからリザルトへ戻ったとき）。
+func _play_result_music(draw: bool, winner: Unit.Side) -> void:
+	context.play_jingle(result_music(draw, winner, cpu_opponent, _human_side(), source.victory_mood()), source.after_result_music())
 
 
 ## 決着の曲の名前（sound_catalog.gd の MUSIC）。against_cpu は CPU との対戦か、human_side はそのときの人の側。

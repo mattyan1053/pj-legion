@@ -11,17 +11,31 @@ extends RefCounted
 ## - budget: 対戦モードの予算（合計コストの上限。docs/player-loadout.md）
 ## - traits: 軍略（並びが部隊編成の札の並び。先頭が既定。docs/troop-traits.md）
 ## - cpu_traits: CPU が部隊の中身から軍略を選ぶときに、合うかを見る順（CpuDeck.choose_trait。どれも合わなければ既定）
+## - cards: 軍の札（手札の山に、共通の札と合わせて選べる 7 種。並びが部隊編成の札の並び。docs/hand-cards.md）
+## - specials: 軍の必殺の札（7 種。部隊編成で 3 枚選ぶ。CPU は CpuCards.SPECIAL_RANK の順に選ぶ）
 
 const _BUILT_IN := {
 	UnitKind.Army.MILITARY: {
 		"budget": 24,
 		"traits": [Traits.Id.FOCUS, Traits.Id.RANKS, Traits.Id.SUPPLY],
 		"cpu_traits": [Traits.Id.SUPPLY, Traits.Id.RANKS, Traits.Id.FOCUS],
+		"cards": [
+			Card.Id.BARRAGE, Card.Id.SANDBAG, Card.Id.BLAST, Card.Id.ORDERS, Card.Id.FALL_IN, Card.Id.SPOTTER, Card.Id.SUPPLY,
+		],
+		"specials": [
+			Card.Id.ASSAULT, Card.Id.RESERVES, Card.Id.BOMBARD, Card.Id.RESUPPLY, Card.Id.SECOND_WAVE, Card.Id.BLOCKADE, Card.Id.SUPPRESS,
+		],
 	},
 	UnitKind.Army.FANTASY: {
 		"budget": 18,
 		"traits": [Traits.Id.VENGEANCE, Traits.Id.OATH, Traits.Id.GUARD],
 		"cpu_traits": [Traits.Id.GUARD, Traits.Id.OATH, Traits.Id.VENGEANCE],
+		"cards": [
+			Card.Id.INTERPOSE, Card.Id.WARD, Card.Id.RIFT, Card.Id.CHALLENGE, Card.Id.MOURN, Card.Id.STITCH, Card.Id.MEDITATE,
+		],
+		"specials": [
+			Card.Id.ERUPTION, Card.Id.AEGIS, Card.Id.RECALL, Card.Id.STARFALL, Card.Id.GREAT_STITCH, Card.Id.WARCRY, Card.Id.SANCTUM,
+		],
 	},
 }
 
@@ -50,6 +64,20 @@ static func budget(army: int) -> int:
 static func traits(army: int) -> Array[int]:
 	var result: Array[int] = []
 	result.assign(_row(army).get("traits", []))
+	return result
+
+
+## 軍の札（docs/hand-cards.md）。表に無い軍なら空。
+static func cards(army: int) -> Array[int]:
+	var result: Array[int] = []
+	result.assign(_row(army).get("cards", []))
+	return result
+
+
+## 軍の必殺の札。表に無い軍なら空。
+static func specials(army: int) -> Array[int]:
+	var result: Array[int] = []
+	result.assign(_row(army).get("specials", []))
 	return result
 
 

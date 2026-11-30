@@ -150,6 +150,8 @@ func _read_talk_scene(file: RefCounted, section: String, before_battle: bool) ->
 		var track := StringName(entry["value"])
 		if not SoundCatalog.has_music(track):
 			file.problem(entry["line"], "知らない曲「%s」（sound_catalog.gd の MUSIC）" % track)
+		elif SoundCatalog.NOT_FOR_STORY.has(track):
+			file.problem(entry["line"], "会話には置かない曲「%s」（画面を選ぶ所の曲と、それに似た曲。sound_catalog.gd の NOT_FOR_STORY）" % track)
 		elif SoundCatalog.is_battle_music(track) and (not before_battle or track != battle_music()):
 			file.problem(entry["line"], "会話に対戦の曲を書けるのは、対戦より前の会話に、その話の対戦の曲「%s」だけ" % battle_music())
 		else:

@@ -117,7 +117,7 @@ func barricade_durability(effect_id: int) -> int:
 
 
 ## 消えた効果を取り除く。
-## 残骸の直る兆し（docs/machines.md。隣に巻き手がいて、次の持ち主の番の始めに立つ）を、残骸の周りを回る明るい真鍮の輪と、上の「直る」で見せる。
+## 残骸の直る兆し（docs/machines.md。隣に巻き手がいて、次の持ち主の番の始めに立つ）を、残骸の周りを回る明るい真鍮の輪と、立ちのぼる真鍮色の粒で見せる。
 ## 残骸でない効果・描いていない効果なら何もしない。
 func set_wreck_sign(effect_id: int, marked: bool) -> void:
 	if not _field_effects.has(effect_id):
@@ -146,20 +146,7 @@ func set_wreck_sign(effect_id: int, marked: bool) -> void:
 			var part := _add_part(spin, tooth, glow, at)
 			part.rotation.y = -TAU * i / 4.0
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var tag := Label3D.new()
-		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tag.no_depth_test = true
-		tag.fixed_size = true
-		tag.pixel_size = 0.00045
-		tag.font_size = REPAIR_FONT_SIZE
-		tag.outline_size = 12
-		tag.outline_modulate = Color(0.1, 0.07, 0.02)
-		tag.modulate = COLOR_REPAIR
-		tag.render_priority = 3
-		tag.outline_render_priority = 2
-		tag.text = Text.t("battle.board.repair_mark")
-		tag.position.y = 0.55
-		sign.add_child(tag)
+		sign.add_child(OmenMotes.make(0.4, 1, OmenMotes.BRASS))  # 立ちのぼる真鍮色の粒（変身の兆しと同じ形。文字は出さない）
 		var turning := sign.create_tween().set_loops()
 		turning.tween_property(spin, "rotation:y", TAU, REPAIR_SPIN).from(0.0)
 	if sign != null:

@@ -52,21 +52,40 @@ func _play_ult_effects(side: Unit.Side, effects: Array[BattleEvent]) -> void:
 	await after(ULT_EFFECTS_TIME)
 
 
-## 札を使った（手札。docs/hand-cards.md）。相手の兵がいれば、カメラを寄せて、兵の上に札の名前を出す。
-## 相手を選ばない札は、画面の中央に知らせる。効果は、続くイベントが見せる。
+## 札を使った（手札。docs/hand-cards.md）。札の顔が、使った側の手もと（相手なら画面の上）から相手の兵（相手を選ばない札は画面の真ん中）へ飛んで弾ける。
+## 相手の兵がいれば、カメラを寄せて、兵の上に札の名前を出す。必殺の札は、画面の真ん中で大きく開いて見せ、画面を光らせ、強い知らせを出す。
+## 効果は、続くイベントが見せる（札が飛び終えてから。同時に 2 つの物を動かさない）。
 func _play_card_played(event: CardPlayedEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
-	_sound(&"ui_confirm")
 	_after_skill = false
 	var name := Names.card(event.card)
-	if event.unit_id != 0 and _views.has(event.unit_id):
-		var view := _view(event.unit_id)
-		_rig.focus_on(view.position)
+	var special := Card.is_special(event.card)
+	var view: UnitView = _view(event.unit_id) if event.unit_id != 0 and _views.has(event.unit_id) else null
+	var at := view.position if view != null else (BoardView.cell_center(event.target) if event.target != Board.NO_CELL else Vector3.INF)
+	if at != Vector3.INF:
+		_rig.focus_on(at)
+	var middle: Vector2 = _hud.screen_size() / 2.0
+	var target := func() -> Vector2: return _rig.camera.unproject_position(at) if at != Vector3.INF and _rig != null else middle
+	if special:
+		var color: Color = team_colors[event.side]
+		_sound(&"ult")
+		_hud.show_banner(Text.t("battle.banner.special", {"side": side_name.call(event.side), "card": name}), color, true)
+		await _hud.fly_card(event.card, _hud.card_origin(event.side, true), target)
+		_hud.flash_screen(color)
+		if at != Vector3.INF:
+			_flash(at, COLOR_CARD, 1.6)
+		await after(0.2)
+		return
+	_sound(&"ui_confirm")
+	await _hud.fly_card(event.card, _hud.card_origin(event.side, false), target)
+	if view != null:
 		_flash(view.position, COLOR_CARD, 1.1)
 		_pop_number(view.position + Vector3(0.0, 0.7, 0.0), Text.t("battle.pop.card", {"card": name}), COLOR_CARD)
+	elif at != Vector3.INF:
+		_flash(at, COLOR_CARD, 1.1)
 	else:
 		_hud.show_banner(Text.t("battle.banner.card", {"side": side_name.call(event.side), "card": name}), COLOR_CARD)
-	await after(0.45)
+	await after(0.25)
 
 
 ## 札を引いた。下の手札の帯が増えるので、ここは音だけ（帯は refresh_status が描き直す）。

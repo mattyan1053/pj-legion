@@ -15,7 +15,7 @@ map = ridge_path
 # 前の会話の曲と、あとの会話の曲（sound_catalog.gd の MUSIC の名前。docs/sound.md）。どの話も書く（テストが、話ごとに選んであることを確かめる）。
 # 書かなければ、対戦の曲（会話の間は小さく鳴らし、そのまま対戦へつながる）と、落ち着いた曲（talk_calm）になる。
 # 前の会話に対戦の曲（battle で始まる名前）を書くなら、その話の対戦の曲と同じにする（検査が確かめる）。
-before_music = talk
+before_music = talk_calm
 after_music = talk_bright
 # ここから下の欄は、どれも無くてよい（使うときに、頭の # を外す）。
 # この話だけ、マップと別の景色にする（stage_look.gd の見た目の名前）。

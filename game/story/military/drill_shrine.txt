@@ -33,7 +33,7 @@ wins = boss_slain
 
 [talk 出発の朝]
 place = boulder_pass
-music = talk
+music = talk_calm
 > 5 日目の朝。偵察隊は、初めて練兵場の外へ出る支度をした。
 マルタ: ノエちゃん、荷を見せなさい。……弾ばっかりじゃない。水は？ 包帯は？
 ノエ: み、水は、祠に泉があると聞いたので……。
@@ -69,7 +69,7 @@ music = talk_calm
 
 [talk 祠の手前]
 place = shrine_hollow
-music = talk
+music = talk_calm
 > 昼すぎ。木立の先で、教導隊が先に着いて待っていた。
 教導隊員: 遅いですよ、新任どの。こちらは、騎士の足で来ましたから。
 ハーデン: 軍曹。あの石の祠は、騎士が建てたのか。

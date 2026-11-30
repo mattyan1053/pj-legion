@@ -788,9 +788,11 @@ func _refresh_pile() -> void:
 	_pile_box.visible = shows_pile()
 	if not _pile_box.visible:
 		return
-	_pile_count.text = Text.t("deck.pile.count", {"count": _deck.cards.size(), "max": Card.DECK_SIZE})
+	_pile_count.text = Text.t("deck.pile.count", {
+		"count": _deck.cards.size(), "max": Card.DECK_SIZE, "specials": _deck.specials.size(), "special_max": Card.SPECIAL_COUNT,
+	})
 	var names: Array[String] = []
-	for card in _deck.cards:
+	for card in _deck.cards + _deck.specials:
 		names.append(Names.card(card))
 	_pile_names.text = Text.t("deck.pile.auto_note") if names.is_empty() else Text.join_dot(names)
 

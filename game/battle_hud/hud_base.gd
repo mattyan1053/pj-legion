@@ -175,7 +175,7 @@ var _phase_label: Label
 ## 上の帯の形（下の縁を、番の陣営の色にする）と、番の文字の後ろの札。
 var _top_style: StyleBoxFlat
 var _phase_chip_style: StyleBoxFlat
-## 勝ち方の札（勝ち方がいつもと違う戦いだけ出す。win_text.gd の goal_tag）。
+## 勝ち方の札（いつも出す。いつもの勝ち方なら、勝ち方の名前を並べる。win_text.gd の goal_tag）。
 var _goal_panel: PanelContainer
 var _goal_style: StyleBoxFlat
 var _goal_label: Label

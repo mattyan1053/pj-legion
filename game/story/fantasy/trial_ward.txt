@@ -42,7 +42,7 @@ music = talk_calm
 [talk 幻の銃]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 3 日目。庭の向こうの端に、銃を構えた幻が 2 体、編み上がった。
 ティオ: 先生、あれが連邦の銃？ あんな遠くから、ほんとに届くの？
 ウル: 届く。お前の炎より、ずっと遠くからじゃ。それも、ひと月習えば当たるようになるという。

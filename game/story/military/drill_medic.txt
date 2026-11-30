@@ -30,13 +30,13 @@ lesson = 衛生兵と回復の泉で HP が戻る。衛生兵の隣で番を迎�
 
 [cut 三日目の朝]
 place = boulder_pass
-music = talk
+music = talk_calm
 3 日目の朝。曹長は、夜明け前にふもとへ下りていった。
 峠の駐屯地には、少尉と新兵と、手当ての包みが 1 つ残った。
 
 [talk 包帯の稽古]
 place = boulder_pass
-music = talk
+music = talk_calm
 > 少尉は、手当ての包みを開いて、中身を 1 つずつ並べていた。
 ノエ: 少尉。……何を、数えているんですか。
 ハーデン: 包帯が 4 巻き、縫い針が 2 本、糸がひと巻き。この隊の手当ては、これで全部だ。
@@ -80,7 +80,7 @@ music = talk_calm
 [sortie]
 
 [talk 手当て]
-music = talk
+music = battle_knight
 マルタ: はいはい、衛生兵のマルタよ。怪我人はどこ？
 ドーソン: まだいない。これから出る。
 マルタ: 出す気でいるのね。新兵のころから変わらないんだから、ドーソンは。

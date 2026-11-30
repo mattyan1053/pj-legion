@@ -33,7 +33,7 @@ wins = king_defeated
 [talk 門を通らぬ客]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 4 日目の朝。門のかんぬきは下りたままだった。なのに、庭の白い壁の上に、人が腰かけていた。
 ティオ: だ、だれ！？ 門、閉まってるのに！ どこから入ったの！
 セリス: 門は通ってないよ。壁の向こうから、ひとまたぎ。
@@ -51,7 +51,7 @@ music = talk
 [talk 修練場の客]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 修練場に、見慣れぬ女が待っていた。
 セリス: 影刃のセリス。あんたが新しい騎士長どの？
 イェルダ: {hero}だ。……影刃か。騎士の家の者ではないな。だれに呼ばれた。
@@ -62,7 +62,7 @@ music = talk
 [talk 掟の書]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 影刃が庭を見て回るあいだに、騎士長は師を白い壁のそばへ引いていった。
 イェルダ: 導師。影渡りは、縫い目を傷める技であります。修練場に入れてよいものでは……。
 ウル: 掟の書を持っておろう。開いてみい。影刃を雇うな、と書いてあるか。
@@ -79,7 +79,7 @@ music = talk
 [sortie]
 
 [talk 盾の奥]
-music = talk
+music = battle_knight
 セリス: 「シャドウステップ」で、盾も壁も跳び越える。跳んだ先に敵がいたら、そいつと入れ替わるよ。
 ウル: ほころびを自分で開けて、閉じる技じゃ。縫い目を傷めるゆえ、騎士の家では教えぬ。
 セリス: だから、あたしみたいな雇われの出番ってわけ。

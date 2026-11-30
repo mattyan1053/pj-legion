@@ -343,14 +343,14 @@ say = 先駆け: 本隊の先駆けです！ 少佐もすぐに上がります�
 ```
 [talk 練兵場]
 place = drill_field
-music = talk
+music = talk_calm
 > 出発の前の晩。練兵場には、まだ灯りが残っていた。
 新兵: 少尉、明日は尾根ですね。
 
 [sortie]
 
 [talk 盤の前]
-music = talk
+music = battle_march
 敵将: かかってこい。
 
 [battle]

@@ -212,23 +212,25 @@ func _visit_decks(app: Node) -> void:
 	await _expect_steady(screen, [], trait_moves, "部隊編成で軍略を選ぶ")
 	_expect(screen.trait_cut_texts().is_empty(), "部隊編成の軍略の欄の文が、切れているか札からはみ出している（連邦）: %s" % [screen.trait_cut_texts()])
 	# 手札の山（docs/hand-cards.md）: 新しい対戦用の部隊は、CPU の決め方の 7 枚。窓で外す・入れる・おまかせ。欄と窓の大きさは動かない。
-	_expect(Card.is_deck(deck.cards) and screen.pile_texts().size() == 2, "新しい部隊に、山の欄か CPU の山が無い: %s" % [deck.cards])
+	_expect(Card.is_deck(deck.cards, deck.army) and Card.is_specials(deck.specials, deck.army) and screen.pile_texts().size() == 2, "新しい部隊に、山の欄か CPU の山が無い: %s" % [deck.cards])
 	_expect(not screen.pile_names_cut(), "山の欄の札の名前が、2 行に収まらない: %s" % [screen.pile_texts()])
 	screen.press_pile()
 	var pile: Control = screen.pile_window()
-	_expect(pile != null and pile.visible and pile.count_text() == "7 / 7", "山の窓が開かない")
+	_expect(pile != null and pile.visible and pile.count_text() == Text.t("deck.pile.count", {"count": 7, "max": 7, "specials": 3, "special_max": 3}), "山の窓が開かない")
 	var first_card: int = deck.cards[0]
-	var spare: int = Card.pool().filter(func(id: int) -> bool: return not deck.cards.has(id))[0]
+	var spare: int = Card.pool(deck.army).filter(func(id: int) -> bool: return not deck.cards.has(id))[0]
 	_expect(not pile.usable_cards().has(spare), "7 枚あるのに、山に無い札が押せる")
+	var foreign: int = Card.pool(UnitKind.Army.FANTASY).back()
+	_expect(not pile.usable_cards().has(foreign), "連邦の部隊に、騎士領の札が出ている")
 	var pile_moves: Array[Callable] = [pile.toggle.bind(first_card), pile.hover.bind(spare), pile.toggle.bind(spare), pile.hover.bind(-1), pile.press_auto]
 	await _expect_steady(screen, [], pile_moves, "山の窓で札を入れ替える")
-	for id: int in Card.pool():
+	for id: int in Card.all():
 		_expect(pile.note_fits(id), "山の窓の説明の枠に、札の文が収まらない: %s" % Names.card_summary(id))
-	_expect(deck.cards == CpuCards.choose_cards(deck), "おまかせで、CPU の決め方の山にならない")
+	_expect(deck.cards == CpuCards.choose_cards(deck) and deck.specials == CpuCards.choose_specials(deck), "おまかせで、CPU の決め方の山にならない")
 	pile.toggle(first_card)
-	_expect(deck.cards.size() == Card.DECK_SIZE - 1 and pile.count_text() == "6 / 7", "札を外せない")
+	_expect(deck.cards.size() == Card.DECK_SIZE - 1 and pile.count_text() == Text.t("deck.pile.count", {"count": 6, "max": 7, "specials": 3, "special_max": 3}), "札を外せない")
 	pile.close_window()
-	_expect(screen.pile_texts()[0] == "6 / 7", "山の欄が、窓で変えた枚数にならない")
+	_expect(screen.pile_texts()[0] == pile.count_text(), "山の欄が、窓で変えた枚数にならない")
 	screen.choose_trait(Traits.Id.VENGEANCE)  # 騎士領の軍略は選べない
 	_expect(deck.trait_id == Traits.Id.FOCUS, "連邦の部隊に、騎士領の軍略が付いた")
 	_expect(not screen.can_save() and deck.problems() == ([Deck.Problem.OVER_BUDGET] as Array[Deck.Problem]), "予算を超えた部隊を取っておけた")

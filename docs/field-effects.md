@@ -114,7 +114,7 @@
 | `BarricadePlacedEvent` | 盾。置いたときの耐久力（`durability`） |
 | `AreaEffectPlacedEvent` | 煙幕・聖域。置いたときの残りのターン数（`turns_left`） |
 | `FieldEffectTickedEvent` | 残りのターン数が減った（効果の番号、あとの残り） |
-| `FieldEffectRemovedEvent` | 消えた（効果の番号、種類、マス、理由 `EXPIRED` / `DESTROYED` / `DISPELLED`（手札の札の撤去）。結び目の `UNTIED`・`REFORMED` は `docs/monsters.md`、残骸の `CRUSHED`・`REPAIRED` は `docs/machines.md`） |
+| `FieldEffectRemovedEvent` | 消えた（効果の番号、種類、マス、理由 `EXPIRED` / `DESTROYED` / `DISPELLED`（手札の札の発破）。結び目の `UNTIED`・`REFORMED` は `docs/monsters.md`、残骸の `CRUSHED`・`REPAIRED` は `docs/machines.md`） |
 | `BarricadeDamagedEvent` | 盾が攻撃で削れた（攻撃した駒、盾、マス、減った量、あとの耐久力） |
 | `SmokeBlockedEvent` | 攻撃が煙幕に阻まれた（攻撃した駒、相手、煙幕） |
 | `SanctuaryHealedEvent` | 聖域で回復した（`UnitHealedEvent`。聖域の番号） |

@@ -192,7 +192,7 @@ func _scene_deck_pile_window() -> bool:
 	screen.press_pile()
 	var pile: Control = screen.pile_window()
 	pile.toggle(deck.cards[0])
-	var spare: int = Card.pool().filter(func(id: int) -> bool: return not deck.cards.has(id))[0]
+	var spare: int = Card.pool(deck.army).filter(func(id: int) -> bool: return not deck.cards.has(id))[0]
 	pile.hover(spare)
 	return pile.visible
 

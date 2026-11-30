@@ -378,16 +378,17 @@ func test_tool_counts_the_cards_each_side_played() -> void:
 func test_matches_tool_can_fix_one_sides_pile() -> void:
 	# --pile=鍵,…（docs/cpu-ai.md の「集計の道具」）。測るためだけに、片方の山を決めた 7 枚にし、もう片方を CPU の組み方にする。
 	var tool := load("res://tools/cpu_matches.gd")
-	var pile: Array[int] = tool._pile_of("echo,salvage,recycle,snare,pull,shove,seal")
+	var pile: Array[int] = tool._pile_of("mourn,stitch,rift,snare,pull,shove,ward")
 	assert_eq(pile.size(), Card.DECK_SIZE)
-	assert_eq(pile[0], Card.Id.ECHO)
-	assert_true((tool._pile_of("echo,salvage") as Array).is_empty(), "7 枚でない")
-	assert_true((tool._pile_of("echo,echo,recycle,snare,pull,shove,seal") as Array).is_empty(), "重なる")
-	assert_true((tool._pile_of("echo,salvag,recycle,snare,pull,shove,seal") as Array).is_empty(), "知らない鍵")
+	assert_eq(pile[0], Card.Id.MOURN)
+	assert_true((tool._pile_of("mourn,stitch") as Array).is_empty(), "7 枚でない")
+	assert_true((tool._pile_of("mourn,mourn,rift,snare,pull,shove,ward") as Array).is_empty(), "重なる")
+	assert_true((tool._pile_of("mourn,stich,rift,snare,pull,shove,ward") as Array).is_empty(), "知らない鍵")
+	assert_true((tool._pile_of("mourn,starfall,rift,snare,pull,shove,ward") as Array).is_empty(), "必殺の札は山に入らない")
 	var setup := MatchSetup.versus_human(
 		BoardGenerator.Stage.PLAIN, 4, MatchSetup.default_deck(UnitKind.Army.MILITARY), MatchSetup.default_deck(UnitKind.Army.FANTASY)
 	)
-	setup.decks[Unit.Side.PLAYER1].cards = RandomSquad.random_cards(3)
+	setup.decks[Unit.Side.PLAYER1].cards = RandomSquad.random_cards(3, UnitKind.Army.MILITARY)
 	tool._arm_pile(setup, pile, Unit.Side.PLAYER2)
 	assert_eq(setup.cards_of(Unit.Side.PLAYER2), pile)
 	assert_eq(setup.cards_of(Unit.Side.PLAYER1), CpuCards.choose_cards(setup.deck_of(Unit.Side.PLAYER1)), "もう片方は CPU の組み方")

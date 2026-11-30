@@ -30,7 +30,7 @@ map = ridge_path
 [talk 峠の朝]
 place = boulder_pass
 look = mess_yard
-music = talk
+music = talk_calm
 > 7 日目の朝。峠の駐屯地の門の前に、偵察隊の荷がそろった。
 ドーソン: 少尉、荷は全部です。旗は私が持ちます。尾根で番を決めるまでは。
 ハーデン: 頼む。報告は、駐屯地の伝令に預けた。次からは、尾根から送る。
