@@ -44,6 +44,21 @@ func entries() -> Array:
 	return out
 
 
+## ログに並べるもののうち、場面 key の区切りより前のもの（entries と同じ形）。key の区切りがまだ無ければ、全部。
+## 対戦の画面が、対戦のログの頭に置く（その話の前の会話も、対戦のログから遡れる）。
+func entries_before(key: Object) -> Array:
+	var out := []
+	var id := key.get_instance_id()
+	for section in _sections:
+		if section["key"] == id:
+			break
+		if (section["lines"] as Array).is_empty():
+			continue
+		out.append(String(section["heading"]))
+		out.append_array(section["lines"])
+	return out
+
+
 ## 控えた行の数（見出しは数えない）。検査用。
 func line_count() -> int:
 	var count := 0

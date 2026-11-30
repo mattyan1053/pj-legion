@@ -123,6 +123,8 @@ func start_with(new_battle: Battle, battle_look: StringName, battle_seed: int, b
 	for side: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
 		names.append(_side_name(side))
 	battle_log = BattleLog.new(battle, names)
+	if source != null:
+		battle_log.put_story(source.story_before())  # その話の前の会話も、対戦のログから遡れる
 
 	_people = UnitLooks.assign_people(battle.units, source.cast_looks() if source != null else [])
 	_build_stage()
