@@ -207,7 +207,7 @@ card.swap.summary,{range} マス以内の味方 2 体の場所を入れ替える
 card.retreat,退却
 card.retreat.summary,味方 1 体を本陣の隣へ戻す
 card.snare,足止め
-card.snare.summary,敵 1 体は相手の次の番に動けない（攻撃はできる）
+card.snare.summary,将のほかの敵 1 体は、相手の次の番に動けない（攻撃はできる）
 card.restock,補充
 card.restock.summary,札を {count} 枚引く
 card.disrupt,撹乱
@@ -221,7 +221,7 @@ card.blast.summary,相手の盾・煙幕・聖域を 1 つ消して中の敵に 
 card.orders,号令
 card.orders.summary,将から {range} マス以内の、行動を終えた兵 1 体がもう一度行動できる
 card.fall_in,整列
-card.fall_in.summary,味方の兵 1 体を同じ兵種の味方の隣へ移し、2 体とも構える
+card.fall_in.summary,味方の兵 1 体を同じ兵種の味方の隣へ移し、隣り合う同じ兵種の味方と一緒に構える
 card.spotter,観測
 card.spotter.summary,まだ行動していない味方の後衛 1 体に照準を付ける
 card.supply,補給
@@ -237,7 +237,7 @@ card.challenge.summary,敵の兵 1 体を、{range} マス以内の味方の前�
 card.mourn,弔い
 card.mourn.summary,味方を倒した敵 1 体に {damage} ダメージ
 card.stitch,縫い留め
-card.stitch.summary,敵の兵 1 体と、その隣の敵の兵 1 体は、相手の次の番に動けない
+card.stitch.summary,敵の兵 1 体と、隣で攻撃力のいちばん高い敵の兵は、相手の次の番に動けない
 card.meditate,瞑想
 card.meditate.summary,味方 1 体のスキルをすぐ使えるようにする
 card.assault,総員突撃
