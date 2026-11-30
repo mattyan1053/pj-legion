@@ -36,7 +36,7 @@ map = ridge_path
 #         これより前の行では、主人公を名前で呼ばない（{hero} を書かない。まだ名乗っていないので）。物語に 1 か所、最初の話に置く。
 [talk 練兵場]
 place = drill_field
-music = talk
+music = talk_calm
 > 出発の前の晩。練兵場には、まだ灯りが残っていた。
 新兵: 少尉。お名前を、まだ聞いていませんでした。
 (name)
@@ -120,7 +120,7 @@ music = talk_calm
 
 # 設定を書かない会話は、この話の盤を前にして話す（first_battle.txt の [before] と同じ見え方）。
 [talk 盤の前]
-music = talk
+music = battle_march
 新兵: {hero}少尉、前に騎士がいます。
 敵将: かかってこい。
 
