@@ -91,7 +91,6 @@ unit ドーソン ally shield_trooper 7,19
 unit ノエ ally sniper 10,19
 unit ピップ ally commando 9,17
 unit イェルダ enemy paladin 8,9
-unit 騎士 enemy paladin 5,9
 unit 術師 enemy sorcerer 11,9
 unit 司祭 enemy priest 8,7
 camera 8,16

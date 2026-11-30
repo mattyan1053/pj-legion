@@ -33,6 +33,7 @@ enum Id {
 	EATER,  ## 魔物・前衛。倒れると、腹の糸が弾けて周りを焼く（Monsters）
 	CRAB,  ## 魔物・前衛。結晶の殻で、離れた所からの攻撃では狙えない（Monsters）
 	SHROOM,  ## 魔物・奇襲。胞子で、周りの敵の攻撃を弱める（Monsters）
+	DRAGON,  ## 魔物・前衛。夜の民の長が変身した姿（Shift。docs/shifters.md）。森を平地と同じに飛ぶ
 }
 
 enum Role { NONE, VANGUARD, REARGUARD, RAIDER, HEALER }
@@ -65,6 +66,7 @@ const _TABLE := {
 	Id.EATER: [Role.VANGUARD, Army.NONE, 3, 36, 8, 3, 1],
 	Id.CRAB: [Role.VANGUARD, Army.NONE, 3, 30, 7, 3, 1],
 	Id.SHROOM: [Role.RAIDER, Army.NONE, 2, 20, 5, 3, 1],
+	Id.DRAGON: [Role.VANGUARD, Army.NONE, 5, 40, 10, 3, 1],
 }
 
 

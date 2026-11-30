@@ -95,3 +95,15 @@ func test_chips_keep_their_size_and_fold_the_rest() -> void:
 	await settle(chips)
 	assert_eq(chips.get_combined_minimum_size(), empty, "効果が無いと欄が縮む")
 	chips.free()
+
+
+## 変身する駒（docs/shifters.md）: まだなら「HP 半分で〜」、兆しがあれば「次の番に〜」。変身の札はいちばん先。
+func test_a_shifter_shows_what_it_becomes() -> void:
+	var battle := _battle(["....", "...."])
+	var chief := battle.add_unit(K.PALADIN, P2, Vector2i(1, 0))
+	assert_eq(_find(UnitEffects.of(battle, chief), "変身"), null, "変身しない駒には出ない")
+	Shift.prepare(chief, K.DRAGON, 2)
+	var effects := UnitEffects.of(battle, chief)
+	assert_eq(effects[0].line(), "変身　HP 半分で夜の竜")
+	chief.hp = chief.max_hp() / 2 - 1
+	assert_eq(UnitEffects.of(battle, chief)[0].line(), "変身　次の番に夜の竜")

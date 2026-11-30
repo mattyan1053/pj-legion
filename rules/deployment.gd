@@ -72,6 +72,7 @@ static func deploy(
 			continue
 		var unit := battle.add_unit(entry.kind, side, cell, entry.equipment, entry.size)
 		if unit != null:
+			Shift.prepare(unit, entry.shift_kind, entry.shift_size)
 			placed.append(unit)
 	return placed
 

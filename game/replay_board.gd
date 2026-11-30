@@ -158,6 +158,8 @@ func feed(event: BattleEvent) -> void:
 		_level_up(event)
 	elif event is UnitEvolvedEvent:
 		_evolved(event)
+	elif event is UnitShiftedEvent:
+		_shifted(event)
 	elif event is RelicGainedEvent:
 		_relic(event)
 	elif event is UnitDefeatedEvent:
@@ -249,6 +251,17 @@ func _evolved(event: UnitEvolvedEvent) -> void:
 	if pieces.has(event.unit_id):
 		var found := pieces[event.unit_id]
 		found.evolution = event.evolution
+		found.max_hp = event.max_hp
+		found.hp = event.hp
+
+
+func _shifted(event: UnitShiftedEvent) -> void:
+	if pieces.has(event.unit_id):
+		var found := pieces[event.unit_id]
+		found.kind = event.kind
+		found.cell = event.cell
+		found.size = event.size
+		found.evolution = Evolution.Id.NONE
 		found.max_hp = event.max_hp
 		found.hp = event.hp
 
@@ -361,6 +374,7 @@ static func read_events() -> Array[Script]:
 		UnitHealedEvent,
 		LevelUpEvent,
 		UnitEvolvedEvent,
+		UnitShiftedEvent,
 		RelicGainedEvent,
 		UnitDefeatedEvent,
 		UnitSpawnedEvent,

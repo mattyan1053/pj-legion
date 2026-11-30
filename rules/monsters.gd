@@ -41,6 +41,7 @@ const _KIND_TRAITS := {
 	UnitKind.Id.EATER: [Evolution.Trait.BURSTS_ON_FALL],
 	UnitKind.Id.CRAB: [Evolution.Trait.SHELLED],
 	UnitKind.Id.SHROOM: [Evolution.Trait.SPORES],
+	UnitKind.Id.DRAGON: [Evolution.Trait.FOREST_WALK],
 }
 const _NONE: Array = []
 

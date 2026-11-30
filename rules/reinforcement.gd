@@ -16,7 +16,7 @@ var side := Unit.Side.PLAYER2
 var trigger := Moment.Kind.TURN
 ## きっかけの値（TURN ならターンの数、ほかは陣営）。
 var value := 1
-## 加わる兵（並びの順に置く）。1 体は {kind, cell, equipment（Equipment.Id の列）, level, experience, size}。
+## 加わる兵（並びの順に置く）。1 体は {kind, cell, equipment（Equipment.Id の列）, level, experience, size, shift_kind, shift_size}。
 var units: Array[Dictionary] = []
 ## 行動済みで加わるか。
 var acted := false
@@ -29,9 +29,10 @@ func _init(joining_side: Unit.Side, when: Moment.Kind, when_value: int) -> void:
 
 
 ## 兵を 1 体足す（並びの順に置く）。
-## size が 2・3 なら大きい魔物（cell は左上。docs/big-monsters.md）。
-func add(kind: UnitKind.Id, cell: Vector2i, equipment: Array[Equipment.Id] = [], level := 1, experience := 0, size := 1) -> Reinforcement:
-	units.append({"kind": kind, "cell": cell, "equipment": equipment.duplicate(), "level": level, "experience": experience, "size": size})
+## size が 2・3 なら大きい魔物（cell は左上。docs/big-monsters.md）。shift_kind が -1 でなければ、変身する兵（docs/shifters.md）。
+func add(kind: UnitKind.Id, cell: Vector2i, equipment: Array[Equipment.Id] = [], level := 1, experience := 0, size := 1, shift_kind := -1, shift_size := 1) -> Reinforcement:
+	units.append({"kind": kind, "cell": cell, "equipment": equipment.duplicate(), "level": level, "experience": experience, "size": size,
+		"shift_kind": shift_kind, "shift_size": shift_size})
 	return self
 
 
@@ -62,6 +63,7 @@ static func start_phase(battle: Battle, joining: Unit.Side) -> Array[BattleEvent
 			if unit == null:
 				continue
 			Growth.start_at(unit, entry.level, entry.experience)
+			Shift.prepare(unit, entry.get("shift_kind", -1), entry.get("shift_size", 1))
 			unit.acted = group.acted
 			events.append(UnitJoinedEvent.new(unit, index, entry.cell))
 	return events

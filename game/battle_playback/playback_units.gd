@@ -176,6 +176,37 @@ func _play_evolved(event: UnitEvolvedEvent) -> void:
 	await after(0.6)
 
 
+## 変身した（Shift。docs/shifters.md）。前の姿が夜の色の光の中で縮んで消え、同じ所から変わったあとの姿（大きさも）が膨らんで現れる。
+## 番の知らせの帯が引くのを待ってから始める。消えるのと現れるのは続けて 1 つずつ（同時に 2 つの物が進んで見えないように）。現れたら吠える声と、変わった先の名前。
+func _play_shifted(event: UnitShiftedEvent) -> void:
+	while _hud.is_banner_shown() and not _quiet_playback:  # 番の知らせの帯が引いてから（同時に 2 つが進んで見えないように）
+		await after(0.05)
+	var old := _view(event.unit_id)
+	var at := UnitView.spot_of(event.cell, event.size)
+	if not _quiet_playback:
+		_rig.focus_on(at)
+	_flash(old.position + Vector3(0.0, 0.4, 0.0), COLOR_SHIFT, 1.4)
+	var shrink := create_tween()
+	shrink.tween_property(old, "scale", Vector3.ONE * 0.05, 0.22)
+	await shrink.finished
+	var facing := old.rotation.y
+	old.queue_free()
+	var view: UnitView = UnitView.new()
+	view.position = at
+	_stage.add_child(view)
+	view.setup(event.kind, team_colors[event.side], event.hp, event.max_hp, &"", &"", event.size)
+	view.rotation.y = facing
+	_views[event.unit_id] = view
+	_flash(at + Vector3(0.0, 0.5, 0.0), COLOR_SHIFT, 1.2 + 0.6 * event.size)
+	_sound(&"boss_roar")
+	view.scale = Vector3.ONE * 0.05
+	var grow := create_tween()
+	grow.tween_property(view, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await grow.finished
+	_pop_number(at + Vector3(0.0, view.height() + 0.2, 0.0), Names.kind(event.kind), COLOR_SHIFT)
+	await after(0.45)
+
+
 ## スキルで跳んだ（シャドウステップ）。その場で縮んで消え、着いたマスに現れる。
 func _play_teleported(event: UnitTeleportedEvent) -> void:
 	await _blink([[_view(event.unit_id), event.to]])

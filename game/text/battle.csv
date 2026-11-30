@@ -81,6 +81,7 @@ battle.log.stat_heal,回復
 battle.log.stat_gain,{stat} {amount}
 battle.log.level_up,{unit}がレベル {level} に上がった
 battle.log.evolved,{unit}が{evolution}に進化した
+battle.log.shifted,{unit}が{kind}に姿を変えた
 battle.log.capture,{side}が{enemy}の本陣を占拠: {turns} / {needed}
 battle.log.capture_broken,{side}の、{enemy}の本陣の占拠が途切れた
 battle.log.stronghold,{side}が拠点を確保: {holds} / {needed}
@@ -219,6 +220,9 @@ battle.effect.hold,確保中
 battle.effect.hold_stopped,確保が止まる
 battle.effect.smoke,遠くからの攻撃 0
 battle.effect.spores,胞子
+battle.effect.shift,変身
+battle.effect.shift_due,次の番に{kind}
+battle.effect.shift_later,HP 半分で{kind}
 battle.hud.detail,詳細
 battle.hud.skill_state.used_up,使用済み
 battle.hud.skill_state.ready,使用可
@@ -272,6 +276,7 @@ battle.pop.status_broken,{status}が解けた
 battle.pop.trait_up,{effect} +{amount}
 battle.pop.trait_down,{effect} -{amount}
 battle.board.trait_mark,+{amount}
+battle.board.shift_mark,変身
 battle.pop.status_expired,{status}が消えた
 battle.pop.capture,占拠 {turns} / {needed}
 battle.pop.capture_broken,占拠が途切れた
@@ -298,6 +303,7 @@ battle.forecast.blocked,{status}が防ぐ（{status}は消える）
 battle.forecast.status_added,{status}が付く（{turns} ターン）
 battle.forecast.status_removed,{status}が解ける
 battle.forecast.moved,"({x}, {y}) へ移る"
+battle.forecast.shifts,次の番に{kind}に変わる
 battle.forecast.experience,経験 +{amount}
 battle.forecast.experience_evolve,経験 +{amount}　レベルアップ → 進化（{choices}）
 battle.forecast.experience_level,経験 +{amount}　レベルアップ（Lv{level}）

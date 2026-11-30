@@ -103,7 +103,7 @@ func test_mistakes_are_reported_with_the_line() -> void:
 		"wait 9": "秒",
 		"unit 兵 ally king 2,1": "台本の頭",
 		"appear 斥候 enemy skeleton 1,1": "1 度だけ",
-		"appear 骨 enemy dragon 1,1": "知らない種類",
+		"appear 骨 enemy wyvern 1,1": "知らない種類",
 		"camera 99,1": "盤の外",
 		"appear 骨 enemy skeleton 1,1 skeleton_mage": "付けられない",
 		"appear 骨 enemy sniper 1,1 marta": "付けられない",

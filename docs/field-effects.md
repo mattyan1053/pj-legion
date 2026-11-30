@@ -100,7 +100,7 @@
 
 **スキルのクールダウンも、同じ数え方（持ち主のフェーズの始めに 1 減る）**（`docs/active-skills.md`）。
 
-フェーズの始めに起きることの順は、`PhaseStartedEvent`、回復の泉、再生の特性、軍略（`docs/turn-phase.md`）、聖域の回復、
+フェーズの始めに起きることの順は、`PhaseStartedEvent`、変身、回復の泉、再生の特性、軍略（`docs/turn-phase.md`）、聖域の回復、
 効果の残りが減る（`FieldEffectTickedEvent`。0 になったものは、かわりに `FieldEffectRemovedEvent`（`EXPIRED`））、
 駒に付いている状態の期限（`docs/unit-statuses.md`）、スキルのクールダウン、そのあとは `docs/turn-phase.md`。
 同じフェーズの始めの効果どうしは、効果の番号の順。

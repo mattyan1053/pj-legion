@@ -117,6 +117,72 @@ func _scene_forecast_small() -> bool:
 	return _scene.forecast_text() != ""
 
 
+## 変身の場面の盤（docs/shifters.md）: 竜に変わる夜の民（パラディン）と、狙うスナイパー。HP は、1 発で半分を切る所。
+func _shift_board() -> Array[Unit]:
+	var board := Board.new(Vector2i(9, 6))
+	board.hq_cells = [Vector2i(0, 5), Vector2i(8, 0)]
+	_battle = Battle.new(board)
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(8, 0))
+	var sniper := _battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(2, 4))
+	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
+	var chief := _battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 2))
+	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
+	chief.hp = chief.max_hp() / 2 + 2
+	_stats = BattleStats.new(_battle)
+	_show()
+	_scene.hide_notice()
+	return [sniper, chief]
+
+
+func _scene_shift_forecast() -> bool:
+	var pair := _shift_board()
+	await _idle()
+	_scene.click_cell(pair[0].cell)
+	await _idle()
+	await _settle_camera(pair[1].cell)
+	if not _scene.press_menu(&"attack"):
+		return false
+	_scene.hover(pair[1].cell)
+	return _scene.forecast_text().contains(Names.kind(UnitKind.Id.DRAGON))
+
+
+func _scene_shift_sign() -> bool:
+	var pair := _shift_board()
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	if not Shift.is_due(pair[1]):
+		return false
+	await _settle_camera(pair[1].cell)
+	_scene.hover(pair[1].cell)
+	return true
+
+
+## 番の知らせの帯が引いてから撮るまでの秒数（時間は 0.25 倍）。
+const SHIFT_SHOT_AT := 0.0
+
+
+func _scene_shift_mid() -> bool:
+	var pair := _shift_board()
+	await _idle()
+	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
+	await _idle()
+	await _settle_camera(pair[1].cell)
+	_park_mouse()
+	_scene.set_time_scale_base(0.25)
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	for i in 600:  # 番の知らせの帯が出て、引くまで
+		await get_tree().process_frame
+		if i > 10 and not _scene.is_banner_shown():
+			break
+	await get_tree().create_timer(SHIFT_SHOT_AT).timeout
+	_mid_animation = true
+	return true
+
+
 func _scene_forecast_heal() -> bool:
 	var healer := func() -> Unit:
 		for unit in _own_units():
