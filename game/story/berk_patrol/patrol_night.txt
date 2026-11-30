@@ -90,6 +90,8 @@ music = talk_calm
 ハーデン: 森の奥には入らない。今日は、ここまでだ。戻るぞ。
 
 [cut 帳面の 6 頁目]
+place = mist_forest
+look = night
 music = talk_calm
 その夜、{hero}少尉は帳面の 6 頁目を開いた。
 黒い外套の一隊。角のある長。蝙蝠。森の奥の青い灯り。
