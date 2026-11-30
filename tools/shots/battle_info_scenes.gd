@@ -160,7 +160,7 @@ func _scene_shift_sign() -> bool:
 
 
 ## 番の知らせの帯が引いてから撮るまでの秒数（時間は 0.25 倍）。
-const SHIFT_SHOT_AT := 0.5
+const SHIFT_SHOT_AT := 2.1
 
 
 func _scene_shift_mid() -> bool:
@@ -169,6 +169,8 @@ func _scene_shift_mid() -> bool:
 	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
 	await _idle()
 	await _settle_camera(pair[1].cell)
+	_aim(22.0, 20.0, OrbitCamera.DEFAULT_PITCH)  # いつもの距離から（変身の演出がカメラを寄せる）
+	await get_tree().create_timer(SETTLE).timeout
 	_park_mouse()
 	_scene.set_time_scale_base(0.25)
 	_scene.press_end_turn()
