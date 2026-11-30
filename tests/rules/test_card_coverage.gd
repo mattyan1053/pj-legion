@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 ## 手札の札の足し忘れの見張り（docs/hand-cards.md の「札を足すとき」）。
 ## 札を 1 種足して、選べる兵（Hand._suits）か効果（Hand.play）を書き忘れると、その札は黙って使えないか、使っても何も起きない。
-## ここで、全部の札に「使える場面」を 1 つずつ置き、その場面で使えて、使うと盤か手札・山・ゲージのどれかが変わることを見る。
+## ここで、全部の札（必殺の札も）に「使える場面」を 1 つずつ置き、その場面で使えて、使うと盤か手札・山のどれかが変わることを見る。
 ## CPU の札の順（CpuCards.RANK）の足し忘れは、test_hand.gd の test_the_cpu_ranks_every_card_once。
 
 const Maps := preload("res://tests/support/maps.gd")
@@ -25,8 +25,11 @@ func _battle(card: Card.Id) -> Battle:
 	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, P1, Vector2i(2, 1))
 	battle.add_unit(UnitKind.Id.PALADIN, P2, Vector2i(3, 1))
 	battle.board.hq_cells = [Vector2i(0, 2), Vector2i(7, 0)]
+	battle.armies = [UnitKind.Army.MILITARY, UnitKind.Army.FANTASY]
 	battle.hand_on = true
-	battle.hands = [[card], []]
+	battle.ult_gauge = [Ults.GAUGE_MAX, 0]
+	battle.hands = [[] if Card.is_special(card) else [card], []]
+	battle.specials = [[card] if Card.is_special(card) else [], []]
 	return battle
 
 
@@ -36,52 +39,64 @@ func _scene(card: Card.Id, battle: Battle) -> Vector2i:
 	var trooper := battle.unit_at(Vector2i(2, 1))
 	var paladin := battle.unit_at(Vector2i(3, 1))
 	match card:
-		C.SHOVE, C.SNARE, C.SEAL:
+		C.SHOVE, C.SNARE, C.BARRAGE, C.STITCH, C.STARFALL:
 			return paladin.cell
-		C.PULL:
+		C.PULL, C.CHALLENGE:
 			paladin.cell = Vector2i(5, 1)
 			return paladin.cell
-		C.SWAP, C.RETREAT, C.TRAIN:
+		C.SWAP, C.RETREAT, C.WARD, C.INTERPOSE:
 			return trooper.cell
-		C.CLEAR:
+		C.RIFT:
+			return paladin.cell
+		C.FALL_IN:
+			battle.add_unit(UnitKind.Id.SHIELD_TROOPER, P1, Vector2i(6, 2))
+			return trooper.cell
+		C.BLAST:
 			FieldEffects.place_barricade(battle, P2, Vector2i(5, 1))
 			return Vector2i(5, 1)
-		C.RESTOCK, C.REDRAW:
-			battle.hands[P1].append(C.KEEP)
-			battle.piles[P1] = [C.SURGE, C.SAP]
+		C.SANDBAG:
+			return Vector2i(2, 0)
+		C.RESERVES:
+			return Vector2i(0, 1)
+		C.RECALL:
+			battle.fallen_units[P1].append([UnitKind.Id.SNIPER, 1])
+			return Vector2i(0, 1)
+		C.RESTOCK:
+			battle.piles[P1] = [C.PULL, C.SHOVE]
 			return Board.NO_CELL
-		C.FLOOD:
-			battle.piles[P2] = [C.SURGE, C.SAP]
-			return Board.NO_CELL
-		C.SALVAGE, C.RECYCLE:
+		C.SUPPLY, C.RESUPPLY:
 			battle.discards[P1] = [C.PULL]
 			return Board.NO_CELL
-		C.ECHO:
-			battle.discards[P1] = [C.PULL]
+		C.DISRUPT, C.BLOCKADE:
+			battle.hands[P2] = [C.SNARE]
+			return Board.NO_CELL
+		C.ORDERS:
+			trooper.cell = Vector2i(1, 2)
+			trooper.acted = true
+			return trooper.cell
+		C.SECOND_WAVE:
+			trooper.acted = true
+			return Board.NO_CELL
+		C.SPOTTER:
+			return battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(1, 0)).cell
+		C.MOURN:
+			paladin.slew_sides = 1 << P1
 			return paladin.cell
-		C.DISRUPT:
-			battle.hands[P2] = [C.SURGE]
-			return Board.NO_CELL
-		C.KEEP, C.SURGE:
-			return Board.NO_CELL
-		C.SAP:
-			battle.ult_gauge[P2] = 500
-			return Board.NO_CELL
-		C.READY:
+		C.MEDITATE:
 			trooper.skill_cooldown = 3
 			return trooper.cell
-		C.STRIP:
-			Statuses.add(paladin, Status.Type.BARRIER, 2)
-			return paladin.cell
-		C.CLEANSE:
-			Statuses.add(trooper, Status.Type.FATIGUE, 2)
-			return trooper.cell
+		C.ASSAULT, C.BOMBARD, C.SUPPRESS, C.AEGIS, C.GREAT_STITCH, C.WARCRY, C.SANCTUM:
+			return Board.NO_CELL
+		C.ERUPTION:
+			trooper.skill_cooldown = 3
+			return Board.NO_CELL
 	return Vector2i(-2, -2)  # 場面が無い
 
 
 ## 札で変わりうるものの写し（使った札そのものが手札から捨て札へ移るのは除く）。
 static func _state(battle: Battle, card: Card.Id, played: bool) -> String:
 	var hands: Array = [battle.hands[0].duplicate(), battle.hands[1].duplicate()]
+	var specials: Array = [battle.specials[0].duplicate(), battle.specials[1].duplicate()]
 	var discards: Array = [battle.discards[0].duplicate(), battle.discards[1].duplicate()]
 	if played:
 		var at: int = discards[P1].rfind(card)
@@ -89,14 +104,15 @@ static func _state(battle: Battle, card: Card.Id, played: bool) -> String:
 			discards[P1].remove_at(at)
 	else:
 		hands[P1].erase(card)
+		specials[P1].erase(card)
 	var units: Array = []
 	for unit in battle.units:
-		units.append([unit.id, unit.cell, unit.hp, unit.experience, unit.skill_cooldown, unit.statuses.keys()])
-	return var_to_str([hands, battle.piles, discards, battle.ult_gauge, battle.keep_bonus, units, battle.board.field_effects.size()])
+		units.append([unit.id, unit.cell, unit.hp, unit.acted, unit.skill_cooldown, unit.statuses.keys()])
+	return var_to_str([hands, specials, battle.piles, discards, units, battle.board.field_effects.size()])
 
 
 func test_every_card_has_a_scene_where_it_works() -> void:
-	for card: int in Card.pool():
+	for card: int in Card.all():
 		var name := Card.key(card)
 		var battle := _battle(card)
 		var target := _scene(card, battle)

@@ -126,7 +126,11 @@ static func _pile_of(text: String) -> Array[int]:
 	var cards: Array[int] = []
 	for word in text.split(",", false):
 		cards.append(Card.from_key(StringName(word)))
-	return cards if Card.is_deck(cards) else ([] as Array[int])
+	var known := cards.all(func(card: int) -> bool: return card >= 0 and not Card.is_special(card))
+	var distinct := {}
+	for card in cards:
+		distinct[card] = true
+	return cards if known and cards.size() == Card.DECK_SIZE and distinct.size() == cards.size() else ([] as Array[int])
 
 
 ## --pile: side の山を cards に、もう片方の山を CPU の組み方（CpuCards.choose_cards）にする。部隊の駒はそのまま。

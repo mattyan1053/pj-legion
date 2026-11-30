@@ -317,6 +317,27 @@ func press_card(index: int) -> void:
 	_refresh()
 
 
+## 必殺の札（docs/hand-cards.md の「必殺の札」）を押した。index は手もとの必殺の札の何枚目か。手札の札と同じく、相手を選ぶか、もう一度押して使う。
+func press_special(index: int) -> void:
+	if is_busy() or battle.is_over() or _is_cpu_turn() or battle.phase != _viewer_side() or _ui.bracing:
+		return
+	var specials := Hand.specials_of(battle, battle.phase)
+	if index < 0 or index >= specials.size() or not Hand.can_play(battle, specials[index] as Card.Id):
+		return
+	var card := specials[index] as Card.Id
+	if _ui.card == card:
+		if Card.aim(card) == Card.Aim.NONE:
+			if not _ui.confirm_guarded(Time.get_ticks_msec()):
+				_do(PlayCardAction.new(card))
+			return
+		_ui.clear_card()
+	else:
+		_ui.choose_card(card, Time.get_ticks_msec())
+		_layout.reset_menu()
+		context.play_sound(&"ui_confirm")
+	_refresh()
+
+
 ## 相手を選んでいる途中の手札の札（Card.Id。無ければ -1）と、手札の帯の中身。検査とスクリーンショットの道具用。
 func chosen_card() -> int:
 	return _ui.card
@@ -328,6 +349,23 @@ func hand_texts() -> Array[String]:
 
 func hand_usable() -> Array[bool]:
 	return _hud.hand_usable()
+
+
+## 必殺の札の欄の中身・押せる欄・四角（検査とスクリーンショットの道具用）。
+func special_texts() -> Array[String]:
+	return _hud.special_texts()
+
+
+func special_usable() -> Array[bool]:
+	return _hud.special_usable()
+
+
+func specials_rect() -> Rect2:
+	return _hud.specials_rect() if _hud.specials_shown() else Rect2()
+
+
+func hover_special(index: int) -> void:
+	_hud.hover_special(index)
 
 
 ## 手札を次の 5 枚へ送る・送れるか・構えのボタン（検査とスクリーンショットの道具用）。

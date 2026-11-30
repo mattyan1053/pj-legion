@@ -86,9 +86,13 @@ var hand_on := false
 var hands: Array[Array] = [[], []]
 var piles: Array[Array] = [[], []]
 var discards: Array[Array] = [[], []]
-## プレイヤーごとの、この番に温存で増えた、番を終えるときに持っていられる枚数と、この番に札を捨てて構えた回数（自分の番の始めに 0 に戻る）。
-var keep_bonus: Array[int] = [0, 0]
+## プレイヤーごとの、この番に札を捨てて構えた回数と、この番に使った必殺の札の枚数（自分の番の始めに 0 に戻る）。
 var braces: Array[int] = [0, 0]
+var specials_played: Array[int] = [0, 0]
+## プレイヤーごとの、まだ使っていない必殺の札（Card.Id の並び。山には入らない。1 回きり）。
+var specials: Array[Array] = [[], []]
+## プレイヤーごとの、倒れた将でない兵（[種類, レベル] の並び。倒れた順）。帰還の札（Card.Id.RECALL）が読む。手札が入の対戦だけ数える。
+var fallen_units: Array[Array] = [[], []]
 ## 番の始めに山が 0 枚で、山をどうするかを選ぶのを待っているプレイヤー（-1 なら待っていない。PileChoiceAction）。
 var pile_choice := -1
 ## 山を混ぜる種（対戦の種）と、プレイヤーごとの再構築の回数（混ぜ方を決める。Hand._reshuffle）。
@@ -155,6 +159,8 @@ func remove_unit(unit: Unit, by: Unit = null) -> Array[BattleEvent]:
 	units.erase(unit)
 	if unit.side != Unit.Side.NEUTRAL and unit.kind != UnitKind.Id.KING:
 		fallen_counts[unit.side] += 1
+		if hand_on and not UnitKind.is_monster(unit.kind):
+			fallen_units[unit.side].append([unit.kind, unit.level])
 	if acting_unit_id == unit.id:
 		acting_unit_id = 0
 	Ults.charge_defeat(self, unit)

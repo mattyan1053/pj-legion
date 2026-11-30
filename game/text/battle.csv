@@ -493,3 +493,9 @@ battle.pile.rebuild,再構築
 battle.pile.rebuild.note,捨て札 {count} 枚を混ぜて山に戻し、1 枚引く。将が {damage} ダメージ
 battle.pile.no_draw,引かない
 battle.pile.no_draw.note,何も引かない。将のほかの味方の全員が {damage} ダメージ
+battle.specials.head,必殺 {percent}%
+battle.specials.tooltip,必殺の札: ゲージ {cost}% で 1 枚使える（1 ターンに 1 枚。使うと無くなる）
+battle.specials.off.gauge,ゲージ不足
+battle.ult_button.specials,必殺のゲージ（{percent}%）
+battle.log.barrel_card,{cell} の起爆樽が爆発した
+battle.banner.special,{side}　必殺の札: {card}!!

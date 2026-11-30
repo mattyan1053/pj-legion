@@ -37,6 +37,7 @@ static func build(army: UnitKind.Army, rules: DeckRules = null) -> Deck:
 				equipped = true
 	pick_trait(deck)
 	deck.cards = CpuCards.choose_cards(deck)
+	deck.specials = CpuCards.choose_specials(deck)
 	return deck
 
 

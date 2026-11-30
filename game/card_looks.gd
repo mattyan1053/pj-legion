@@ -6,19 +6,20 @@ const Names := preload("res://game/names.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Steady := preload("res://game/steady.gd")
+const ArmyLook := preload("res://game/army_look.gd")
 
 
-## 札の種類の色（欄の上の線、名前の色）: 盤の駒を動かす札は水色、手札と山を動かす札は緑、1 回きりの一手は金。
+## 札の色（欄の上の線、名前の色）: 共通の札は水色、軍の札はその軍の色、必殺の札は金。
 static func card_color(card: int) -> Color:
-	return kind_color(Card.kind_of(card as Card.Id))
+	return kind_color(Card.kind_of(card), Card.army_of(card))
 
 
-static func kind_color(kind: Card.Kind) -> Color:
+static func kind_color(kind: Card.Kind, army := UnitKind.Army.NONE) -> Color:
 	match kind:
-		Card.Kind.BOARD:
+		Card.Kind.COMMON:
 			return Palette.INFO
-		Card.Kind.DECK:
-			return Palette.GOOD
+		Card.Kind.ARMY:
+			return ArmyLook.color(army) if ArmyLook.has(army) else Palette.GOOD
 	return Palette.ACCENT
 
 

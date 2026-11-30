@@ -447,7 +447,7 @@ func _scene_hand_many() -> bool:
 	var index := _hand_battle(func(card: int) -> bool: return card >= 0)
 	if index < 0:
 		return false
-	for card: int in [Card.Id.RESTOCK, Card.Id.FLOOD, Card.Id.KEEP, Card.Id.SURGE]:
+	for card: int in [Card.Id.RESTOCK, Card.Id.DISRUPT, Card.Id.BARRAGE, Card.Id.SANDBAG]:
 		_battle.hands[Unit.Side.PLAYER1].append(card)  # 札で引いた形（撮るためだけ）
 	_show()
 	_scene.hover_hand(2)
@@ -469,7 +469,7 @@ func _scene_hand_discard() -> bool:
 	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
 		return false
 	while Hand.of(_battle, Unit.Side.PLAYER1).size() <= Hand.KEEP + 1:
-		_battle.hands[Unit.Side.PLAYER1].append(Card.pool()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
+		_battle.hands[Unit.Side.PLAYER1].append(Card.all()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
 	_show()
 	_scene.press_end_turn()
 	_scene.pass_confirm_guard()
