@@ -150,13 +150,12 @@ func _seek(count: int) -> void:
 	var new_stats := BattleStats.new(fresh)
 	var new_log := BattleLog.new(fresh, names)
 	_phase_focus.clear()
-	for i in count:
-		var result: ActionResult = fresh.apply(_record.actions[i])
+	var climax := apply_prefix(fresh, _record.actions, count, _climax_kings, func(result: ActionResult, i: int) -> void:
 		if not result.accepted:
 			push_error("リプレイ: 記録した行動が、当て直すと断られた（%d 個目）" % i)
 		new_stats.feed_all(result.events)
 		new_log.feed_all(result.events)
-		_phase_focus.feed(fresh, result.events)
+		_phase_focus.feed(fresh, result.events))
 	battle = fresh
 	stats = new_stats
 	battle_log = new_log
@@ -165,7 +164,7 @@ func _seek(count: int) -> void:
 	_build_stage()
 	_refresh()
 	_rig.focus_on(_camera_point(battle.phase))
-	_sync_replay_climax()
+	_sync_replay_climax(climax)
 	_hud.show_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase])
 	_update_time_scale()
 	_show_replay_state()
@@ -214,9 +213,22 @@ func _replay_loop() -> void:
 			await _playback.after(CPU_PAUSE)
 
 
-## ターンの頭へ飛んだあと、曲を飛んだ先に合わせる（終盤を越えて飛べば終盤の曲、終盤の前へ戻れば対戦の曲）。
-func _sync_replay_climax() -> void:
-	var reached := SoundCatalog.climax_reached(battle, _climax_kings)
+## battle（始めの写し）へ、actions の頭から count 個を当て直す。1 つ当てるごとに on_result(結果, 何個目か) を呼ぶ。
+## 返すのは、当て直す間に（始めの盤を含めて）終盤の条件（SoundCatalog.climax_reached）を 1 度でも越えたか。
+## 対戦の間の曲は、終盤を越えたら戻さない（screen_refresh.gd の _update_climax）ので、飛んだ先の盤だけでなく、そこまでの道で決める
+## （将が半分を切ったあと治って半分より上に戻っても、終盤の曲のまま）。
+static func apply_prefix(battle: Battle, actions: Array[BattleAction], count: int, kings: Array[int], on_result := Callable()) -> bool:
+	var climax := SoundCatalog.climax_reached(battle, kings)
+	for i in count:
+		var result: ActionResult = battle.apply(actions[i])
+		if on_result.is_valid():
+			on_result.call(result, i)
+		climax = climax or SoundCatalog.climax_reached(battle, kings)
+	return climax
+
+
+## ターンの頭へ飛んだあと、曲を飛んだ先に合わせる（そこまでに終盤を越えていれば終盤の曲、越える前へ戻れば対戦の曲）。
+func _sync_replay_climax(reached: bool) -> void:
 	if reached == _climax:
 		return
 	_climax = reached
