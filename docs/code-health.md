@@ -146,10 +146,26 @@ A・B（#675）のあと、時間の掛かる所を測った（手元、1 部を
 4 コアに 14 のまとまりを並べているので、どのまとまりも、ほかのまとまりにコアを取られて延びている（1 部は 1 本だけなら 94 秒）。長い検査の全体の時間は、まとまりの CPU の時間の合計 ÷ 4 で決まり、1 つのまとまりを縮めても、残りが同じ所で終わる。
 CI（11/29 夜の main、`fd17a1e`）も全体 251 秒、いちばん長いまとまり 241 秒、ほかも 200〜228 秒で同じ形。G で合計が 1 部と 2 部で 76 秒ほど（4 コアで割って 20 秒ほど）減るので、CI で 220〜230 秒ほどの見込み。
 
-**C のワークフローの差分の案**（人間が手で入れる。`check.sh` の引数 `--part=sweeps|rest` はまだ無い。入れるときに、作業のセッションが先に `check.sh` へ足す）:
+**C のワークフローの差分の案**（人間が手で入れる。`check.sh` の引数 `--part=sweeps|rest` は入れた。`docs/README.md` の「検査の分け方」）:
+
+`.github/workflows/full-check.yml` に、そのまま当てられる形（`git apply` か、手で書き換える）。2 つのジョブ（`matrix` の `part`）に分け、`concurrency:` のブロックを消す
+（main に続けてマージすると、前のコミットの長い検査が取り消され、どのコミットで落ちたかが分からなくなる。長い検査は main に入ったコミットごとに回したい）。
 
 ```diff
- jobs:
+--- a/.github/workflows/full-check.yml
++++ b/.github/workflows/full-check.yml
+@@ -8,10 +8,6 @@ on:
+     branches: [main]
+   workflow_dispatch:
+ 
+-concurrency:
+-  group: full-check-${{ github.ref }}
+-  cancel-in-progress: true
+-
+ permissions:
+   contents: read
+ 
+@@ -19,6 +15,11 @@ jobs:
    full:
      runs-on: ubuntu-latest
      timeout-minutes: 10
@@ -157,17 +173,32 @@ CI（11/29 夜の main、`fd17a1e`）も全体 251 秒、いちばん長いま�
 +      fail-fast: false
 +      matrix:
 +        part: [sweeps, rest]
++    name: full (${{ matrix.part }})
      env:
        GODOT_VERSION: 4.7.2-stable
      steps:
-       ...
-       - name: Check project (full)
+@@ -39,5 +40,5 @@ jobs:
+             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+           unzip -q /tmp/godot.zip -d ~/godot
+ 
+-      - name: Check project (full)
 -        run: tools/check.sh --full ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
++      - name: Check project (full, ${{ matrix.part }})
 +        run: tools/check.sh --full --part=${{ matrix.part }} ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
 ```
 
-`sweeps` は通しの点検の 3 つ（`sweep_story_1`・`sweep_story_2`・`sweep_versus`）とスクリーンショットの 2 つ、`rest` は残り（テスト・自動の対戦・`test_long_`）。どちらも取り込み（`.godot/` の控え）は同じものを使う。
-見込みは、どちらのジョブも 120〜150 秒（CPU の合計を 2 つのランナーに分ける）。ランナーが 2 つになるが、public なので枠は気にしない（`CLAUDE.md`）。
+`sweeps` は通しの点検の 3 つ（`sweep_story_1`・`sweep_story_2`・`sweep_versus`）とスクリーンショットの 2 つ、`rest` は残り（テスト・自動の対戦・`test_long_`）。どちらのジョブも取り込みからやる。
+いまの `full-check.yml` は取り込んだ素材（`.godot/`）を控えていない（控えているのは `ci.yml`）。2 つのジョブは、どちらも頭から取り込む（並んで回るので、待つ時間は延びない）。
+
+測った秒数（手元の 4 コア、11/30、main `67e4886`。`check.sh` の終わりに出る全体の秒数）:
+
+| | 全体 | いちばん長いまとまり |
+| --- | --- | --- |
+| `--full`（全部。いまの CI の形） | 170 秒 | `tests_long_maps_fantasy` 163 秒（`sweep_story_1` 167 秒） |
+| `--full --part=sweeps` | 83 秒 | `sweep_story_1` 81 秒 |
+| `--full --part=rest` | 100 秒 | `tests_long_maps_fantasy` 98 秒 |
+
+CI は手元の 1.3〜1.5 倍ほど（上の CI の数）なので、分ければどちらのジョブも 2〜3 分ほどの見込み（CI では測っていない）。
 
 **PR ごとの検査（CI の `ci` のジョブ 62〜93 秒 / めやす 90 秒）**
 
