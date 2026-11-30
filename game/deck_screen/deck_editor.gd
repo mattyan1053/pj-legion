@@ -819,7 +819,9 @@ func _specials_row() -> VBoxContainer:
 			face.show_card(_deck.specials[i])
 			button.tooltip_text = "%s\n%s" % [Names.card(_deck.specials[i]), Names.card_summary(_deck.specials[i])]
 		else:
-			button.text = "?"
+			# まだ選んでいない欄は裏の札（対戦では、足りないぶんを CPU の決め方で足す）。
+			face.show_card(Card.specials_of(_deck.army)[0], true, false, false, "", false, true)
+			button.tooltip_text = Text.t("deck.pile.auto_note")
 		button.pressed.connect(press_pile)
 		row.add_child(button)
 	return box
