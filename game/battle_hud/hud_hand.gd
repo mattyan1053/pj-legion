@@ -3,6 +3,7 @@ extends "res://game/battle_hud/hud_info_panel.gd"
 ## 札の欄は HAND_SLOTS 個で、枚数が変わっても帯の大きさは同じ（空の欄が残る）。札にマウスを乗せると、名前と効果の 1 文を帯の上に出す。
 
 const CardLooks := preload("res://game/card_looks.gd")
+const CardFace := preload("res://game/card_face.gd")
 
 ## 手札の札が押された（index は手札の何枚目か）。
 signal card_pressed(index: int)
@@ -35,13 +36,13 @@ const HAND_FONT := 16
 const HAND_FONT_SMALL := 13
 ## 必殺の札の欄（画面の右下、下の帯のすぐ上。手札の帯の右）。見出し（「必殺 50%」）と、札の欄が SPECIAL_SLOTS 個（縦に並ぶ）。
 const SPECIAL_SLOTS := 3
-const SPECIAL_SLOT_SIZE := Vector2(108.0, 36.0)
+const SPECIAL_SLOT_SIZE := Vector2(108.0, 44.0)
 const SPECIAL_SIZE := Vector2(SPECIAL_SLOT_SIZE.x + 14.0, 24.0 + (SPECIAL_SLOT_SIZE.y + 4.0) * SPECIAL_SLOTS + 18.0)
 const SPECIAL_FONT := 15
 
 var _hand_panel: PanelContainer
 var _hand_slots: Array[Button] = []
-var _hand_stripes: Array[ColorRect] = []
+var _hand_faces: Array[CardFace] = []
 var _hand_pile: Label
 var _hand_foe: Label
 var _hand_note: PanelContainer
@@ -60,6 +61,7 @@ var _hand_brace: Button
 var _special_panel: PanelContainer
 var _special_head: Label
 var _special_slots: Array[Button] = []
+var _special_faces: Array[CardFace] = []
 ## 必殺の札の欄ごとの中身（set_specials が受け取ったもの。手札の札と同じ形の辞書）。
 var _special_cards: Array[Dictionary] = []
 var _special_hover := -1
@@ -96,16 +98,8 @@ func _build_hand() -> void:
 		slot.mouse_entered.connect(_hover_hand.bind(index))
 		slot.mouse_exited.connect(_hover_hand.bind(-1))
 		row.add_child(slot)
-		var stripe := ColorRect.new()
-		stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stripe.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		stripe.offset_left = 4.0
-		stripe.offset_right = -4.0
-		stripe.offset_top = 3.0
-		stripe.offset_bottom = 6.0
-		slot.add_child(stripe)
 		_hand_slots.append(slot)
-		_hand_stripes.append(stripe)
+		_hand_faces.append(_face_in(slot, HAND_SLOT_SIZE))
 	_hand_page_button = Button.new()
 	_hand_page_button.custom_minimum_size = Vector2(HAND_PAGE_WIDTH, HAND_SLOT_SIZE.y)
 	_hand_page_button.focus_mode = Control.FOCUS_NONE
@@ -196,6 +190,7 @@ func _build_specials() -> void:
 		slot.mouse_exited.connect(_hover_special.bind(-1))
 		column.add_child(slot)
 		_special_slots.append(slot)
+		_special_faces.append(_face_in(slot, SPECIAL_SLOT_SIZE))
 
 
 ## 必殺の札の欄を出す。shown が偽なら隠す（手札の無い対戦）。cards は手札の札と同じ形の辞書の列（まだ使っていない必殺の札）。
@@ -209,28 +204,19 @@ func set_specials(shown: bool, cards: Array[Dictionary] = [], percent := 0) -> v
 	for index in SPECIAL_SLOTS:
 		var slot := _special_slots[index]
 		if index >= cards.size():
-			slot.text = ""
 			slot.disabled = true
-			_style_hand_slot(slot, Palette.PANEL, Color(Palette.BORDER, 0.5), 1)
+			_special_faces[index].show_card(-1)
 			continue
 		var card: Dictionary = cards[index]
-		var usable: bool = card["usable"]
-		slot.text = Text.t("battle.hand.confirm") if card["confirming"] else Names.card(card["card"])
-		slot.add_theme_font_size_override("font_size", HAND_FONT_SMALL - 2 if card["confirming"] else SPECIAL_FONT)
-		slot.disabled = not usable
-		slot.add_theme_color_override("font_color", Palette.ACCENT)
-		slot.add_theme_color_override("font_disabled_color", Color(Palette.ACCENT, 0.45))
-		if card["chosen"]:
-			_style_hand_slot(slot, Palette.CHOSEN, Palette.ACCENT, 2)
-		elif usable:
-			_style_hand_slot(slot, Palette.RAISED, Palette.ACCENT, 1)
-		else:
-			_style_hand_slot(slot, Palette.PANEL, Palette.BORDER, 1)
+		slot.disabled = not card["usable"]
+		_paint_face(_special_faces[index], card, index == _special_hover)
 	_show_hand_note()
 
 
 func _hover_special(index: int) -> void:
 	_special_hover = index
+	for at in mini(SPECIAL_SLOTS, _special_cards.size()):
+		_paint_face(_special_faces[at], _special_cards[at], at == index)
 	_show_hand_note()
 
 
@@ -250,8 +236,8 @@ func specials_rect() -> Rect2:
 
 func special_texts() -> Array[String]:
 	var texts: Array[String] = []
-	for slot in _special_slots:
-		texts.append(slot.text)
+	for face in _special_faces:
+		texts.append(face.text())
 	return texts
 
 
@@ -317,28 +303,29 @@ func set_hand(shown: bool, cards: Array[Dictionary] = [], pile := 0, foe := 0, s
 	for slot_index in HAND_SLOTS:
 		var index := _hand_page * HAND_SLOTS + slot_index
 		var slot := _hand_slots[slot_index]
-		var stripe := _hand_stripes[slot_index]
 		if index >= cards.size():
-			slot.text = ""
 			slot.disabled = true
-			stripe.visible = false
-			_style_hand_slot(slot, Palette.PANEL, Color(Palette.BORDER, 0.5), 1)
+			_hand_faces[slot_index].show_card(-1)
 			continue
 		var card: Dictionary = cards[index]
-		var usable: bool = card["usable"]
-		var chosen: bool = card["chosen"]
-		slot.text = Text.t("battle.hand.confirm") if card["confirming"] else Names.card(card["card"])
-		slot.add_theme_font_size_override("font_size", HAND_FONT_SMALL - 2 if card["confirming"] else HAND_FONT)
-		slot.disabled = not usable
-		stripe.visible = true
-		stripe.color = CardLooks.card_color(card["card"]) if usable else Color(CardLooks.card_color(card["card"]), 0.3)
-		if chosen:
-			_style_hand_slot(slot, Palette.CHOSEN, Palette.ACCENT, 2)
-		elif usable:
-			_style_hand_slot(slot, Palette.RAISED, Palette.BORDER_BRIGHT, 1)
-		else:
-			_style_hand_slot(slot, Palette.PANEL, Palette.BORDER, 1)
+		slot.disabled = not card["usable"]
+		_paint_face(_hand_faces[slot_index], card, slot_index == _hand_hover)
 	_show_hand_note()
+
+
+## 札の欄 slot（押す所）に、札の顔を敷く。欄の地と枠は描かない（顔が描く）。
+func _face_in(slot: Button, face_size: Vector2) -> CardFace:
+	var empty := StyleBoxEmpty.new()
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		slot.add_theme_stylebox_override(state, empty)
+	var face := CardFace.new(face_size)
+	slot.add_child(face)
+	return face
+
+
+## 札の顔 face に、欄の中身 card（set_hand・set_specials の辞書）を出す。lifted はマウスを乗せているか。
+func _paint_face(face: CardFace, card: Dictionary, lifted: bool) -> void:
+	face.show_card(card["card"], card["usable"], lifted and card["usable"], card["chosen"], Text.t("battle.hand.confirm") if card["confirming"] else "")
 
 
 func _style_hand_slot(slot: Button, fill: Color, border: Color, width: int) -> void:
@@ -354,6 +341,10 @@ func _style_hand_slot(slot: Button, fill: Color, border: Color, width: int) -> v
 
 func _hover_hand(index: int) -> void:
 	_hand_hover = index
+	for slot_index in HAND_SLOTS:
+		var at := _hand_page * HAND_SLOTS + slot_index
+		if at < _hand_cards.size():
+			_paint_face(_hand_faces[slot_index], _hand_cards[at], slot_index == index)
 	_show_hand_note()
 
 
@@ -394,8 +385,8 @@ func hand_rect() -> Rect2:
 
 func hand_texts() -> Array[String]:
 	var texts: Array[String] = []
-	for slot in _hand_slots:
-		texts.append(slot.text)
+	for face in _hand_faces:
+		texts.append(face.text())
 	return texts
 
 
@@ -437,3 +428,69 @@ func hand_can_turn() -> bool:
 ## 構えのボタンが押せるか、押した状態か。検査用。
 func brace_state() -> Array[bool]:
 	return [not _hand_brace.disabled, bool(_hand_brace.get_meta(&"on", false))]
+
+
+# ---- 札を使ったときの演出（docs/hand-cards.md の「画面」の「再生」） ----
+
+## 盤へ飛ぶ札と、必殺の札の見せ場の札の大きさ（px）。
+const FLY_SIZE := Vector2(96.0, 134.0)
+const SPECIAL_SHOW_SIZE := Vector2(150.0, 210.0)
+## 飛ぶ札: 浮かぶ・飛ぶ・弾ける秒数。必殺の札: 開く・見せる・飛ぶ秒数（Engine.time_scale に従う）。
+const FLY_RISE := 0.12
+const FLY_TRAVEL := 0.3
+const FLY_POP := 0.12
+const SPECIAL_OPEN := 0.22
+const SPECIAL_HOLD := 0.5
+const SPECIAL_LEAVE := 0.22
+
+
+## 画面（論理の大きさ）。
+func screen_size() -> Vector2:
+	return get_viewport().get_visible_rect().size
+
+
+## side の札がどこから飛ぶか: 手札の帯がその陣営のものなら帯（必殺の札は必殺の欄）から、相手なら画面の上から。
+func card_origin(side: Unit.Side, special: bool) -> Vector2:
+	var screen: Vector2 = screen_size()
+	if _hand_panel.visible and _hand_args[2] == side:
+		var from := _special_panel.get_global_rect() if special and _special_panel.visible else _hand_panel.get_global_rect()
+		return from.get_center()
+	return Vector2(screen.x * 0.5, TOP_BAR_HEIGHT)
+
+
+## 札 card の顔を from から飛ばし、target（呼ぶたびに、いまの行き先の画面の点を返す。カメラが動いても追う）で弾けさせる。
+## 必殺の札は、画面の真ん中で大きく開いて見せてから飛ぶ。終わったら出る signal を返す。
+func fly_card(card: int, from: Vector2, target: Callable) -> Signal:
+	var special := Card.is_special(card)
+	var face := CardFace.new(SPECIAL_SHOW_SIZE if special else FLY_SIZE)
+	face.show_card(card)
+	face.pivot_offset = face.size / 2.0
+	face.modulate.a = 0.0
+	face.z_index = 20
+	add_child(face)
+	var place := func(point: Vector2) -> void: face.position = point - face.size / 2.0
+	place.call(from)
+	face.scale = Vector2.ONE * 0.6
+	var tween := create_tween()
+	if special:
+		var middle: Vector2 = screen_size() / 2.0
+		tween.set_parallel(true)
+		tween.tween_method(place, from, middle, SPECIAL_OPEN).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tween.tween_property(face, "scale", Vector2.ONE * 1.15, SPECIAL_OPEN).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		tween.tween_property(face, "modulate:a", 1.0, SPECIAL_OPEN * 0.6)
+		tween.chain().tween_property(face, "scale", Vector2.ONE * 1.22, SPECIAL_HOLD)
+		tween.chain().tween_method(func(t: float) -> void: place.call(middle.lerp(target.call(), t)), 0.0, 1.0, SPECIAL_LEAVE).set_ease(Tween.EASE_IN)
+		tween.tween_property(face, "scale", Vector2.ONE * 0.4, SPECIAL_LEAVE).set_ease(Tween.EASE_IN)
+		tween.tween_property(face, "modulate:a", 0.0, SPECIAL_LEAVE).set_ease(Tween.EASE_IN)
+	else:
+		var rise: Vector2 = from + Vector2(0.0, -40.0 if from.y > screen_size().y * 0.5 else 40.0)
+		tween.set_parallel(true)
+		tween.tween_method(place, from, rise, FLY_RISE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(face, "scale", Vector2.ONE, FLY_RISE)
+		tween.tween_property(face, "modulate:a", 1.0, FLY_RISE)
+		tween.chain().tween_method(func(t: float) -> void: place.call(rise.lerp(target.call(), t)), 0.0, 1.0, FLY_TRAVEL).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(face, "scale", Vector2.ONE * 0.55, FLY_TRAVEL)
+		tween.chain().tween_property(face, "scale", Vector2.ONE * 0.85, FLY_POP)
+		tween.tween_property(face, "modulate:a", 0.0, FLY_POP)
+	tween.chain().tween_callback(face.queue_free)
+	return tween.finished

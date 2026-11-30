@@ -120,6 +120,16 @@
 | `victory`（勝ち） | Victory（Umplix） | Victory Fanfare Short（cynicmusic） | — |
 | `defeat`（負け） | Game Over（Kistol） | Bittersweet（Emma_MA） | Lose Game Short Music Clip（Robin Lamb） |
 
+- 「編曲」の組は、ヴィヴァルディの「冬」第 1 楽章と「夏」第 3 楽章を楽譜のデータから編曲した曲（`assets/audio/classical/`。CC BY-SA 3.0。作り方は `tools/classical_bgm/`）。
+  版はオプションの「編曲の版」で選ぶ（`sound_catalog.gd` の `ARRANGEMENT_SETS`。選択肢は短く書く）:
+  山3（既定）・山4 は、「冬」を暗く重く（伸ばす音の揺れ、旋律を 1 オクターブ下のシンセ、合奏の動機を全部の層のユニゾンで 1 音ずつ区切って打つ。♩=88）組み、
+  1 周をゲーム音楽の型（入り → 独奏 → 溜め → サビ = 合奏の動機 → 抜き → 溜め → 2 回目のサビ → 締め → 戻り）に並べて、
+  層・音域・刻み・和音の厚さ・左右の広がりで山と谷を作った版（`tools/classical_bgm/peak.py`。楽器ごとの音源は `tones.py`）。山4 は 2 回目のサビで調を半音上げる。
+  締めのあとに戻りの 1 小節（もとの調の VI → V）を置いて、ループのつなぎ目をほかの小節の境目と区別できない程度にならした（`tools/classical_bgm/seam.py` で測る）。
+  夏は、「夏」第 3 楽章を同じ作りで組んだ版。別の場面で使う候補（どこで鳴らすかは未定。いまは「冬」と同じ置き場）。旧夏は前の「夏」（比べ用。強い所だけを切り出して全部 f）。
+  聴き比べて外した版（山1・山2・新重・暗重・重 など）は ogg を入れていない。作り直し方は `assets/audio/classical/README.md`。表記はクレジットの表（`game/credits.csv`）にある。
+  どれも `battle_climax`・`battle_boss`・`battle_eve`・`battle_last`・`battle_final` だけを差し替える。
+  締めの話は `battle_last` から終盤の `battle_final` へ替わるとき、同じ曲でも頭から鳴らし直す。
 - 組に無い曲（「—」と、表に無い曲）は、いまの組のまま鳴る。ループかどうかは、差し替える前の曲と同じ（テストが確かめる）。
 - 組を替えると、いま鳴っている曲もその組の曲へフェードでつなぎ直す（決着の曲の間は替えない）。
 - 大きさは、上と同じねらいの積分ラウドネスにそろえた（`volume_db`）。
@@ -197,3 +207,4 @@
   画面なしの音のドライバは音を流さないので、止めた再生が片付かずに残り、終わるときにエラーになるため。
 - アプリを終えるときは、音を止めて手放してから終える（`context.quit`）。鳴らしたまま終えると、再生が残ったと言われる。
 - Windows の書き出し（CI の `windows`）は、すべての資源を入れる（`export_presets.cfg` の `all_resources`）ので、`assets/audio/` の音も入る。
+  クラシックの編曲の曲は CC BY-SA 3.0 で表記が要るので、その文（`assets/audio/classical/LICENSE.txt`）も `include_filter` で exe に入れる（フォントのライセンスの文と同じ）。

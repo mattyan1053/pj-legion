@@ -17,6 +17,8 @@ extends RefCounted
 const StageLook := preload("res://game/stage_look.gd")
 ## 聴き比べの候補の曲の置き場所（MUSIC_SETS）。選ばれた曲も、ここに置いたまま鳴らす。
 const BGM_SETS_DIR := "res://assets/audio/oga-bgm-sets/"
+## クラシックの編曲の曲の置き場所（ARRANGEMENT_SETS）。楽譜のデータから tools/classical_bgm/ で作った。
+const CLASSICAL_DIR := "res://assets/audio/classical/"
 const MUSIC := {
 	## タイトル（主題歌。The Last Horn。BGM の組の候補から、人間が聴いて選んだ）。
 	&"title": {"path": BGM_SETS_DIR + "the_last_horn.ogg", "loop": true, "volume_db": -3.0},
@@ -195,9 +197,53 @@ const MUSIC_SETS: Array[Dictionary] = [
 		&"talk": {"path": BGM_SETS_DIR + "kings_feast_loop.ogg", "loop": true, "volume_db": 1.0},
 		&"defeat": {"path": BGM_SETS_DIR + "lose_game_short.ogg", "loop": false, "volume_db": 0.0},
 	},
+	## 編曲（ヴィヴァルディの編曲。どの版を鳴らすかは ARRANGEMENT_SETS と、オプションの「編曲の版」）。
+	{},
+]
+## BGM の組の「編曲」の番号（MUSIC_SETS の中で、ARRANGEMENT_SETS から中身を取る組）。
+const ARRANGEMENT_SET := 4
+## 編曲の版（オプションの「編曲の版」。settings.gd の ARRANGEMENT の値が番号）。BGM の組が「編曲」のときだけ鳴る。
+## ヴィヴァルディの編曲（assets/audio/classical/README.md）。並びは 山3（既定）・山4・夏・旧夏。
+## 山3・山4: 「冬」第 1 楽章を、1 周「入り → 独奏 → 溜め → サビ（動機）→ 抜き → 溜め → 2 回目のサビ → 締め → 戻り」の型に並べ、
+## 層・音域・刻み・和音の厚さ・左右の広がりで山と谷を作った版（tools/classical_bgm/peak.py）。山4 は 2 回目のサビで調を半音上げる。
+## 夏: 「夏」第 3 楽章を、山3 と同じ作りで。旧夏: 前の「夏」（比べ用。強い所だけを切り出して全部 f）。
+## 聴き比べて外した版（山1・山2・新重・暗重・重 など）は、tools/classical_bgm/ で作り直せる（assets/audio/classical/README.md）。
+## 終盤・中ボス・物語の終わりの 2 話の戦い（と、締めの話の終盤）だけ。ほかは、いまの組のまま。
+## 大きさは、書き出しで -16 LUFS にそろえてある（tools/classical_bgm/finish.py）ので、対戦のねらい -21.5 LUFS との差。
+const ARRANGEMENT_SETS: Array[Dictionary] = [
+	{
+		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+	},
+	{
+		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+	},
+	{
+		&"battle_climax": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+	},
+	{
+		&"battle_climax": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_eve": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_last": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_final": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
+	},
 ]
 ## いまの BGM の組の番号（sound.gd の apply_settings が設定から入れる）。
 static var music_set := 0
+## いまの編曲の版の番号（同じく）。
+static var arrangement := 0
 
 ## 盤の見た目（stage_look.gd の THEMES の鍵）-> 対戦の曲。表に無い見た目は battle。
 const LOOK_MUSIC := {
@@ -260,6 +306,8 @@ static func has_music(track: StringName) -> bool:
 ## 曲 track の、いまの BGM の組（music_set）での中身（path・loop・volume_db）。組が差し替えていなければ MUSIC のまま。
 static func music_entry(track: StringName) -> Dictionary:
 	var of_set: Dictionary = MUSIC_SETS[music_set] if music_set >= 0 and music_set < MUSIC_SETS.size() else {}
+	if music_set == ARRANGEMENT_SET:
+		of_set = ARRANGEMENT_SETS[arrangement] if arrangement >= 0 and arrangement < ARRANGEMENT_SETS.size() else {}
 	return of_set.get(track, MUSIC.get(track, {}))
 
 
@@ -270,7 +318,7 @@ static func has_effect(name: StringName) -> bool:
 ## 表の曲・効果音のうち、素材のファイルが無いもの（res:// の道）。検査用。
 static func missing_files() -> Array[String]:
 	var missing: Array[String] = []
-	for table: Dictionary in [MUSIC, EFFECTS] + MUSIC_SETS:
+	for table: Dictionary in [MUSIC, EFFECTS] + MUSIC_SETS + ARRANGEMENT_SETS:
 		for entry: Dictionary in table.values():
 			if not ResourceLoader.exists(entry["path"]):
 				missing.append(entry["path"])
