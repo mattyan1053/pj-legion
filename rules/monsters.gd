@@ -256,7 +256,7 @@ static func _tend_wrecks(battle: Battle, side: Unit.Side) -> Array[BattleEvent]:
 		var risen := battle.add_unit(wreck.wreck_kind as UnitKind.Id, side, wreck.center)
 		if risen == null:
 			continue
-		Growth.start_at(risen, wreck.wreck_level, 0)
+		Growth.grow_to(risen, wreck.wreck_level)
 		var healed := Mend.raise(risen, Healing.limit(repairer), HealerHealedEvent.new(repairer.id))
 		events.append(UnitSpawnedEvent.new(risen))
 		events.append(healed)

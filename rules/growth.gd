@@ -141,14 +141,22 @@ static func level_up(unit: Unit) -> LevelUpEvent:
 ## 上がったレベルのぶん、レベルアップと同じ量（GAINS）だけ能力値を伸ばし、HP も伸びたぶん増える。イベントは出さない（対戦の前なので）。
 ## 進化は対戦の中で選ぶので、レベルは MAX_LEVEL - 1 まで、経験値は EXPERIENCE_PER_LEVEL - 1 までに収める。育たない駒は変えない。
 static func start_at(unit: Unit, level: int, experience: int) -> void:
+	grow_to(unit, start_level(level))
+	if can_grow(unit):
+		unit.experience = start_experience(experience)
+
+
+## unit を、レベル level（1 から MAX_LEVEL）まで、レベルアップと同じ量（GAINS）だけ伸ばす。イベントは出さない。経験値は変えない。
+## 始めのレベル（start_at。MAX_LEVEL - 1 まで）と、残骸から直って立つ機械の兵（倒れたときのレベルのまま。docs/machines.md）が使う。
+## 進化を待つ印は付けない（魔物は進化しない）。育たない駒は変えない。
+static func grow_to(unit: Unit, level: int) -> void:
 	if not can_grow(unit):
 		return
 	var gains: Dictionary = GAINS[UnitKind.role(unit.kind)]
-	for i in start_level(level) - unit.level:
+	for i in clampi(level, 1, MAX_LEVEL) - unit.level:
 		unit.level += 1
 		for which: Unit.Stat in gains:
 			unit.add_growth(which, gains[which])
-	unit.experience = start_experience(experience)
 
 
 ## 始めのレベルとして置ける値に収める（1 から MAX_LEVEL - 1）。
