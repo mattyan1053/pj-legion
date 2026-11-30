@@ -139,7 +139,7 @@ static func against(battle: Battle, side: Unit.Side) -> Map:
 		var sim: Battle = sims[unit.side]
 		if sim != null:
 			_player(sim, sim.unit_by_id(unit.id), map)
-	# 次の番の始めまでに盤に現れる駒（結び目から立ち直るほつれ。Monsters）も、その番に動いて届く。
+	# 次の番の始めまでに盤に現れる駒（結び目から立ち直るほつれ、残骸から直って立つ機械の兵。Monsters）も、その番に動いて届く。
 	for enemy: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
 		if enemy == side or not _has_knot(battle, enemy):
 			continue
@@ -157,7 +157,7 @@ static func against(battle: Battle, side: Unit.Side) -> Map:
 
 static func _has_knot(battle: Battle, side: Unit.Side) -> bool:
 	for effect in battle.board.field_effects:
-		if effect.type == FieldEffect.Type.KNOT and effect.side == side:
+		if (effect.type == FieldEffect.Type.KNOT or effect.type == FieldEffect.Type.WRECK) and effect.side == side:
 			return true
 	return false
 

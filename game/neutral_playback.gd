@@ -98,6 +98,7 @@ static func skipped_events() -> Array[Script]:
 		ExplosionDamagedEvent,
 		HandDamagedEvent,
 		KnotPlacedEvent,
+		WreckPlacedEvent,
 		ExperienceGainedEvent,
 		LevelUpEvent,
 		EvolutionOfferedEvent,

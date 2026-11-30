@@ -29,7 +29,7 @@ func remove_barrel(cell: Vector2i) -> void:
 
 
 ## 盤の上の効果を描く。盾は持ち主の色の堅い板、煙幕は灰色の靄、聖域は持ち主の色の淡い光の床、
-## 結び目は床に置いた糸の輪 2 つ（青白く光る。持ち主の色の小さな芯）。
+## 結び目は床に置いた糸の輪 2 つ（青白く光る。持ち主の色の小さな芯）。残骸は床の暗い真鍮の歯車と、散った部品 2 つ（1 つは持ち主の色）。
 ## どれもマスの上、駒の下（聖域と煙幕の床は駒の足元より低く、煙幕の靄は駒を包む高さで薄く）。
 ## 盾には、残りの耐久の棒を付ける（durability。置いたばかりなら省ける = いっぱい）。
 func add_field_effect(effect_id: int, type: FieldEffect.Type, side: Unit.Side, cells: Array[Vector2i], durability := FieldEffects.BARRICADE_DURABILITY) -> void:
@@ -92,6 +92,19 @@ func add_field_effect(effect_id: int, type: FieldEffect.Type, side: Unit.Side, c
 				low.rotation_degrees = Vector3(0.0, 0.0, 18.0)
 				high.rotation_degrees = Vector3(0.0, 90.0, -18.0)
 				_add_part(root, core, _material(color), at + Vector3(0.0, 0.08, 0.0))
+		FieldEffect.Type.WRECK:
+			var gear := CylinderMesh.new()
+			gear.top_radius = 0.3
+			gear.bottom_radius = 0.32
+			gear.height = 0.06
+			var part := BoxMesh.new()
+			part.size = Vector3(0.16, 0.1, 0.12)
+			var brass := _material(COLOR_WRECK.darkened(0.35))
+			for cell in cells:
+				var at := cell_center(cell)
+				_add_part(root, gear, brass, at + Vector3(0.0, 0.03, 0.0))
+				_add_part(root, part, _material(COLOR_WRECK), at + Vector3(-0.12, 0.11, 0.05)).rotation_degrees = Vector3(0.0, 25.0, 0.0)
+				_add_part(root, part, _material(color.darkened(0.2)), at + Vector3(0.1, 0.11, -0.08)).rotation_degrees = Vector3(0.0, -40.0, 0.0)
 	if type != FieldEffect.Type.BARRICADE:
 		for part: GeometryInstance3D in root.get_children():
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

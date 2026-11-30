@@ -8,6 +8,7 @@ extends BattleEvent
 ## - BarricadePlacedEvent: 盾（durability）
 ## - AreaEffectPlacedEvent: 煙幕・聖域（turns_left）
 ## - KnotPlacedEvent: 結び目（turns_left、立ち直る種類）
+## - WreckPlacedEvent: 残骸（直ったときに立つ種類とレベル）
 
 var effect_id: int
 var type: FieldEffect.Type

@@ -65,6 +65,8 @@ const PORTAL_COLORS: Array[Color] = [Color("b06cff"), Color("ff9a3c"), Color("ff
 const COLOR_SMOKE := Color(0.62, 0.64, 0.68, 0.55)
 ## 結び目（倒れたほつれが残すもの）の糸の色。魔物の決まりの光と同じ（ui_palette.gd の MONSTER_GLOW）。
 const COLOR_KNOT := preload("res://game/ui_palette.gd").MONSTER_GLOW
+## 残骸（倒れた機械の兵が残すもの）の真鍮の色。
+const COLOR_WRECK := Color("b08a3e")
 ## 泉の波紋（1 回の秒数、いちばん濃いときの濃さ、1 つの泉の波紋の数）。
 const RIPPLE_PERIOD := 2.2
 const RIPPLE_ALPHA := 0.75
