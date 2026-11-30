@@ -34,7 +34,7 @@ const INDEX := "res://game/story/README.md"
 const CUE_WORDS := {
 	BattleCues.KING_HALF: ["味方の将の HP が半分を切ったら", "敵の将の HP が半分を切ったら"],
 	BattleCues.FALLEN: ["味方の駒が初めて倒れたら", "敵の駒が初めて倒れたら"],
-	BattleCues.ULT_READY: ["味方の必殺技のゲージがたまったら", "敵の必殺技のゲージがたまったら"],
+	BattleCues.ULT_READY: ["味方の必殺のゲージがたまったら", "敵の必殺のゲージがたまったら"],
 	BattleCues.RELIC: ["味方が聖遺物を受け取ったら", "敵が聖遺物を受け取ったら"],
 	BattleCues.TRAIT: ["味方の軍略が初めて効いたら", "敵の軍略が初めて効いたら"],
 }
