@@ -31,7 +31,7 @@ func _read_joins(file: RefCounted) -> void:
 func _read_join(file: RefCounted, section: String) -> void:
 	var at: int = file.line_of(section)
 	var values: Dictionary = file.values(section, ["side", "when", "unit", "cell", "acted", "hidden", "say"], ["unit", "cell", "say"])
-	var join := {"name": _scene_name(section), "side": -1, "trigger": -1, "value": 0, "rows": [], "growth": [], "sizes": [], "cells": [] as Array[Vector2i],
+	var join := {"name": _scene_name(section), "side": -1, "trigger": -1, "value": 0, "rows": [], "growth": [], "sizes": [], "shifts": [], "cells": [] as Array[Vector2i],
 		"acted": false, "hidden": false, "says": [], "line": at}
 	for key: String in ["side", "when", "unit", "cell"]:
 		if not values.has(key):
@@ -57,6 +57,7 @@ func _read_join(file: RefCounted, section: String) -> void:
 		join["rows"].append(row)
 		join["growth"].append(_growth_of(file, entry, row[0]))
 		join["sizes"].append(size)
+		join["shifts"].append(_shift_of(file, entry, row[0], join["side"]))
 	if join["rows"].size() > JOIN_UNITS_MAX:
 		file.problem(at, "増援の兵は 1 組 %d 体まで（いま %d 体）" % [JOIN_UNITS_MAX, join["rows"].size()])
 	for entry: Dictionary in values.get("cell", []):
@@ -157,6 +158,7 @@ func reinforcements() -> Array[Reinforcement]:
 			var row: Array = join["rows"][i]
 			var items: Array[Equipment.Id] = []
 			items.assign(row[1])
-			group.add(row[0], join["cells"][i], items, join["growth"][i][0], join["growth"][i][1], join["sizes"][i])
+			var shift: Array = join["shifts"][i]
+			group.add(row[0], join["cells"][i], items, join["growth"][i][0], join["growth"][i][1], join["sizes"][i], shift[0], shift[1])
 		result.append(group)
 	return result
