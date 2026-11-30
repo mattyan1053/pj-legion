@@ -215,7 +215,7 @@ card.disrupt.summary,相手が最後に手札に入れた札を捨てさせる
 card.barrage,砲撃
 card.barrage.summary,味方から {range} マス以内の敵 1 体と、その上下左右の敵に {damage} ダメージ
 card.sandbag,土嚢
-card.sandbag.summary,味方の隣の空いたマスに盾を置く
+card.sandbag.summary,味方の隣の空いたマスに盾を置き、隣の味方は構える
 card.blast,発破
 card.blast.summary,相手の盾・煙幕・聖域を 1 つ消して中の敵に {damage} ダメージか、起爆樽を 1 つ爆発させる
 card.orders,号令
@@ -247,7 +247,7 @@ card.reserves.summary,本陣の隣にシールドトルーパーが 1 体加わ�
 card.bombard,一斉砲撃
 card.bombard.summary,将のほかの敵全員に {damage} ダメージ
 card.resupply,大補給
-card.resupply.summary,捨て札を全部山に戻して混ぜ、{count} 枚引く
+card.resupply.summary,捨て札を全部山に戻して {count} 枚引き、味方全員が構える
 card.second_wave,再攻撃命令
 card.second_wave.summary,行動を終えた兵全員がもう一度行動できる（反動が付く）
 card.blockade,封鎖

@@ -75,8 +75,8 @@
 | 足止め（`SNARE`） | 共通 | 相手の次の番に動けない（状態の絡み。`SNARE_TURNS`） | 敵（将は除く） |
 | 補充（`RESTOCK`） | 共通 | 2 枚（`RESTOCK_DRAW`）引く | 選ばない |
 | 撹乱（`DISRUPT`） | 共通 | 相手が最後に手札に入れた札を捨てさせる（`CardDiscardedEvent`。理由 `DISRUPTED`） | 選ばない（相手の手札が要る） |
-| 砲撃（`BARRAGE`） | 連邦 | その敵と、上下左右の敵に 6（`BARRAGE_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `CARD`） | 味方から 5 歩以内（`BARRAGE_RANGE`）の敵 |
-| 土嚢（`SANDBAG`） | 連邦 | 盾を置く（`BarricadePlacedEvent`。戦術バリケードと同じ盾） | 味方の隣の、盾を置ける空いたマス |
+| 砲撃（`BARRAGE`） | 連邦 | その敵と、上下左右の敵に 5（`BARRAGE_DAMAGE`）のダメージ（`HandDamagedEvent`。理由 `CARD`） | 味方から 5 歩以内（`BARRAGE_RANGE`）の敵 |
+| 土嚢（`SANDBAG`） | 連邦 | 盾を置き（`BarricadePlacedEvent`。戦術バリケードと同じ盾）、その隣の味方に構え | 味方の隣の、盾を置ける空いたマス |
 | 発破（`BLAST`） | 連邦 | 相手の盾・煙幕・聖域を 1 つ消して、そのマスにいた相手の駒に 4（`BLAST_DAMAGE`）のダメージ（`FieldEffectRemovedEvent`、`HandDamagedEvent`）か、起爆樽を爆発させる（`BarrelExplodedEvent`。起こした駒はいない。周りの駒すべてに当たる） | 相手の効果のマスか、樽のマス |
 | 号令（`ORDERS`） | 連邦 | もう一度行動できる（`UnitReactivatedEvent`。反動は付かない） | 将から 3 歩以内（`ORDERS_RANGE`）にいる、行動を終えた兵 |
 | 整列（`FALL_IN`） | 連邦 | 同じ兵種の味方の隣の空いたマスへ移し、動いた兵と隣の同じ兵種の味方に構え（`UnitTeleportedEvent`・`StatusAppliedEvent`。隊列と噛み合う） | 味方の兵（動けない兵は除く） |
@@ -105,7 +105,7 @@
 | 総員突撃（`ASSAULT`） | 連邦 | 必殺技の総員突撃と同じ（このターンの間、味方全員の移動力・攻撃力が上がる） |
 | 予備隊（`RESERVES`） | 連邦 | 本陣の隣の空いたマス（選ぶ）に、シールドトルーパー（レベル 1）が加わる（`UnitSpawnedEvent`。加わった番は動けない） |
 | 一斉砲撃（`BOMBARD`） | 連邦 | 将のほかの敵全員に 6（`BOMBARD_DAMAGE`）のダメージ |
-| 大補給（`RESUPPLY`） | 連邦 | 捨て札を全部山に戻して混ぜ、4 枚（`RESUPPLY_DRAW`）引く |
+| 大補給（`RESUPPLY`） | 連邦 | 捨て札を全部山に戻して混ぜ、4 枚（`RESUPPLY_DRAW`）引き、味方全員に構え |
 | 再攻撃命令（`SECOND_WAVE`） | 連邦 | 行動を終えた兵（将のほか）全員が、もう一度行動できる。反動（アドレナリン注射と同じ）が付く |
 | 封鎖（`BLOCKADE`） | 連邦 | 相手の手札を全部捨てさせる |
 | 制圧射撃（`SUPPRESS`） | 連邦 | スキルを持つ敵全員のクールダウン +3（`SUPPRESS_TURNS`。`SkillSealedEvent`） |
@@ -147,7 +147,7 @@
 | `Card.RESTOCK_DRAW` | 2 | 補充で引く枚数 |
 | `Card.SNARE_TURNS` | 2 | 足止め・縫い留め・大縫い留めの残りのターン数（相手の番に 1 減り、次の自分の番の始めに外れる） |
 | `Card.BARRAGE_RANGE` | 5 | 砲撃で届く歩数（味方のどれかから） |
-| `Card.BARRAGE_DAMAGE` | 6 | 砲撃のダメージ |
+| `Card.BARRAGE_DAMAGE` | 5 | 砲撃のダメージ |
 | `Card.SUPPLY_DRAW` | 2 | 補給で引く枚数 |
 | `Card.RIFT_RANGE` | 2 | ほころびで届く歩数 |
 | `Card.CHALLENGE_RANGE` | 5 | 名乗りで届く歩数 |
@@ -184,7 +184,7 @@
 - 補充は、山の残りが 2 枚以上のとき。補給は、山の残りが 1 枚以下で捨て札が 2 枚以上のとき。撹乱はいつでも。
 - **必殺の札**（`pick_special`。値打ちの順 `SPECIAL_RANK`）: 総員突撃・魔力解放は、必殺技と同じ読み（`CpuPlayer.ULT_USES`）。
   一斉砲撃・星落としは、減らせる HP の合計が 14（`BIG_BLAST_WORTH`）以上か倒せる敵がいるとき。予備隊・帰還は、兵の数で負けているか将が狙われているとき（敵に近いマスへ）。
-  再攻撃命令は行動を終えた兵が 3 体（`MASS_MIN`）以上、聖盾・大縫い留め・鬨の声は効く駒が 3 体以上。制圧射撃はすぐスキルを使える敵が 2 体以上。大補給は手札が 1 枚以下。封鎖は相手の手札が 3 枚以上。聖域の砦は将の周りの味方の減った HP が 20 以上。
+  再攻撃命令は行動を終えた兵が 3 体（`MASS_MIN`）以上、聖盾・大縫い留め・鬨の声は効く駒が 3 体以上。制圧射撃はすぐスキルを使える敵が 2 体以上。大補給は手札が 2 枚以下。封鎖は相手の手札が 3 枚以上。聖域の砦は将の周りの味方の減った HP が 20 以上。
 - **山が尽きたとき**（`choose_pile`）: 再構築の重さ = 将のダメージ（将が狙われていれば × 2.5（`KING_DANGER`）、HP が半分以下ならさらに × 2.5）- 戻る捨て札 1 枚あたり 1.5（`REBUILD_CARD_VALUE`）、
   引かない重さ = 味方の受けるダメージの合計 + 倒れる味方 1 体あたり 12（`FALL_WEIGHT`）。軽いほうを選ぶ。再構築で将が倒れるなら、引かない。
 - **山を組む**（`choose_cards`・`choose_specials`）: 値打ちの順（`RANK`・`SPECIAL_RANK`）に、その軍の札で部隊に合うもの（駒が 4 体より少ない部隊の入れ替え、後衛のいない部隊の観測、前衛のいない部隊の駆け付け・名乗りは飛ばす）を 7 枚と 3 枚。乱数は使わない。

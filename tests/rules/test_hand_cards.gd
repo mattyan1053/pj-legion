@@ -143,6 +143,7 @@ func test_sandbag_places_a_barricade_beside_an_ally() -> void:
 	assert_true(cells.has(Vector2i(2, 0)) and not cells.has(Vector2i(5, 0)), "味方の隣の空いたマスだけ")
 	var events := battle.apply(PlayCardAction.new(C.SANDBAG, Vector2i(2, 0))).events
 	assert_true(events[1] is BarricadePlacedEvent)
+	assert_true(Statuses.has(_trooper(battle), Status.Type.BRACE), "隣の味方は構える")
 	assert_eq(battle.board.field_effects[0].side, P1)
 
 

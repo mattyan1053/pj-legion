@@ -17,7 +17,7 @@ enum Id {
 	DISRUPT,  ## 撹乱。相手が最後に手札に入れた札を捨てさせる
 	# ---- 連邦（MILITARY） ----
 	BARRAGE,  ## 砲撃。味方から BARRAGE_RANGE 歩以内の敵 1 体と、その上下左右の敵に BARRAGE_DAMAGE
-	SANDBAG,  ## 土嚢。味方の隣の空いたマスに盾を置く
+	SANDBAG,  ## 土嚢。味方の隣の空いたマスに盾を置き、その隣の味方に構えを付ける
 	BLAST,  ## 発破。相手の盾・煙幕・聖域を 1 つ消して、そのマスにいた敵に BLAST_DAMAGE か、起爆樽を 1 つ爆発させる
 	ORDERS,  ## 号令。将から ORDERS_RANGE 歩以内にいる、行動を終えた兵 1 体が、もう一度行動できる
 	FALL_IN,  ## 整列。味方の兵 1 体を、同じ兵種の味方の隣の空いたマスへ移し、その 2 体に構えを付ける
@@ -35,7 +35,7 @@ enum Id {
 	ASSAULT,  ## 総員突撃。必殺技の総員突撃（AllOutAssaultUlt）と同じ
 	RESERVES,  ## 予備隊。自分の本陣の隣の空いたマスに、シールドトルーパーが 1 体加わる（行動済み）
 	BOMBARD,  ## 一斉砲撃。敵の兵（将のほか）全員に BOMBARD_DAMAGE
-	RESUPPLY,  ## 大補給。捨て札を全部山に戻して混ぜ、RESUPPLY_DRAW 枚引く
+	RESUPPLY,  ## 大補給。捨て札を全部山に戻して混ぜ、RESUPPLY_DRAW 枚引き、味方全員に構えを付ける
 	SECOND_WAVE,  ## 再攻撃命令。行動を終えた兵（将のほか）全員が、もう一度行動できる（反動が付く）
 	BLOCKADE,  ## 封鎖。相手の手札を全部捨てさせる
 	SUPPRESS,  ## 制圧射撃。スキルを持つ敵全員のクールダウンを SUPPRESS_TURNS 増やす
@@ -80,7 +80,7 @@ const SWAP_RANGE := 3
 const RESTOCK_DRAW := 2
 ## 砲撃の届く歩数（味方のどれかから）とダメージ。
 const BARRAGE_RANGE := 5
-const BARRAGE_DAMAGE := 6
+const BARRAGE_DAMAGE := 5
 ## 発破で相手の効果を消したとき、そのマスにいた敵が受けるダメージ。
 const BLAST_DAMAGE := 4
 ## 補給で引く枚数。

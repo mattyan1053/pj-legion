@@ -584,6 +584,9 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			events.append_array(_hurt(battle, me, mourned, Card.MOURN_DAMAGE, HandDamagedEvent.Reason.CARD))
 		Card.Id.SANDBAG:
 			events.append_array(FieldEffects.place_barricade(battle, me, target))
+			for friend in battle.units:
+				if friend.side == me and Combat.distance(friend.cell, target) == 1 and not Statuses.has(friend, Status.Type.BRACE):
+					events.append(Statuses.add(friend, Status.Type.BRACE, BRACE_TURNS))
 		Card.Id.BLAST:
 			events.append_array(_blast(battle, target))
 		Card.Id.ORDERS:
@@ -600,6 +603,10 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			if not battle.discards[me].is_empty():
 				events.append(_reshuffle(battle, me, PileShuffledEvent.Reason.RECYCLE))
 			events.append_array(draw(battle, me, Card.SUPPLY_DRAW if card == Card.Id.SUPPLY else Card.RESUPPLY_DRAW))
+			if card == Card.Id.RESUPPLY:
+				for friend in battle.units:
+					if friend.side == me and not Statuses.has(friend, Status.Type.BRACE):
+						events.append(Statuses.add(friend, Status.Type.BRACE, BRACE_TURNS))
 		Card.Id.WARD:
 			events.append(Statuses.add(unit, Status.Type.BARRIER, DivineShieldSkill.BARRIER_TURNS))
 		Card.Id.AEGIS:

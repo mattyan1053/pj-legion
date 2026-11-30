@@ -244,7 +244,7 @@ static func _choose_special(battle: Battle, card: Card.Id, ult_pays: Callable, s
 				return Skills.of(unit) != null and unit.skill_cooldown <= 1)
 			return PlayCardAction.new(card) if ready.size() >= 2 or (spend and not ready.is_empty()) else null
 		Card.Id.RESUPPLY:
-			var low := Hand.of(battle, me).size() <= 1 and Hand.discards_of(battle, me).size() + Hand.pile_left(battle, me) >= Card.RESUPPLY_DRAW
+			var low := Hand.of(battle, me).size() <= 2 and Hand.discards_of(battle, me).size() + Hand.pile_left(battle, me) >= Card.RESUPPLY_DRAW
 			return PlayCardAction.new(card) if low or spend else null
 		Card.Id.BLOCKADE:
 			return PlayCardAction.new(card) if Hand.of(battle, foe).size() >= 3 or spend else null
