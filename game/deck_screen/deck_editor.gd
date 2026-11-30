@@ -472,14 +472,25 @@ func _refresh_editor() -> void:
 		button.tooltip_text = Text.t("deck.edit.full", {"max": _deck.rules.max_units}) if full else ""
 	var ult := Ults.of_army(_deck.army) if _deck.army != UnitKind.Army.NONE else null
 	var ult_text := "" if ult == null else Text.t("deck.ult", {"name": Names.ult(ult), "summary": Names.ult_summary(ult)})
-	if _ult_box.get_meta(&"text", "") != ult_text:
+	if shows_specials():
+		# 手札ありの対戦用の部隊: 必殺技は必殺の札に替わるので、選んだ必殺の札 3 枚を出す（押すと山の窓。docs/hand-cards.md の「必殺の札」）。
+		var key := "specials:" + ",".join(_deck.specials.map(func(card: int) -> String: return str(card)))
+		if _ult_box.get_meta(&"text", "") != key:
+			_ult_box.set_meta(&"text", key)
+			for child in _ult_box.get_children():
+				_ult_box.remove_child(child)
+				child.queue_free()
+			_ult_box.add_child(_specials_row())
+		_ult_box.get_parent().visible = true
+	elif _ult_box.get_meta(&"text", "") != ult_text:
 		_ult_box.set_meta(&"text", ult_text)
 		for child in _ult_box.get_children():
 			_ult_box.remove_child(child)
 			child.queue_free()
 		if ult != null:
 			_ult_box.add_child(_ult_lines(ult_text, ROSTER_WIDTH - 24.0, 14))
-	_ult_box.get_parent().visible = ult != null
+	if not shows_specials():
+		_ult_box.get_parent().visible = ult != null
 
 	for child in _troop_rows.get_children():
 		_troop_rows.remove_child(child)
@@ -777,6 +788,41 @@ func _build_pile_box() -> Control:
 	_pile_names.custom_minimum_size = Vector2(TROOP_WIDTH - 24.0, 0.0)
 	column.add_child(_pile_names)
 	return _pile_box
+
+
+## 必殺技の欄の代わりに、選んだ必殺の札を出すか（対戦用の部隊で、対戦設定の手札が「あり」のとき。手札ありの対戦では、必殺技は必殺の札に替わる）。
+func shows_specials() -> bool:
+	return shows_pile() and context != null and context.match_choice != null and context.match_choice.has_rule(OptionalRules.HAND)
+
+
+## 必殺の札の並び（見出しと、選んだ札 3 枚の小さな札。押すと山の窓を開く）。
+func _specials_row() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	var head := _text(14, COLOR_ACCENT)
+	head.add_theme_font_override("font", UiTheme.FONT_BOLD)
+	head.text = Text.t("deck.specials", {"count": _deck.specials.size(), "max": Card.SPECIAL_COUNT})
+	box.add_child(head)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	for i in Card.SPECIAL_COUNT:
+		var button := Button.new()
+		button.custom_minimum_size = SPECIAL_CARD_SIZE
+		button.focus_mode = Control.FOCUS_NONE
+		var empty := StyleBoxEmpty.new()
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+			button.add_theme_stylebox_override(state, empty)
+		var face := CardFace.new(SPECIAL_CARD_SIZE)
+		button.add_child(face)
+		if i < _deck.specials.size():
+			face.show_card(_deck.specials[i])
+			button.tooltip_text = "%s\n%s" % [Names.card(_deck.specials[i]), Names.card_summary(_deck.specials[i])]
+		else:
+			button.text = "?"
+		button.pressed.connect(press_pile)
+		row.add_child(button)
+	return box
 
 
 ## 手札の山の欄を出すか（対戦用の部隊だけ。ストーリーには手札が無い）。
