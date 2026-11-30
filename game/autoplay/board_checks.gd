@@ -813,7 +813,10 @@ func _queue_shift_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(Shift.is_due(chief), "削っても兆しが付かなかった")
 		_expect(_scene.shift_signed_ids() == [chief.id], "兆しの印が出ていない: %s" % [_scene.shift_signed_ids()])
-		_end_turn())
+		_end_turn()
+		# 未行動の駒を残して確かめで終えた: 次の番の始めの再生（変身）の間に、確かめの文を残さない。
+		_expect(_scene.end_turn_text() == Text.t("battle.hud.end_turn"), "確かめの文が、次の番の再生に残った: %s" % _scene.end_turn_text())
+		_expect(_scene.guide_text() == "", "未行動の数の案内が、次の番の再生に残った: %s" % _scene.guide_text()))
 	_scripted.append(func() -> void:
 		_expect(_scene.played.get(shifted, 0) == 1, "変身を再生しなかった")
 		_expect(chief.kind == UnitKind.Id.DRAGON and chief.size == 2, "竜に変わらなかった")
