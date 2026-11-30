@@ -45,6 +45,8 @@ class UnitOutcome:
 	var moved_to := Board.NO_CELL
 	## もう一度行動できるようになるか（アドレナリン注射）。
 	var reactivated := false
+	## この行動で HP が半分を切り、次の自分のフェーズの始めに変身するか（Shift。docs/shifters.md）。
+	var shifts := false
 
 
 ## 盾 1 つに起きること。
@@ -117,6 +119,7 @@ func _unit(battle: Battle, unit_id: int) -> UnitOutcome:
 	result.hp_before = before.hp if before != null else 0
 	result.hp_after = later.hp if later != null else 0
 	result.max_hp_after = later.max_hp() if later != null else (before.max_hp() if before != null else 0)
+	result.shifts = later != null and Shift.is_due(later) and not (before != null and Shift.is_due(before))
 	_by_id[unit_id] = result
 	units.append(result)
 	return result
@@ -252,4 +255,6 @@ static func skipped_events() -> Array[Script]:
 		SkillUsedEvent,
 		SkillReadyEvent,
 		FieldEffectTickedEvent,
+		# 番の始めに起きる（予測を出す行動では起きない。この行動で変身することになるかは、UnitOutcome.shifts が駒から読む）
+		UnitShiftedEvent,
 	]

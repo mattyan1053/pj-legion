@@ -13,7 +13,7 @@
 ### 大きさと占めるマス
 
 - 駒の大きさ（`Unit.size`）は 1（1 マス）・2（2x2）・3（3x3。`Footprint.MAX_SIZE`）。駒の位置（`Unit.cell`）は、占めるマスの左上。
-- 大きくできるのは魔物（`UnitKind.is_monster`）だけ（`Battle.add_unit` が断る）。大きさは対戦の間に変わらない。
+- 大きくできるのは魔物（`UnitKind.is_monster`）だけ（`Battle.add_unit` が断る）。大きさが対戦の間に変わるのは、変身したときだけ（`docs/shifters.md`。変わる先は魔物）。
 - 置くときは、占めるマスがどれも盤の中で入れて（障害物・樽・盾でない）、駒がいないこと（`Battle.can_place`）。
   初期位置（`Deployment`）と増援（`Reinforcement.landing_cell`）も、左上をそのマスにして占めるマス全体で見る。本陣のマスには掛からない。
 - どのマスにいても、そのマスの駒（`Battle.unit_at`）はその大きい駒。本陣・拠点・結び目の上に掛かっていれば、乗っていることになる。

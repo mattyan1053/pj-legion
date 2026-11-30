@@ -81,6 +81,7 @@ battle.log.stat_heal,回復
 battle.log.stat_gain,{stat} {amount}
 battle.log.level_up,{unit}がレベル {level} に上がった
 battle.log.evolved,{unit}が{evolution}に進化した
+battle.log.shifted,{unit}が{kind}に姿を変えた
 battle.log.capture,{side}が{enemy}の本陣を占拠: {turns} / {needed}
 battle.log.capture_broken,{side}の、{enemy}の本陣の占拠が途切れた
 battle.log.stronghold,{side}が拠点を確保: {holds} / {needed}

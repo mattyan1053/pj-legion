@@ -785,6 +785,29 @@ func _queue_monster_falls_scene() -> void:
 		_expect(caught.hp == UnitKind.max_hp(UnitKind.Id.SKELETON) - Monsters.BURST_DAMAGE, "隣の骸骨兵が巻き込まれなかった"))
 
 
+## 変身（docs/shifters.md）。スナイパーが、竜に変わる夜の民の HP を半分の下まで削り、番を終えると、相手の番の始めに 2x2 の竜へ変わる。
+func _queue_shift_scene() -> void:
+	var battle := Battle.new(_small_board(Vector2i(8, 4)))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(7, 0))
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(0, 1))
+	var chief := battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 1))
+	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
+	chief.hp = chief.max_hp() / 2 + 1
+	var shifted: Script = UnitShiftedEvent
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void: _scene.click_cell(sniper.cell))
+	_scripted.append(func() -> void: _scene.click_cell(chief.cell))
+	_scripted.append(func() -> void:
+		_expect(Shift.is_due(chief), "削っても兆しが付かなかった")
+		_end_turn())
+	_scripted.append(func() -> void:
+		_expect(_scene.played.get(shifted, 0) == 1, "変身を再生しなかった")
+		_expect(chief.kind == UnitKind.Id.DRAGON and chief.size == 2, "竜に変わらなかった"))
+
+
 ## 行動の流れを変えるスキル。シャドウステップで敵と入れ替わってから攻撃し、アドレナリン注射で、行動済みの駒をもう一度動かす。
 func _queue_extra_action_scene() -> void:
 	var board := _small_board(Vector2i(9, 4))
