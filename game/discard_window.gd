@@ -1,19 +1,26 @@
 extends "res://game/window_base.gd"
 ## 番を終えるときに、持っていられる枚数を超えた札を選んで捨てる窓（docs/hand-cards.md の「画面」）。
 ## 対戦の「ターン終了」で、手札が持っていられる枚数（Hand.KEEP。温存で増える）を超えていれば開く。
-## 手札の札を並べ（SLOTS 枚まで。2 段）、押すと捨てる札に入れる・外す。ちょうど超えたぶんを選ぶと「決定」が押せ、決めると番を終える。
-## 「キャンセル」・右クリック・Esc で、番を終えずに閉じる。札に乗せると、下の枠に名前と効果の 1 文。窓・札・説明の枠は決まった大きさ。
+## 手札の札を、手札の帯と同じ縦長の札で 1 列に並べ（SLOTS 枚まで。多ければ重ねて詰める）、押すと捨てる札に入れる・外す（選んだ札は持ち上がり、赤い「破棄」の帯が付く）。
+## ちょうど超えたぶんを選ぶと「決定」が押せ、決めると番を終える。「キャンセル」・右クリック・Esc で、番を終えずに閉じる。
+## 下の枠に、乗せた札（無ければ最後に選んだ札、それも無ければ最初の札）の名前と効果の 1 文。窓・札を並べる所・説明の枠は決まった大きさ。
 
 const Text := preload("res://game/text.gd")
 const Names := preload("res://game/names.gd")
 const CardLooks := preload("res://game/card_looks.gd")
+const CardFace := preload("res://game/card_face.gd")
 
-## 窓の板、札 1 枚、説明の枠の大きさ（px）と、並べられる札の数（5 枚ずつ 2 段）。
-const SIZE := Vector2(640.0, 360.0)
-const CARD_SIZE := Vector2(110.0, 48.0)
+## 窓の板、札 1 枚、札を並べる所、説明の枠の大きさ（px）と、並べられる札の数。
+## 札は手札の帯と同じ縦長の札（CardFace）を 1 列に並べ、多ければ重ねて詰める（SLOTS 枚まで。並べる所の幅は変えない）。
+const SIZE := Vector2(640.0, 440.0)
+const CARD_SIZE := Vector2(96.0, 134.0)
 const SLOTS := 10
-const ROW := 5
+const ROW_SIZE := Vector2(SIZE.x - 40.0, CARD_SIZE.y + 22.0)
 const NOTE_SIZE := Vector2(SIZE.x - 40.0, 62.0)
+## 札どうしの間（重ならないとき）と、乗せた札・選んだ札が持ち上がる高さ。
+const CARD_GAP := 12.0
+const HOVER_LIFT := 12.0
+const PICK_LIFT := 20.0
 
 ## 捨てる札を決めた（Card.Id の並び）。
 signal decided(cards: Array[int])
@@ -21,7 +28,11 @@ signal decided(cards: Array[int])
 var _cards: Array[int] = []
 var _need := 0
 var _picked: Array[int] = []  ## 選んだ札の、手札の並びの添字
+var _hover := -1
 var _slots: Array[Button] = []
+var _faces: Array[CardFace] = []
+var _stamps: Array[Label] = []
+var _row: Control
 var _keep: Label
 var _count: Label
 var _ok: Button
@@ -54,24 +65,46 @@ func setup(overlays: RefCounted) -> void:
 	_keep.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	column.add_child(_keep)
 	column.add_child(UiTheme.window_rule())
-	var grid := GridContainer.new()
-	grid.columns = ROW
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	column.add_child(grid)
+	# 札を並べる所。中身で大きさを変えない（札は手で置く）。
+	_row = Control.new()
+	_row.custom_minimum_size = ROW_SIZE
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Steady.mark(_row, "battle.discard_row", Steady.RECT)
+	column.add_child(_row)
 	for i in SLOTS:
 		var slot := Button.new()
-		slot.toggle_mode = true
 		slot.focus_mode = Control.FOCUS_NONE
-		slot.clip_text = true
 		slot.custom_minimum_size = CARD_SIZE
-		slot.add_theme_font_override("font", UiTheme.FONT_BOLD)
-		slot.add_theme_font_size_override("font_size", 16)
-		slot.toggled.connect(func(_on: bool) -> void: toggle(i))
-		slot.mouse_entered.connect(func() -> void: _show_note(i))
-		slot.mouse_exited.connect(func() -> void: _show_note(-1))
-		grid.add_child(slot)
+		slot.size = CARD_SIZE
+		var empty := StyleBoxEmpty.new()
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus", &"hover_pressed"]:
+			slot.add_theme_stylebox_override(state, empty)
+		slot.pressed.connect(func() -> void: toggle(i))
+		slot.mouse_entered.connect(func() -> void: _hover_card(i))
+		slot.mouse_exited.connect(func() -> void: _hover_card(-1))
+		_row.add_child(slot)
 		_slots.append(slot)
+		var face := CardFace.new(CARD_SIZE)
+		slot.add_child(face)
+		_faces.append(face)
+		# 選んだ札に重ねる印（赤い帯の「破棄」）。札の真ん中に斜めにせず、名前の札の上に横に置く（名前は読める）。
+		var stamp := Label.new()
+		stamp.text = Text.t("battle.discard.stamp")
+		stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stamp.add_theme_font_override("font", UiTheme.FONT_BOLD)
+		stamp.add_theme_font_size_override("font_size", 17)
+		stamp.add_theme_color_override("font_color", Palette.TEXT)
+		stamp.add_theme_color_override("font_outline_color", Palette.OUTLINE)
+		stamp.add_theme_constant_override("outline_size", 4)
+		var band := UiTheme.box(Color(Palette.DANGER.darkened(0.25), 0.88), Palette.DANGER.lightened(0.3), 1, 3, 0.0)
+		stamp.add_theme_stylebox_override("normal", band)
+		stamp.position = Vector2(0.0, CARD_SIZE.y * 0.36)
+		stamp.size = Vector2(CARD_SIZE.x, 26.0)
+		stamp.visible = false
+		face.add_child(stamp)
+		_stamps.append(stamp)
 	var note := CardLooks.note(NOTE_SIZE, "battle.discard_note")
 	column.add_child(note[0])
 	_note_title = note[1]
@@ -104,7 +137,7 @@ func open_with(cards: Array[int], need: int, keep: int) -> void:
 	_need = need
 	_keep.text = Text.t("battle.discard.keep", {"keep": keep})
 	_picked = []
-	_show_note(-1)
+	_hover = -1
 	_refresh()
 	visible = true
 
@@ -134,27 +167,59 @@ func press_ok() -> void:
 func _refresh() -> void:
 	_count.text = Text.t("battle.discard.count", {"count": _picked.size(), "need": _need})
 	_ok.disabled = _picked.size() != _need
+	var count := _cards.size()
+	var step := CARD_SIZE.x + CARD_GAP
+	if count > 1:
+		step = minf(step, (ROW_SIZE.x - CARD_SIZE.x) / float(count - 1))
+	var left := (ROW_SIZE.x - CARD_SIZE.x - step * maxi(count - 1, 0)) / 2.0
 	for i in SLOTS:
 		var slot := _slots[i]
-		slot.visible = true
-		if i >= _cards.size():
-			slot.text = ""
-			slot.disabled = true
-			slot.set_pressed_no_signal(false)
-			slot.modulate.a = 0.0
+		slot.visible = i < count
+		if not slot.visible:
 			continue
-		slot.modulate.a = 1.0
 		var picked := _picked.has(i)
-		slot.text = Names.card(_cards[i])
-		slot.set_pressed_no_signal(picked)
-		slot.disabled = not picked and _picked.size() >= _need
-		var color := CardLooks.card_color(_cards[i])
-		var box := UiTheme.box(Palette.DANGER.darkened(0.55) if picked else Palette.PANEL, Palette.DANGER if picked else color.darkened(0.2), 2 if picked else 1, UiTheme.CORNER, 6.0)
-		CardLooks.style_button(slot, box)
+		var full := not picked and _picked.size() >= _need
+		slot.disabled = full
+		slot.position = Vector2(left + step * i, ROW_SIZE.y - CARD_SIZE.y)
+		slot.z_index = 2 if i == _hover else (1 if picked else 0)
+		var face := _faces[i]
+		face.show_card(_cards[i], not full, i == _hover and not full, false)
+		face.position = Vector2(0.0, -(PICK_LIFT if picked else (HOVER_LIFT if i == _hover and not full else 0.0)))
+		face.modulate = Color(1.0, 0.82, 0.8) if picked else face.modulate
+		_stamps[i].visible = picked
+	_show_note()
 
 
-func _show_note(i: int) -> void:
-	CardLooks.show_note(_note_title, _note_body, _cards[i] if i >= 0 and i < _cards.size() else -1)
+## 説明の枠: 乗せている札、無ければ最後に選んだ札、それも無ければ手札の最初の札（枠を空のまま出さない）。
+func _show_note() -> void:
+	var shown := _hover
+	if shown < 0 or shown >= _cards.size():
+		shown = _picked[-1] if not _picked.is_empty() else (0 if not _cards.is_empty() else -1)
+	CardLooks.show_note(_note_title, _note_body, _cards[shown] if shown >= 0 else -1)
+
+
+func _hover_card(i: int) -> void:
+	_hover = i
+	_refresh()
+
+
+## 札 i に乗せたことにする（-1 で離す）。検査とスクリーンショットの道具用。
+func hover(i: int) -> void:
+	_hover_card(i)
+
+
+## 札 i の押す所の四角（画面の座標。並んでいなければ空）。検査用。
+func card_rect(i: int) -> Rect2:
+	return _slots[i].get_global_rect() if i < _slots.size() and _slots[i].visible else Rect2()
+
+
+## 札を並べる所の四角と、説明の枠の名前（検査用）。
+func row_rect() -> Rect2:
+	return _row.get_global_rect()
+
+
+func note_title() -> String:
+	return _note_title.text
 
 
 ## 選んでいる札（Card.Id）と、窓の見出しの数（検査用）。

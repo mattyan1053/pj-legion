@@ -584,6 +584,35 @@ func test_pile_choice_window_keeps_its_size() -> void:
 		assert_false(window.cut(), "選択肢の文が切れる: %s" % [window.texts()])
 
 
+## 番の終わりに捨てる札を選ぶ窓（docs/hand-cards.md の「画面」）: 窓の板は決まった大きさで、札は何枚でも並べる所からはみ出さず、
+## 説明の枠と重ならない。説明の枠は、乗せる前から空でない。
+func test_discard_window_keeps_its_size() -> void:
+	var DiscardWindow: GDScript = load("res://game/discard_window.gd")
+	UiTheme.install()
+	var window: Control = DiscardWindow.new()
+	window.setup(null)
+	for count: int in [4, 6, 10, 14]:
+		var cards: Array[int] = []
+		for i in count:
+			cards.append(Card.all()[i % Card.all().size()])
+		window.open_with(cards, count - 3, 3)
+		window.toggle(0)
+		window.hover(count - 1 if count <= DiscardWindow.SLOTS else 0)
+		await settle(window)
+		await settle(window)
+		assert_eq(window.window_panel().size, DiscardWindow.SIZE, "札 %d 枚の窓の板" % count)
+		var row: Rect2 = window.row_rect()
+		var panel: Rect2 = window.window_panel().get_global_rect()
+		for i in mini(count, DiscardWindow.SLOTS):
+			var rect: Rect2 = window.card_rect(i)
+			assert_true(row.grow(0.5).encloses(rect), "札 %d 枚の %d 枚目が並べる所からはみ出す: %s / %s" % [count, i, rect, row])
+			# 選んだ札は持ち上がる（並べる所の上の余白に収まる）
+			assert_true(panel.encloses(rect.grow_side(SIDE_TOP, DiscardWindow.PICK_LIFT)), "札 %d 枚の %d 枚目が窓からはみ出す" % [count, i])
+		window.hover(-1)
+		assert_ne(window.note_title(), "", "札 %d 枚: 乗せていないのに、説明の枠が空" % count)
+	window.free()
+
+
 ## 部隊編成の山の窓（docs/hand-cards.md）: どの札の効果の文も説明の枠の 1 行に収まる。窓の板は決まった大きさ。
 func test_pile_window_fits_every_card() -> void:
 	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
