@@ -223,6 +223,12 @@ func _ready() -> void:
 	_log.setup(context.overlays)
 	_log.opened.connect(func() -> void: context.play_sound(&"menu_open"))
 	_log.closed.connect(func() -> void: context.play_sound(&"menu_close"))
+	# 解放の窓（知らせの行のところで開く。unlock_window.gd）。
+	_unlock = UnlockWindow.new()
+	add_child(_unlock)
+	_unlock.setup(context.overlays, context.play_sound, context.checking != &"")
+	_unlock.finished.connect(_after_news)
+	_unlock.back_requested.connect(_back_from_news)
 
 	if on_board:
 		_go_to_line(0)
@@ -388,6 +394,9 @@ func resume_label() -> String:
 
 ## 次へ: 文が出きる前なら出しきる。出ていたら次の文へ。最後の文のあとは、会話を終える。
 func press_next() -> void:
+	if _unlock.is_open():
+		_unlock.press_next()  # 解放の窓を見ている間は、窓を送る
+		return
 	if _board_finished:
 		_end()  # スキップで終えたあと、行き先の選択をやめて戻ってきた: もう一度、行き先を選ばせる
 		return
@@ -418,6 +427,9 @@ func press_next() -> void:
 
 ## 1 つ前の文へ戻る（最初の文なら何もしない）。戻った文は出しきって見せる。
 func press_back() -> void:
+	if _unlock.is_open():
+		_unlock.press_back()
+		return
 	if _index == 0 or is_beat_playing() or _board_skipped or _moves_before(_index):
 		return
 	context.play_sound(&"ui_back")
@@ -472,6 +484,9 @@ func press_skip_reading() -> void:
 
 ## この場面の残りを飛ばす（知らせの行・選ばせる行・名前を聞く行があれば、そこで止まる）。
 func press_skip() -> void:
+	if _unlock.is_open():
+		_unlock.press_next()  # 解放の窓は、見せたら閉じてよい（窓の次から、また飛ばさない）
+		return
 	if is_asking():
 		context.skipping_reading = false
 		return
@@ -652,6 +667,9 @@ func _show_line(index: int) -> void:
 			_cut_stage.show_speaker("")
 		return
 	var line := _lines[index]
+	if line.is_notice():
+		_show_news(index)
+		return
 	var narration := line.is_narration()
 	_plate.visible = true
 	_plate.modulate.a = 0.0 if narration else 1.0  # 地の文は札を出さない（場所は取ったまま。文の枠が上下に動かないように）
@@ -695,6 +713,56 @@ func _show_line(index: int) -> void:
 	_record()
 	_ask_if_due()
 	_ask_name_if_due()
+
+
+## 知らせの行（index を含む、続いた知らせの行のまとまり）: 解放の窓に札で並べる。文の枠には、その前の文を出したままにする。
+## いまの行は、まとまりの最後の知らせの行にする（ログには知らせの文が残る）。窓を見終えたら、次の文へ（_after_news）。
+func _show_news(index: int) -> void:
+	var first := index
+	while first > 0 and _lines[first - 1].is_notice():
+		first -= 1
+	var last := index
+	while last + 1 < line_count() and _lines[last + 1].is_notice():
+		last += 1
+	if first > 0:
+		_show_line(first - 1)
+	else:
+		_show_line(line_count())  # 知らせだけの場面: 文の枠は空
+	_index = last
+	_news_first = first
+	_shown = _line_length()
+	_text.visible_characters = -1
+	_record()
+	var news: Array[TalkScene.Line] = []
+	news.assign(_lines.slice(first, last + 1))
+	_bottom.visible = false  # 窓を見せる間は、文の枠を下げる（窓と重ねない）
+	_unlock.open(news)
+
+
+## 解放の窓を見終えた: 次の文へ（無ければ、会話を終える）。
+func _after_news() -> void:
+	_bottom.visible = true
+	if _index + 1 < line_count():
+		if is_board_cut():
+			_go_to_line(_index + 1)
+		else:
+			_show_line(_index + 1)
+	else:
+		_end()
+
+
+## 解放の窓で右クリック: 知らせの前の文へ戻る（前の文が無ければ、窓を開き直す）。
+func _back_from_news() -> void:
+	_bottom.visible = true
+	context.play_sound(&"ui_back")
+	_show_line(maxi(_news_first - 1, 0))
+	_shown = _line_length()
+	_text.visible_characters = -1
+
+
+## 解放の窓（検査用）。
+func unlock_window() -> UnlockWindow:
+	return _unlock
 
 
 ## いまの文が、文の枠からはみ出しているか（検査用）。文の欄より文が大きいか、文に押されて枠が決まった大きさ（BOX_WIDTH × BOX_HEIGHT）を超えたか。
