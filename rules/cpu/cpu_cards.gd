@@ -329,8 +329,8 @@ static func _sandbag(battle: Battle, spend: bool) -> PlayCardAction:
 		for unit in battle.units:
 			if unit.side != me or Combat.distance(unit.cell, cell) != 1:
 				continue
-			if not _threatened(battle, unit) and not spend:
-				continue
+			if not _threatened(battle, unit):
+				continue  # 土嚢は味方の道もふさぐので、狙われている味方のそばにだけ置く（札を使い切るときも）
 			value = maxf(value, (50.0 if unit.kind == UnitKind.Id.KING else 0.0) + (10.0 if UnitKind.role(unit.kind) != UnitKind.Role.VANGUARD else 0.0))
 		if value == -INF:
 			continue

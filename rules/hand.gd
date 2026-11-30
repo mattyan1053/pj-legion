@@ -396,7 +396,7 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 			return _near_friend(battle, unit.cell, side, Card.BARRAGE_RANGE)
 		Card.Id.ORDERS:
 			var own_king := _king_of(battle, side)
-			return not king and unit.acted and own_king != null and unit.gap_to(own_king) <= 1
+			return not king and unit.acted and own_king != null and unit.gap_to(own_king) <= Card.ORDERS_RANGE
 		Card.Id.SPOTTER:
 			return UnitKind.role(unit.kind) == UnitKind.Role.REARGUARD and not unit.acted and not Statuses.has(unit, Status.Type.AIM)
 		Card.Id.WARD:
@@ -410,14 +410,20 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 	return false
 
 
-## 縫い留めで動けなくなる駒（target と、その上下左右の敵の兵のうち、まだ絡みの付いていないもの。駒の番号の順）。
+## 縫い留めで動けなくなる駒（target と、その上下左右の敵の兵のうち攻撃力のいちばん高い 1 体。まだ絡みの付いていないもの。駒の番号の順）。
 static func stitched(battle: Battle, target: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []
+	var partner: Unit = null
 	for unit in battle.units:
 		if unit.side != target.side or unit.kind == UnitKind.Id.KING or Statuses.has(unit, Status.Type.SNARE):
 			continue
-		if unit == target or Combat.distance(unit.cell, target.cell) == 1:
+		if unit == target:
 			result.append(unit)
+		elif Combat.distance(unit.cell, target.cell) == 1 and (partner == null or unit.power() > partner.power()):
+			partner = unit
+	if partner != null:
+		result.append(partner)
+		result.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	return result
 
 
