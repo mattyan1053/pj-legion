@@ -272,8 +272,7 @@ func _scene_setup_hand() -> bool:
 	await _app.go(SceneFlow.SETUP)
 	if _app.current_id() != SceneFlow.SETUP:
 		return false
-	_app.current_scene().setup_panel().choose_rule(OptionalRules.HAND, true)
-	_park_mouse()
+	_park_mouse()  # 手札は対戦モードの既定で「あり」（選び直さない。既定のまま出ていることを撮る）
 	return _app.current_scene().setup_panel().current_choice().has_rule(OptionalRules.HAND)
 
 
