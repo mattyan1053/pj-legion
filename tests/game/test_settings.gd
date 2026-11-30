@@ -4,6 +4,7 @@ extends "res://tests/base_test.gd"
 
 const Settings := preload("res://game/settings.gd")
 const SaveStore := preload("res://game/save_store.gd")
+const Text := preload("res://game/text.gd")
 
 const SENSITIVITY := Settings.MOUSE_SENSITIVITY
 const INVERT := Settings.INVERT_VERTICAL_DRAG
@@ -46,6 +47,8 @@ func test_every_item_is_well_formed() -> void:
 		# 音量の行の消す・戻すのボタン（paired）は、自分の行を作らないので説明は無い。対になる行（mute）がある。
 		for field: String in ["section", "label", "kind", "default"] + ([] if entry.get("paired", false) else ["note"]):
 			assert_true(entry.has(field), "%s に %s が無い" % [key, field])
+		if entry.has("note"):
+			assert_true(Text.has(entry["note"]), "%s の説明の文が表に無い（%s）" % [key, entry["note"]])
 		if entry.has("mute"):
 			assert_true(Settings.item(entry["mute"]).get("paired", false) and Settings.item(entry["mute"])["kind"] == Settings.Kind.TOGGLE, "%s の mute が、対の TOGGLE でない" % key)
 		assert_eq(Settings.normalize(entry, entry["default"]), entry["default"], "%s の既定の値が、入れられる値でない" % key)
