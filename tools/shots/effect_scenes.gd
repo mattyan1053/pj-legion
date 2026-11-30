@@ -252,4 +252,3 @@ func _card_shot(name: String) -> bool:
 	await get_tree().create_timer(float(parts[1])).timeout  # 対戦の時間で測る（Engine.time_scale に従う）
 	_mid_animation = true
 	return true
-
