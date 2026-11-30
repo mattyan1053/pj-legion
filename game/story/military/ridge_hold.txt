@@ -35,7 +35,7 @@ hold_turns = 10
 [talk 九日目の夜明け]
 place = ridge_path
 look = night
-music = talk
+music = talk_calm
 > 9 日目の夜明け前。見張りに立っていた新兵が、少尉を揺り起こした。
 ノエ: 少尉、起きてください。尾根の奥に、灯りが動いています。
 ハーデン: 数は。
@@ -55,7 +55,7 @@ music = talk
 # 主人公のいない場面: 石壁の内側で、守りの支度をする。
 [talk 石壁の内側]
 place = ridge_path
-music = talk
+music = talk_calm
 > 夜が明けた。石壁の内側に、衛生兵が包帯と水を並べた。
 マルタ: ノエちゃん、手が震えてるわよ。
 ノエ: ……震えて、います。昨日の騎士より、ずっと多いので。

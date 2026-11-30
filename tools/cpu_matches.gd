@@ -292,11 +292,12 @@ func _initialize() -> void:
 					first_seed + game, Traits.key(traits[0]), Traits.key(traits[1]), outcome.trait_hits[0], outcome.trait_hits[1],
 				])
 			if battle.hand_on:
-				print("CARDS seed=%d p1=%s p2=%s left=%d,%d dropped=%s|%s braces=%d,%d pile_outs=%d,%d rebuilds=%d,%d deck=%s|%s" % [
+				print("CARDS seed=%d p1=%s p2=%s left=%d,%d dropped=%s|%s braces=%d,%d pile_outs=%d,%d rebuilds=%d,%d deck=%s|%s specials=%s|%s" % [
 					first_seed + game, _cards_text(outcome.cards[0]), _cards_text(outcome.cards[1]),
 					Hand.of(battle, Unit.Side.PLAYER1).size(), Hand.of(battle, Unit.Side.PLAYER2).size(),
 					_cards_text(outcome.discarded[0]), _cards_text(outcome.discarded[1]), outcome.braces[0], outcome.braces[1],
 					outcome.pile_outs[0], outcome.pile_outs[1], outcome.rebuilds[0], outcome.rebuilds[1], _pile_text(setup.cards_of(Unit.Side.PLAYER1)), _pile_text(setup.cards_of(Unit.Side.PLAYER2)),
+					_pile_text(setup.specials_of(Unit.Side.PLAYER1)), _pile_text(setup.specials_of(Unit.Side.PLAYER2)),
 				])
 			if not signs.is_empty():
 				print("SIGNS seed=%d signs=%s" % [first_seed + game, ",".join(signs.map(func(sign: int) -> String: return Seam.key(sign)))])

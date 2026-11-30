@@ -262,8 +262,8 @@ lesson = 味方を動かして、隣の敵を攻撃する。
 [episode]
 title = はじめの一歩
 map = drill_field
-before_music = talk
-after_music = talk
+before_music = talk_calm
+after_music = talk_bright
 lesson = 味方を動かして、隣の敵を攻撃する。敵の将を倒せば勝ち。
 
 [cast]
@@ -310,8 +310,8 @@ title = 少数精鋭
 map = drill_field
 look = trial_court
 music = battle_knight
-before_music = talk
-after_music = talk
+before_music = talk_calm
+after_music = talk_bright
 lesson = 味方を動かして、敵を攻撃する。ソーサラーは 2 マス先から撃てる。
 
 [cast]

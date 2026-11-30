@@ -147,7 +147,7 @@ func test_climax_starts_when_either_king_is_down_to_half() -> void:
 ## [before]・[after] で書いた話の曲。見本の物語の [before]・[after] の話（game/story/_template/first_battle.txt）に、対戦の曲を書き足して読む。
 func test_talk_music_defaults() -> void:
 	var path := "res://game/story/_template/first_battle.txt"
-	var text := FileAccess.get_file_as_string(path).replace("before_music = talk\n", "music = battle_rout\nbefore_music = battle_rout\n")
+	var text := FileAccess.get_file_as_string(path).replace("before_music = talk_calm\n", "music = battle_rout\nbefore_music = battle_rout\n")
 	var Episode: GDScript = Story.military().episodes[0].get_script()
 	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_bright\n", ""), path)
 	assert_eq(plain.problems, PackedStringArray())
@@ -408,11 +408,18 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 	assert_eq(choices.size(), Catalog.MUSIC_SETS.size(), "オプションの選択肢は、組の数だけ")
 	assert_eq(Settings.item(Settings.MUSIC_SET)["default"], 0, "既定は、いまの組")
 	assert_true(Catalog.MUSIC_SETS[0].is_empty(), "0 番（いまの組）は何も差し替えない")
-	for of_set: Dictionary in Catalog.MUSIC_SETS:
+	assert_true(Catalog.MUSIC_SETS[Catalog.ARRANGEMENT_SET].is_empty(), "「編曲」の組の中身は ARRANGEMENT_SETS から取る")
+	var arrangements: Array = Settings.item(Settings.ARRANGEMENT)["choices"]
+	assert_eq(arrangements.size(), Catalog.ARRANGEMENT_SETS.size(), "編曲の版の選択肢は、版の数だけ")
+	assert_true(arrangements.size() <= 7, "編曲の版は 1 行に収まる 7 つまで")
+	assert_eq(Settings.item(Settings.ARRANGEMENT)["default"], 0, "既定は 0 番の版")
+	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_boss"]["path"], Catalog.CLASSICAL_DIR + "winter_peak3.ogg", "0 番の版（既定）は山3")
+	for of_set: Dictionary in Catalog.MUSIC_SETS + Catalog.ARRANGEMENT_SETS:
 		for track: StringName in of_set:
 			assert_true(Catalog.has_music(track), "組が差し替えるのは表の曲（%s）" % track)
 			assert_eq(of_set[track]["loop"], Catalog.MUSIC[track]["loop"], "ループかどうかは元の曲と同じ（%s）" % track)
 			assert_ne(of_set[track]["path"], Catalog.MUSIC[track]["path"], "組の曲は、いまの曲と別（%s）" % track)
+			assert_true(ResourceLoader.exists(of_set[track]["path"]), "組の曲の素材がある（%s）" % of_set[track]["path"])
 		assert_false(of_set.has(&"title"), "タイトルの曲は決まった（組で差し替えない）")
 	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.BGM_SETS_DIR + "the_last_horn.ogg", "タイトルは The Last Horn")
 	# 選ばれなかったタイトルの候補は、物語の終わりの 2 話の戦いに使う。
@@ -444,6 +451,27 @@ func test_music_set_changes_what_plays() -> void:
 	Sound.apply_settings(settings)
 	assert_eq(Catalog.music_set, 0)
 	_drop(sound)
+
+
+## 編曲の版（オプション）: BGM の組が「編曲」のときだけ効き、版ごとに別の曲が鳴る。
+func test_arrangement_picks_the_version_only_in_the_arrangement_set() -> void:
+	var settings := Settings.new()
+	settings.set_value(Settings.ARRANGEMENT, 3)
+	Sound.apply_settings(settings)
+	assert_eq(Catalog.music_entry(&"battle_boss")["path"], Catalog.MUSIC[&"battle_boss"]["path"], "組が「いま」なら、版を選んでも、いまの曲")
+	settings.set_value(Settings.MUSIC_SET, Catalog.ARRANGEMENT_SET)
+	var paths := {}
+	for version in Catalog.ARRANGEMENT_SETS.size():
+		settings.set_value(Settings.ARRANGEMENT, version)
+		Sound.apply_settings(settings)
+		var path: String = Catalog.music_entry(&"battle_boss")["path"]
+		assert_eq(path, Catalog.ARRANGEMENT_SETS[version][&"battle_boss"]["path"])
+		paths[path] = true
+		assert_eq(Catalog.music_entry(&"menu")["path"], Catalog.MUSIC[&"menu"]["path"], "編曲が差し替えない曲は、いまの曲のまま")
+	assert_eq(paths.size(), Catalog.ARRANGEMENT_SETS.size(), "版ごとに別の曲")
+	settings.set_value(Settings.MUSIC_SET, 0)
+	settings.set_value(Settings.ARRANGEMENT, 0)
+	Sound.apply_settings(settings)
 
 
 ## 前の版（1）の設定の「音を消す」（mute。全体を消す）は、BGM と効果音の両方を消した形に読み替える。
@@ -482,8 +510,9 @@ static func _tracks_through(run: RefCounted, detour := false) -> Array:
 	return heard
 
 
-## 曲の切り替わりを、流れのとおりに通して見る（Issue #46 の 11/29「読み物のあとの出撃準備で、話の一覧の曲に戻るのは白ける」）。
-## 話の途中の出撃準備は、直前の会話の曲をそのまま続ける（部隊編成へ寄り道して戻っても）。話の頭の出撃準備は、話の一覧と同じ曲。
+## 曲の切り替わりを、流れのとおりに通して見る（Issue #46 の 11/29「読み物のあとの出撃準備で、話の一覧の曲に戻るのは白ける」、
+## 11/30「会話中の BGM がチャプター選択とおなじになった？ ストーリーの雰囲気にあった BGM 流さないと」）。
+## 見本の話: 話の途中の出撃準備は、直前の会話の曲をそのまま続ける（部隊編成へ寄り道して戻っても）。
 func test_story_music_runs_through_the_scenes() -> void:
 	var template: RefCounted = preload("res://game/campaign.gd").load_file("res://game/story/_template/story.txt").episodes[1]
 	var heard := _tracks_through(Story.run_of(template, Story.default_deck(Story.starting())), true)
@@ -492,17 +521,48 @@ func test_story_music_runs_through_the_scenes() -> void:
 		SceneFlow.TALK, SceneFlow.BATTLE, SceneFlow.TALK, SceneFlow.TALK, SceneFlow.TALK], "見本の話の場面の列")
 	for at: int in [4, 5, 6]:
 		assert_eq(heard[at][1], heard[3][1], "出撃準備（と寄り道の部隊編成）は、直前の会話の曲を続ける: %s" % [heard])
-	assert_ne(heard[4][1], SceneFlow.music(SceneFlow.SORTIE), "話の途中の出撃準備は、話の一覧の曲に戻らない")
-	# 全部の話: 出撃準備の曲は、直前の場面が会話ならその曲、話の頭なら場面の表の曲（話の一覧と同じ）。
+
+
+## 全部の話の全部の場面の [場面, 曲] の表: 会話の場面にも出撃準備にも、画面を選ぶ所の曲（話の一覧の menu など。SoundCatalog.NOT_FOR_STORY）を置かない。
+## 会話の曲は、会話の曲（talk_ で始まる）か、対戦より前ならその話の対戦の曲。出撃準備は、直前の会話の曲か（話の頭なら）その話の対戦の曲。
+func test_story_scenes_never_play_the_menu_music() -> void:
+	var talks := 0
 	for episode: RefCounted in Story.all_episodes():
 		var through := _tracks_through(Story.run_of(episode, Story.default_deck(Story.starting())), true)
+		var fought := false
 		for i in through.size():
-			if through[i][0] != SceneFlow.SORTIE and through[i][0] != SceneFlow.DECKS:
-				continue
-			var before: Array = through[i - 1] if i > 0 else []
-			var expected: StringName = before[1] if not before.is_empty() else SceneFlow.music(SceneFlow.SORTIE)
-			assert_eq(through[i][1], expected, "%s: %s の曲（通しの列 %s）" % [episode.id, through[i][0], through])
-			assert_true(Catalog.has_music(through[i][1]), "%s: %s の曲が表にある" % [episode.id, through[i][0]])
+			var scene: StringName = through[i][0]
+			var track: StringName = through[i][1]
+			assert_true(Catalog.has_music(track), "%s: %d 番目の %s の曲 %s が表に無い" % [episode.id, i, scene, track])
+			assert_false(Catalog.NOT_FOR_STORY.has(track), "%s: %d 番目の %s で、画面を選ぶ所の曲 %s が鳴る（表 %s）" % [episode.id, i, scene, track, through])
+			match scene:
+				SceneFlow.TALK:
+					talks += 1
+					var fits: bool = String(track).begins_with("talk_") or (not fought and track == episode.battle_music())
+					assert_true(fits, "%s: %d 番目の会話の曲 %s が、会話の曲でも、この話の対戦の曲でもない" % [episode.id, i, track])
+				SceneFlow.SORTIE, SceneFlow.DECKS:
+					var before: Array = through[i - 1] if i > 0 else []
+					var expected: StringName = before[1] if not before.is_empty() else episode.battle_music()
+					assert_eq(track, expected, "%s: %s の曲（通しの列 %s）" % [episode.id, scene, through])
+				SceneFlow.BATTLE:
+					fought = true
+	assert_true(talks > 300, "会話の場面を数えきれていない: %d" % talks)
+
+
+## 話の頭の出撃準備は、話の一覧の曲に戻らず、その話の対戦の曲。
+func test_a_sortie_at_the_head_of_an_episode_plays_the_field_music() -> void:
+	var episode: RefCounted = preload("res://game/episode.gd").parse("[episode]\ntitle = 出撃から\nmap = ridge_path\n[cast]\n少尉 = ally\n[sortie]\n[battle]\n[talk あと]\nmusic = talk_calm\n少尉: 終わった。\n", "res://probe/sortie_first.txt")
+	var run := Story.run_of(episode, Story.default_deck(Story.starting()))
+	assert_eq(run.scene(), SceneFlow.SORTIE)
+	assert_eq(SceneFlow.music_for(run.scene(), run.data()), episode.battle_music())
+
+
+## 話のファイルに、画面を選ぶ所の曲を書くと、読み込みが弾く。
+func test_episode_files_cannot_use_the_menu_music() -> void:
+	for track: StringName in Catalog.NOT_FOR_STORY:
+		var episode: RefCounted = preload("res://game/episode.gd").parse("[episode]\ntitle = 曲\nmap = ridge_path\n[cast]\n少尉 = ally\n[talk 朝]\nmusic = %s\n少尉: 朝だ。\n" % track)
+		assert_true(Array(episode.problems).any(func(problem: String) -> bool: return problem.contains("「%s」" % track)), "%s を弾かない: %s" % [track, episode.problems])
+		assert_true(episode.scenes.all(func(scene: RefCounted) -> bool: return scene.music != track))
 
 
 ## 会話の曲を続ける出撃準備・部隊編成でも、対戦の曲は会話と同じく小さく。

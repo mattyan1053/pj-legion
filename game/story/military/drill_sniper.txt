@@ -29,13 +29,13 @@ lesson = スナイパーは 4 マス先から撃てるが打たれ弱い。1 体
 
 [cut 二日目の朝]
 place = boulder_pass
-music = talk
+music = talk_calm
 翌朝。峠の駐屯地に、ふもとの本隊から荷車が上がってきた。
 缶詰の木箱のあいだに、新兵が 1 人、長い銃を抱えて座っていた。
 
 [talk 新兵]
 place = boulder_pass
-music = talk
+music = talk_calm
 ドーソン: 約束の新兵を連れてきました、少尉。ノエ、{hero}少尉に挨拶しろ。
 ノエ: ノ、ノエ二等兵です！ 先月、入隊しました。遠くの的なら当てられます。……近づかれると、だめです。
 ドーソン: 正直でよろしい。射場の成績は、本隊の新兵でいちばんです。それで偵察隊に回ってきました。
@@ -53,7 +53,7 @@ music = talk
 
 [talk 峠道]
 place = ridge_path
-music = talk
+music = talk_calm
 > 峠道を下りながら、新兵は何度も尾根のほうを振り返った。
 ノエ: 曹長。あの石の壁の尾根が、前線ですか。
 ドーソン: そうだ。あの向こうが騎士領だ。ここからじゃ、壁しか見えんがな。
@@ -66,7 +66,7 @@ music = talk
 ハーデン: 曹長。射場を延ばすよう、本隊への報告に書いておく。
 
 [board 盾の後ろ]
-music = talk
+music = battle_fields
 unit ハーデン ally king 4,11
 unit ドーソン ally shield_trooper 4,9
 unit ノエ ally sniper 4,10
@@ -107,7 +107,7 @@ music = talk_calm
 [sortie]
 
 [talk 撃ち合い]
-music = talk
+music = battle_fields
 ドーソン: 少尉、本番です。盾は、私が前に立てます。
 ハーデン: 盾の後ろから撃て、ノエ。お前には近づけさせない。
 ドーソン: それと、撃つなら全員で同じ 1 体を。傷の開いた所へ撃ち込めば、2 発目からは深く入ります。
