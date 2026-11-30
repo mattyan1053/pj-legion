@@ -100,6 +100,11 @@ func can_replay() -> bool:
 	return _replay_button.visible
 
 
+## 「もう一度見る」のボタンが画面に占める四角。検査用。
+func replay_button_rect() -> Rect2:
+	return _replay_button.get_global_rect()
+
+
 ## 「もう一度見る」を押す（出していなければ何もしない）。
 func press_replay() -> void:
 	if _replay_button.visible:

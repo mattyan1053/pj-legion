@@ -181,7 +181,7 @@ func set_opponent(text: String) -> void:
 
 
 ## リプレイの帯（replay_bar.gd）を出すか。出している間は、遊ぶためのボタン（必殺技・おまかせ・ターン終了・相手）を隠す。
-## 脅威範囲のスイッチは残す（リプレイでも、どちらの側の脅威範囲も見られる）。
+## 脅威範囲のスイッチは残す（リプレイでも、どちらの側の脅威範囲も見られる）。手札の帯も隠す（hud_hand.gd）。
 func show_replay_bar(shown: bool) -> void:
 	_replay_bar.visible = shown
 	_ult_button.visible = not shown and not _watch_box.visible
@@ -205,6 +205,11 @@ func end_turn_shown() -> bool:
 ## リプレイの帯を出しているか。検査用。
 func replay_bar_shown() -> bool:
 	return _replay_bar.visible
+
+
+## リプレイの帯が画面に占める四角。検査用。
+func replay_bar_rect() -> Rect2:
+	return _replay_bar.get_global_rect()
 
 
 ## 相手を切り替えるボタンを出しているか。検査用。
