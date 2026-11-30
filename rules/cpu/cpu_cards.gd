@@ -180,7 +180,7 @@ static func _choose(battle: Battle, card: Card.Id, spend: bool) -> BattleAction:
 		Card.Id.INTERPOSE:
 			return _interpose(battle)
 		Card.Id.SANDBAG:
-			return _sandbag(battle, spend)
+			return _sandbag(battle)
 		Card.Id.BLAST:
 			return _blast(battle, spend)
 		Card.Id.RESTOCK:
@@ -244,7 +244,7 @@ static func _choose_special(battle: Battle, card: Card.Id, ult_pays: Callable, s
 				return Skills.of(unit) != null and unit.skill_cooldown <= 1)
 			return PlayCardAction.new(card) if ready.size() >= 2 or (spend and not ready.is_empty()) else null
 		Card.Id.RESUPPLY:
-			var low := Hand.of(battle, me).size() <= 1 and Hand.discards_of(battle, me).size() + Hand.pile_left(battle, me) >= Card.RESUPPLY_DRAW
+			var low := Hand.of(battle, me).size() <= 2 and Hand.discards_of(battle, me).size() + Hand.pile_left(battle, me) >= Card.RESUPPLY_DRAW
 			return PlayCardAction.new(card) if low or spend else null
 		Card.Id.BLOCKADE:
 			return PlayCardAction.new(card) if Hand.of(battle, foe).size() >= 3 or spend else null
@@ -318,8 +318,8 @@ static func _interpose(battle: Battle) -> PlayCardAction:
 	return best
 
 
-## 土嚢。狙われている味方（将を先に）の隣の、いちばん近い敵の側のマスに盾を置く。spend なら、狙われていなくても敵に近いマスへ。
-static func _sandbag(battle: Battle, spend: bool) -> PlayCardAction:
+## 土嚢。狙われている味方（将を先に）の隣の、いちばん近い敵の側のマスに盾を置く。
+static func _sandbag(battle: Battle) -> PlayCardAction:
 	var me := battle.phase
 	var foe := (1 - me) as Unit.Side
 	var best := Board.NO_CELL
@@ -329,8 +329,8 @@ static func _sandbag(battle: Battle, spend: bool) -> PlayCardAction:
 		for unit in battle.units:
 			if unit.side != me or Combat.distance(unit.cell, cell) != 1:
 				continue
-			if not _threatened(battle, unit) and not spend:
-				continue
+			if not _threatened(battle, unit):
+				continue  # 土嚢は味方の道もふさぐので、狙われている味方のそばにだけ置く（札を使い切るときも）
 			value = maxf(value, (50.0 if unit.kind == UnitKind.Id.KING else 0.0) + (10.0 if UnitKind.role(unit.kind) != UnitKind.Role.VANGUARD else 0.0))
 		if value == -INF:
 			continue
@@ -354,8 +354,14 @@ static func _blast(battle: Battle, spend: bool) -> PlayCardAction:
 				value += -hurt * 1.5 if victim.side == me else (hurt if victim.side != Unit.Side.NEUTRAL else 0.0)
 			if value <= 0.0:
 				continue
-		elif _distance_to_side(battle, cell, me) > 3 and not spend:
-			continue
+		else:
+			var effect := Hand.blasted_effect(battle, cell)  # 発破が消すのは、このマスに掛かる最初の 1 つだけ
+			if effect != null:
+				for unit in battle.units:
+					if unit.side == effect.side and effect.cells.has(unit.cell):
+						value += mini(Card.BLAST_DAMAGE, unit.hp) + (30.0 if unit.hp <= Card.BLAST_DAMAGE else 0.0)
+			if value <= 0.0 and _distance_to_side(battle, cell, me) > 3 and not spend:
+				continue
 		if value > best_value:
 			best = cell
 			best_value = value

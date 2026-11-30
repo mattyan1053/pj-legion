@@ -215,21 +215,21 @@ card.disrupt.summary,相手が最後に手札に入れた札を捨てさせる
 card.barrage,砲撃
 card.barrage.summary,味方から {range} マス以内の敵 1 体と、その上下左右の敵に {damage} ダメージ
 card.sandbag,土嚢
-card.sandbag.summary,味方の隣の空いたマスに盾を置く
+card.sandbag.summary,味方の隣の空いたマスに盾を置き、隣の味方は構える
 card.blast,発破
-card.blast.summary,相手の盾・煙幕・聖域を 1 つ消すか、起爆樽を 1 つ爆発させる
+card.blast.summary,相手の盾・煙幕・聖域を 1 つ消して中の敵に {damage} ダメージか、起爆樽を 1 つ爆発させる
 card.orders,号令
-card.orders.summary,将の隣の、行動を終えた兵 1 体がもう一度行動できる
+card.orders.summary,将から {range} マス以内の、行動を終えた兵 1 体がもう一度行動できる
 card.fall_in,整列
-card.fall_in.summary,味方の兵 1 体を、同じ兵種の味方の隣へ移す
+card.fall_in.summary,味方の兵 1 体を同じ兵種の味方の隣へ移し、2 体とも構える
 card.spotter,観測
 card.spotter.summary,まだ行動していない味方の後衛 1 体に照準を付ける
 card.supply,補給
 card.supply.summary,捨て札を全部山に戻して混ぜ、{count} 枚引く
 card.interpose,駆け付け
-card.interpose.summary,味方の前衛 1 体を、ほかの味方の隣へ移す
+card.interpose.summary,味方の前衛 1 体を、{range} マス以内の、ほかの味方の隣へ移す
 card.ward,加護
-card.ward.summary,味方 1 体にバリアを付ける
+card.ward.summary,将のほかの味方 1 体にバリアを付ける
 card.rift,ほころび
 card.rift.summary,味方から {range} マス以内の敵の兵 1 体と、味方の兵 1 体の場所を入れ替える
 card.challenge,名乗り
@@ -237,7 +237,7 @@ card.challenge.summary,敵の兵 1 体を、{range} マス以内の味方の前�
 card.mourn,弔い
 card.mourn.summary,味方を倒した敵 1 体に {damage} ダメージ
 card.stitch,縫い留め
-card.stitch.summary,敵の兵 1 体と、その上下左右の敵の兵は、相手の次の番に動けない
+card.stitch.summary,敵の兵 1 体と、その隣の敵の兵 1 体は、相手の次の番に動けない
 card.meditate,瞑想
 card.meditate.summary,味方 1 体のスキルをすぐ使えるようにする
 card.assault,総員突撃
@@ -247,7 +247,7 @@ card.reserves.summary,本陣の隣にシールドトルーパーが 1 体加わ�
 card.bombard,一斉砲撃
 card.bombard.summary,将のほかの敵全員に {damage} ダメージ
 card.resupply,大補給
-card.resupply.summary,捨て札を全部山に戻して混ぜ、{count} 枚引く
+card.resupply.summary,捨て札を全部山に戻して {count} 枚引き、味方全員が構える
 card.second_wave,再攻撃命令
 card.second_wave.summary,行動を終えた兵全員がもう一度行動できる（反動が付く）
 card.blockade,封鎖

@@ -79,13 +79,15 @@ const BattleCues := preload("res://game/battle_cues.gd")
 
 
 ## traits を渡すと、両方の軍略をそれにする（Traits.Id。誓いなら CPU の決め方で誓いを結ぶ）。
-func _new_battle(rules: Array[StringName] = [], traits: Array[int] = []) -> void:
+func _new_battle(rules: Array[StringName] = [], traits: Array[int] = [], off: Array[StringName] = []) -> void:
 	var choice: RefCounted = MatchChoice.new()
 	choice.field = _field
 	choice.cpu_opponent = false
 	choice.set_rule(OptionalRules.SEAM, false)  # 撮る場面がいつも同じになるよう、縫い目の様子は名指ししたときだけ
 	for rule in rules:
 		choice.set_rule(rule, true)
+	for rule in off:
+		choice.set_rule(rule, false)  # 既定で入の決まりを切る（必殺技の場面は手札なし。手札ありでは必殺技が必殺の札に替わる）
 	_scene.source = choice
 	var setup: MatchSetup = choice.to_setup(_seed)
 	for side in traits.size():

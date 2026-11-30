@@ -384,6 +384,18 @@ func test_cpu_plays_cards_it_can_apply_and_never_reads_the_foe_hand() -> void:
 	assert_eq((CpuPlayer.new().next_action(blind) as PlayCardAction).target, (action as PlayCardAction).target, "相手の手札と山の中身で、手が変わらない")
 
 
+func test_cpu_scores_blast_by_the_one_effect_it_removes() -> void:
+	# 発破が消すのは、マスに掛かる最初の 1 つだけ（Hand.blasted_effect）。重なった空の煙幕の下の、敵のいる聖域のぶんは数えない。
+	var battle := _battle([C.BLAST], [])
+	FieldEffects.place_smoke(battle, P2, Vector2i(6, 1))
+	FieldEffects.place_sanctuary(battle, P2, Vector2i(5, 1))
+	battle.add_unit(UnitKind.Id.SORCERER, P2, Vector2i(4, 2))
+	assert_eq(Hand.blasted_effect(battle, Vector2i(5, 1)).type, FieldEffect.Type.SMOKE, "先にある煙幕が消える")
+	var action := CpuCards._blast(battle, false)
+	assert_true(action == null or action.target != Vector2i(5, 1) or Hand.blasted_effect(battle, action.target).cells.has(Vector2i(4, 2)),
+		"消えない聖域の中の敵を数えて、空の煙幕を狙った")
+
+
 func test_cpu_ends_the_phase_with_the_right_discards() -> void:
 	var battle := _battle([C.SUPPLY, C.DISRUPT, C.RESTOCK, C.SNARE, C.SWAP], [])
 	battle.specials = [[C.RESUPPLY], []]

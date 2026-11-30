@@ -396,11 +396,11 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 			return _near_friend(battle, unit.cell, side, Card.BARRAGE_RANGE)
 		Card.Id.ORDERS:
 			var own_king := _king_of(battle, side)
-			return not king and unit.acted and own_king != null and unit.gap_to(own_king) <= 1
+			return not king and unit.acted and own_king != null and unit.gap_to(own_king) <= Card.ORDERS_RANGE
 		Card.Id.SPOTTER:
 			return UnitKind.role(unit.kind) == UnitKind.Role.REARGUARD and not unit.acted and not Statuses.has(unit, Status.Type.AIM)
 		Card.Id.WARD:
-			return not Statuses.has(unit, Status.Type.BARRIER)
+			return not king and not Statuses.has(unit, Status.Type.BARRIER)
 		Card.Id.MOURN:
 			return unit.slew_sides & (1 << side) != 0
 		Card.Id.MEDITATE:
@@ -410,14 +410,20 @@ static func _suits(battle: Battle, card: Card.Id, unit: Unit) -> bool:
 	return false
 
 
-## 縫い留めで動けなくなる駒（target と、その上下左右の敵の兵のうち、まだ絡みの付いていないもの。駒の番号の順）。
+## 縫い留めで動けなくなる駒（target と、その上下左右の敵の兵のうち攻撃力のいちばん高い 1 体。まだ絡みの付いていないもの。駒の番号の順）。
 static func stitched(battle: Battle, target: Unit) -> Array[Unit]:
 	var result: Array[Unit] = []
+	var partner: Unit = null
 	for unit in battle.units:
 		if unit.side != target.side or unit.kind == UnitKind.Id.KING or Statuses.has(unit, Status.Type.SNARE):
 			continue
-		if unit == target or Combat.distance(unit.cell, target.cell) == 1:
+		if unit == target:
 			result.append(unit)
+		elif Combat.distance(unit.cell, target.cell) == 1 and (partner == null or unit.power() > partner.power()):
+			partner = unit
+	if partner != null:
+		result.append(partner)
+		result.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	return result
 
 
@@ -477,7 +483,7 @@ static func spots(battle: Battle, card: Card.Id, target: Vector2i) -> Array[Vect
 				if unit == mover or unit.side != side or (card == Card.Id.FALL_IN and unit.kind != mover.kind):
 					continue
 				for cell in _ring(battle, unit.cell, 1):
-					if not cells.has(cell):
+					if not cells.has(cell) and (card == Card.Id.FALL_IN or Combat.distance(cell, target) <= Card.INTERPOSE_RANGE):
 						cells.append(cell)
 		Card.Id.RIFT:
 			for unit in battle.units:
@@ -544,6 +550,11 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			unit.cell = spot
 			events.append(UnitTeleportedEvent.new(unit.id, target, spot))
 			events.append_array(Statuses.displace(unit))
+			if card == Card.Id.FALL_IN:
+				# 隊列を組む: 動いた兵と、隣の同じ兵種の味方に構え（受ける攻撃 -Hand.BRACE_GUARD。次の自分の番の始めまで）。
+				for friend in battle.units:
+					if friend.side == me and friend.kind == unit.kind and (friend == unit or Combat.distance(friend.cell, spot) == 1) and not Statuses.has(friend, Status.Type.BRACE):
+						events.append(Statuses.add(friend, Status.Type.BRACE, BRACE_TURNS))
 		Card.Id.SWAP, Card.Id.RIFT:
 			var other := battle.unit_at(spot)
 			unit.cell = spot
@@ -573,6 +584,9 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			events.append_array(_hurt(battle, me, mourned, Card.MOURN_DAMAGE, HandDamagedEvent.Reason.CARD))
 		Card.Id.SANDBAG:
 			events.append_array(FieldEffects.place_barricade(battle, me, target))
+			for friend in battle.units:
+				if friend.side == me and Combat.distance(friend.cell, target) == 1 and not Statuses.has(friend, Status.Type.BRACE):
+					events.append(Statuses.add(friend, Status.Type.BRACE, BRACE_TURNS))
 		Card.Id.BLAST:
 			events.append_array(_blast(battle, target))
 		Card.Id.ORDERS:
@@ -589,6 +603,10 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 			if not battle.discards[me].is_empty():
 				events.append(_reshuffle(battle, me, PileShuffledEvent.Reason.RECYCLE))
 			events.append_array(draw(battle, me, Card.SUPPLY_DRAW if card == Card.Id.SUPPLY else Card.RESUPPLY_DRAW))
+			if card == Card.Id.RESUPPLY:
+				for friend in battle.units:
+					if friend.side == me and not Statuses.has(friend, Status.Type.BRACE):
+						events.append(Statuses.add(friend, Status.Type.BRACE, BRACE_TURNS))
 		Card.Id.WARD:
 			events.append(Statuses.add(unit, Status.Type.BARRIER, DivineShieldSkill.BARRIER_TURNS))
 		Card.Id.AEGIS:
@@ -627,7 +645,7 @@ static func play(battle: Battle, card: Card.Id, target: Vector2i, spot: Vector2i
 	return events
 
 
-## 発破: cell の起爆樽を爆発させるか（爆発は周り 8 マスの駒すべてに当たる。起こした駒はいない）、cell に掛かる相手の効果を 1 つ消す。
+## 発破: cell の起爆樽を爆発させるか（爆発は周り 8 マスの駒すべてに当たる。起こした駒はいない）、cell に掛かる相手の効果を 1 つ消して、そのマスにいた相手の駒に Card.BLAST_DAMAGE。
 static func _blast(battle: Battle, cell: Vector2i) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
 	if battle.board.object_at(cell) == MapObject.Type.BARREL:
@@ -647,12 +665,24 @@ static func _blast(battle: Battle, cell: Vector2i) -> Array[BattleEvent]:
 			if victim.hp == 0 and battle.units.has(victim):
 				events.append_array(battle.remove_unit(victim, null))
 		return events
+	var effect := blasted_effect(battle, cell)
+	if effect != null:
+		battle.board.remove_field_effect(effect)
+		events.append(FieldEffectRemovedEvent.new(effect, FieldEffectRemovedEvent.Reason.DISPELLED))
+		var caught: Array[Unit] = []
+		for unit in battle.units:
+			if unit.side == effect.side and effect.cells.has(unit.cell):
+				caught.append(unit)
+		events.append_array(_hurt(battle, battle.phase, caught, Card.BLAST_DAMAGE, HandDamagedEvent.Reason.CARD))
+	return events
+
+
+## 発破で cell を選んだとき消える相手の効果（cell に掛かる、消せる効果のうち最初の 1 つ）。無ければ null。CPU の読みも同じものを見る。
+static func blasted_effect(battle: Battle, cell: Vector2i) -> FieldEffect:
 	for effect in battle.board.field_effects:
 		if _clearable(battle, effect) and effect.cells.has(cell):
-			battle.board.remove_field_effect(effect)
-			events.append(FieldEffectRemovedEvent.new(effect, FieldEffectRemovedEvent.Reason.DISPELLED))
-			break
-	return events
+			return effect
+	return null
 
 
 ## 兵 kind（レベル level）を、side の陣営の兵として cell に置く（予備隊・帰還。行動済みで加わる）。half なら HP は最大の半分。

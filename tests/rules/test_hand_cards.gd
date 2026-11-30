@@ -143,6 +143,7 @@ func test_sandbag_places_a_barricade_beside_an_ally() -> void:
 	assert_true(cells.has(Vector2i(2, 0)) and not cells.has(Vector2i(5, 0)), "味方の隣の空いたマスだけ")
 	var events := battle.apply(PlayCardAction.new(C.SANDBAG, Vector2i(2, 0))).events
 	assert_true(events[1] is BarricadePlacedEvent)
+	assert_true(Statuses.has(_trooper(battle), Status.Type.BRACE), "隣の味方は構える")
 	assert_eq(battle.board.field_effects[0].side, P1)
 
 
@@ -162,12 +163,24 @@ func test_blast_clears_a_foe_effect_or_sets_off_a_barrel() -> void:
 	assert_eq(battle.board.object_at(Vector2i(4, 1)), MapObject.Type.NONE)
 
 
-func test_orders_lets_a_spent_unit_beside_the_king_act_again() -> void:
+func test_blast_hurts_the_foes_inside_the_cleared_effect() -> void:
+	var battle := _battle([C.BLAST], [])
+	FieldEffects.place_smoke(battle, P2, Vector2i(5, 1))
+	var inside := battle.add_unit(UnitKind.Id.SORCERER, P2, Vector2i(5, 0))
+	var paladin := _paladin(battle)
+	var events := battle.apply(PlayCardAction.new(C.BLAST, Vector2i(5, 1))).events
+	assert_true(events[1] is FieldEffectRemovedEvent)
+	assert_eq(inside.hp, inside.max_hp() - Card.BLAST_DAMAGE, "消した煙幕の中の敵に")
+	assert_eq(paladin.hp, paladin.max_hp(), "煙幕の外の敵には当たらない")
+
+
+func test_orders_lets_a_spent_unit_near_the_king_act_again() -> void:
 	var battle := _battle([C.ORDERS], [])
 	var trooper := _trooper(battle)
 	assert_true(Hand.targets(battle, C.ORDERS).is_empty(), "行動を終えた兵がいない")
 	battle.apply(WaitAction.new(trooper.id))
-	assert_true(Hand.targets(battle, C.ORDERS).is_empty(), "将の隣にいない")
+	trooper.cell = Vector2i(5, 2)
+	assert_true(Hand.targets(battle, C.ORDERS).is_empty(), "将から %d マスより遠い" % Card.ORDERS_RANGE)
 	trooper.cell = Vector2i(1, 2)
 	var events := battle.apply(PlayCardAction.new(C.ORDERS, trooper.cell)).events
 	assert_true(events[1] is UnitReactivatedEvent)
@@ -183,6 +196,7 @@ func test_fall_in_moves_a_unit_beside_one_of_its_kind() -> void:
 	assert_eq(spots, [Vector2i(6, 1), Vector2i(5, 2), Vector2i(7, 2)] as Array[Vector2i])
 	var events := battle.apply(PlayCardAction.new(C.FALL_IN, trooper.cell, Vector2i(5, 2))).events
 	assert_true(events[1] is UnitTeleportedEvent and trooper.cell == Vector2i(5, 2))
+	assert_true(Statuses.has(trooper, Status.Type.BRACE) and Statuses.has(battle.unit_at(Vector2i(6, 2)), Status.Type.BRACE), "2 体とも構える")
 
 
 func test_spotter_aims_a_fresh_rearguard() -> void:
@@ -220,6 +234,7 @@ func test_ward_gives_a_barrier() -> void:
 	var battle := _battle([], [C.WARD])
 	battle.apply(EndPhaseAction.new())
 	var paladin := _paladin(battle)
+	assert_false(Hand.targets(battle, C.WARD).has(_king(battle, P2).cell), "将には付けない")
 	battle.apply(PlayCardAction.new(C.WARD, paladin.cell))
 	assert_true(Statuses.has(paladin, Status.Type.BARRIER))
 	assert_false(Hand.targets(battle, C.WARD).has(paladin.cell))
