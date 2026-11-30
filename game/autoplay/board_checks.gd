@@ -253,7 +253,11 @@ func _queue_replay_scene() -> void:
 		var controls: Array = _scene.replay_controls()
 		_expect(_scene.is_replaying() and controls[0], "「もう一度見る」でリプレイの帯が出ない")
 		_expect(not controls[5], "リプレイの間も、ターン終了のボタンが出ている")
+		_expect(not _scene.hand_rect().has_area(), "リプレイの間も、手札の帯が出ている（リプレイの帯に重なる）")
 		_expect(_scene.result_title() == "", "リプレイの間も、リザルトが出ている")
+		var sound: Node = _scene.context.sound
+		_expect(sound.current_track() == _scene.source.music() and sound.pending_track() == &"",
+			"リプレイの間に、その対戦の曲が鳴らない（%s）" % sound.current_track())
 		_expect(_scene.battle != ended[0] and _scene.battle.turn == record.turn_at(0), "リプレイが頭から始まらない")
 		_expect(_scene.battle.units.size() == record.battle_at(0).units.size(), "リプレイの始めの盤の兵の数が違う")
 		_expect(not controls[2] and controls[3], "始めのターンで、前のターンへ飛べる（か、次のターンへ飛べない）: %s" % [controls])
@@ -304,6 +308,7 @@ func _queue_replay_scene() -> void:
 		_expect(_scene.view_cells() == ended[1] and _scene.view_hps() == ended[2], "リプレイのあと、盤の兵が決着したときと違う")
 		_expect(_scene.battle_log.entries.size() == ended[3], "リプレイのあと、ログが終えた対戦のものでない")
 		_expect(_scene.result_title() != "" and _scene.result_screen().can_replay(), "リプレイのあと、リザルトへ戻らない")
+		_expect([&"victory", &"defeat"].has(_scene.context.sound.current_track()), "リプレイからリザルトへ戻っても、決着の曲が鳴らない（%s）" % _scene.context.sound.current_track())
 		_expect(_scene.replay_controls()[5], "リプレイのあと、ターン終了のボタンが隠れたまま")
 		_expect(not _scene.playback_spectating(), "リプレイのあとも、人の駒をカメラが追う")
 		# もう一度見て、すぐ「リザルトへ」。

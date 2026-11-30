@@ -88,6 +88,50 @@ func test_the_log_reaches_back_across_scenes_and_the_battle() -> void:
 	assert_false("やり直す前の台詞" in texts, "やり直した対戦の、前の台詞は重ねない")
 
 
+## 対戦の画面のログ（battle_log.gd）からも、その話の前の会話が遡れる（Issue #46 の 11/30「戦闘始まったらその前までの会話みえなかった」）。
+## 対戦の画面が始めるときにすること（battle_screen/screen_start.gd）: ログを作り、頭に前の会話を置き、控えの対戦の区切りを始め直す。
+## 出撃し直した対戦のログにも前の会話があり、前の対戦の台詞は重ねない。対戦のあとの会話のログには、前の会話と対戦の台詞の両方がある。
+func test_the_battle_log_starts_with_the_talk_before_the_battle() -> void:
+	const BattleLog := preload("res://game/battle_log.gd")
+	var template: Episode = Campaign.load_file("res://game/story/_template/story.txt").episodes[1]
+	var run := Story.run_of(template, Story.default_deck(Story.starting()))
+	var transcript: StoryTranscript = run.data().transcript
+	var before_texts: Array[String] = []
+	var checked := 0
+	while not run.is_done():
+		if run.scene() == SceneFlow.TALK:
+			var talk: TalkScene = run.data()
+			# 会話の場面が文を出すたびに書くもの（talk_screen.gd）。ここでは全部の文を読んだことにする。
+			var lines: Array[TalkScene.Line] = []
+			lines.assign(talk.lines.filter(func(line: Line) -> bool: return line.when == null))
+			transcript.put(talk, talk.log_heading, lines)
+		elif run.scene() == SceneFlow.BATTLE:
+			var source: RefCounted = run.data()
+			before_texts.assign(transcript.entries().map(func(entry: Variant) -> String: return entry if entry is String else entry.text))
+			assert_false(before_texts.is_empty(), "見本の話は、対戦の前に会話がある")
+			for attempt in 2:
+				var battle: Battle = source.make_setup(1).create_battle()
+				var book := BattleLog.new(battle)
+				book.put_story(source.story_before())
+				source.note_battle_start()
+				book.say("見本", "対戦の途中の台詞 %d" % attempt, 0)
+				source.note_said(BattleCues.Line.new(0, "見本", "対戦の途中の台詞 %d" % attempt))
+				var story := book.entries.filter(func(entry: RefCounted) -> bool: return entry.turn == 0)
+				assert_eq(story.size(), before_texts.size(), "%d 度目: 対戦のログの頭に、前の会話の見出しと文が全部ある" % attempt)
+				for i in story.size():
+					assert_true(story[i].text.contains(before_texts[i]), "%d 度目: 前の会話の %d 行目: %s" % [attempt, i, story[i].text])
+				assert_true(story[0].header, "前の会話は、場面の見出しから始まる")
+				assert_true(book.entries[story.size()].header and book.entries[story.size()].turn == 1, "前の会話のあとに、対戦の最初の見出し")
+				assert_eq(book.entries.filter(func(entry: RefCounted) -> bool: return entry.text.contains("対戦の途中の台詞")).size(), 1,
+					"%d 度目: 前の対戦の台詞は、対戦のログに重ねない" % attempt)
+			checked += 1
+		run.advance()
+	assert_eq(checked, 1, "見本の話の対戦を通った")
+	var texts := transcript.entries().map(func(entry: Variant) -> String: return entry if entry is String else entry.text)
+	assert_true("対戦の途中の台詞 1" in texts and not "対戦の途中の台詞 0" in texts, "あとの会話のログに、やり直した対戦の台詞だけがある")
+	assert_eq(texts.slice(0, before_texts.size()), before_texts, "あとの会話のログに、対戦の前の会話がある")
+
+
 func test_a_new_run_starts_with_an_empty_log() -> void:
 	var template: Episode = Campaign.load_file("res://game/story/_template/story.txt").episodes[1]
 	var first := Story.run_of(template, Story.default_deck(Story.starting()))

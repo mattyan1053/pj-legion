@@ -124,6 +124,28 @@ static func cell_text(cell: Vector2i) -> String:
 	return Text.t("common.cell", {"x": cell.x, "y": cell.y})
 
 
+## 話の中で、この対戦より前に読んだ文（story_transcript.gd の entries_before）を、ログの頭に置く（ストーリーの対戦。docs/story.md の「会話のログ」）。
+## rows は、場面の見出し（String）と会話の行（TalkScene.Line）の列。見出しはフェーズの区切りと同じ形の行に、会話の行は台詞の行（地の文・知らせは文だけ）にする。
+## 対戦の行より前（ターン 0）に置くので、ターン 1 の見出しの前に線が引かれる。対戦を始めたときに 1 度だけ呼ぶ。
+func put_story(rows: Array) -> void:
+	var story: Array[Entry] = []
+	for row: Variant in rows:
+		var entry := Entry.new(0, -1)
+		if row is String:
+			entry.header = true
+			entry.text = row
+		else:
+			var spoken: bool = row.side <= Unit.Side.PLAYER2 and row.name != ""
+			entry.side = row.side if spoken else -1
+			entry.text = Text.t("battle.log.say", {"speaker": row.name, "text": row.text}) if spoken else row.text
+		story.append(entry)
+	if story.is_empty():
+		return
+	story.append_array(entries)
+	entries = story
+	_changed_from = 0
+
+
 ## 対戦の途中の会話の台詞を 1 行に書く（battle_cues.gd。イベントではないので、画面が台詞を出すときに呼ぶ）。
 func say(speaker: String, text: String, side: int) -> void:
 	_group = null

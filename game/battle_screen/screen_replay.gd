@@ -53,6 +53,10 @@ func start_replay() -> void:
 	_playback.announce_result = false
 	_playback.spectating = true  # どちらの陣営の駒も、CPU の番と同じにカメラが追う
 	_hud.show_replay_bar(true)
+	# 決着の曲（か、そのあとの静かな曲）を消し、その対戦の曲を頭から鳴らし直す（同じ曲でも頭から）。終盤の曲も、その時が来たら替わる。
+	_climax = false
+	context.play_scene_music(&"")
+	context.play_scene_music(source.music())
 	_seek(0)
 	_replay_loop()
 
@@ -120,6 +124,7 @@ func stop_replay() -> void:
 	if _ended_summary != null:
 		_hud.result_screen().present(_ended_summary)
 		_hud.result_screen().skip()
+		_play_result_music(_ended_summary.winner == Unit.Side.NEUTRAL, _ended_summary.winner)  # 決着の曲を鳴らし直す
 	_ended_summary = null
 
 
@@ -160,6 +165,7 @@ func _seek(count: int) -> void:
 	_build_stage()
 	_refresh()
 	_rig.focus_on(_camera_point(battle.phase))
+	_sync_replay_climax()
 	_hud.show_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase])
 	_update_time_scale()
 	_show_replay_state()
@@ -206,6 +212,15 @@ func _replay_loop() -> void:
 			continue
 		if not (action is MoveAction or action is EndPhaseAction or idle or battle.is_over()):
 			await _playback.after(CPU_PAUSE)
+
+
+## ターンの頭へ飛んだあと、曲を飛んだ先に合わせる（終盤を越えて飛べば終盤の曲、終盤の前へ戻れば対戦の曲）。
+func _sync_replay_climax() -> void:
+	var reached := SoundCatalog.climax_reached(battle, _climax_kings)
+	if reached == _climax:
+		return
+	_climax = reached
+	context.play_scene_music(source.climax_music() if reached else source.music())
 
 
 func _show_replay_state() -> void:
