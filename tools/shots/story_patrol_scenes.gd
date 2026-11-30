@@ -388,9 +388,14 @@ func _scene_story_patrol_night_sign() -> bool:
 
 ## 同じ話で、長が 2x2 の夜の竜に変わったあとの人の番（竜にマウスを乗せた駒の情報）。
 func _scene_story_patrol_night_dragon() -> bool:
-	if not await _patrol_vale_until(func() -> bool: return _first_unit_of(UnitKind.Id.DRAGON) != null, 5):
+	var dragon_of := func() -> Unit:
+		for unit: Unit in _battle.units:
+			if unit.kind == UnitKind.Id.DRAGON:
+				return unit
+		return null
+	if not await _patrol_vale_until(func() -> bool: return dragon_of.call() != null, 5):
 		return false
-	var dragon := _first_unit_of(UnitKind.Id.DRAGON)
+	var dragon: Unit = dragon_of.call()
 	_look_at(BoardView.cell_center(dragon.cell) + Vector3(0.5, 0.0, 0.5))
 	_aim(11.0, 20.0, 50.0)
 	_scene.hover(dragon.cell + Vector2i.ONE)
