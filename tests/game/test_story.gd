@@ -749,6 +749,27 @@ func test_the_sortie_shows_big_monsters_as_big() -> void:
 	root.free()
 
 
+## 変身する敵（「夜のにじむ森」の長。docs/shifters.md）は、出撃準備の額に乗せると「HP 半分で夜の竜（2×2）に変わる」。
+func test_the_sortie_tells_a_shifting_enemy() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	var episode: RefCounted = _episode(&"patrol_night")
+	for campaign: RefCounted in Story.campaigns():
+		if campaign.episodes.has(episode):
+			context.story.choose_campaign(campaign)
+	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
+	context.scene = Story.SORTIE
+	var sortie := preload("res://game/sortie_screen.gd").new()
+	sortie.context = context
+	var root := Node.new()
+	root.add_child(sortie)
+	sortie._ready()
+	var line := Text.t("sortie.face.shift", {"kind": Text.t("sortie.face.shift_size", {"kind": Names.kind(UnitKind.Id.DRAGON), "size": 2})})
+	var tips := sortie.face_tips(Unit.Side.PLAYER2)
+	assert_eq(tips.filter(func(tip: String) -> bool: return tip.contains(line)).size(), 1, "長の額だけ: %s" % [tips])
+	root.free()
+
+
 ## 出撃準備の勝利条件の欄は、対戦の始めの「対戦ルール」と同じ札（rule_card.gd）を、話の勝ちの条件の数だけ 1 列に並べる。
 ## 守り切る話は、守り切る・将の撃破・本陣の占拠の 3 枚。どの話も札は GOAL_CARDS 枚までで、右の欄の幅に収まる。
 func test_the_sortie_shows_the_goals_as_rule_cards() -> void:

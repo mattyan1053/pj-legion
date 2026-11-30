@@ -37,6 +37,7 @@ func _read_side(file: RefCounted, section: String, side: int) -> void:
 	var rows: Array = []
 	var grown: Array = []
 	var sized: Array[int] = []
+	var shifting: Array = []
 	for entry: Dictionary in values.get("unit", []):
 		var row := _unit_row(file, entry)
 		if not row.is_empty():
@@ -47,7 +48,10 @@ func _read_side(file: RefCounted, section: String, side: int) -> void:
 				file.problem(entry["line"], "大きい魔物（size）は敵の側だけ")
 				size = 1
 			sized.append(size)
+			shifting.append(_shift_of(file, entry, row[0], side))
 	growth[side] = grown
+	if side == 1:
+		shifts = shifting
 	sizes[side] = sized
 	var cells: Array[Vector2i] = []
 	for entry: Dictionary in values.get("deploy", []):
@@ -184,6 +188,32 @@ func _size_of(file: RefCounted, entry: Dictionary, kind: int) -> int:
 	return 1
 
 
+## 駒の行の「,」のあとの「shift 種類」「shift 種類 大きさ」（変身。docs/shifters.md）を [変わる先の種類, 大きさ] に。無ければ [-1, 1]。
+## 敵の側だけ。変わる先は魔物、変わる駒は将でも中立でもないこと（Shift.can_shift）。
+func _shift_of(file: RefCounted, entry: Dictionary, kind: int, side: int) -> Array:
+	var parts := (entry["value"] as String).split(",")
+	for i in range(1, parts.size()):
+		var words := parts[i].strip_edges().split(" ", false)
+		if words.is_empty() or words[0] != "shift":
+			continue
+		if side == 0:
+			file.problem(entry["line"], "変身（shift）は敵の側だけ")
+			return [-1, 1]
+		if words.size() < 2 or words.size() > 3:
+			file.problem(entry["line"], "shift は「shift 種類」か「shift 種類 大きさ」: %s" % parts[i].strip_edges())
+			return [-1, 1]
+		var into := StoryFile.enum_value(UnitKind.Id, words[1])
+		var size := words[2].to_int() if words.size() == 3 and words[2].is_valid_int() else (1 if words.size() == 2 else 0)
+		if into < 0 or not UnitKind.is_monster(into as UnitKind.Id):
+			file.problem(entry["line"], "変身の先は魔物だけ: %s" % words[1])
+			return [-1, 1]
+		if not Shift.can_shift(kind as UnitKind.Id, into, size):
+			file.problem(entry["line"], "変身できない（大きさは 1 から %d）: %s" % [Footprint.MAX_SIZE, parts[i].strip_edges()])
+			return [-1, 1]
+		return [into, size]
+	return [-1, 1]
+
+
 ## 駒の行の「,」のあと（「level 2」「exp 100」。どちらも無くてよい）を [レベル, 経験値] に。無ければ [1, 0]。
 ## レベルは 1 から Growth.MAX_LEVEL - 1（進化は対戦の中で選ぶ）、経験値は 0 から Growth.EXPERIENCE_PER_LEVEL - 1。
 func _growth_of(file: RefCounted, entry: Dictionary, kind: int) -> Array:
@@ -193,9 +223,11 @@ func _growth_of(file: RefCounted, entry: Dictionary, kind: int) -> Array:
 		var words := parts[i].strip_edges().split(" ", false)
 		if words.size() == 2 and words[0] == "size":
 			continue  # 大きさは _size_of が読む
+		if not words.is_empty() and words[0] == "shift":
+			continue  # 変身は _shift_of が読む
 		var at := ["level", "exp"].find(words[0] if words.size() == 2 else "")
 		if at < 0 or not words[1].is_valid_int():
-			file.problem(entry["line"], "駒の行の「,」のあとは「level 数」「exp 数」「size 数」のどれか: %s" % parts[i].strip_edges())
+			file.problem(entry["line"], "駒の行の「,」のあとは「level 数」「exp 数」「size 数」「shift 種類 [大きさ]」のどれか: %s" % parts[i].strip_edges())
 			continue
 		result[at] = words[1].to_int()
 	if result == [1, 0]:
