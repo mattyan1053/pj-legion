@@ -52,6 +52,14 @@ func _play_field_effect_removed(event: FieldEffectRemovedEvent) -> void:
 			_flash(at + Vector3(0.0, 0.3, 0.0), Palette.MONSTER_GLOW, 2.0)
 			_pop_number(at, Text.t("battle.pop.knot_reformed"), Palette.MONSTER_GLOW)
 			await after(0.3)
+		FieldEffectRemovedEvent.Reason.CRUSHED:
+			_flash(at + Vector3(0.0, 0.2, 0.0), Color("d8d0c0"), 1.2)
+			_pop_number(at, Text.t("battle.pop.wreck_crushed"), Color("d8d0c0"))
+			await after(0.3)
+		FieldEffectRemovedEvent.Reason.REPAIRED:
+			_flash(at + Vector3(0.0, 0.3, 0.0), BoardView.COLOR_WRECK, 2.0)
+			_pop_number(at, Text.t("battle.pop.wreck_repaired"), BoardView.COLOR_WRECK)
+			await after(0.3)
 
 
 ## 骸骨旗手が倒れ、周りの味方が奮起した。倒れたマスに「旗が倒れた」を出す（続く奮起は、状態が付いたことの再生が出す）。

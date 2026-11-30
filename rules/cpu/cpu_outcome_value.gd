@@ -63,6 +63,12 @@ func _outcome_value(sim: Battle, events: Array[BattleEvent]) -> float:
 		if knot != null:
 			value += KNOT_PENALTY if knot.side == _me else -KNOT_PENALTY
 			continue
+		var wreck := event as WreckPlacedEvent
+		if wreck != null:
+			# 直す巻き手がいなければ、残骸はただの物（減点しない）。
+			if Monsters.has_repairer(_battle, wreck.side):
+				value += WRECK_PENALTY if wreck.side == _me else -WRECK_PENALTY
+			continue
 		var gained := event as ExperienceGainedEvent
 		if gained != null:
 			value += EXPERIENCE_VALUE * gained.amount
@@ -339,6 +345,7 @@ static func read_events() -> Array[Script]:
 		RallyEvent,
 		StatusAppliedEvent,
 		KnotPlacedEvent,
+		WreckPlacedEvent,
 		ExperienceGainedEvent,
 		LevelUpEvent,
 	]

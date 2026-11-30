@@ -61,7 +61,7 @@
 ### 回復を 1 つ足すとき
 
 駒の HP を増やすものは、原因が何でも `rules/mend.gd`（`Mend`）を通す（ダメージの `rules/hit.gd` と対になる）。
-`rules/` の中で駒の HP を書き換える所は、`tests/rules/test_mend.gd` の表（`HP_WRITERS`）にあるものだけ: 増やすのは `Mend.give`、減らすのは `Hit.apply`、
+`rules/` の中で駒の HP を書き換える所は、`tests/rules/test_mend.gd` の表（`HP_WRITERS`）にあるものだけ: 増やすのは `Mend.give`（倒れた駒を 0 から立たせるのは `Mend.raise`。残骸。`docs/machines.md`）、減らすのは `Hit.apply`、
 ほかは駒を作るときと、最大 HP が変わったときに合わせる所（`Unit.follow_max_hp`）。`hp = hp + n`・`hp -=`・`set("hp", …)` の形も、表に無い所なら落ちる。
 
 - 戻す量は `Mend.amount(駒, 上限)`。最大 HP の実効値で止める。予測や CPU が「どれだけ戻るか」を聞くのもこれ（`Healing.amount` などは、ここを呼ぶ）。

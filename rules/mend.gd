@@ -23,3 +23,10 @@ static func give(unit: Unit, limit: int, event: UnitHealedEvent) -> UnitHealedEv
 	event.amount = healed
 	event.hp = unit.hp
 	return event
+
+
+## 倒れた駒を、HP 0 から limit まで戻して立たせる（残骸から直って立つ機械の兵。Monsters。docs/machines.md）。unit は盤に置いたばかりの駒。
+## 戻した量と結果は give と同じに event へ書く（立ったときの HP = 増えた量）。
+static func raise(unit: Unit, limit: int, event: UnitHealedEvent) -> UnitHealedEvent:
+	unit.hp = 0
+	return give(unit, maxi(1, limit), event)

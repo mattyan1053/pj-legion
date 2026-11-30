@@ -207,6 +207,7 @@ static func event_players() -> Dictionary:
 		BarricadePlacedEvent: &"_play_field_effect_placed",
 		AreaEffectPlacedEvent: &"_play_field_effect_placed",
 		KnotPlacedEvent: &"_play_field_effect_placed",
+		WreckPlacedEvent: &"_play_field_effect_placed",
 		RallyEvent: &"_play_rally",
 		BurstEvent: &"_play_burst",
 		FieldEffectTickedEvent: &"_play_field_effect_ticked",

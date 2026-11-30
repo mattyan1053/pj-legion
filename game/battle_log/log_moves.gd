@@ -103,7 +103,7 @@ func _read_barricade_damaged(event: BarricadeDamagedEvent) -> void:
 
 
 func _read_field_effect_placed(event: FieldEffectPlacedEvent) -> void:
-	_effects[event.effect_id] = [event.type, event.side, event.center]
+	_effects[event.effect_id] = [event.type, event.side, event.center, (event as WreckPlacedEvent).kind if event is WreckPlacedEvent else UnitKind.Id.FRAY]
 	var args := {"side": Names.side_word(event.side), "effect": Names.field_effect(event.type), "cell": cell_text(event.center)}
 	# まとめ先（スキルの行）が無ければ、だれが置いたかを書く（_by）。
 	var key := "battle.log.area_placed" if _group != null else "battle.log.area_placed_by"
@@ -113,6 +113,9 @@ func _read_field_effect_placed(event: FieldEffectPlacedEvent) -> void:
 	elif event is KnotPlacedEvent:
 		key = "battle.log.knot_placed"
 		args["turns"] = (event as KnotPlacedEvent).turns_left
+	elif event is WreckPlacedEvent:
+		key = "battle.log.wreck_placed"
+		args["unit"] = Names.kind((event as WreckPlacedEvent).kind)
 	else:
 		args["turns"] = (event as AreaEffectPlacedEvent).turns_left
 	var text := Text.t(key, args)
@@ -120,7 +123,7 @@ func _read_field_effect_placed(event: FieldEffectPlacedEvent) -> void:
 
 
 func _read_field_effect_removed(event: FieldEffectRemovedEvent) -> void:
-	var known: Array = _effects.get(event.effect_id, [event.type, -1, NO_CELL])
+	var known: Array = _effects.get(event.effect_id, [event.type, -1, NO_CELL, UnitKind.Id.FRAY])
 	_effects.erase(event.effect_id)
 	if _noted_effects.has(event.effect_id):
 		_noted_effects.erase(event.effect_id)
@@ -135,7 +138,12 @@ func _read_field_effect_removed(event: FieldEffectRemovedEvent) -> void:
 		FieldEffectRemovedEvent.Reason.REFORMED:
 			key = "battle.log.knot_reformed"
 			_reforming = true
-	_line(Text.t(key, {"effect": _effect_name(event.type, owner), "unit": Names.kind(UnitKind.Id.FRAY), "cell": cell_text(known[2])}),
+		FieldEffectRemovedEvent.Reason.CRUSHED:
+			key = "battle.log.wreck_crushed"
+		FieldEffectRemovedEvent.Reason.REPAIRED:
+			key = "battle.log.wreck_repaired"
+			_reforming = true
+	_line(Text.t(key, {"effect": _effect_name(event.type, owner), "unit": Names.kind(known[3]), "cell": cell_text(known[2])}),
 		owner, known[2])
 
 
@@ -169,7 +177,7 @@ func _read_spawned(event: UnitSpawnedEvent) -> void:
 	_group = null
 	_units[event.unit_id] = Known.new(event.kind, event.side, event.cell)
 	if _reforming:
-		_reforming = false  # 結び目の行（「立ち直った」）に書いた
+		_reforming = false  # 結び目・残骸の行（「立ち直った」「直り、立った」）に書いた
 		entries[-1].unit_ids.append(event.unit_id)
 		return
 	var name := Names.kind(event.kind)

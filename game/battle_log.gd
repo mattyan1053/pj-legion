@@ -46,6 +46,7 @@ static func readers() -> Dictionary:
 		BarricadePlacedEvent: &"_read_field_effect_placed",
 		AreaEffectPlacedEvent: &"_read_field_effect_placed",
 		KnotPlacedEvent: &"_read_field_effect_placed",
+		WreckPlacedEvent: &"_read_field_effect_placed",
 		RallyEvent: &"_read_rally",
 		BurstEvent: &"_read_burst",
 		FieldEffectRemovedEvent: &"_read_field_effect_removed",

@@ -741,7 +741,7 @@ func _queue_hand_scene() -> void:
 
 
 ## 倒れると何か起きる魔物（docs/monsters.md）。スナイパーが骸骨旗手を倒し（隣の骸骨兵が奮起）、もう 1 体がほつれを倒し（結び目が残る）、
-## 3 体目が糸喰いを倒す（弾けて、隣の骸骨兵を巻き込む）。
+## 3 体目が糸喰いを倒す（弾けて、隣の骸骨兵を巻き込む）。4 体目が歯車兵を倒す（残骸が残る。docs/machines.md）。
 func _queue_monster_falls_scene() -> void:
 	var board := _small_board(Vector2i(8, 3))
 	var battle := Battle.new(board)
@@ -755,12 +755,16 @@ func _queue_monster_falls_scene() -> void:
 	var third := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 2))
 	var eater := battle.add_unit(UnitKind.Id.EATER, Unit.Side.PLAYER2, Vector2i(5, 2))
 	var caught := battle.add_unit(UnitKind.Id.SKELETON, Unit.Side.PLAYER2, Vector2i(6, 1))
+	var fourth := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(1, 1))
+	var cog := battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(3, 2))
+	cog.hp = 1
 	banner.hp = 1
 	fray.hp = 1
 	eater.hp = 1
 	var rally: Script = RallyEvent
 	var knot: Script = KnotPlacedEvent
 	var burst: Script = BurstEvent
+	var wreck: Script = WreckPlacedEvent
 
 	_scripted.append(func() -> void:
 		_scene.set_opponent(false)
@@ -782,7 +786,13 @@ func _queue_monster_falls_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(not battle.units.has(eater), "糸喰いを倒せなかった")
 		_expect(_scene.played.get(burst, 0) == 1, "弾けたのを再生しなかった")
-		_expect(caught.hp == UnitKind.max_hp(UnitKind.Id.SKELETON) - Monsters.BURST_DAMAGE, "隣の骸骨兵が巻き込まれなかった"))
+		_expect(caught.hp == UnitKind.max_hp(UnitKind.Id.SKELETON) - Monsters.BURST_DAMAGE, "隣の骸骨兵が巻き込まれなかった")
+		_scene.click_cell(fourth.cell))
+	_scripted.append(func() -> void: _scene.click_cell(cog.cell))
+	_scripted.append(func() -> void:
+		_expect(not battle.units.has(cog), "歯車兵を倒せなかった")
+		_expect(_scene.played.get(wreck, 0) == 1, "残骸を再生しなかった")
+		_expect(Monsters.wreck_at(battle, Vector2i(3, 2)) != null, "残骸が残らなかった"))
 
 
 ## 変身（docs/shifters.md）。スナイパーが、竜に変わる夜の民の HP を半分の下まで削り、番を終えると、相手の番の始めに 2x2 の竜へ変わる。

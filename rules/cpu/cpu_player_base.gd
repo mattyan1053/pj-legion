@@ -159,6 +159,12 @@ const RALLY_PENALTY := 15.0
 const KNOT_PENALTY := 40.0
 ## 相手の結び目の上に立って行動を終える価値（相手のフェーズの始めに、ほどける）。
 const KNOT_STEP_VALUE := 45.0
+## 相手の機械の兵を倒して、残骸が残る減点（相手に巻き手がいるときだけ。直っても HP は巻き手の回復量なので、結び目より軽い。docs/machines.md）。
+const WRECK_PENALTY := 25.0
+## 相手の残骸の上に立って行動を終える価値（相手に巻き手がいるときだけ。相手のフェーズの始めに、潰れる）。
+const WRECK_STEP_VALUE := 40.0
+## 巻き手が、自分の残骸の隣（上下左右）で行動を終える価値（次の番の始めに直す）。
+const WRECK_TEND_VALUE := 35.0
 ## 相手の駒に絡み（糸蜘蛛の攻撃。Status.Type.SNARE）を付ける価値（もう絡まっている相手には付けない。docs/monsters.md）。
 const SNARE_VALUE := 12.0
 

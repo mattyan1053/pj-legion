@@ -42,6 +42,8 @@ enum Trait {
 	BURSTS_ON_FALL,  ## 倒れると弾けて、周り 8 マスの駒すべてにダメージ。魔物の糸喰い（Monsters）
 	SHELLED,  ## 離れた所（Combat.RANGED_DISTANCE 以上）からの攻撃では狙えない。魔物の殻蟹（Monsters）
 	SPORES,  ## 周り 8 マスにいる敵の攻撃のダメージを減らす。魔物の糸茸（Monsters）
+	WRECK_ON_FALL,  ## 倒れると、残骸が残る。巻き手が隣にいると直って立つ。機械の兵（Monsters。docs/machines.md）
+	REPAIRS,  ## 隣の味方の残骸を、自分のフェーズの始めに直す。機械の巻き手（Monsters。docs/machines.md）
 }
 
 # ---- 調整値（docs/branch-evolution.md の「調整値」） ----
