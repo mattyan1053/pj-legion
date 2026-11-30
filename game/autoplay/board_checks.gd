@@ -823,6 +823,7 @@ func _queue_shift_scene() -> void:
 	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
 	chief.hp = chief.max_hp() / 2 + 1
 	var shifted: Script = UnitShiftedEvent
+	var distance := [0.0]
 	_scripted.append(func() -> void:
 		_scene.set_opponent(false)
 		_scene.start_with(battle, StageLook.GRASSLAND, 1))
@@ -831,6 +832,7 @@ func _queue_shift_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(Shift.is_due(chief), "削っても兆しが付かなかった")
 		_expect(_scene.shift_signed_ids() == [chief.id], "兆しの印が出ていない: %s" % [_scene.shift_signed_ids()])
+		distance[0] = _scene.camera_distance()
 		_end_turn()
 		# 未行動の駒を残して確かめで終えた: 次の番の始めの再生（変身）の間に、確かめの文を残さない。
 		_expect(_scene.end_turn_text() == Text.t("battle.hud.end_turn"), "確かめの文が、次の番の再生に残った: %s" % _scene.end_turn_text())
@@ -838,7 +840,10 @@ func _queue_shift_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(_scene.played.get(shifted, 0) == 1, "変身を再生しなかった")
 		_expect(chief.kind == UnitKind.Id.DRAGON and chief.size == 2, "竜に変わらなかった")
-		_expect(_scene.shift_signed_ids().is_empty(), "変わったあとも兆しの印が残っている"))
+		_expect(_scene.shift_signed_ids().is_empty(), "変わったあとも兆しの印が残っている")
+		_expect(is_equal_approx(_scene.camera_distance(), distance[0]), "変身の演出で寄ったカメラが、元の距離へ戻らない: %.1f → %.1f" % [distance[0], _scene.camera_distance()])
+		var said := Text.t("battle.log.shifted", {"unit": Names.kind(UnitKind.Id.PALADIN), "kind": Names.kind(UnitKind.Id.DRAGON)})
+		_expect(_scene.battle_log.entries.any(func(entry: RefCounted) -> bool: return said in entry.text), "ログに変身の行が無い（%s）" % said))
 
 
 ## 機械の兵の残骸（docs/machines.md）。スナイパーが巻き手の隣の歯車兵を倒すと、残骸に直る兆しが付き、番を終えると、相手の番の始めに直って立つ。

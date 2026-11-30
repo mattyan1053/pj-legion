@@ -176,21 +176,32 @@ func _play_evolved(event: UnitEvolvedEvent) -> void:
 	await after(0.6)
 
 
-## 変身した（Shift。docs/shifters.md）。前の姿が夜の色の光の中で縮んで消え、同じ所から変わったあとの姿（大きさも）が膨らんで現れる。
-## 番の知らせの帯が引くのを待ってから始める。消えるのと現れるのは続けて 1 つずつ（同時に 2 つの物が進んで見えないように）。現れたら吠える声と、変わった先の名前。
+## 変身した（Shift。docs/shifters.md）。番の知らせの帯が引いてから、カメラがその駒に寄り、前の姿が震えて縮んで消え、
+## 同じ所から変わったあとの姿（大きさも）が膨らんで現れ、吠えて（声と、ひと揺れ）、変わった先の名前の帯。2 秒ほど。
+## どれも 1 つずつ続ける（同時に 2 つの物が進んで見えないように）。寄った距離は、終わったら元へ戻す。時間はほかの演出と同じく、演出の速さに従う。
 func _play_shifted(event: UnitShiftedEvent) -> void:
 	while _hud.is_banner_shown() and not _quiet_playback:  # 番の知らせの帯が引いてから（同時に 2 つが進んで見えないように）
 		await after(0.05)
 	var old := _view(event.unit_id)
 	var at := UnitView.spot_of(event.cell, event.size)
+	var distance := _rig.target_distance()
 	if not _quiet_playback:
 		_rig.focus_on(at)
+		_rig.zoom_to(minf(distance, SHIFT_CLOSE_DISTANCE + 3.0 * (event.size - 1)))
+		await after(SHIFT_TIMES[0])
+	# 震えて、縮んで消える。
+	var shake := create_tween()
+	for i in 4:
+		shake.tween_property(old, "rotation:y", old.rotation.y + (0.18 if i % 2 == 0 else -0.18), SHIFT_TIMES[1] / 5.0)
+	shake.tween_property(old, "rotation:y", old.rotation.y, SHIFT_TIMES[1] / 5.0)
+	await shake.finished
 	_flash(old.position + Vector3(0.0, 0.4, 0.0), COLOR_SHIFT, 1.4)
 	var shrink := create_tween()
-	shrink.tween_property(old, "scale", Vector3.ONE * 0.05, 0.22)
+	shrink.tween_property(old, "scale", Vector3.ONE * 0.05, SHIFT_TIMES[2]).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	await shrink.finished
 	var facing := old.rotation.y
 	old.queue_free()
+	# 膨らんで現れる。
 	var view: UnitView = UnitView.new()
 	view.position = at
 	_stage.add_child(view)
@@ -198,13 +209,21 @@ func _play_shifted(event: UnitShiftedEvent) -> void:
 	view.rotation.y = facing
 	_views[event.unit_id] = view
 	_flash(at + Vector3(0.0, 0.5, 0.0), COLOR_SHIFT, 1.2 + 0.6 * event.size)
-	_sound(&"boss_roar")
 	view.scale = Vector3.ONE * 0.05
 	var grow := create_tween()
-	grow.tween_property(view, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	grow.tween_property(view, "scale", Vector3.ONE, SHIFT_TIMES[3]).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await grow.finished
-	_pop_number(at + Vector3(0.0, view.height() + 0.2, 0.0), Names.kind(event.kind), COLOR_SHIFT)
-	await after(0.45)
+	# 吠える（声と、ひと揺れ）。
+	_sound(&"boss_roar")
+	var roar := create_tween()
+	roar.tween_property(view, "scale", Vector3.ONE * 1.1, SHIFT_TIMES[4] * 0.4).set_trans(Tween.TRANS_SINE)
+	roar.tween_property(view, "scale", Vector3.ONE, SHIFT_TIMES[4] * 0.6).set_trans(Tween.TRANS_SINE)
+	await roar.finished
+	# 名前の帯。
+	_hud.show_banner(Text.t("battle.banner.shifted", {"side": side_name.call(event.side), "kind": Names.kind(event.kind)}), team_colors[event.side])
+	await after(SHIFT_TIMES[5])
+	if not _quiet_playback:
+		_rig.zoom_to(distance)
 
 
 ## スキルで跳んだ（シャドウステップ）。その場で縮んで消え、着いたマスに現れる。

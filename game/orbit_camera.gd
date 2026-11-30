@@ -167,6 +167,16 @@ func set_view(distance: float, yaw_degrees: float) -> void:
 	_target_yaw = deg_to_rad(yaw_degrees)
 
 
+## 寄っていく距離（ホイールで決めた距離）。
+func target_distance() -> float:
+	return _target_distance
+
+
+## 距離を distance へなめらかに変える（範囲に収める）。演出がしばらく寄って、あとで元の距離へ戻すのに使う。
+func zoom_to(distance: float) -> void:
+	_target_distance = clampf(distance, MIN_DISTANCE, max_distance)
+
+
 ## 寄っていく先（追いかけている間は、相手のいるところ）。寄っていなければ、いまの位置。検査用。
 func focus_point() -> Vector3:
 	return (_focus if _focusing else position) - _shifted(Vector3.ZERO)
