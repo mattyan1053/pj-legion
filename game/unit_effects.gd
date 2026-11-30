@@ -2,7 +2,7 @@ extends RefCounted
 ## 駒にいま乗っている効果の並び（docs/battle-view.md の「兵に乗っている効果」）。対戦中の兵の情報の札と、兵の詳細の窓が、
 ## 「名前　数」の短い札で並べる。ルールは持たない（rules/ の問い合わせを読むだけ。計算を二重に持たない）。ノードに依存しない。
 ##
-## 出どころ: 状態（バリア・照準・反動・突撃・奮起・絡み）、軍略（集中砲火・仇討ち・誓いの印、隊列・補給線・単騎・誓いの相手）、
+## 出どころ: 変身（話の敵。docs/shifters.md）、状態（バリア・照準・反動・突撃・奮起・絡み）、軍略（集中砲火・仇討ち・誓いの印、隊列・補給線・単騎・誓いの相手）、
 ## 縫い目の様子（天裂の名残り・天裂の光）、魔物（胞子）、地形と環境オブジェクトと盤の上の効果（森・回復の泉・砲台・拠点・煙幕・聖域）、聖遺物。
 ## 進化先と持ち物が与えた特性も、最後に名前だけの札で並べる。持ち物の能力値の増減は、持ち物の枠と能力値の行の矢印に出ているので、ここには入れない。
 
@@ -38,11 +38,12 @@ class Effect:
 		return words if turns < 0 else Text.t("battle.effect.line_turns", {"line": words, "turns": turns})
 
 
-## battle の駒 unit に、いま乗っている効果。並びは、状態 → 軍略 → 縫い目 → 魔物 → 地形 → 聖遺物 → 駒の特性。
+## battle の駒 unit に、いま乗っている効果。並びは、変身 → 状態 → 軍略 → 縫い目 → 魔物 → 地形 → 聖遺物 → 駒の特性。
 static func of(battle: Battle, unit: Unit) -> Array[Effect]:
 	var found: Array[Effect] = []
 	if battle == null or unit == null:
 		return found
+	_shift(unit, found)
 	_statuses(unit, found)
 	_traits(battle, unit, found)
 	_signs(battle, unit, found)
@@ -57,6 +58,15 @@ static func of(battle: Battle, unit: Unit) -> Array[Effect]:
 			held.is_trait = true
 			found.append(held)
 	return found
+
+
+## 変身する駒（docs/shifters.md）: 兆しがあれば「次の番に〜」、まだなら「HP 半分で〜」。
+static func _shift(unit: Unit, found: Array[Effect]) -> void:
+	if not Shift.pending(unit):
+		return
+	var into := Names.kind(unit.shift_kind as UnitKind.Id)
+	var key := "battle.effect.shift_due" if Shift.is_due(unit) else "battle.effect.shift_later"
+	found.append(Effect.new(Text.t("battle.effect.shift"), Text.t(key, {"kind": into}), true))
 
 
 static func _statuses(unit: Unit, found: Array[Effect]) -> void:

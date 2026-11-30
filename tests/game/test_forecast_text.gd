@@ -109,3 +109,18 @@ func test_shield_traits_show_as_a_cut() -> void:
 	var text := _text(battle, AttackAction.new(commando.id, target.id), commando)
 	var cut := "%s -%d" % [Names.troop_trait(Traits.Id.GUARD), Traits.GUARD_SHIELD]
 	assert_true(text.contains(cut), text)
+
+
+## 半分を切らせる攻撃は、相手の行に「次の番に〜に変わる」（docs/shifters.md）。
+func test_an_attack_that_wakes_a_shift_says_so() -> void:
+	var battle := Maps.battle([
+		"....",
+		"....",
+	])
+	var commando := battle.add_unit(UnitKind.Id.COMMANDO, P1, Vector2i(0, 0))
+	var chief := battle.add_unit(UnitKind.Id.PALADIN, P2, Vector2i(1, 0))
+	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
+	chief.hp = chief.max_hp() / 2 + 2
+	var summary := ForecastText.summarize(battle, Forecast.of(battle, AttackAction.new(commando.id, chief.id)), commando)
+	var row: Variant = summary.rows.filter(func(r: Variant) -> bool: return r.unit_id == chief.id)[0]
+	assert_true(row.effects.has("次の番に夜の竜に変わる"), "%s" % [row.effects])
