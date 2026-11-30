@@ -419,6 +419,17 @@ func _scene_hand() -> bool:
 	return _scene.hand_note_text() != ""
 
 
+func _scene_hand_special() -> bool:
+	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
+	var ready := func() -> bool:
+		return _battle.phase == Unit.Side.PLAYER1 and Hand.can_afford_special(_battle) and Hand.specials_of(_battle, Unit.Side.PLAYER1).size() == Card.SPECIAL_COUNT
+	if not _advance(ready):
+		return false
+	_show()
+	_scene.hover_special(0)
+	return _scene.hand_note_text() != ""
+
+
 func _scene_hand_target() -> bool:
 	var index := _hand_battle(func(card: int) -> bool: return Card.aim(card as Card.Id) == Card.Aim.UNIT)
 	if index < 0:
