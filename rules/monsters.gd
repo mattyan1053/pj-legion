@@ -215,12 +215,13 @@ static func wreck_at(battle: Battle, cell: Vector2i) -> FieldEffect:
 
 
 ## 残骸 wreck を、いま持ち主のフェーズが始まったら直す巻き手（隣の上下左右にいる、持ち主の陣営の、まだ行動していない Trait.REPAIRS の駒。
-## 番号の若い順に最初の 1 体）。直せない（だれかが乗っている、隣に巻き手がいない）なら null。予測の見せ方と CPU も読む。
-static func repairer_of(battle: Battle, wreck: FieldEffect) -> Unit:
+## 番号の若い順に最初の 1 体）。直せない（だれかが乗っている、隣に巻き手がいない）なら null。
+## any_state が真なら、行動済みかを見ない（画面の兆し: 次の持ち主のフェーズの始めには行動済みが外れるので、いまの並びのままなら直る）。
+static func repairer_of(battle: Battle, wreck: FieldEffect, any_state := false) -> Unit:
 	if battle.unit_at(wreck.center) != null:
 		return null
 	for unit in battle.units:
-		if unit.side == wreck.side and not unit.acted and unit.has_trait(Evolution.Trait.REPAIRS) and Footprint.gap(unit.cell, unit.size, wreck.center, 1) == 1:
+		if unit.side == wreck.side and (any_state or not unit.acted) and unit.has_trait(Evolution.Trait.REPAIRS) and Footprint.gap(unit.cell, unit.size, wreck.center, 1) == 1:
 			return unit
 	return null
 

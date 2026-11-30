@@ -121,6 +121,20 @@ func test_a_winder_repairs_the_wreck_next_turn() -> void:
 	assert_eq(spawned.hp, risen.hp, "現れたときの HP は直ったあとの HP")
 
 
+## 兆しの問い（any_state）は、行動済みの巻き手でも、隣にいれば直る見込みとして答える。乗られていれば答えない。
+func test_the_sign_query_ignores_whether_the_winder_acted() -> void:
+	var made := _cog_battle()
+	var battle: Battle = made[0]
+	var winder: Unit = made[3]
+	_kill(made)
+	var wreck := Monsters.wreck_at(battle, WRECK_CELL)
+	winder.acted = true
+	assert_eq(Monsters.repairer_of(battle, wreck), null)
+	assert_eq(Monsters.repairer_of(battle, wreck, true), winder)
+	battle.add_unit(UnitKind.Id.COMMANDO, P1, WRECK_CELL)
+	assert_eq(Monsters.repairer_of(battle, wreck, true), null)
+
+
 ## 斜めの巻き手は直さない。
 func test_a_diagonal_winder_does_not_repair() -> void:
 	var made := _cog_battle(Vector2i(5, 2))
