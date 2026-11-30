@@ -820,7 +820,10 @@ func _specials_row() -> VBoxContainer:
 			button.tooltip_text = "%s\n%s" % [Names.card(_deck.specials[i]), Names.card_summary(_deck.specials[i])]
 		else:
 			# まだ選んでいない欄は裏の札（対戦では、足りないぶんを CPU の決め方で足す）。
-			face.show_card(Card.specials_of(_deck.army)[0], true, false, false, "", false, true)
+			# 裏の色を借りる札。必殺の札をまだ持たない軍（足したばかりの軍）でも、ほかの軍の必殺の札で裏を出す。
+			var backs := Card.specials_of(_deck.army)
+			var back: int = backs[0] if not backs.is_empty() else Card.all().filter(Card.is_special)[0]
+			face.show_card(back, true, false, false, "", false, true)
 			button.tooltip_text = Text.t("deck.pile.auto_note")
 		button.pressed.connect(press_pile)
 		row.add_child(button)
