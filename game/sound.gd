@@ -101,6 +101,7 @@ static func ensure_buses() -> void:
 static func apply_settings(settings: Settings) -> void:
 	ensure_buses()
 	Catalog.music_set = settings.value(Settings.MUSIC_SET)
+	Catalog.arrangement = settings.value(Settings.ARRANGEMENT)
 	_set_bus(BUS_MASTER, settings.value(Settings.MASTER_VOLUME), false)
 	_set_bus(BUS_MUSIC, settings.value(Settings.MUSIC_VOLUME), settings.value(Settings.MUSIC_MUTED))
 	_set_bus(BUS_EFFECTS, settings.value(Settings.EFFECTS_VOLUME), settings.value(Settings.EFFECTS_MUTED))
