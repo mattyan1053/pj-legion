@@ -257,6 +257,7 @@ const SCENES := {
 	"story_wide": "ストーリー: 話の対戦を、いちばん引いて見ている（引きの上限は盤の大きさに合わせる）",
 	"story_result": "ストーリー: 話の対戦に勝った決着の画面（「次へ」が出る）",
 	"story_defeat": "ストーリー: 話の対戦に負けた決着の画面（Enter で「同じマップで再戦」。「部隊を選び直す」で出撃準備へ戻れる）",
+	"story_talk_skip_hold": "ストーリー: 会話の「スキップ」を長押ししている途中（ボタンの下からゲージがたまり、文が飛ぶ先「対戦へ」に替わる。たまりきると続く会話もまとめて飛ばす）",
 	"story_talk_menu": "ストーリー: 会話の場面で開いたシステムメニュー（閉じるボタンが「会話へ戻る」）",
 	"story_decks_detour": "ストーリー: 出撃準備の「部隊編成」で開いた編成（ストーリー用だけ。「出撃準備へ戻る」）",
 	"story_after": "ストーリー: 勝ったあとの会話（決着の画面の「次へ」のあと）",
@@ -447,6 +448,7 @@ func _reset(seed: int) -> void:
 	_scene.set_opponent(false)  # 撮る間は CPU に番を進めさせない
 	_scene.hover(Vector2i(-1, -1))  # 前の場面で乗せたことにしたマウスを戻す
 	_scene.hover_hand(-1)  # 手札の札に乗せたことも戻す
+	_scene.hover_special(-1)  # 必殺の札に乗せたことも戻す
 	_scene.discard_window().close_window()  # 前の場面（hand_discard）の、捨てる札を選ぶ窓を閉じる
 	_scene.pile_window().close_window()  # 前の場面（hand_pile）の、山が 0 枚の窓を閉じる
 	_scene.hover_menu_item(&"")  # 前の場面（menu_note）でメニューの項目に乗せたことにしたマウスも戻す（残ると予測のパネルが出ない）

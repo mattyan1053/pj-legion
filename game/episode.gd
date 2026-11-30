@@ -82,6 +82,8 @@ func _read_episode(file: RefCounted) -> void:
 			var track := StringName(entry["value"])
 			if not SoundCatalog.has_music(track):
 				file.problem(entry["line"], "知らない曲「%s」（sound_catalog.gd の MUSIC）" % track)
+			elif SoundCatalog.NOT_FOR_STORY.has(track):
+				file.problem(entry["line"], "話には置かない曲「%s」（画面を選ぶ所の曲と、それに似た曲。sound_catalog.gd の NOT_FOR_STORY）" % track)
 			else:
 				set(key, track)
 	if values.has("victory_mood"):

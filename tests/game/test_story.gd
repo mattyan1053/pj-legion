@@ -198,7 +198,7 @@ func test_an_episode_may_end_with_a_cutscene() -> void:
 
 ## 対戦の無い話: 最後の会話に、クリアにする話の id を渡す（talk_screen.gd が、読み終えたときにクリアと書く）。
 func test_an_episode_without_a_battle_clears_at_the_end_of_its_last_talk() -> void:
-	var episode: Episode = Episode.parse("[episode]\ntitle = 読むだけの話\nmap = ridge_path\n[cast]\n少尉 = ally\n[talk 夜]\nmusic = talk\n少尉: 静かだ。\n[talk 朝]\nmusic = talk_calm\n> 朝になった。\n", "res://probe/quiet_night.txt")
+	var episode: Episode = Episode.parse("[episode]\ntitle = 読むだけの話\nmap = ridge_path\n[cast]\n少尉 = ally\n[talk 夜]\nmusic = talk_calm\n少尉: 静かだ。\n[talk 朝]\nmusic = talk_calm\n> 朝になった。\n", "res://probe/quiet_night.txt")
 	var run := Story.run_of(episode, null)
 	assert_eq(run.scene(), &"talk", "出撃準備は無い")
 	assert_true(run.data().clears == &"" and run.data().battle == null)

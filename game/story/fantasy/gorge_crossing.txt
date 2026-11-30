@@ -31,7 +31,7 @@ music = battle_crystal
 # カットシーン: 修練の終わりから、外の戦へ（章の変わり目）。背景は騎士領の森。
 [cut 領の外へ]
 place = mist_forest
-music = talk
+music = talk_calm
 修練を終えた騎士長の隊は、初めて領の外へ出た。
 森を抜けた先は、縫い代。20 年前に継がれた若い土地との境に、糸の岩山が横たわっている。
 
@@ -56,7 +56,7 @@ music = talk_calm
 
 [talk 森の砦]
 place = mist_forest
-music = talk
+music = talk_calm
 > 森の砦。丸太の見張り台の下で、見張りの騎士が隊を迎えた。
 砦の見張り: 騎士長どの。知らせは届きましたか。
 イェルダ: 読んだ。影を見たのは、お前か。
@@ -73,7 +73,7 @@ music = talk
 
 [talk 岩山のふもと]
 place = crystal_gorge
-music = talk
+music = talk_calm
 ティオ: 騎士長、領の外って、もっとこわい所だと思ってました。光ってて、きれいです。
 イェルダ: 気を抜くな、ティオ。ここは縫い代だ。どちらの国の土でもない。
 セリス: 鉄の人の斥候は、足が速いよ。見つけたら、どうするのさ、{hero}。

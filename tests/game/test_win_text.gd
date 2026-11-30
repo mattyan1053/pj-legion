@@ -63,10 +63,17 @@ func test_turn_text_is_only_the_turn() -> void:
 	assert_eq(WinText.turn_text(3), "ターン 3")
 
 
-func test_no_goal_tag_for_the_usual_ways() -> void:
+## いつもの勝ち方でも、上の帯に勝ち方の札を出す（Issue #46 の 11/30「通常ケースだと何も出ない？それはわかりづらい」）。印は、その勝ち方の印。
+func test_the_goal_tag_names_the_usual_ways_too() -> void:
 	var battle := Maps.battle(["....."])
-	assert_eq(WinText.goal_tag(battle, 3, P1), ["", false])
-	assert_eq(WinText.goal_tag(battle, 3, P2), ["", false])
+	battle.win_conditions[P1] = [GameWonEvent.Reason.HQ_CAPTURED, GameWonEvent.Reason.KING_DEFEATED]
+	battle.win_conditions[P2] = [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.HQ_CAPTURED]
+	assert_eq(WinText.goal_tag(battle, 3, P1), ["勝利条件: 将の撃破・本陣の占拠", false])
+	assert_eq(WinText.goal_tag(battle, 3, P2), ["勝利条件: 将の撃破・本陣の占拠", false])
+	assert_eq(WinText.goal_tag_marks(battle, P1), [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.HQ_CAPTURED] as Array[int])
+	battle.win_conditions[P1] = [GameWonEvent.Reason.KING_DEFEATED]
+	assert_eq(WinText.goal_tag(battle, 3, P1), ["勝利条件: 将の撃破", false])
+	assert_eq(WinText.goal_tag_marks(battle, P1), [GameWonEvent.Reason.KING_DEFEATED] as Array[int])
 
 
 func test_goal_tag_counts_down_the_turns_to_hold_and_marks_the_last() -> void:
@@ -112,7 +119,7 @@ func test_stronghold_has_its_own_chip_and_marks_the_last_one() -> void:
 	battle.board.stronghold_cell = Vector2i(2, 0)
 	for side: Unit.Side in [P1, P2]:
 		battle.win_conditions[side].append(GameWonEvent.Reason.STRONGHOLD_HELD)
-	assert_eq(WinText.goal_tag(battle, 1, P1), ["", false], "拠点は勝ち方の札でなく、拠点の札に出す")
+	assert_eq(WinText.goal_tag(battle, 1, P1), ["勝利条件: 将の撃破・本陣の占拠・拠点の確保", false], "勝ち方の札は名前だけ。確保の数は拠点の札に出す")
 	assert_eq(WinText.stronghold_goal(battle), Stronghold.HOLDS_TO_WIN)
 	assert_eq(WinText.stronghold_near(battle), -1)
 	battle.stronghold_holds[P2] = Stronghold.HOLDS_TO_WIN - 1

@@ -579,6 +579,17 @@ func _scene_story_fantasy_talk() -> bool:
 	return await _start_fantasy(0) and await _talk_from_sortie()
 
 
+func _scene_story_talk_skip_hold() -> bool:
+	if not await _scene_story_talk():
+		return false
+	var button: Button = _app.current_scene().skip_button()
+	button.press_down()
+	button.hold_for(button.HOLD_SECONDS * 0.55)
+	button.set_process(false)  # 撮る間に、たまりきって飛ばないように
+	await get_tree().process_frame
+	return button.is_holding()
+
+
 func _scene_story_talk_menu() -> bool:
 	if not await _scene_story_talk():
 		return false

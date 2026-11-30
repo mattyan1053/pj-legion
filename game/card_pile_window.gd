@@ -9,6 +9,7 @@ extends "res://game/window_base.gd"
 const Text := preload("res://game/text.gd")
 const Names := preload("res://game/names.gd")
 const CardLooks := preload("res://game/card_looks.gd")
+const CardFace := preload("res://game/card_face.gd")
 
 ## 窓の板、札 1 枚、説明の枠の大きさ（px）。
 const SIZE := Vector2(760.0, 650.0)
@@ -28,6 +29,7 @@ signal changed(cards: Array[int])
 
 var _deck: Deck
 var _buttons: Dictionary[int, Button] = {}
+var _faces: Dictionary[int, CardFace] = {}
 var _count: Label
 var _note_title: Label
 var _note_body: Label
@@ -84,6 +86,13 @@ func setup(overlays: RefCounted) -> void:
 			button.mouse_exited.connect(func() -> void: hover(-1))
 			lane.add_child(button)
 			_buttons[id] = button
+			var empty := StyleBoxEmpty.new()
+			for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed", &"focus"]:
+				button.add_theme_stylebox_override(state, empty)
+			button.text = ""
+			var face := CardFace.new(CARD_SIZE)
+			button.add_child(face)
+			_faces[id] = face
 	var note := CardLooks.note(NOTE_SIZE, "decks.pile_note")
 	column.add_child(note[0])
 	_note_title = note[1]
@@ -147,7 +156,10 @@ func press_auto() -> void:
 
 func hover(id: int) -> void:
 	_hover = id
-	_show_note()
+	if _deck != null:
+		_refresh()
+	else:
+		_show_note()
 
 
 func _refresh() -> void:
@@ -163,9 +175,8 @@ func _refresh() -> void:
 		var held := (_deck.specials if special else _deck.cards).has(id)
 		button.set_pressed_no_signal(held)
 		button.disabled = (full_specials if special else full) and not held
-		var color := CardLooks.card_color(id)
-		var box := UiTheme.box(Palette.CHOSEN if held else Palette.PANEL, color if held else Palette.BORDER, 2 if held else 1, UiTheme.CORNER, 6.0)
-		CardLooks.style_button(button, box)
+		_faces[id].show_card(id, true, id == _hover and not button.disabled, held)
+		_faces[id].modulate.a = 1.0 if held else (0.6 if not button.disabled else 0.3)  # 山に入れた札だけを明るく
 	_show_note()
 
 

@@ -38,14 +38,14 @@ lesson = レベル 3 に上がった味方は、進化先を 2 つから選ぶ�
 [cut 六日目の朝]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 修練場の 6 日目。稽古の、最後の日。
 岩山の向こうの影の知らせは、まだ森の道の途中にあった。
 
 [talk 最後の朝]
 place = drill_field
 look = trial_court
-music = talk
+music = talk_calm
 > 朝。庭の柵に、影刃が腰かけていた。
 セリス: 今日で仕上げだってね。あたしの出番は？
 ウル: 今日は無い。あと 1 撃で一人前になる者の稽古じゃ。お前は柵の上で見ておれ。

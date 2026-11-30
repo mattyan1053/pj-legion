@@ -115,8 +115,9 @@ static func run_of(episode: Episode, human_deck: Deck, news: Array[TalkScene.Lin
 		last_talk = null
 		match scene.kind:
 			Episode.StoryScene.Kind.SORTIE:
-				# 出撃準備で、battle の人の部隊を選び直す。曲は、直前の会話の場面の曲を続ける（話の頭の出撃準備は、場面の表の曲）。
-				run.add(SORTIE, SortieScene.make(episode, battle, playing))
+				# 出撃準備で、battle の人の部隊を選び直す。曲は、直前の会話の場面の曲を続ける（話の頭の出撃準備は、その話の対戦の曲。
+				# 話の一覧の曲には戻さない。Issue #46 の 11/30「出撃準備でそのまま曲変えないとか、フィールドの曲にするとかでいい」）。
+				run.add(SORTIE, SortieScene.make(episode, battle, playing if playing != &"" else episode.battle_music()))
 			Episode.StoryScene.Kind.BATTLE:
 				run.add(BATTLE, battle)
 				fought = true
