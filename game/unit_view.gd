@@ -57,7 +57,7 @@ var _trait_ring: MeshInstance3D
 var _trait_tag: TraitMark
 var _trait_pip: Sprite3D
 var _trait_pip_kind := TraitPip.Kind.NONE
-var _shift_omen: CPUParticles3D
+var _shift_omen: Node3D
 ## 占めるマスの大きさ（大きい魔物は 2・3。docs/big-monsters.md）。体と足元は _pivot ごと大きくし、駒の位置（position）は占めるマスの真ん中に置く（spot）。
 var footprint := 1
 ## 体・足元の円盤・輪・冠の親。大きい魔物は、これだけを大きさの倍にする（駒の position と scale は、動きの演出が使う）。
@@ -287,7 +287,7 @@ func trait_mark_text() -> String:
 ## 変身の兆し（HP が半分を切り、次の自分の番の始めに変わる。docs/shifters.md）を、体からにじみ出て立ちのぼる夜色の粒で見せる（omen_motes.gd）。
 func set_shift_sign(marked: bool) -> void:
 	if marked and _shift_omen == null and not _dying:
-		_shift_omen = OmenMotes.make(height(), footprint, OmenMotes.NIGHT)
+		_shift_omen = OmenMotes.night(height(), footprint)
 		add_child(_shift_omen)
 	elif not marked and _shift_omen != null:
 		_shift_omen.queue_free()
