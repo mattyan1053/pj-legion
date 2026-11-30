@@ -115,7 +115,7 @@ func test_restock_and_disrupt_move_the_hand() -> void:
 	var battle := _battle([C.RESTOCK, C.DISRUPT], [C.SNARE, C.WARD])
 	battle.piles = [[C.PULL, C.SHOVE, C.SWAP], []]
 	battle.apply(PlayCardAction.new(C.RESTOCK))
-	assert_eq(Hand.of(battle, P1), [C.DISRUPT, C.SWAP, C.SHOVE] as Array[int], "補充で 2 枚")
+	assert_eq(Hand.of(battle, P1), [C.DISRUPT, C.SWAP, C.SHOVE, C.PULL] as Array[int], "補充で %d 枚" % Card.RESTOCK_DRAW)
 	battle.apply(PlayCardAction.new(C.DISRUPT))
 	assert_eq(Hand.of(battle, P2), [C.SNARE] as Array[int], "撹乱で、相手の最後の札を捨てさせる")
 	assert_eq(Hand.discards_of(battle, P2), [C.WARD] as Array[int])
@@ -325,7 +325,7 @@ func test_reserves_and_recall_bring_a_unit_beside_the_hq() -> void:
 	assert_eq(Hand.targets(battle, C.RECALL), [Vector2i(6, 0), Vector2i(7, 1)] as Array[Vector2i])
 	battle.apply(PlayCardAction.new(C.RECALL, Vector2i(7, 1)))
 	var back := battle.unit_at(Vector2i(7, 1))
-	assert_eq([back.kind, back.level, back.hp], [UnitKind.Id.PALADIN, 3, back.max_hp() / 2])
+	assert_eq([back.kind, back.level, back.hp], [UnitKind.Id.PALADIN, 3, back.max_hp() / Card.RECALL_HP_DIVISOR])
 
 
 func test_starfall_hits_around_the_target() -> void:
@@ -356,7 +356,7 @@ func test_mass_specials() -> void:
 	battle.apply(EndPhaseAction.new())
 	battle.ult_gauge = [Ults.GAUGE_MAX, Ults.GAUGE_MAX]
 	battle.apply(PlayCardAction.new(C.GREAT_STITCH))
-	assert_true(trooper.is_rooted() and not _king(battle, P1).is_rooted(), "将のほか")
+	assert_true(trooper.is_rooted() and _king(battle, P1).is_rooted(), "将も")
 	battle.apply(EndPhaseAction.new())
 	battle.apply(EndPhaseAction.new())
 	battle.ult_gauge = [Ults.GAUGE_MAX, Ults.GAUGE_MAX]

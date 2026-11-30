@@ -253,9 +253,9 @@ static func _choose_special(battle: Battle, card: Card.Id, ult_pays: Callable, s
 				return unit.side == me and not Statuses.has(unit, Status.Type.BARRIER) and _threatened(battle, unit))
 			return PlayCardAction.new(card) if exposed.size() >= MASS_MIN or (spend and not exposed.is_empty()) else null
 		Card.Id.GREAT_STITCH:
-			var near := Hand._foes(battle, me, false).filter(func(unit: Unit) -> bool:
+			var near := Hand._foes(battle, me, true).filter(func(unit: Unit) -> bool:
 				return not Statuses.has(unit, Status.Type.SNARE) and _distance_to_side(battle, unit.cell, me) <= unit.move_range() + unit.attack_range())
-			return PlayCardAction.new(card) if near.size() >= MASS_MIN or (spend and not near.is_empty()) else null
+			return PlayCardAction.new(card) if near.size() >= MASS_MIN - 1 or (spend and not near.is_empty()) else null
 		Card.Id.WARCRY:
 			var ready := battle.units.filter(func(unit: Unit) -> bool:
 				return unit.side == me and battle.can_act(unit) and _fights(battle, unit) and _distance_to_side(battle, unit.cell, foe) <= _reach(unit))

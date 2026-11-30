@@ -42,9 +42,9 @@ enum Id {
 	# ---- 騎士領の必殺の札 ----
 	ERUPTION,  ## 魔力解放。必殺技の魔力解放（ManaEruptionUlt）と同じ
 	AEGIS,  ## 聖盾。味方全員にバリアを付ける
-	RECALL,  ## 帰還。最後に倒れた味方の兵が、自分の本陣の隣の空いたマスに、HP 半分で戻る（行動済み）
+	RECALL,  ## 帰還。最後に倒れた味方の兵が、自分の本陣の隣の空いたマスに、HP 1/3 で戻る（行動済み）
 	STARFALL,  ## 星落とし。敵 1 体と、その周り 8 マスの敵に STARFALL_DAMAGE
-	GREAT_STITCH,  ## 大縫い留め。敵の兵（将のほか）全員を、相手の次の番に動けなくする
+	GREAT_STITCH,  ## 大縫い留め。敵全員（将も）を、相手の次の番に動けなくする
 	WARCRY,  ## 鬨の声。味方全員に奮起を付ける（次の自分の番の始めまで）
 	SANCTUM,  ## 聖域の砦。自分の将のマスを中心に聖域を置く
 }
@@ -77,7 +77,7 @@ const SPECIALS_PER_PHASE := 1
 const PULL_RANGE := 3
 const SWAP_RANGE := 3
 ## 補充で引く枚数。
-const RESTOCK_DRAW := 2
+const RESTOCK_DRAW := 3
 ## 砲撃の届く歩数（味方のどれかから）とダメージ。
 const BARRAGE_RANGE := 5
 const BARRAGE_DAMAGE := 5
@@ -89,7 +89,7 @@ const SUPPLY_DRAW := 2
 const RIFT_RANGE := 2
 const CHALLENGE_RANGE := 5
 ## 弔いのダメージ。
-const MOURN_DAMAGE := 4
+const MOURN_DAMAGE := 3
 ## 足止め・縫い留めの残りのターン数（相手の番に 1 減り、次の自分の番の始めに外れる。相手の次の番のあいだ動けない）。
 const SNARE_TURNS := 2
 ## 一斉砲撃のダメージ、大補給で引く枚数、制圧射撃で増えるクールダウン、星落としのダメージ。
@@ -97,6 +97,8 @@ const BOMBARD_DAMAGE := 6
 const RESUPPLY_DRAW := 4
 const SUPPRESS_TURNS := 3
 const STARFALL_DAMAGE := 5
+## 帰還で戻る兵の HP（最大 HP をこれで割る）。
+const RECALL_HP_DIVISOR := 3
 ## 再攻撃命令の反動の残りのターン数（アドレナリン注射と同じ）。
 const SECOND_WAVE_FATIGUE := 2
 ## 駆け付けで動かせる歩数（前衛のいたマスから）。
