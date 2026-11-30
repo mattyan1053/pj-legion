@@ -118,7 +118,7 @@ func _scene_forecast_small() -> bool:
 
 
 ## 変身の場面の盤（docs/shifters.md）: 竜に変わる夜の民（パラディン）と、狙うスナイパー。HP は、1 発で半分を切る所。
-func _shift_board() -> Array[Unit]:
+func _shift_board(kind := UnitKind.Id.PALADIN, look := &"", blocked := false) -> Array[Unit]:
 	var board := Board.new(Vector2i(9, 6))
 	board.hq_cells = [Vector2i(0, 5), Vector2i(8, 0)]
 	_battle = Battle.new(board)
@@ -126,11 +126,16 @@ func _shift_board() -> Array[Unit]:
 	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(8, 0))
 	var sniper := _battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(2, 4))
 	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
-	var chief := _battle.add_unit(UnitKind.Id.PALADIN, Unit.Side.PLAYER2, Vector2i(4, 2))
+	var chief := _battle.add_unit(kind, Unit.Side.PLAYER2, Vector2i(4, 2))
 	Shift.prepare(chief, UnitKind.Id.DRAGON, 2)
 	chief.hp = chief.max_hp() / 2 + 2
+	if blocked:
+		_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 3))  # 長の手前のマス
 	_stats = BattleStats.new(_battle)
-	_show()
+	if look == &"":
+		_show()
+	else:
+		_scene.start_with(_battle, look, _seed, VersusFields.title_of(_field))
 	_scene.hide_notice()
 	return [sniper, chief]
 
@@ -148,7 +153,29 @@ func _scene_shift_forecast() -> bool:
 
 
 func _scene_shift_sign() -> bool:
-	var pair := _shift_board()
+	return await _shift_sign_on()
+
+
+## 兆しの粒が、暗い駒（ソーサラー）・夜の森の盤・雪の盤（白いパラディン）でも目に入るか（docs/shifters.md の「画面」）。
+func _scene_shift_sign_dark() -> bool:
+	return await _shift_sign_on(UnitKind.Id.SORCERER)
+
+
+func _scene_shift_sign_night() -> bool:
+	return await _shift_sign_on(UnitKind.Id.PALADIN, StageLook.night_of(&"deep_forest"))
+
+
+func _scene_shift_sign_snow() -> bool:
+	return await _shift_sign_on(UnitKind.Id.PALADIN, &"pass")
+
+
+## 長の真下（手前）のマスに味方が立ち、長に重なる（番外 6 話「夜のにじむ森」の、長に詰め寄った形）。
+func _scene_shift_sign_behind() -> bool:
+	return await _shift_sign_on(UnitKind.Id.PALADIN, StageLook.night_of(&"deep_forest"), true)
+
+
+func _shift_sign_on(kind := UnitKind.Id.PALADIN, look := &"", blocked := false) -> bool:
+	var pair := _shift_board(kind, look, blocked)
 	await _idle()
 	_scene.act(AttackAction.new(pair[0].id, pair[1].id))
 	await _idle()
