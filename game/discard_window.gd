@@ -68,20 +68,22 @@ func setup(overlays: RefCounted) -> void:
 	# 札を並べる所。中身で大きさを変えない（札は手で置く）。
 	_row = Control.new()
 	_row.custom_minimum_size = ROW_SIZE
-	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 札が重なるので、乗せる・押すは並べる所が受け、見えている札（いちばん手前に描かれた札。持ち上がった所も）を自分で探す
+	# （ボタンの当たり判定の順は描く順と違い、持ち上がった札の顔はマウスを受けない）。
+	_row.mouse_filter = Control.MOUSE_FILTER_STOP
+	_row.gui_input.connect(_on_row_input)
+	_row.mouse_exited.connect(func() -> void: _hover_card(-1))
 	Steady.mark(_row, "battle.discard_row", Steady.RECT)
 	column.add_child(_row)
 	for i in SLOTS:
 		var slot := Button.new()
 		slot.focus_mode = Control.FOCUS_NONE
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE  # 当たり判定は _card_at
 		slot.custom_minimum_size = CARD_SIZE
 		slot.size = CARD_SIZE
 		var empty := StyleBoxEmpty.new()
 		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus", &"hover_pressed"]:
 			slot.add_theme_stylebox_override(state, empty)
-		slot.pressed.connect(func() -> void: toggle(i))
-		slot.mouse_entered.connect(func() -> void: _hover_card(i))
-		slot.mouse_exited.connect(func() -> void: _hover_card(-1))
 		_row.add_child(slot)
 		_slots.append(slot)
 		var face := CardFace.new(CARD_SIZE)
@@ -181,7 +183,7 @@ func _refresh() -> void:
 		var full := not picked and _picked.size() >= _need
 		slot.disabled = full
 		slot.position = Vector2(left + step * i, ROW_SIZE.y - CARD_SIZE.y)
-		slot.z_index = 2 if i == _hover else (1 if picked else 0)
+		slot.z_index = 2 if i == _hover else 0  # 乗せた札だけ手前に。ほかは並びの順（右の札が手前）。_card_at と同じ順
 		var face := _faces[i]
 		face.show_card(_cards[i], not full, i == _hover and not full, false)
 		face.position = Vector2(0.0, -(PICK_LIFT if picked else (HOVER_LIFT if i == _hover and not full else 0.0)))
@@ -196,6 +198,36 @@ func _show_note() -> void:
 	if shown < 0 or shown >= _cards.size():
 		shown = _picked[-1] if not _picked.is_empty() else (0 if not _cards.is_empty() else -1)
 	CardLooks.show_note(_note_title, _note_body, _cards[shown] if shown >= 0 else -1)
+
+
+## 画面の点 point に見えている札（いちばん手前に描かれた札）の添字。無ければ -1。乗せた札がいちばん手前、ほかは右の札ほど手前。
+## 札の顔の四角で見る（持ち上がった所も含む）。
+func card_at(point: Vector2) -> int:
+	var order: Array[int] = []
+	if _hover >= 0 and _hover < _cards.size():
+		order.append(_hover)
+	for i in range(mini(_cards.size(), SLOTS) - 1, -1, -1):
+		if i != _hover:
+			order.append(i)
+	for i in order:
+		if _faces[i].get_global_rect().has_point(point):
+			return i
+	return -1
+
+
+func _on_row_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		var hit := card_at(_row.get_global_transform() * motion.position)
+		if hit != _hover:
+			_hover_card(hit)
+		return
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+		var hit := card_at(_row.get_global_transform() * button.position)
+		if hit >= 0 and not _slots[hit].disabled:
+			toggle(hit)
+		_row.accept_event()
 
 
 func _hover_card(i: int) -> void:

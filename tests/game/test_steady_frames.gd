@@ -613,6 +613,33 @@ func test_discard_window_keeps_its_size() -> void:
 	window.free()
 
 
+## 捨てる札の窓で札が重なるとき、乗せる・押すのは、見えている札（いちばん手前に描かれた札）。
+## 選んだ札が持ち上がった所も、その札。右の札と重なる所は、右の札（手前に描かれる）。乗せた札は、重なる所でも乗せた札。
+func test_discard_window_picks_the_card_drawn_on_top() -> void:
+	var DiscardWindow: GDScript = load("res://game/discard_window.gd")
+	UiTheme.install()
+	var window: Control = DiscardWindow.new()
+	window.setup(null)
+	var cards: Array[int] = []
+	for i: int in DiscardWindow.SLOTS:
+		cards.append(Card.all()[i])
+	window.open_with(cards, 3, 3)
+	window.toggle(2)
+	await settle(window)
+	await settle(window)
+	var picked: Rect2 = window.card_rect(2)
+	var next: Rect2 = window.card_rect(3)
+	assert_true(picked.intersects(next), "10 枚で札が重なっていない（検査の前提）")
+	assert_eq(window.card_at(Vector2(picked.get_center().x, picked.position.y - DiscardWindow.PICK_LIFT / 2.0)), 2, "選んで持ち上がった所が、その札にならない")
+	var overlap := Vector2((next.position.x + picked.end.x) / 2.0, picked.get_center().y)
+	assert_eq(window.card_at(overlap), 3, "重なる所が、手前に描かれた右の札にならない")
+	window.hover(2)
+	await settle(window)
+	assert_eq(window.card_at(overlap), 2, "乗せた札が、重なる所で手前にならない")
+	assert_eq(window.card_at(Vector2(-50.0, -50.0)), -1)
+	window.free()
+
+
 ## 部隊編成の山の窓（docs/hand-cards.md）: どの札の効果の文も説明の枠の 1 行に収まる。窓の板は決まった大きさ。
 func test_pile_window_fits_every_card() -> void:
 	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
