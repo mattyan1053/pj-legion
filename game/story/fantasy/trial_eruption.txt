@@ -195,7 +195,7 @@ unit = sniper
 unit = sniper
 unit = sniper
 unit = medic
-deploy = 4,3  2,5  6,5  4,5  4,2
+deploy = 4,3  1,5  7,5  4,5  4,2
 
 [unlock]
 trait = vengeance
