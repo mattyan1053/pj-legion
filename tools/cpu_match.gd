@@ -603,6 +603,7 @@ static func skipped_events() -> Array[Script]:
 		LevelUpEvent,
 		EvolutionOfferedEvent,
 		UnitEvolvedEvent,
+		UnitShiftedEvent,
 		SkillReadyEvent,
 		UltReadyEvent,
 		UltUsedEvent,

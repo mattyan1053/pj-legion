@@ -37,6 +37,8 @@ const COLOR_BLAST := Color(1.0, 0.55, 0.1, 0.6)
 const COLOR_EXPERIENCE := Color("9fd8ff")
 const COLOR_LEVEL_UP := Color("ffd34a")
 const COLOR_EVOLUTION := Color("d9a6ff")
+## 変身の光（夜の色の深い赤）。
+const COLOR_SHIFT := Color("c2384f")
 const COLOR_RELIC := Color("ffe08a")
 ## 札（手札）を使ったときの光と、札の名前の色。
 const COLOR_CARD := Color("ffd76a")
@@ -195,6 +197,7 @@ static func event_players() -> Dictionary:
 		LevelUpEvent: &"_play_level_up",
 		EvolutionOfferedEvent: &"_play_evolution_offered",
 		UnitEvolvedEvent: &"_play_evolved",
+		UnitShiftedEvent: &"_play_shifted",
 		UnitDefeatedEvent: &"_play_defeated",
 		MidBossDefeatedEvent: &"_play_mid_boss_defeated",
 		RelicGainedEvent: &"_play_relic_gained",

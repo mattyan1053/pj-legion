@@ -76,6 +76,7 @@ static func readers() -> Dictionary:
 		UnitJoinedEvent: &"_read_joined",
 		LevelUpEvent: &"_read_level_up",
 		UnitEvolvedEvent: &"_read_evolved",
+		UnitShiftedEvent: &"_read_shifted",
 		CaptureProgressEvent: &"_read_capture",
 		StrongholdProgressEvent: &"_read_stronghold",
 		GameWonEvent: &"_read_won",

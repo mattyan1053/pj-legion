@@ -111,6 +111,7 @@ static func skipped_events() -> Array[Script]:
 		UnitsSwappedEvent,
 		UnitReactivatedEvent,
 		UnitEvolvedEvent,
+		UnitShiftedEvent,
 		SkillUsedEvent,
 		SkillDamagedEvent,
 		SkillReadyEvent,

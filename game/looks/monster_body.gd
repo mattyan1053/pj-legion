@@ -10,6 +10,7 @@ extends RefCounted
 ## - 糸茸: 同じパックの Mushroom（Mushroom.fbx）。笠の茶色を陣営の色に塗り替える。素材の動きは立つだけ（ほかは unit_body.gd の代わりの動き）
 ## 絵が 1 枚で面を分けられない素材は、絵の決まった色合いの所を陣営の色に塗り替える（"recolor"。team_recolor.gdshader）。
 ## - 骸骨旗手: Quaternius の骸骨（quaternius_skeleton.gd）に、陣営の色の旗を持たせたもの
+## - 夜の竜（変身した夜の民の長。docs/shifters.md）: 糸喰いと同じ Dragon を、腹を熾火の色、翼を陣営の色に塗る。糸喰いより大きい（仮の姿）
 ## 動きは素材の 4〜5 つ（立つ・走る・殴る・倒れる。大蝙蝠は被弾も）。糸針は unit_body.gd の代わりの動き。
 
 const UnitBody := preload("res://game/unit_body.gd")
@@ -23,6 +24,8 @@ const CUTE := "res://assets/quaternius/cute/"
 const RECOLOR := preload("res://game/looks/team_recolor.gdshader")
 ## 糸（結晶）の青白い色。ほつれの体と、糸針の針。
 const THREAD := Palette.MONSTER_GLOW
+## 夜の竜の腹（熾火の色）。
+const EMBER := Color("b0432a")
 
 ## 素材ごとの形。"file" は DIR の FBX の名前（"path" があれば、そのファイル）。"raw" は素材の足から頭の上までの高さ（素材は cm で入っていて、骨の親が 100 倍）、"size" は駒の背に対する大きさ、
 ## "lift" は浮かせる高さ（駒の背に対する割合）、"turn" は前を向かせる回し方（度）、"paint" は塗り替える面（素材のマテリアルの名前 -> "team" か色）。
@@ -57,6 +60,14 @@ const MODELS := {
 			&"attack": &"DragonArmature|Dragon_Attack", &"hit": &"DragonArmature|Dragon_Hit", &"death": &"DragonArmature|Dragon_Death",
 		},
 		"paint": {"Belly": THREAD, "Wings": "team"},
+	},
+	UnitKind.Id.DRAGON: {
+		"file": "Dragon", "raw": 4.8, "size": 1.05, "lift": 0.0,
+		"moves": {
+			&"idle": &"DragonArmature|Dragon_Flying", &"run": &"DragonArmature|Dragon_Flying",
+			&"attack": &"DragonArmature|Dragon_Attack2", &"hit": &"DragonArmature|Dragon_Hit", &"death": &"DragonArmature|Dragon_Death",
+		},
+		"paint": {"Belly": EMBER, "Wings": "team"},
 	},
 	UnitKind.Id.CRAB: {
 		"path": CUTE + "Crab.fbx", "raw": 1.42, "size": 0.45, "lift": 0.0,
