@@ -1,6 +1,6 @@
 extends "res://game/window_base.gd"
 ## 部隊の手札の山を組む窓（docs/hand-cards.md の「部隊編成」）。部隊編成の組む画面の「山」の欄から開く。
-## 部隊の軍の札を 3 列（共通 7・軍 7・必殺 7。Card.kind_of）に並べ、押すと入れる・外す（山は共通と軍から 7 枚、必殺は 3 枚まで。各 1 枚）。
+## 部隊の軍の札を、縦長の札で 3 段（共通 7・軍 7・必殺 7。Card.kind_of）に並べ、押すと入れる・外す（山は共通と軍から 7 枚、必殺は 3 枚まで。各 1 枚）。
 ## 札に乗せると、下の枠に名前と効果の 1 文。上に選んだ枚数（「山 4 / 7　必殺 2 / 3」）。
 ## 「おまかせ」で CPU の決め方（CpuCards.choose_cards・choose_specials）、「決定」で閉じる。
 ## 札のボタンは両方の軍のぶんを作っておき、開いた部隊の軍のものだけを見せる。
@@ -13,10 +13,10 @@ const CardFace := preload("res://game/card_face.gd")
 
 ## 窓の板、札 1 枚、説明の枠の大きさ（px）。
 const SIZE := Vector2(760.0, 650.0)
-const CARD_SIZE := Vector2(220.0, 40.0)
+const CARD_SIZE := Vector2(82.0, 108.0)
+const CARD_GAP := 10
 const NOTE_SIZE := Vector2(SIZE.x - 40.0, 64.0)
 const COUNT_WIDTH := 300.0
-const CARD_FONT := 17
 ## 列の見出しの鍵（札の種類 -> 文の表の鍵）。
 const KIND_KEYS := {
 	Card.Kind.COMMON: "deck.pile.kind.common",
@@ -57,30 +57,27 @@ func setup(overlays: RefCounted) -> void:
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	head.add_child(_count)
 	column.add_child(UiTheme.window_rule())
-	var grid := HBoxContainer.new()
-	grid.add_theme_constant_override("separation", 14)
-	grid.alignment = BoxContainer.ALIGNMENT_CENTER
+	var grid := VBoxContainer.new()
+	grid.add_theme_constant_override("separation", 4)
 	column.add_child(grid)
 	for kind: Card.Kind in Card.Kind.values():
-		var lane := VBoxContainer.new()
-		lane.add_theme_constant_override("separation", 5)
-		grid.add_child(lane)
 		var caption := Label.new()
 		caption.text = Text.t(KIND_KEYS[kind])
 		caption.add_theme_font_size_override("font_size", 15)
 		caption.add_theme_color_override("font_color", CardLooks.kind_color(kind))
-		lane.add_child(caption)
+		grid.add_child(caption)
 		_captions[kind] = caption
+		var lane := HBoxContainer.new()
+		lane.add_theme_constant_override("separation", CARD_GAP)
+		lane.alignment = BoxContainer.ALIGNMENT_CENTER
+		grid.add_child(lane)
 		for id: int in Card.all():
 			if Card.kind_of(id) != kind:
 				continue
 			var button := Button.new()
-			button.text = Names.card(id)
 			button.toggle_mode = true
 			button.focus_mode = Control.FOCUS_NONE
 			button.custom_minimum_size = CARD_SIZE
-			button.clip_text = true
-			button.add_theme_font_size_override("font_size", CARD_FONT)
 			button.toggled.connect(func(_on: bool) -> void: toggle(id))
 			button.mouse_entered.connect(func() -> void: hover(id))
 			button.mouse_exited.connect(func() -> void: hover(-1))
@@ -89,7 +86,6 @@ func setup(overlays: RefCounted) -> void:
 			var empty := StyleBoxEmpty.new()
 			for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed", &"focus"]:
 				button.add_theme_stylebox_override(state, empty)
-			button.text = ""
 			var face := CardFace.new(CARD_SIZE)
 			button.add_child(face)
 			_faces[id] = face
