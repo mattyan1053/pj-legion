@@ -39,6 +39,10 @@ const COLOR_LEVEL_UP := Color("ffd34a")
 const COLOR_EVOLUTION := Color("d9a6ff")
 ## 変身の光（夜の色の深い赤）。
 const COLOR_SHIFT := Color("c2384f")
+## 変身の演出の、段ごとの秒数: [カメラが寄る, 震える, 縮む, 膨らむ, 吠える, 名前の帯]（docs/shifters.md。合わせて 2 秒ほど）。
+const SHIFT_TIMES: Array[float] = [0.4, 0.3, 0.25, 0.4, 0.3, 0.45]
+## 変身の演出で寄るカメラの距離（1 マスの駒。大きい姿は、そのぶん引く）。いまの距離のほうが近ければ、そのまま。
+const SHIFT_CLOSE_DISTANCE := 11.0
 const COLOR_RELIC := Color("ffe08a")
 ## 札（手札）を使ったときの光と、札の名前の色。
 const COLOR_CARD := Color("ffd76a")
