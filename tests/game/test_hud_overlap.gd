@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 ## 対戦の画面の下の段の枠どうしが重ならない（docs/battle-view.md の「リプレイ」、docs/hand-cards.md の「画面」）。
 ## 3 つの窓の大きさ（16:9、横長 21:9、4:3）の論理の大きさで、手札の帯・リプレイの帯・左下の駒の情報・ログ・システムメニューの角のボタン・
-## 決着の画面の「もう一度見る」を並べて確かめる。リプレイの間は、手札の帯を出さない（リプレイの帯と同じ高さに並ぶため）。
+## 決着の画面の「リプレイ」を並べて確かめる。リプレイの間は、手札の帯を出さない（リプレイの帯と同じ高さに並ぶため）。
 
 const UiTheme := preload("res://game/ui_theme.gd")
 const BattleHud := preload("res://game/battle_hud.gd")
@@ -76,7 +76,7 @@ func test_replay_bar_hand_band_and_corner_buttons_never_overlap() -> void:
 		await settle(hud)
 		assert_true(hud.hand_shown(), "リプレイを終えても、手札の帯が戻らない" + at)
 
-		# 決着の画面の「もう一度見る」は、上の段のログ・システムメニューのボタンに重ならない（決着のあとは手札の帯を出さない）。
+		# 決着の画面の「リプレイ」は、上の段のログ・システムメニューのボタンに重ならない（決着のあとは手札の帯を出さない）。
 		var summary := ResultSummary.new()
 		summary.headline = "VICTORY"
 		hud.result_screen().present(summary)
@@ -84,9 +84,9 @@ func test_replay_bar_hand_band_and_corner_buttons_never_overlap() -> void:
 		hud.result_screen().skip()
 		await settle(hud)
 		var again := hud.result_screen().replay_button_rect()
-		assert_true(again.has_area() and area.encloses(again), "「もう一度見る」が出ないか、画面からはみ出す: %s%s" % [again, at])
+		assert_true(again.has_area() and area.encloses(again), "「リプレイ」が出ないか、画面からはみ出す: %s%s" % [again, at])
 		for other: Rect2 in [log_rect, _corner(screen)]:
-			assert_false(again.intersects(other), "「もう一度見る」が %s に重なる%s" % [other, at])
+			assert_false(again.intersects(other), "「リプレイ」が %s に重なる%s" % [other, at])
 		hud.free()
 	root.content_scale_size = kept_size
 	root.content_scale_aspect = kept_aspect
