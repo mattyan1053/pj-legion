@@ -30,7 +30,7 @@ wins = routed
 # 読み物の書き足し（Issue #49 の 11/29）で足した場面と、5 話を通す線は docs/story-outline.md の「番外の読み物の書き足し」。
 [cut 見回りへ]
 place = old_battlefield
-music = talk_road
+music = talk_berk_bright
 古戦場は、静かになっていた。
 骸骨は土へ戻り、割れた盾だけが、草の間に残っていた。
 偵察隊の荷には、白い帳面が 1 冊、増えていた。
@@ -38,7 +38,7 @@ music = talk_road
 [talk 岩山への道]
 place = drill_field
 look = highway
-music = talk_road
+music = talk_berk_bright
 > 朝。偵察隊は、岩山へ向かう道を歩いていた。
 ドーソン: {hero}少尉、その帳面は。報告の紙とは、別のようですが。
 ハーデン: 見回りの帳面だ、ドーソン曹長。見たものを、毎晩ここに書く。
@@ -59,7 +59,7 @@ music = talk_road
 
 [talk 岩山のふもと]
 place = crystal_gorge
-music = talk_road
+music = talk_berk_bright
 > 墓守を退けた偵察隊は、本隊へ戻る前に、縫い代をひと回り見回っていた。
 ピップ: しょ〜い〜、見回りって、どこまで行くんすか。おれの地図、岩山の少し先までしか描いてないっす。
 ハーデン: この岩山と、古戦場の外れ、その先までだ。地図に名前の無い所を、歩いて確かめる。
@@ -94,7 +94,7 @@ music = battle_ruins
 (turn 5) ノエ: 群れが、まばらになってきました。……あと少しです。
 
 [talk 群れのあと]
-music = talk_calm
+music = talk_berk_day
 ピップ: 抜け道の商人が言ってたっす。石の割れ目には寄るなって。こういうことっすね〜。
 ノエ: 光る石に、寄ってくるんでしょうか。……亡者のほかにも、いるんですね。
 ドーソン: 縫い目の土地は、骸骨だけじゃ済まんか。見回りが長くなるぞ、ピップ。
@@ -103,7 +103,7 @@ music = talk_calm
 
 [talk 岩山の割れ目]
 place = crystal_gorge
-music = talk_calm
+music = talk_berk_day
 > 群れの去った岩山。結晶の割れ目は、昼の光の中でも、ぼんやりと光っていた。
 ノエ: 少尉、ここです。蝙蝠は、この割れ目に下がっていました。
 ハーデン: 割れ目の縁が、すり減っている。長くいたんだな。
@@ -122,7 +122,7 @@ music = talk_calm
 [talk 岩山の野営]
 place = crystal_gorge
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > 夜。岩山の陰に、小さな焚き火が 1 つ。少尉は、帳面の 1 頁目を開いた。
 ハーデン: 大蝙蝠 6、骸骨の射手 3。光る石の割れ目に群れる。盾の脇を越えて、後ろへ降りる。
 ドーソン: 数と場所。少佐どのの好きな形ですな。
@@ -140,7 +140,7 @@ music = talk_night
 [talk 焚き火のそば]
 place = crystal_gorge
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > ピップは、もう寝息を立てていた。少尉は、ピップの地図を帳面に写していた。
 ノエ: 少尉。帳面には、わたしの撃った数も書きますか。
 ハーデン: 書かない。隊で倒した数だけだ。どうした。
@@ -156,7 +156,7 @@ music = talk_night
 [talk 見張りの交代]
 place = crystal_gorge
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > 夜更け。焚き火のそばで、曹長は盾の縁を布で拭いていた。
 マルタ: まだ拭いてるの。もう光ってるわよ、それ。
 ドーソン: 古戦場の泥が落ちん。……お前こそ、起きてたのか。
@@ -170,7 +170,7 @@ music = talk_night
 
 [cut 一日目の終わり]
 color = night
-music = talk_night
+music = talk_berk_night
 帳面の 1 頁目は、4 行で終わった。
 2 番目の見張りに起こされたとき、焚き火の脇の白湯は、空になっていた。
 

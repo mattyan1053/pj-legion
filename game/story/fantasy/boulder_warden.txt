@@ -34,13 +34,13 @@ wins = boss_slain
 # カットシーン: 岩山を下りて、大岩の峠へ。
 [cut 峠]
 place = boulder_pass
-music = talk_mystic
+music = talk_warden
 大岩の峠。縫い目の結び目には、番人が立つ。
 岩山を下りた隊は、昼すぎに、峠の上り口に着いた。
 
 [talk 峠の上り]
 place = boulder_pass
-music = talk_tense
+music = talk_ruel_tense
 > 峠の上り道。大岩のあいだに、踏み固められた跡が続いていた。
 セリス: 足あとが新しい。鉄の人の靴だよ。数が多い。
 イェルダ: 偵察隊か。
@@ -61,7 +61,7 @@ music = talk_tense
 
 [talk 大岩の陰]
 place = boulder_pass
-music = talk_tense
+music = talk_warden
 > 大岩の陰。騎士長は、剣の柄を握り直した。
 ティオ: 騎士長、手が白くなってます。
 イェルダ: ……そうか。
@@ -96,7 +96,7 @@ music = battle_warden
 (turn 5) セリス: 鉄の人に構いすぎ。番人を倒せば、こっちの勝ちだよ。
 
 [talk 番人の記憶]
-music = talk_dark
+music = talk_ruel_tense
 イェルダ: ……尾根であります。石壁の手前に、連邦の盾の列と、騎士の旗が見えます。
 イェルダ: 騎士の後ろで、術士が糸を引いております。祈りも炎も、足もとの若い縫い目から引いた糸であります。
 イェルダ: ……合わせ目が、ずれました。紋の違う盾が、並んだまま、沈んでいきます。
@@ -110,7 +110,7 @@ music = talk_dark
 
 [talk 糸の端]
 place = boulder_pass
-music = talk_dark
+music = talk_ruel_tense
 > 番人の崩れた跡に、古竜の鱗が 1 枚、残っていた。
 ティオ: ぼくには、何も見えなかった。騎士長の声だけ、聞いてました。
 ティオ: ……術士って、ぼくみたいな人たちですか。
@@ -126,7 +126,7 @@ music = talk_dark
 # 対戦のあとの、別の場所の会話。自分たちの落ち度を、主人公が受け止める（修練場で選んだ答えを拾う）。
 [talk 森への道]
 place = mist_forest
-music = talk_dark
+music = talk_ruel_tense
 セリス: 黙ってるね、{hero}。番人の見せたものが、こたえた？
 (if fantasy_charge = law) イェルダ: ……私は、掟を預かったと言った。その掟どおりに糸を引いて、縫い目をゆるめていた。
 (if fantasy_charge != law) イェルダ: ……私は、隊の者を預かったと言った。だが、あの兵らを起こしたのも、われらの引いた糸だ。
@@ -137,7 +137,7 @@ music = talk_dark
 
 [talk 借りた壁]
 place = boulder_pass
-music = talk_dark
+music = talk_ruel_tense
 > 峠の下り道。少年は、杖を両手で抱えたまま歩いていた。
 ティオ: ねえさん。修練場の裏の割れ目、覚えてる？
 セリス: 坊やが土をならしてた所かい。
@@ -158,7 +158,7 @@ music = talk_dark
 [talk 森へ急ぐ夜]
 place = boulder_pass
 look = night
-music = talk_night
+music = talk_ruel_night
 > 夜。峠のふもとで、隊は短い休みを取った。騎士長は、掟の書を開いたまま、筆を下ろせずにいた。
 ウル: 書くのか。
 イェルダ: はい。古戦場の 1 行に続けて、尾根の戦は両軍が縫い込まれて終わった、と書き足します。
@@ -186,7 +186,7 @@ music = talk_night
 
 [cut 森へ]
 place = mist_forest
-music = talk_tense
+music = talk_ruel_tense
 夜が明ける前に、隊は峠を発った。
 森の入り口に着いたとき、木々のあいだに、鉄の人の旗が並んでいた。
 

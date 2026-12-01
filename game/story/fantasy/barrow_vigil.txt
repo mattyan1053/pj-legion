@@ -34,13 +34,13 @@ hold_turns = 8
 # カットシーン: 尾根から谷へ（章の変わり目。ここから、亡者の話）。
 [cut 谷へ]
 place = old_battlefield
-music = talk_eerie
+music = talk_dead
 尾根を下りた先は、古戦場。
 20 年前の尾根の戦の、跡だという。その戦がどう終わったかを、{hero}の世代は聞かされていない。
 
 [talk 谷への下り道]
 place = old_battlefield
-music = talk_eerie
+music = talk_dead
 > 谷への下り道。崩れた石壁のあいだに、折れた剣と割れた盾が、そのまま転がっていた。
 ティオ: 騎士長、これ、だれも片付けなかったんですか。20 年も。
 イェルダ: 片付けに来る者が、いなかったのだろう。
@@ -60,7 +60,7 @@ music = talk_eerie
 
 [talk 名の無い石]
 place = old_battlefield
-music = talk_eerie
+music = talk_dead
 > 谷の底。石は、だれかが並べたように、列になって立っていた。
 ティオ: 騎士長、これ、お墓ですか。
 イェルダ: 墓だろう。だれかが立てたのだ。
@@ -117,7 +117,7 @@ music = battle_dead
 (fallen ally) イェルダ: 欠けた所を埋めよ。導師の祈りを止めさせるな。
 
 [talk 交代]
-music = talk_sad
+music = talk_ruel_sad
 亡者の軍曹: ……交代、か……。やっと……。
 ウル: 眠れ。もう尾根を守らずともよい。
 ティオ: ……ぼく、亡者を倒して喜んでました。あれ、兵隊さんだったのに。
@@ -127,7 +127,7 @@ music = talk_sad
 
 [talk 祈りの息]
 place = old_battlefield
-music = talk_sad
+music = talk_ruel_sad
 > 祈りを編み終えた導師は、杖にすがって、しばらく動かなかった。
 イェルダ: 導師。肩を。
 ウル: よい、よい。息が戻れば、歩ける。
@@ -142,7 +142,7 @@ music = talk_sad
 # 対戦のあとの、別の場面。亡者が何をしていたのかと、次の話（峠）へのつなぎ。
 [talk 祈りのあと]
 place = old_battlefield
-music = talk_sad
+music = talk_ruel_sad
 > 祈りのあと。古戦場には、石だけが残った。
 セリス: 斬っても立つのに、交代だと言われたら眠る、か。……じゃあ、なんで今ごろ出てくるのさ。
 ウル: 糸を抜かれた所ほど、よう出てくる。……峠の番人なら、覚えておるやもしれん。
@@ -158,7 +158,7 @@ music = talk_sad
 
 [talk 二つめの椀]
 place = old_battlefield
-music = talk_sad
+music = talk_ruel_sad
 > 夕べ。石のあいだに薄焼きを並べると、少年は椀を出したまま、手を止めた。
 ティオ: 騎士長。ここでも、上座に置いていいのかな。
 イェルダ: 置け。上座は、どこでも空けておく。
@@ -179,7 +179,7 @@ music = talk_sad
 [talk 谷の夜]
 place = old_battlefield
 look = night
-music = talk_night
+music = talk_ruel_night
 > 夜。祈りを終えた導師は、石のひとつに腰を下ろしていた。
 イェルダ: 導師。亡者が兵だと、ご存じだったのですか。
 ウル: ……知っておった。
@@ -202,7 +202,7 @@ music = talk_night
 [talk 眠れない坊や]
 place = old_battlefield
 look = night
-music = talk_night
+music = talk_ruel_night
 > 少し離れた石の陰で、少年は膝を抱えていた。
 セリス: 眠れないのかい、坊や。
 ティオ: ……ねえさんは、亡者をたくさん斬ったんでしょ。平気なの。
@@ -216,7 +216,7 @@ music = talk_night
 
 [cut 谷の夜明け]
 place = old_battlefield
-music = talk_road
+music = talk_ruel_bright
 谷の奥の筒の音は、夜のうちに止んでいた。
 夜が明けると、4 人は石のあいだに椀を 1 つ残して、峠へ向かった。
 
