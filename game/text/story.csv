@@ -1,13 +1,11 @@
 keys,ja
 sortie.back,出撃準備へ戻る
 story.campaigns.heading,ストーリー
-story.campaigns.sub,物語選択
 story.campaigns.resume,物語選択へ戻る
 story.campaigns.preparing,準備中
 story.campaigns.total,全 {total} 話
 story.campaigns.all_cleared,全 {total} 話クリア
 story.campaigns.cleared,{cleared} / {total} 話クリア
-story.campaigns.army,軍: {army}
 story.campaigns.more_faces,ほか {count} 体
 story.episodes.sub,話の選択
 story.episodes.back,物語選択へ戻る
@@ -65,8 +63,9 @@ hero.window.title,名前
 hero.window.note,全角 {max} 文字まで
 hero.window.ok,決定
 hero.rename,名前を変える
-story.episodes.roster,"雇える兵種: {kinds}
-持ち物: {items}　　コスト上限: {budget}"
+story.episodes.roster_kinds,雇える兵
+story.episodes.roster_items,持ち物
+story.episodes.roster_budget,コスト上限
 story.episodes.rewards,"クリア報酬:
 {rewards}"
 story.episodes.number_drill,第 {number} 話（演習）

@@ -122,7 +122,7 @@ func _visit_story(app: Node) -> void:
 	_expect(list.card_status(episode) == "クリア済み", "クリアした話のカードに、済みの印が無い")
 	if Story.military().episodes.size() > first + 1:
 		_expect(list.is_card_enabled(Story.military().episodes[first + 1]), "前の話をクリアしたのに、次の話を選べない")
-	_expect(list.roster_text().contains(Names.kind(episode.unlock_kinds[0])) if not episode.unlock_kinds.is_empty() else true, "話の一覧の、いま雇える駒が増えていない")
+	_expect(list.roster_kinds().has(episode.unlock_kinds[0]) if not episode.unlock_kinds.is_empty() else true, "話の一覧の、いま雇える駒が増えていない")
 	list.press_back()
 	await app.scene_changed
 	_expect(app.current_id() == SceneFlow.CAMPAIGNS, "話の一覧の「物語を選び直す」で、物語を選ぶ場面へ戻らない")
@@ -418,7 +418,7 @@ func _visit_second_campaign(app: Node) -> void:
 	for later: RefCounted in campaign.episodes.slice(1):
 		_expect(not list.is_card_enabled(later), "前の話をクリアしていないのに、%s を選べる" % later.title)
 	for kind: UnitKind.Id in campaign.starting_kinds:
-		_expect(list.roster_text().contains(Names.kind(kind)), "2 つ目の物語の話の一覧に、最初から雇える駒が出ていない: %s" % Names.kind(kind))
+		_expect(list.roster_kinds().has(kind), "2 つ目の物語の話の一覧に、最初から雇える駒が出ていない: %s" % Names.kind(kind))
 	list.choose(episode)
 	await app.scene_changed
 	_expect(app.current_id() == _first_scene_id(episode), "2 つ目の物語の話を選んでも、話の最初の場面へ進まない（いまは %s）" % app.current_id())
