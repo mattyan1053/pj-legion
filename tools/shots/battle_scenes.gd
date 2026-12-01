@@ -2,6 +2,8 @@ extends "res://tools/shots/setup_scenes.gd"
 ## スクリーンショットの場面: 対戦の操作（選ぶ、メニュー、脅威範囲、カメラ、ミニマップ）と、手で作ったマップの対戦の始め。
 ## 見込みと情報・決着・ログは、次の battle_info_scenes.gd。
 
+const BannerBand := preload("res://game/banner_band.gd")
+
 
 ## 一覧の最初の手で作ったマップ（画面に出していないものも）。無ければ空。
 func _first_hand_field() -> StringName:
@@ -95,8 +97,9 @@ func _scene_phase_banner() -> bool:
 		waited += get_process_delta_time()
 	if not _scene.is_banner_shown():
 		return false
+	# 紋が開き終え（BannerBand.CREST_TIME）、光が帯の半ばを横切るころまで、ゲームの時間で待つ（遅くした時間で、撮るコマのずれを小さくする）。
 	_scene.set_time_scale_base(SLOW_MOTION)
-	await get_tree().create_timer(0.6, true, false, true).timeout  # 時間の速さに依らない時計で、帯の 0.09 秒ぶんほど
+	await get_tree().create_timer(BannerBand.CREST_TIME + BannerBand.SWEEP_TIME * 0.3).timeout
 	_mid_animation = true
 	return true
 
