@@ -173,7 +173,7 @@ music = talk_calm
 [talk 岩山の夜]
 place = crystal_gorge
 look = crystal_night
-music = talk_calm
+music = talk_night
 > 夜。騎士長は、尾根のほうを向いて、剣を膝に置いていた。
 ウル: 負けの数え方を、教える約束じゃったな。
 イェルダ: はい。

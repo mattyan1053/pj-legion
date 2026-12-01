@@ -32,7 +32,7 @@ lesson = 兵種ごとのスキルと、ゲージをためて使う軍の必殺�
 [talk 号令の稽古]
 place = boulder_pass
 look = garrison_night
-music = talk_calm
+music = talk_garrison
 > 翌朝、夜明け前。峠の駐屯地の裏で、少尉はひとり、声を出していた。
 ハーデン: 総員……。……間が、早いか。
 ドーソン: 早いですな。息を吸いきってから、ひと呼吸。それで後ろまで届きます。
@@ -49,7 +49,7 @@ music = talk_calm
 [talk 朝の炊事場]
 place = boulder_pass
 look = mess_yard
-music = talk_calm
+music = talk_garrison
 > 同じころ。炊事場では、衛生兵と新兵が湯を沸かしていた。
 ノエ: マルタさん。裏から、声が聞こえます。……少尉の声です。
 マルタ: 号令の稽古よ。新任の少尉さんは、みんなやるの。ドーソンが付いてるから、放っておきなさい。
@@ -62,7 +62,7 @@ music = talk_calm
 
 [talk 東の端へ]
 place = drill_field
-music = talk_calm
+music = talk_road
 > 朝。隊は、練兵場の東の端へ歩いた。
 ノエ: 少尉。士官学校では、号令も習うんですか。
 ハーデン: 習う。ただ、連邦の中では掛からない。教室で覚えたのは、言葉と間合いだけだ。
@@ -73,7 +73,7 @@ music = talk_calm
 
 [talk 東の柵]
 place = drill_field
-music = talk_calm
+music = talk_mystic
 > 東の柵。練兵場の中で、東の端だけを仕切る柵だ。門のかんぬきは、錆びていなかった。毎年、新任の少尉がここを通る。
 ドーソン: ノエ。柵を越えたら、まず旗の場所を覚えろ。この先は、方角が当てにならん。
 ノエ: 方角が……？ あ、少尉。磁針が、回っています。
@@ -108,7 +108,7 @@ music = talk_bright
 
 [talk 柵の内側]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 号令のあと。隊は柵の内側へ戻って、腰を下ろした。
 ノエ: 号令のあと、3 歩です。自分で踏んだ覚えが、ありません。……まだ、足の裏が熱いです。
 マルタ: 見せなさい。……怪我じゃないわね。みんな、最初はそう言うのよ。
@@ -126,7 +126,7 @@ music = talk_calm
 [talk 四日目の夜]
 place = boulder_pass
 look = garrison_night
-music = talk_calm
+music = talk_night
 > 夜。少尉は、4 日目の報告の 3 行目で、筆を止めていた。
 ハーデン: 曹長。号令の効き目は、どう書けばいい。理由が分からない。
 ドーソン: 少佐どのは、理由は読みません。効いたか、効かなかったか、です。
@@ -145,7 +145,7 @@ music = talk_calm
 [talk 寝つけない新兵]
 place = boulder_pass
 look = garrison_night
-music = talk_calm
+music = talk_night
 > 曹長が寝床へ引き上げたあと。炉のそばに、小さな足音が来た。
 ノエ: ……少尉。起きて、いらっしゃいますか。
 ハーデン: ノエか。眠れないのか。

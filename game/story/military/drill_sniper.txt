@@ -29,13 +29,13 @@ lesson = スナイパーは 4 マス先から撃てるが打たれ弱い。1 体
 
 [cut 二日目の朝]
 place = boulder_pass
-music = talk_calm
+music = talk_garrison
 翌朝。峠の駐屯地に、ふもとの本隊から荷車が上がってきた。
 缶詰の木箱のあいだに、新兵が 1 人、長い銃を抱えて座っていた。
 
 [talk 新兵]
 place = boulder_pass
-music = talk_calm
+music = talk_garrison
 ドーソン: 約束の新兵を連れてきました、少尉。ノエ、{hero}少尉に挨拶しろ。
 ノエ: ノ、ノエ二等兵です！ 先月、入隊しました。遠くの的なら当てられます。……近づかれると、だめです。
 ドーソン: 正直でよろしい。射場の成績は、本隊の新兵でいちばんです。それで偵察隊に回ってきました。
@@ -53,7 +53,7 @@ music = talk_calm
 
 [talk 峠道]
 place = ridge_path
-music = talk_calm
+music = talk_road
 > 峠道を下りながら、新兵は何度も尾根のほうを振り返った。
 ノエ: 曹長。あの石の壁の尾根が、前線ですか。
 ドーソン: そうだ。あの向こうが騎士領だ。ここからじゃ、壁しか見えんがな。
@@ -90,7 +90,7 @@ exit 教導隊員 4,4 4,0
 
 [talk 柵のそば]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 騎士役が戻っていくあいだ、新兵は銃を下ろせずにいた。
 ノエ: すみません、少尉。……撃てませんでした。
 (choice military_noe_word)
@@ -138,7 +138,7 @@ music = talk_bright
 [talk 夕飯]
 place = boulder_pass
 look = mess_yard
-music = talk_calm
+music = talk_garrison
 > 夕方。駐屯地の炊事場で、3 人は缶詰の煮込みを分けた。
 ドーソン: 食え、ノエ。撃った日は腹が減る。固い焼き菓子は、湯に浸してからだ。歯が欠けるぞ。
 ノエ: いただきます。……家より、多いです。弟が 2 人いるので、いつも 3 つに分けていました。
@@ -160,7 +160,7 @@ music = talk_calm
 [talk 二日目の報告]
 place = boulder_pass
 look = garrison_night
-music = talk_calm
+music = talk_night
 > 夜。少尉は、炉の明かりで 2 日目の報告を書いた。
 ドーソン: ノエは寝かせました。銃を抱いたまま、ひと息で落ちましたよ。
 ハーデン: 曹長。ノエは、谷へ連れて行けるか。
