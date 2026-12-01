@@ -13,7 +13,7 @@
 
 ## 長さ
 
-`tools/reading_time.gd`: **6.0 分 → 6.7 分（2386 字 → 2664 字。場面は 10 のまま）**。`docs/reading-time.md` と `docs/story-outline.md` は、6 話ぶんを最後の 1 本でまとめて合わせる（この PR では触っていない）。
+`tools/reading_time.gd`: **6.0 分 → 6.7 分（2386 字 → 2665 字。場面は 10 のまま）**。`docs/reading-time.md` と `docs/story-outline.md` は、6 話ぶんを最後の 1 本でまとめて合わせる（この PR では触っていない）。
 
 ## テスト
 
