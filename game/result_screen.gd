@@ -28,6 +28,8 @@ func _ready() -> void:
 	add_child(_shade)
 	_glow = ResultGlow.new()
 	add_child(_glow)
+	_burst = ResultBurst.new()
+	add_child(_burst)
 
 	_headline = _label(76)
 	_headline.theme_type_variation = UiTheme.LABEL_HEADING
@@ -35,6 +37,11 @@ func _ready() -> void:
 	_headline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_headline.add_theme_constant_override("outline_size", 14)
 	add_child(_headline)
+	_gold = ShaderMaterial.new()
+	_gold.shader = TITLE_GOLD
+	_gold.set_shader_parameter(&"top", Palette.ACCENT.lightened(0.45))
+	_gold.set_shader_parameter(&"bottom", Palette.GOLD.darkened(0.12))
+	_headline.resized.connect(_fit_gold)
 	_reason = _label(20)
 	_reason.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -62,14 +69,22 @@ func present(summary: RefCounted) -> void:
 	if _tween != null:
 		_tween.kill()
 	_headline.text = summary.headline
-	_headline.add_theme_color_override("font_color", _headline_color(summary))
+	# VICTORY は題字と同じ金（字の色は白にして、金は字の上から下への移ろいで付ける）。ほかは見出しの色。
+	var golden: bool = summary.tone == ResultSummary.Tone.VICTORY
+	_headline.material = _gold if golden else null
+	_headline.add_theme_color_override("font_color", Color.WHITE if golden else _headline_color(summary))
+	_gold.set_shader_parameter(&"sweep", -1.0)
 	# 後ろの光と粒: 勝ち（どちらかの陣営の勝ちも）は光と紙吹雪、負けは沈めて灰、引き分けは無し。
+	# 見出しの後ろの見せ場: 勝ちは回る光の筋と光の輪、負けは冷たい輪、引き分けは無し。
 	if summary.tone == ResultSummary.Tone.DEFEAT:
 		_glow.play(false, _headline_color(summary))
+		_burst.prepare(false, _headline_color(summary))
 	elif summary.tone == ResultSummary.Tone.VICTORY or summary.tone == ResultSummary.Tone.SIDE:
 		_glow.play(true, _headline_color(summary))
+		_burst.prepare(true, _headline_color(summary))
 	else:
 		_glow.stop()
+		_burst.stop()
 	_reason.text = summary.reason
 	_stats_title.text = Text.t("result.stats_title", {"side": summary.focus_name})
 	for row: Array in _stat_rows:
@@ -120,7 +135,7 @@ func present(summary: RefCounted) -> void:
 	_shade.modulate.a = 0.0
 	_glow.modulate.a = 0.0
 	_headline.modulate.a = 0.0
-	_headline.position.y = HEADLINE_CENTER_Y
+	_headline.position = Vector2(0.0, HEADLINE_CENTER_Y)
 	_headline.scale = Vector2.ONE * 1.25
 	_reason.modulate.a = 0.0
 	_stats_panel.modulate.a = 0.0
@@ -137,6 +152,7 @@ func present(summary: RefCounted) -> void:
 	if _summary != summary:
 		return
 	_headline.pivot_offset = _headline.size / 2.0
+	_fit_gold()
 	_place_reason()
 	_stage()
 
@@ -148,8 +164,23 @@ func _stage() -> void:
 	# 1. 勝敗の見出し
 	t.tween_property(_shade, "modulate:a", 1.0, 0.35)
 	t.tween_property(_glow, "modulate:a", 1.0, GLOW_IN).set_delay(0.1)
-	t.tween_property(_headline, "modulate:a", 1.0, HEADLINE_IN)
-	t.tween_property(_headline, "scale", Vector2.ONE, HEADLINE_IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _summary.tone == ResultSummary.Tone.DEFEAT:
+		# 負け: 上から重く落ちて止まり、小さく揺れて、冷たい輪が広がる。
+		t.tween_property(_headline, "modulate:a", 1.0, DROP_TIME * 0.6)
+		t.tween_property(_headline, "scale", Vector2.ONE, 0.01)
+		t.tween_property(_headline, "position:y", HEADLINE_CENTER_Y, DROP_TIME).from(HEADLINE_CENTER_Y - DROP) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_method(_shake, 1.0, 0.0, 0.3).set_delay(DROP_TIME)
+		t.tween_property(_burst, "ring", 1.0, RING_TIME).from(0.0).set_delay(DROP_TIME)
+		t.tween_callback(_sound.bind(&"hit_slam")).set_delay(DROP_TIME)
+	else:
+		t.tween_property(_headline, "modulate:a", 1.0, HEADLINE_IN)
+		t.tween_property(_headline, "scale", Vector2.ONE, HEADLINE_IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		# 勝ち: 止まったところで光の輪が広がり、光の筋が出て、字の上を光が横切る。
+		t.tween_property(_burst, "ring", 1.0, RING_TIME).from(0.0).set_delay(RING_AT)
+		t.tween_property(_burst, "rays", 1.0, 0.5).from(0.0).set_delay(RING_AT)
+		t.tween_method(_sweep_gold, 0.0, 1.0, SWEEP_TIME).set_delay(SWEEP_AT)
+		t.tween_property(_burst, "rays", RAYS_AFTER, RISE_TIME).set_delay(HEADLINE_RISE_AT)
 	t.tween_property(_reason, "modulate:a", 1.0, HEADLINE_IN).set_delay(0.15)
 	# 上へ退く
 	t.tween_property(_headline, "position:y", HEADLINE_TOP_Y, RISE_TIME).set_delay(HEADLINE_RISE_AT) \
@@ -258,6 +289,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_elapsed += delta
+	_burst.center = _headline.position + _headline.size / 2.0
 	if _revealed:
 		_prompt.modulate.a = 0.45 + 0.55 * (0.5 + 0.5 * cos(_elapsed * TAU / BLINK_PERIOD))
 
@@ -297,6 +329,27 @@ func _on_revealed() -> void:
 			return
 	_set_buttons_enabled(true)
 	revealed.emit()
+
+
+## 金の字の箱の大きさを、字の色の移ろいに渡す。
+func _fit_gold() -> void:
+	_gold.set_shader_parameter(&"height", maxf(_headline.size.y, 1.0))
+	_gold.set_shader_parameter(&"width", maxf(_headline.size.x, 1.0))
+
+
+## 字の上を横切る光を、字の左の端（0）から右の端（1）へ。見出しの箱は横いっぱいなので、字の幅で割り当てる。
+func _sweep_gold(progress: float) -> void:
+	var font := _headline.get_theme_font(&"font")
+	var text_width := font.get_string_size(_headline.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _headline.get_theme_font_size(&"font_size")).x
+	var box := maxf(_headline.size.x, 1.0)
+	var left := (box - text_width) / 2.0 / box - 0.08
+	var right := (box + text_width) / 2.0 / box + 0.08
+	_gold.set_shader_parameter(&"sweep", lerpf(left, right, progress) if progress < 1.0 else -1.0)
+
+
+## 落ちて止まった見出しを、左右に小さく揺らす（amount は 1 から 0 へ）。
+func _shake(amount: float) -> void:
+	_headline.position.x = sin(amount * 30.0) * SHAKE * amount
 
 
 func _headline_color(summary: RefCounted) -> Color:
