@@ -735,6 +735,16 @@ func _queue_hand_scene() -> void:
 			# 番の始めの知らせの帯を、時間を止めた窓の後ろに、止まったまま残さない（開き終えてから見る）。
 			(func() -> void:
 				_expect(not _scene.is_banner_shown(), "選ぶ窓の後ろに、番の知らせの帯が止まったまま残っている")
+				# 窓を開く所と同じコマでシステムメニューが開いていたら、窓はメニューの上に積まず、メニューが閉じてから開く
+				# （上に積むと、選ぶまで閉じない窓が Esc を受けて、メニューが Esc で閉じなくなる）。
+				choice.close_window()
+				_scene.open_system_menu()
+				_scene.call(&"_open_pile_choice")
+				var menu: Node = _scene.context.system_menu
+				_expect(menu.is_open() and not choice.visible and _scene.context.overlays.top() == menu, "メニューが開いているのに、選ぶ窓がその上に開いた")
+				_push_key(get_parent(), KEY_ESCAPE)
+				_expect(not menu.is_open(), "選ぶ窓を待たせている間に、メニューが Esc で閉じない")
+				_expect(choice.visible and _scene.context.overlays.top() == choice, "メニューを閉じても、選ぶ窓が開かない")
 				choice.press_rebuild()).call_deferred(), CONNECT_ONE_SHOT)
 		window.press_ok())
 	var waited := [0]

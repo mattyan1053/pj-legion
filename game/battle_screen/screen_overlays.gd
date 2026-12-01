@@ -29,8 +29,14 @@ func _open_discards() -> void:
 
 
 ## 番の始めに山が 0 枚のとき、再構築するかを選ぶ窓を開く（手札。docs/hand-cards.md）。選ぶまで閉じない。開いている間は時間を止める。
+## ほかの重なる画面（システムメニューなど）が開いていれば、それが閉じてから開く（上に積むと、選ぶまで閉じない窓が Esc を受けて、
+## 下になったメニューが Esc で閉じなくなる）。
 func _open_pile_choice() -> void:
 	if battle.pile_choice == -1 or _pile_window.visible or _ui.busy:
+		return
+	if context.overlays.is_open():
+		if not context.overlays.changed.is_connected(_open_pile_choice):
+			context.overlays.changed.connect(_open_pile_choice, CONNECT_ONE_SHOT)
 		return
 	_ui.clear_card()
 	_pile_window.open_for(Hand.discards_of(battle, battle.phase).size())
