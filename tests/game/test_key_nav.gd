@@ -305,3 +305,41 @@ func test_the_map_select_remembers_a_key_choice() -> void:
 	_texts(screen, [KEY_RIGHT])
 	assert_true(screen.is_choosing_by_key(), "キーで選んだマップを、キーで選んだと覚える")
 	screen.free()
+
+
+## 部隊編成: 一覧の「新規編成」から軍を選び、組む画面で雇う札を Enter で押すと、兵が加わる（キーだけで）。
+func test_the_deck_screen_by_keys() -> void:
+	var context := AppContext.new()
+	context.decks.load_data({"decks": []})
+	var screen: Node = preload("res://game/deck_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	var found := false
+	for i in 20:
+		screen._unhandled_input(_key(KEY_TAB))
+		var chosen: Control = screen.keys().current()
+		if chosen is Button and (chosen as Button).text == Text.t("deck.list.new"):
+			found = true
+			break
+	assert_true(found, "一覧の「新規編成」を選べる")
+	screen._unhandled_input(_key(KEY_ENTER))
+	await settle(screen)
+	if screen.is_choosing_army():
+		screen._unhandled_input(_key(KEY_RIGHT))
+		screen._unhandled_input(_key(KEY_ENTER))
+		await settle(screen)
+	assert_true(screen.is_editing(), "軍を選んで、組む画面へ")
+	var before: int = screen.editing_deck().entries.size()
+	screen._unhandled_input(_key(KEY_DOWN))
+	var hired := false
+	for i in 30:
+		var chosen: Control = screen.keys().current()
+		if chosen != null and chosen.get_meta(&"sound", &"") == &"deck_hire":
+			screen._unhandled_input(_key(KEY_ENTER))
+			hired = true
+			break
+		screen._unhandled_input(_key(KEY_TAB))
+	assert_true(hired, "雇う札を選べる")
+	assert_eq(screen.editing_deck().entries.size(), before + 1, "Enter で雇う")
+	screen.free()
