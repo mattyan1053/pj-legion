@@ -117,6 +117,16 @@ func focused_unit() -> Unit:
 	return _units[index] if index >= 0 and index < _units.size() else null
 
 
+## 並びの最初の駒（ふつうは将。駒がいなければ null）。横の欄が、選ぶ前に出す。
+func lead_unit() -> Unit:
+	return _units[0] if not _units.is_empty() else null
+
+
+## unit が、いまの縮図の駒か（部隊を替えると、駒は作り直される）。
+func has_unit(unit: Unit) -> bool:
+	return _units.has(unit)
+
+
 ## 決める側の陣営の色。
 func team_color() -> Color:
 	return _team_colors[_side] if _side < _team_colors.size() else Palette.TEXT

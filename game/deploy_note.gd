@@ -1,6 +1,7 @@
 extends PanelContainer
 ## 初期位置の縮図（deploy_map.gd）の横の、駒の欄。縮図だけでは、アイコンを見て誰を動かすのかを当てないといけないので、
-## 選んでいる駒（選んでいなければ、マウスを乗せている駒）の額・名前・役割・能力値を出す。どちらも無ければ、そう書くだけ。
+## 選んでいる駒（選んでいなければ、マウスを乗せている駒）の額・名前・役割・能力値を出す。どちらも無ければ、最後に出した駒
+## （始めは並びの最初の駒。ふつうは将）を出したままにする（空の欄を出さない。マップ選択の説明の欄と同じ）。駒が 1 体もいなければ「未選択」。
 ## 出撃準備（sortie_screen.gd）と、対戦設定の初期位置の窓（deploy_dialog.gd）が、縮図の下に置く（横長。高さは中身で変わらない）。
 
 const Text := preload("res://game/text.gd")
@@ -29,6 +30,8 @@ var _state: Label
 var _stats: StatsRow
 var _hint: Label
 var _shown_id := -1
+## 最後に出した駒（選んでも乗せてもいない間は、これを出す）。
+var _last: Unit
 
 
 func _init() -> void:
@@ -87,7 +90,17 @@ func watch(map: DeployMap) -> void:
 
 ## 欄を、いまの縮図に合わせて描き直す。
 func refresh() -> void:
-	show_unit(_map.focused_unit() if _map != null else null, _map != null and _map.selected() != -1)
+	if _map == null:
+		show_unit(null)
+		return
+	var unit := _map.focused_unit()
+	if unit != null:
+		_last = unit
+		show_unit(unit, _map.selected() != -1)
+		return
+	if _last == null or not _map.has_unit(_last):
+		_last = _map.lead_unit()
+	show_unit(_last)
 
 
 ## 欄に駒 unit を出す（null なら、何も出していないと書く）。selected は、選んでいる駒か（そうでなければ、マウスを乗せた駒）。
