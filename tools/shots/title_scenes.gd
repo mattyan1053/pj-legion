@@ -185,6 +185,21 @@ func _scene_deck_empty() -> bool:
 	return screen.is_editing()
 
 
+func _scene_deck_keys() -> bool:
+	if not await _scene_deck_empty():
+		return false
+	var screen: Node = _app.current_scene()
+	await get_tree().process_frame
+	var keys: RefCounted = screen.keys()
+	for control: Control in keys.choosable():
+		if control.get_meta(&"sound", &"") == &"deck_hire":
+			keys.select(control)
+			break
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return keys.current() != null
+
+
 ## 組み直す部隊（一覧の最初の部隊）を開く。
 func _deck_editor() -> Node:
 	var screen: Node = await _deck_scene()
