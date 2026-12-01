@@ -221,6 +221,22 @@ func _scene_story_list() -> bool:
 	return _app.current_id() == SceneFlow.EPISODES
 
 
+## 話の一覧で最初の話を選び、切り替えの幕に話の扉（番号・題・軍の紋）が出ているところ。
+func _scene_story_title_card() -> bool:
+	if not await _scene_story_list():
+		return false
+	_app.current_scene().choose(_app.current_scene().episodes()[0])
+	var waited := 0.0
+	while _app.title_card_title() == "" and waited < 5.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if _app.title_card_title() == "":
+		return false
+	await get_tree().create_timer(0.5, true, false, true).timeout  # 扉が出きるまで（幕が明ける前）
+	_mid_animation = true
+	return true
+
+
 func _scene_story_open_all() -> bool:
 	if not await _scene_story_list():
 		return false

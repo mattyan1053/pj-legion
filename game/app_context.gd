@@ -52,6 +52,8 @@ var checking := &""
 ## 読み物をまとめて飛ばしている途中か（会話の場面の「スキップ」。続く会話の場面も、開いたらすぐ飛ばす。docs/story.md の「会話」）。
 ## 会話の場面が、選ばせる行・名前を聞く行・知らせ・行き先の選択で止まったとき、会話でない場面へ移ったときに下ろす。
 var skipping_reading := false
+## 次の場面の切り替えの幕に出す、話の扉（title_card.gd）。{"number", "title", "army"}。空なら出さない。出したら空に戻す（app.gd）。
+var title_card := {}
 ## 自動の対戦（autoplay.gd）。最初の対戦の場面が作る。2 つ目からの対戦の場面（ストーリーの通し）は、作らない。
 var autoplay: Node
 

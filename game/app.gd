@@ -28,6 +28,7 @@ const SaveMark := preload("res://game/save_mark.gd")
 const SlotScreen := preload("res://game/slot_screen.gd")
 const ConfirmWindow := preload("res://game/confirm_window.gd")
 const WIPE := preload("res://game/wipe.gdshader")
+const TitleCard := preload("res://game/title_card.gd")
 
 ## 場面を切り替え終えた（暗転が明けた）。
 signal scene_changed(scene: StringName)
@@ -39,6 +40,8 @@ const ITEM_QUIT := &"quit"
 const ITEM_EXIT_PREFIX := "exit:"
 ## 暗転にかける秒数（暗くなるまでと、明けるまで、それぞれ）。
 const FADE_TIME := 0.22
+## 話の扉（title_card.gd）を、幕が覆っている間に出しておく秒（話を始めるときだけ）。
+const TITLE_CARD_HOLD := 1.1
 const FADE_LAYER := 30
 const OpenAllKey := preload("res://game/open_all_key.gd")
 
@@ -50,6 +53,7 @@ var _changing := false
 var _run_replaced := false
 var _fade: ColorRect
 var _wipe: ShaderMaterial
+var _title_card: TitleCard
 ## 幕がどこまで覆っているか（0 = 明けている、1 = 覆っている）。
 var _cover := 1.0
 var _window_mode: WindowMode
@@ -156,6 +160,8 @@ func _ready() -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_fade)
+	_title_card = TitleCard.new()
+	layer.add_child(_title_card)
 
 	# 全画面と窓（設定の「全画面」と Alt+Enter）。検査とスクリーンショットは、窓に触らない。
 	_window_mode = WindowMode.new()
@@ -185,6 +191,11 @@ func current_scene() -> Node:
 
 func current_id() -> StringName:
 	return _current_id
+
+
+## 切り替えの幕に出ている話の扉の題（出ていなければ空。検査とスクリーンショットの道具用）。
+func title_card_title() -> String:
+	return _title_card.shown_title()
 
 
 func system_menu() -> SystemMenu:
@@ -231,6 +242,14 @@ func go(scene: StringName) -> void:
 	node.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(node)
 	move_child(_window_mode, -1)  # Alt+Enter は、場面より先に受ける（入力は、子の後ろから順に届く）
+	# 話を始めるとき: 幕が覆っている間に話の扉を出し、少し見せてから、幕と一緒に消す（検査の自動の対戦は待たない）。
+	if not context.title_card.is_empty():
+		var card: Dictionary = context.title_card
+		context.title_card = {}
+		if context.checking != CHECK_AUTOPLAY:
+			_title_card.show_card(card["number"], card["title"], card["army"])
+			await get_tree().create_timer(TITLE_CARD_HOLD, true, false, true).timeout
+			_title_card.hide_card()
 	await _fade_to(0.0)
 	node.process_mode = Node.PROCESS_MODE_INHERIT
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -292,6 +311,7 @@ static func quit_note() -> String:
 ## 流れ run を、最初の場面から始める。切り替えの途中なら何もしない。
 func start_run(run: Run) -> void:
 	if _changing or run.is_done():
+		context.title_card = {}  # 始めなかった流れの扉を、次の切り替えに残さない
 		return
 	_run_replaced = run != context.run and _current_id in STORY_RUN_SCENES
 	context.run = run
