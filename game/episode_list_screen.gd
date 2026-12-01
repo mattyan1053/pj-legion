@@ -212,6 +212,8 @@ func _ready() -> void:
 	_keys.selected = select_by_key
 	_keys.chosen = func(i: int) -> void: choose(context.story.campaign.episodes[i])
 	_keys.back = press_back
+	_keys.use_nav(root, func() -> Array:
+		return context.story.campaign.episodes.map(func(e: Episode) -> Control: return _cards[e]))
 
 
 func resume_label() -> String:
@@ -621,3 +623,8 @@ class Sealed extends Control:
 		while at < size.x:
 			draw_line(Vector2(at, size.y), Vector2(at + size.y, 0.0), line, 1.0, true)
 			at += HATCH
+
+
+## キーボードでカードとボタンを選ぶ道具（key_nav.gd。検査とスクリーンショットの道具用）。
+func keys() -> RefCounted:
+	return _keys.nav

@@ -131,6 +131,15 @@ func _scene_story_choice_log(hero := "") -> bool:
 
 
 ## タイトルの「ストーリー」のあとの、物語を選ぶ場面（話の無い物語は準備中）。セーブデータ選択は、いまのスロットで通る。
+func _scene_story_campaigns_keys() -> bool:
+	if not await _scene_story_campaigns():
+		return false
+	var screen: Node = _app.current_scene()
+	await get_tree().process_frame
+	await _press_keys(screen.keys(), [KEY_RIGHT, KEY_DOWN])
+	return screen.keys().current() != null
+
+
 func _scene_story_campaigns() -> bool:
 	await _app.go(SceneFlow.TITLE)
 	_app.current_scene().press_story()
