@@ -4,32 +4,26 @@ extends "res://game/battle_hud/hud_hand.gd"
 ## （hand_counts・fan_take・fan_put。帯は再生のあとに場面が対戦から描き直すので、ここは再生の間の見かけだけ）。
 ## 帯が出ていない（リプレイ・手札の無い対戦）ときは、陣営ごとの画面の決まった所（hand_spot）で同じ動きを見せる。
 
-## 盤へ飛ぶ札と、必殺の札の見せ場の札の大きさ（px）。
+## 盤へ飛ぶ札の大きさ（px）。
 const FLY_SIZE := Vector2(96.0, 134.0)
-const SPECIAL_SHOW_SIZE := Vector2(150.0, 210.0)
-## 飛ぶ札: 浮かぶ・飛ぶ・弾ける秒数。必殺の札: 開く・見せる・飛ぶ秒数（Engine.time_scale に従う）。
+## 飛ぶ札: 浮かぶ・飛ぶ・弾ける秒数（Engine.time_scale に従う）。
 const FLY_RISE := 0.12
 const FLY_TRAVEL := 0.3
 const FLY_POP := 0.12
-const SPECIAL_OPEN := 0.22
-const SPECIAL_HOLD := 0.5
-const SPECIAL_LEAVE := 0.22
 
 
-## side の札がどこから飛ぶか: 手札の帯がその陣営のものなら帯（必殺の札は必殺の欄）から、相手なら画面の上から。
-func card_origin(side: Unit.Side, special: bool) -> Vector2:
+## side の札がどこから飛ぶか: 手札の帯がその陣営のものなら帯から、相手なら画面の上から。
+func card_origin(side: Unit.Side) -> Vector2:
 	var screen: Vector2 = screen_size()
 	if _hand_panel.visible and _hand_args[2] == side:
-		var from := _special_panel.get_global_rect() if special and _special_panel.visible else _hand_panel.get_global_rect()
-		return from.get_center()
+		return _hand_panel.get_global_rect().get_center()
 	return Vector2(screen.x * 0.5, TOP_BAR_HEIGHT)
 
 
 ## 札 card の顔を from から飛ばし、target（呼ぶたびに、いまの行き先の画面の点を返す。カメラが動いても追う）で弾けさせる。
-## 必殺の札は、画面の真ん中で大きく開いて見せてから飛ぶ。終わったら出る signal を返す。
+## 終わったら出る signal を返す（必殺の札は飛ばさない。必殺の見せ場の帯に開く。finisher_cut_in.gd）。
 func fly_card(card: int, from: Vector2, target: Callable) -> Signal:
-	var special := Card.is_special(card)
-	var face := CardFace.new(SPECIAL_SHOW_SIZE if special else FLY_SIZE)
+	var face := CardFace.new(FLY_SIZE)
 	face.show_card(card)
 	face.pivot_offset = face.size / 2.0
 	face.modulate.a = 0.0
@@ -39,26 +33,15 @@ func fly_card(card: int, from: Vector2, target: Callable) -> Signal:
 	place.call(from)
 	face.scale = Vector2.ONE * 0.6
 	var tween := create_tween()
-	if special:
-		var middle: Vector2 = screen_size() / 2.0
-		tween.set_parallel(true)
-		tween.tween_method(place, from, middle, SPECIAL_OPEN).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		tween.tween_property(face, "scale", Vector2.ONE * 1.15, SPECIAL_OPEN).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		tween.tween_property(face, "modulate:a", 1.0, SPECIAL_OPEN * 0.6)
-		tween.chain().tween_property(face, "scale", Vector2.ONE * 1.22, SPECIAL_HOLD)
-		tween.chain().tween_method(func(t: float) -> void: place.call(middle.lerp(target.call(), t)), 0.0, 1.0, SPECIAL_LEAVE).set_ease(Tween.EASE_IN)
-		tween.tween_property(face, "scale", Vector2.ONE * 0.4, SPECIAL_LEAVE).set_ease(Tween.EASE_IN)
-		tween.tween_property(face, "modulate:a", 0.0, SPECIAL_LEAVE).set_ease(Tween.EASE_IN)
-	else:
-		var rise: Vector2 = from + Vector2(0.0, -40.0 if from.y > screen_size().y * 0.5 else 40.0)
-		tween.set_parallel(true)
-		tween.tween_method(place, from, rise, FLY_RISE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(face, "scale", Vector2.ONE, FLY_RISE)
-		tween.tween_property(face, "modulate:a", 1.0, FLY_RISE)
-		tween.chain().tween_method(func(t: float) -> void: place.call(rise.lerp(target.call(), t)), 0.0, 1.0, FLY_TRAVEL).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
-		tween.tween_property(face, "scale", Vector2.ONE * 0.55, FLY_TRAVEL)
-		tween.chain().tween_property(face, "scale", Vector2.ONE * 0.85, FLY_POP)
-		tween.tween_property(face, "modulate:a", 0.0, FLY_POP)
+	var rise: Vector2 = from + Vector2(0.0, -40.0 if from.y > screen_size().y * 0.5 else 40.0)
+	tween.set_parallel(true)
+	tween.tween_method(place, from, rise, FLY_RISE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(face, "scale", Vector2.ONE, FLY_RISE)
+	tween.tween_property(face, "modulate:a", 1.0, FLY_RISE)
+	tween.chain().tween_method(func(t: float) -> void: place.call(rise.lerp(target.call(), t)), 0.0, 1.0, FLY_TRAVEL).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(face, "scale", Vector2.ONE * 0.55, FLY_TRAVEL)
+	tween.chain().tween_property(face, "scale", Vector2.ONE * 0.85, FLY_POP)
+	tween.tween_property(face, "modulate:a", 0.0, FLY_POP)
 	tween.chain().tween_callback(face.queue_free)
 	return tween.finished
 

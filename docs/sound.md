@@ -189,14 +189,15 @@
 
 | 名前 | 鳴るとき |
 | --- | --- |
-| `hit_slam` / `hit_slash` / `hit_shot` / `hit_magic` / `hit_plain` | 攻撃が当たった瞬間。当たり方（`battle_effects.gd` の `Style`）ごとに、叩く・斬る・撃つ・魔法・そのほか |
+| `hit_slam` / `hit_slash` / `hit_shot` / `hit_magic` / `hit_plain` | 攻撃が当たった瞬間。当たり方（`battle_effects.gd` の `Style`）ごとに、叩く・斬る・撃つ・魔法・そのほか。`hit_slam` は、決着の画面の DEFEAT が落ちて止まったときにも鳴る |
 | `critical` | クリティカル。当たった音に重ねる |
 | `blocked` | 状態（バリアなど）が攻撃を防いだ。当たった音に重ねる |
 | `defeated` | 駒が倒れた |
 | `explosion` | 樽が爆発した |
 | `heal` | 回復した（回復役・泉・再生・聖域） |
 | `skill_fire` / `skill_guard` / `skill_holy` / `skill_wind` / `skill_focus` | スキルの形が対象に届いた瞬間。系統ごと（`battle_effects.gd` の `SKILL_SOUNDS`）: 炎、守り（バリケード・ディバインシールド・骨太鼓）、聖（聖域・骨起こし）、風と影（スモークグレネード・シャドウステップ）、集中（照準・アドレナリン注射） |
-| `ult` | 必殺技を使った（画面が光る瞬間に 1 回。音の山が、続く光の柱に重なる） |
+| `finisher` | 必殺の見せ場の帯が走り込む（`docs/battle-view.md` の「必殺の見せ場」） |
+| `ult` | 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回）。技の動きは、技ごとの音（`finisher_moves.gd` の `SOUNDS`） |
 | `ult_ready` | 必殺技のゲージがいっぱいになった |
 | `portal` | ポータルで転移した |
 | `relic` | 聖遺物を手に入れた |
