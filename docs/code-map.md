@@ -11,12 +11,12 @@
 | `game/` | 画面。ルールに聞いて塗り、行動をルールに渡し、返った出来事を再生する。話・マップを読む所、セーブ、音 | ルールの計算（動けるマス・ダメージは `rules/` に聞く）、直書きの文 |
 | `game/story/`・`game/maps/`・`game/text/` | データ。物語と話のファイル、手で作ったマップ、画面の文の表 | コード |
 | `tests/` | `rules/` の下は ルール、`game/` の下は 画面のノードに依存しない所、`docs/` の下は 文書の数とコードの突き合わせ、`tools/` の下は 道具、`support/` の下は テストの道具（控えた CPU どうしの 1 局 `cpu_game.gd`、文書の表を読む `doc_tables.gd` など） | 画面の見た目（自動の対戦とスクリーンショットが見る） |
-| `tools/` | 検査（`check.sh`）、通しの点検の長い道（`sweep.sh`）、CPU どうしの実測（`cpu_matches.gd`。別の版と比べる `cpu_match.gd` と `rivals/`）、台本・声・折り返しの点検、話ごとの読む時間のめやす（`reading_time.gd`。`docs/reading-time.md`）、道具の引数の打ち間違いを止める `tool_args.gd`、スクリーンショット（`screenshots.sh`、置き場所へ上げる `publish_screenshots.sh`）、兵のアイコン | 遊ぶときに使うもの |
+| `tools/` | 検査（`check.sh`）、通しの点検の長い道（`sweep.sh`）、CPU どうしの実測（`cpu_matches.gd`。別の版と比べる `cpu_match.gd` と `rivals/`）、台本・声・折り返しの点検、話ごとの読む時間のめやす（`reading_time.gd`。`docs/reading-time.md`）、道具の引数の打ち間違いを止める `tool_args.gd`、スクリーンショット（`screenshots.sh`、場面は `shots/`、置き場所へ上げる `publish_screenshots.sh`。`docs/screenshots.md`）、兵のアイコン、編曲の曲を作る `classical_bgm/` とループのつなぎ目を測る `loop_seam.py`（`docs/sound.md`） | 遊ぶときに使うもの |
 
 `game/app.gd` が場面を切り替える（場面の表は `game/scene_flow.gd`。`docs/scene-flow.md`）。画面をまたぐものは `game/app_context.gd` の 1 つ。autoload は無い。
 
 大きな画面・ルール・道具は、同じ名前のディレクトリに役割ごとのファイルを置き、`*_base.gd` から継いで積む（継ぐ順はもとのファイルの頭。`docs/README.md` の「コードの分け方」）。
-いま分けてあるもの: `game/` の `battle_screen/`・`battle_hud/`・`battle_playback/`・`battle_log/`・`board_view/`・`deck_screen/`・`match_setup_panel/`・`result_screen/`・`sortie_screen/`・`talk_screen/`・`episode/`・`story_parts/`・`autoplay/`、`rules/cpu/`、`tools/shots/`。
+いま分けてあるもの: `game/` の `battle_screen/`・`battle_hud/`・`battle_playback/`・`battle_log/`・`board_view/`・`deck_screen/`・`match_setup_panel/`・`result_screen/`・`sortie_screen/`・`talk_screen/`・`episode/`・`story_parts/`・`stage_look/`・`autoplay/`、`rules/cpu/`、`tools/shots/`。
 役割ごとのクラスを並べるだけのディレクトリ（継いで積まない）: `rules/actions/`・`rules/events/`・`rules/skills/`・`rules/ults/`、`game/cut_events/`（盤のカットシーンの台本の出来事）、`game/looks/`（兵の見た目の組。`docs/look-set-intake.md`）。
 
 ## 画面の部品
@@ -24,6 +24,12 @@
 - 重なる窓（確かめ・クレジット・兵の詳細・名前を聞く窓など）は `game/window_base.gd` を継ぐ（`docs/ui-theme.md` の「窓」）。開いている重なる画面の積み上げは `game/overlay_stack.gd`。
 - カードを並べて選ぶ一覧（物語・話・マップ・セーブデータの選択）は `game/card_picker.gd`（`docs/ui-theme.md` の「一覧の画面」）。
 - 兵の詳細の窓は `game/unit_detail.gd`（中身は `game/unit_sheet.gd`）。クレジットの窓は `game/credits_panel.gd`（表は `game/credits.csv`。`docs/credits.md`）。
+- 手札の札の顔は `game/card_face.gd`（絵は `game/card_art.gd`、枠と色は `game/card_looks.gd`、盤の兵に掛かる形は `game/card_effects.gd`。`docs/hand-cards.md` の「画面」）。
+  札を使ったときの帯の上の動きは `game/battle_hud/hud_card_moves.gd`、札の出来事の再生は `game/battle_playback/playback_cards.gd`。
+- 必殺の見せ場は、帯 `game/finisher_cut_in.gd`、技ごとの動き `game/finisher_moves.gd`、再生 `game/battle_playback/playback_finisher.gd`（`docs/battle-view.md` の「必殺の見せ場」）。
+- 画面の中央の知らせの帯は `game/banner_band.gd`。長押しで別のことをするボタン（会話の「スキップ」）は `game/hold_button.gd`。
+- 話のクリアで増えたものを見せる窓は `game/unlock_window.gd`（`docs/story.md` の「解放」）。
+- 盤と読み物の背景の見た目は `game/stage_look.gd`（定義は `game/stage_look/` に、マップ `map_looks.gd` と背景 `scape_looks.gd`）。
 
 ## 対戦の 1 手
 
@@ -57,7 +63,7 @@
    増援の節 `[join 名前]` は `game/episode/episode_joins.gd`（ルールは `rules/reinforcement.gd`。いつ加わるかは、途中の台詞と同じきっかけの表 `rules/moment.gd`。`docs/reinforcements.md`）。
 2. **流れを組む** 話は場面の列（`Episode.scenes`、`game/episode/story_scene.gd`。`[before]`・`[after]` の話は 出撃準備 → 会話（前）→ 対戦 → 会話（後）、場面の節 `[talk 名前]`・`[sortie]`・`[battle]` の話は書いた順。`game/episode/episode_scenes.gd`）で持つ。
    話の一覧で選ぶと、`Story.run_now` → `run_of` がその列を順に流れ（`game/run.gd`）へ並べ、`app.gd` が順に場面を出す（`docs/story.md` の「場面の列」）。
-   読みかけの話なら、しおりの場面から始める（`Story.resume_reading`、`Run.start_at`。`docs/save-slots.md` の「読み物の続き」）。
+   読みかけの話なら、しおりの場面から始める（`Story.resume_reading`、`Run.start_at`。`docs/save-slots.md` の「保存する所（オートセーブ）」）。
    流れは、その話で読んだ文の控え（`game/story_transcript.gd`）を 1 つ作って会話と対戦に渡す。会話のログ（`game/talk_log.gd`）は、これを場面をまたいで読む。
 3. **出撃準備** `game/sortie_screen.gd`: 部隊を選ぶ（部隊編成への寄り道あり。寄り道に渡すのは `game/deck_detour.gd`）。流れが渡すのは `game/sortie_scene.gd`。戦いの定義は `game/story_battle.gd`（`docs/scenario.md`）。
 4. **会話** `game/talk_screen.gd`（前と後で同じ画面）。流れが渡すのは `game/talk_scene.gd`（`TalkScene`。名前の付いた欄と、場面の型 `shape`。
@@ -98,8 +104,8 @@
 | 画面の文 | `docs/text.md` の「文を足すとき」（言葉は `docs/wording.md`、枠は `docs/ui-theme.md` の「枠の大きさ」） |
 | 対戦モードの場面・画面 | `docs/scene-flow.md` の「場面の足し方」、`docs/battle-source.md` の「モードを足すとき」 |
 | 窓（重なる画面）・一覧の画面 | `docs/ui-theme.md` の「窓（重なる画面）」「一覧の画面」 |
-| 選べる決まり（対戦設定） | `docs/match-setup.md` の「決まりを足すとき」 |
-| 自動の対戦の場面 | `docs/battle-view.md` の自動の対戦の節（`SCENES` と `GROUPS`） |
+| 選べる決まり（対戦設定） | `docs/match-setup.md` の「選べる決まり」 |
+| 自動の対戦の場面 | `docs/battle-view.md` の「検査」（`game/autoplay.gd` の `SCENES` と `GROUPS`） |
 | 兵の見た目の組 | `docs/look-set-intake.md` |
 | 素材（絵・音・フォント） | `add-asset` のスキル |
 
