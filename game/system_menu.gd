@@ -14,6 +14,7 @@ const UiTheme := preload("res://game/ui_theme.gd")
 const WindowBase := preload("res://game/window_base.gd")
 const Settings := preload("res://game/settings.gd")
 const SettingsPanel := preload("res://game/settings_panel.gd")
+const KeyNav := preload("res://game/key_nav.gd")
 
 ## 右上のボタンが押された（開くかどうかと、何を並べるかは、呼ぶ側が決めて open() を呼ぶ）。
 signal open_requested
@@ -66,6 +67,8 @@ var _confirming := &""
 var _settings_only := false
 ## 開いている重なる画面の積み上げ（overlay_stack.gd。AppContext.overlays）。
 var _overlays: RefCounted
+## キーボードで項目・確かめ・オプションの画面のボタンを選ぶ（key_nav.gd）。
+var _keys: KeyNav
 
 
 func setup(settings: Settings, overlays: RefCounted) -> void:
@@ -90,6 +93,7 @@ func setup(settings: Settings, overlays: RefCounted) -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.visible = false
 	add_child(_overlay)
+	_keys = KeyNav.new(_overlay)
 	var center := WindowBase.add_shell(_overlay)
 
 	_menu = _panel()
@@ -263,6 +267,7 @@ func close() -> void:
 	_overlay.visible = false
 	_settings_panel.visible = false
 	_confirming = &""
+	_keys.clear()
 	_overlays.close(self)
 	closed.emit()
 
@@ -294,6 +299,12 @@ func _choose(id: StringName) -> void:
 func _show(panel: Control) -> void:
 	for each: Control in [_menu, _confirm, _settings_panel]:
 		each.visible = each == panel
+	_keys.clear()
+
+
+## キーボードで選ぶ道具（検査用）。
+func keys() -> KeyNav:
+	return _keys
 
 
 ## 開いている間の右クリックと Esc は「戻す」。後ろ（盤面）へは通さない。ほかの重なる画面が上にあれば、そちらが受ける。
@@ -304,8 +315,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		back()
 	elif event is InputEventKey:
+		# 矢印・Tab で選び、Enter で押す。
 		# キーは盤面の操作（待機、視点、ターン終了…）に使われているので、開いている間は後ろへ通さない。
+		_keys.input(event)
 		get_viewport().set_input_as_handled()
+	else:
+		_keys.input(event)  # マウスに持ち替えたら、キーでの選びをやめる
 
 
 ## オプションの画面を開いたままウィンドウを閉じても、変えた設定を取っておく（閉じたときと同じ合図を出す）。

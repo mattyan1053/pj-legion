@@ -71,12 +71,15 @@ func toggle_replay_pause() -> void:
 	_show_replay_state()
 
 
-## リプレイの帯の「相手の手札」: 手札の帯に、相手の側の手札を出す（反省に、両方の手札を見られるように）。止めている間も、すぐ描き直す。
+## リプレイの帯の「相手の手札」: 手札の帯に、相手の側の手札を出す（反省に、両方の手札を見られるように）。止めている間は、すぐ描き直す。
+## 行動を見せている途中なら、見せ終えて盤を描き直すときに替える（対戦は行動を当て終えているので、いま描き直すと、
+## 再生の続きが引いた札を扇に足して、札が二重に見える）。
 func set_replay_foe_hand(on: bool) -> void:
 	if not _replaying:
 		return
 	_replay_foe_hand = on
-	_refresh_hand(true)
+	if not _ui.busy:
+		_refresh_hand(true)
 
 
 ## リプレイの帯の「相手の手札」を押す（クリックと同じ道）。出ていれば真。検査とスクリーンショットの道具用。

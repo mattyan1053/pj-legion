@@ -79,6 +79,14 @@ func setup(overlays: RefCounted) -> void:
 		var slot := Button.new()
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE  # 当たり判定は _card_at
+		# キーボードでは、札を選ぶと乗せたことにし、Enter で選ぶ・外す（key_nav.gd。マウスはこの札を通らない）。
+		slot.set_meta(KeyNav.PRESS, func() -> void:
+			if not slot.disabled:
+				toggle(i))
+		slot.mouse_entered.connect(func() -> void: _hover_card(i))
+		slot.mouse_exited.connect(func() -> void:
+			if _hover == i:
+				_hover_card(-1))
 		slot.custom_minimum_size = CARD_SIZE
 		slot.size = CARD_SIZE
 		var empty := StyleBoxEmpty.new()

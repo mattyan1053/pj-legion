@@ -110,7 +110,18 @@ func deploy_note() -> DeployNote:
 	return _note
 
 
-## 右クリック・Esc: 駒を選んでいれば選ぶのをやめるだけ。選んでいなければ閉じる。
+## 右クリック・Esc: 駒を選んでいれば選ぶのをやめるだけ。キーで縮図を動かしていれば、それをやめる。どちらでもなければ閉じる。
 func _on_back() -> void:
 	if not _map.cancel():
-		close_dialog()
+		if _map.is_keying():
+			_map.stop_keys()
+		else:
+			close_dialog()
+
+
+## キーで縮図を動かしている間は、矢印と Enter を縮図に渡す（docs/keyboard.md）。
+func _on_window_input(event: InputEvent) -> void:
+	if _map.key_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	super(event)
