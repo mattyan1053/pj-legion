@@ -266,6 +266,8 @@ func _card_shot(name: String) -> bool:
 		_battle.discards[me].append_array([Card.Id.SHOVE, Card.Id.PULL, Card.Id.SWAP])  # 撮るためだけ（山へ流れる札）
 	if card == Card.Id.SECOND_WAVE or card == Card.Id.RECALL:
 		_spend_three(me, card == Card.Id.RECALL)
+	if card == Card.Id.MOURN:
+		_mark_slayer(me)
 	if not Hand.can_play(_battle, card):
 		return false
 	var target := Board.NO_CELL
@@ -296,3 +298,11 @@ func _spend_three(side: Unit.Side, fallen: bool) -> void:
 		if fallen and count == 0:
 			_battle.fallen_units[side].append([unit.kind, unit.level])
 		count += 1
+
+
+## 撮るためだけ: 弔いは、味方を倒した敵が要る。side から見た敵で、最初の兵（将のほか）に「side の兵を倒した」印を付ける。
+func _mark_slayer(side: Unit.Side) -> void:
+	for unit in _battle.units:
+		if unit.side != side and unit.side != Unit.Side.NEUTRAL and unit.kind != UnitKind.Id.KING:
+			unit.slew_sides |= 1 << side
+			return
