@@ -412,6 +412,7 @@ func _scene_battle_unit_detail() -> bool:
 
 
 func _scene_info_status() -> bool:
+	_new_battle([], [], [OptionalRules.HAND])  # 必殺技は手札なしの対戦だけ（手札ありでは必殺の札に替わる）
 	if not _advance(func() -> bool: return Ults.can_use(_battle)):
 		return false
 	_show()
@@ -606,6 +607,7 @@ func _scene_hand_foe() -> bool:
 
 
 func _scene_ult() -> bool:
+	_new_battle([], [], [OptionalRules.HAND])  # 必殺技は手札なしの対戦だけ（手札ありでは必殺の札に替わる）
 	if not _advance(func() -> bool: return Ults.can_use(_battle)):
 		return false
 	_show()

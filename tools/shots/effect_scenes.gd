@@ -28,6 +28,8 @@ func _scene_auto_confirm() -> bool:
 
 
 func _scene_cpu_watch() -> bool:
+	# 手札なしの対戦で（手札ありでは、番を終えると捨てる札の窓が開いて時間が止まり、相手の番に入らない）。
+	_new_battle([], [], [OptionalRules.HAND])
 	if not _advance(func() -> bool: return _battle.turn >= 2 and _battle.phase == Unit.Side.PLAYER1):
 		return false
 	_show()
