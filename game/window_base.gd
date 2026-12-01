@@ -22,6 +22,7 @@ const UiTheme := preload("res://game/ui_theme.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const Steady := preload("res://game/steady.gd")
 const KeyNav := preload("res://game/key_nav.gd")
+const KeyRing := preload("res://game/key_ring.gd")
 
 ## 開いている間、後ろの場面の時間を止めるか（overlay_stack.gd の pausing）。開く前に決める。
 var pausing := false
@@ -135,6 +136,17 @@ func _track_overlay() -> void:
 		if _stacked:
 			_stacked = false
 			_on_hidden()
+
+
+## 開いている間は、それより前に開いた所で選んでいるものの金の枠を隠す（key_ring.gd の COVER。見えている間だけ数え、開いた順で上下を決める）。
+## _notification は継ぐ側が書いても、どの段でも呼ばれる。
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENTER_TREE:
+		add_to_group(KeyRing.COVER)
+		if visible:
+			KeyRing.mark_shown(self)
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and visible and is_inside_tree():
+		KeyRing.mark_shown(self)
 
 
 func _exit_tree() -> void:
