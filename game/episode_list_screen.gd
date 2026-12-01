@@ -213,7 +213,14 @@ func resume_label() -> String:
 func choose(episode: Episode) -> void:
 	if not context.story.is_available(episode):
 		return
-	context.start_run(context.story.run_now(episode))
+	var run: RefCounted = context.story.run_now(episode)
+	# 切り替えの幕に、話の扉（番号・題・物語の軍の紋）を出す（title_card.gd）。
+	context.title_card = {
+		"number": Text.t("story.episodes.number_drill" if episode.lesson != "" else "story.episodes.number", {"number": Story.number_of(episode)}),
+		"title": episode.title,
+		"army": context.story.campaign.army,
+	}
+	context.start_run(run)
 
 
 ## 「部隊編成」: この物語のストーリー用の部隊を組む（寄り道。編成の「話の一覧へ戻る」で、ここへ戻る）。
