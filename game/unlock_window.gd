@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## 解放の窓（docs/story.md の「解放」）: 話を初めてクリアして増えたもの（新しい兵種・持ち物・軍略・コスト上限）を、
-## 1 つ 1 枚の札（絵・種類・名前・中身）で、画面の真ん中に横に並べて見せる。会話の場面（talk_screen.gd）が、知らせの行のところで開く。
+## 1 つ 1 枚の札（絵・種類・名前・要点）で、画面の真ん中に横に並べて見せる。会話の場面（talk_screen.gd）が、知らせの行のところで開く。
+## 札の表は要点だけ（1〜2 行）。細かい決まり（スキルの中身、持ち物の特性）は、札にマウスを乗せると札が裏返って読める（右下に「詳細」の印）。
 ##
 ## - 開くと、画面を暗くし、見出しが降り、札が左から順に浮かんで、札の上を光が流れる。鐘の音（sound_catalog.gd の unlock）を 1 度。
 ## - 札は決まった大きさ（CARD_SIZE）で、中身で変わらない。1 度に並べるのは PER_PAGE 枚まで。多ければ、押すたびに次の組へ。
@@ -35,9 +36,13 @@ const PICTURE := 96.0
 const NAME_FONT := 22
 const KIND_FONT := 14
 const TEXT_FONT := 14
+const POINT_FONT := 15
 const TEXT_WIDTH := CARD_SIZE.x - 32.0
-## 中身の説明の行の上限（これを超える文は、検査が落とす）。
-const TEXT_LINES := 6
+## 表の要点の行の上限と、裏の詳しい説明の行の上限（これを超える文は、検査が落とす）。
+const POINT_LINES := 2
+const TEXT_LINES := 9
+## 札が裏返る秒数（半分で表と裏が入れ替わる。実時間）。
+const FLIP_TIME := 0.18
 const SHADE := Color(Palette.INK, 0.72)
 const COLOR_GLOW := Color(Palette.ACCENT, 0.0)
 ## 札が浮かぶ間隔と長さ（秒）。光が流れる長さ（秒）。
@@ -54,6 +59,8 @@ var _row: HBoxContainer
 var _pages: Array = []
 var _page := 0
 var _cards: Array[Control] = []
+## マウスを乗せて裏返している札（無ければ null）。
+var _flipped: Control
 
 
 ## overlays は AppContext.overlays。play_sound は音を鳴らす（名前を受ける）。instant なら動きを省く（検査とスクリーンショット）。
@@ -180,6 +187,9 @@ func page_count() -> int:
 func _input(event: InputEvent) -> void:
 	if not is_open() or not _overlays.is_top(self):
 		return
+	if event is InputEventMouseMotion:
+		_hover_at(event.position)
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
@@ -199,6 +209,7 @@ func _on_input(event: InputEvent) -> void:
 
 
 func _show_page() -> void:
+	_flipped = null
 	for card in _cards:
 		_row.remove_child(card)
 		card.queue_free()
@@ -233,7 +244,7 @@ func _show_page() -> void:
 		pass_over.tween_callback(func() -> void: sweep.visible = false)
 
 
-## 札 1 枚: 上に種類（「新しい兵種」など）、真ん中に絵、名前、下に中身。金の縁。
+## 札 1 枚: 表は、上に種類（「新しい兵」など）、真ん中に絵、名前、下に要点。裏は、種類・名前と、詳しい説明（乗せると裏返る）。金の縁。
 func _card(line: TalkScene.Line) -> Control:
 	var texts := card_parts(line)
 	# 札の場所（大きさの決まった箱）と、その中で浮かぶ面（動きは面だけに付ける。並びが動かない）。
@@ -245,33 +256,45 @@ func _card(line: TalkScene.Line) -> Control:
 	face.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.PANEL, 0.97), Palette.BORDER_BRIGHT, 2, 10, 14.0, 8))
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.size = CARD_SIZE
+	face.pivot_offset = CARD_SIZE / 2.0
 	slot.add_child(face)
 	Steady.mark(face, "unlock.card")
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 8)
-	face.add_child(column)
-	var kind := _label(KIND_FONT, Palette.ACCENT)
-	kind.text = texts[0]
-	kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(kind)
+	var front := VBoxContainer.new()
+	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	front.add_theme_constant_override("separation", 8)
+	face.add_child(front)
+	front.add_child(_kind_label(texts[0]))
 	var picture := CenterContainer.new()
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.custom_minimum_size = Vector2(0.0, PICTURE + 8.0)
 	picture.add_child(_picture(line))
-	column.add_child(picture)
-	var name := _label(NAME_FONT, Palette.TEXT)
-	name.add_theme_font_override("font", UiTheme.FONT_HEADING)
-	name.text = texts[1]
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name.clip_text = true
-	column.add_child(name)
-	column.add_child(UiTheme.window_rule(Palette.BORDER))
+	front.add_child(picture)
+	front.add_child(_name_label(texts[1]))
+	front.add_child(UiTheme.window_rule(Palette.BORDER))
+	var point := _label(POINT_FONT, Palette.TEXT)
+	point.text = TextWrap.fold(texts[2], TEXT_WIDTH, _measure.bind(point))
+	point.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	point.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	point.clip_text = true
+	front.add_child(point)
+	var more := _label(KIND_FONT - 2, Palette.TEXT_DIM)
+	more.text = Text.t("story.unlock.more") if texts[3] != "" else ""
+	more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	front.add_child(more)
+	# 裏: 種類と名前、詳しい説明（左寄せ）。
+	var back := VBoxContainer.new()
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_theme_constant_override("separation", 8)
+	back.visible = false
+	face.add_child(back)
+	back.add_child(_kind_label(texts[0]))
+	back.add_child(_name_label(texts[1]))
+	back.add_child(UiTheme.window_rule(Palette.BORDER))
 	var body := _label(TEXT_FONT, Palette.TEXT_DIM)
-	body.text = TextWrap.fold(texts[2], TEXT_WIDTH, _measure.bind(body))
+	body.text = TextWrap.fold(texts[3], TEXT_WIDTH, _measure.bind(body))
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.clip_text = true
-	column.add_child(body)
+	back.add_child(body)
 	# 光: 札の上を左から右へ流れる、斜めの帯（開いたときに 1 度）。
 	var sweep := TextureRect.new()
 	sweep.texture = _sweep_texture()
@@ -283,33 +306,95 @@ func _card(line: TalkScene.Line) -> Control:
 	face.add_child(sweep)
 	sweep.top_level = false
 	slot.set_meta(&"face", face)
+	slot.set_meta(&"front", front)
+	slot.set_meta(&"back", back)
 	slot.set_meta(&"sweep", sweep)
 	slot.set_meta(&"texts", texts)
 	slot.set_meta(&"body", body)
 	return slot
 
 
-## 知らせの行 line の札の [種類, 名前, 中身]。
+func _kind_label(text: String) -> Label:
+	var kind := _label(KIND_FONT, Palette.ACCENT)
+	kind.text = text
+	kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return kind
+
+
+func _name_label(text: String) -> Label:
+	var name := _label(NAME_FONT, Palette.TEXT)
+	name.add_theme_font_override("font", UiTheme.FONT_HEADING)
+	name.text = text
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.clip_text = true
+	return name
+
+
+## 画面の点 at の上の札を裏返す（詳しい説明のある札だけ）。外れた札は表へ戻す。
+func _hover_at(at: Vector2) -> void:
+	var over: Control = null
+	for card in _cards:
+		if card.get_global_rect().has_point(at) and (card.get_meta(&"texts") as Array)[3] != "":
+			over = card
+	if over == _flipped:
+		return
+	if _flipped != null and is_instance_valid(_flipped):
+		_flip(_flipped, false)
+	_flipped = over
+	if over != null:
+		_flip(over, true)
+
+
+## 札 card を裏（back が真）か表へ返す。面の横幅を縮めて、真ん中で入れ替えて、広げる。
+func _flip(card: Control, back: bool) -> void:
+	var face: Control = card.get_meta(&"face")
+	var turn := card.create_tween()
+	turn.set_ignore_time_scale(true)
+	if _instant:
+		_show_side(card, back)
+		return
+	turn.tween_property(face, "scale:x", 0.0, FLIP_TIME / 2.0).set_ease(Tween.EASE_IN)
+	turn.tween_callback(_show_side.bind(card, back))
+	turn.tween_property(face, "scale:x", 1.0, FLIP_TIME / 2.0).set_ease(Tween.EASE_OUT)
+
+
+func _show_side(card: Control, back: bool) -> void:
+	(card.get_meta(&"front") as Control).visible = not back
+	(card.get_meta(&"back") as Control).visible = back
+
+
+## 札 index を裏返したことにする（-1 で全部を表へ。検査とスクリーンショットの道具用）。
+func flip_card(index: int) -> void:
+	for i in _cards.size():
+		_show_side(_cards[i], i == index and (_cards[i].get_meta(&"texts") as Array)[3] != "")
+
+
+## 札 index が裏を見せているか（検査用）。
+func is_flipped(index: int) -> bool:
+	return (_cards[index].get_meta(&"back") as Control).visible
+
+
+## 知らせの行 line の札の [種類, 名前, 要点, 詳しい説明（無ければ空）]。
 static func card_parts(line: TalkScene.Line) -> Array:
 	if line.unit_kind >= 0:
 		var kind := line.unit_kind as UnitKind.Id
 		var skill := Skills.of_kind(kind)
-		# 役割は額の印で見せる。中身はスキル（無ければ役割の説明）。
+		var role := Names.role(UnitKind.role(kind))
 		var about := Names.role_summary(UnitKind.role(kind))
-		if skill != null:
-			about = Text.t("story.unlock.unit_text", {"skill": Names.skill(skill), "summary": Names.skill_summary(skill)})
-		return [Text.t("story.unlock.kind.unit"), Names.kind(kind), about]
+		if skill == null:
+			return [Text.t("story.unlock.kind.unit"), Names.kind(kind), role, about]
+		return [Text.t("story.unlock.kind.unit"), Names.kind(kind), Text.t("story.unlock.unit_point", {"role": role, "skill": Names.skill(skill)}),
+			Text.t("story.unlock.unit_text", {"skill": Names.skill(skill), "summary": Names.skill_summary(skill)}) + "\n" + about]
 	if line.item >= 0:
 		var item := line.item as Equipment.Id
-		var about := DeckText.equipment_effect(item)
 		var traits := DeckText.equipment_traits_text(item)  # 特性の中身（森歩きなら、森をどう歩けるか）
-		return [Text.t("story.unlock.kind.item"), Names.item(item), about if traits == "" else about + "\n" + traits]
+		return [Text.t("story.unlock.kind.item"), Names.item(item), DeckText.equipment_effect(item), traits]
 	if line.troop_trait >= 0:
-		return [Text.t("story.unlock.kind.trait"), Names.troop_trait(line.troop_trait), Names.troop_trait_text(line.troop_trait)]
+		return [Text.t("story.unlock.kind.trait"), Names.troop_trait(line.troop_trait), Names.troop_trait_text(line.troop_trait), ""]
 	if line.budget >= 0:
 		return [Text.t("story.unlock.kind.budget"), Text.t("story.unlock.budget", {"budget": line.budget}),
-			Text.t("story.unlock.budget_text", {"more": line.budget_up})]
-	return [Text.t("story.unlock.kind.other"), "", line.text]
+			Text.t("story.unlock.budget_text", {"more": line.budget_up}), ""]
+	return [Text.t("story.unlock.kind.other"), "", line.text, ""]
 
 
 ## 札の絵: 駒は額（役割の印つき）、持ち物・軍略は印、コスト上限は宝石。
@@ -352,10 +437,10 @@ static func _measure(text: String, label: Label) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
 
 
-## 中身の説明 text を、札の幅で折り返したときの行の数（検査用。字の大きさは TEXT_FONT、字は本文のフォント）。
-static func text_lines(text: String) -> int:
+## 説明 text を、札の幅で折り返したときの行の数（検査用。字の大きさは font_size（既定は裏の TEXT_FONT）、字は本文のフォント）。
+static func text_lines(text: String, font_size := TEXT_FONT) -> int:
 	var font: Font = UiTheme.FONT_BODY
-	return TextWrap.line_count(text, TEXT_WIDTH, func(part: String) -> float: return font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_FONT).x)
+	return TextWrap.line_count(text, TEXT_WIDTH, func(part: String) -> float: return font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
 
 static var _sweep: GradientTexture2D

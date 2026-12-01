@@ -84,6 +84,8 @@ story.unlock.kind.trait,新しい軍略
 story.unlock.kind.budget,コスト上限
 story.unlock.kind.other,解放
 story.unlock.unit_text,{skill}: {summary}
+story.unlock.unit_point,{role}　スキル「{skill}」
+story.unlock.more,詳細 ▸
 story.unlock.budget,{budget}
 story.unlock.budget_text,部隊に入れられるコストが +{more}
 slots.heading,ストーリー

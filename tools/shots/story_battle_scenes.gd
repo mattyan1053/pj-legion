@@ -563,6 +563,14 @@ func _scene_story_unlock() -> bool:
 	return best != null and await _news_talk(best)
 
 
+## 上の解放の窓で、最初の札にマウスを乗せて裏返したところ（詳しい説明）。
+func _scene_story_unlock_detail() -> bool:
+	if not await _scene_story_unlock():
+		return false
+	(_app.current_scene() as Node).unlock_window().flip_card(0)
+	return true
+
+
 ## 知らせのある最後の話（ストーリー専用の持ち物が手に入る）の、あとの会話の知らせの行。対戦はせず、会話の場面だけを流れで始める。
 func _scene_story_item_unlock() -> bool:
 	var campaign: RefCounted = Story.military()
