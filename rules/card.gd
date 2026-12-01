@@ -80,7 +80,7 @@ const SWAP_RANGE := 3
 const RESTOCK_DRAW := 3
 ## 砲撃の届く歩数（味方のどれかから）とダメージ。
 const BARRAGE_RANGE := 5
-const BARRAGE_DAMAGE := 5
+const BARRAGE_DAMAGE := 4
 ## 発破で相手の効果を消したとき、そのマスにいた敵が受けるダメージ。
 const BLAST_DAMAGE := 4
 ## 補給で引く枚数。
