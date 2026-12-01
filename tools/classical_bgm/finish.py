@@ -98,20 +98,28 @@ def reverb(audio, rate, seconds=1.7, seed=7):
 
 
 def main():
-    if len(sys.argv) not in (4, 5) or (len(sys.argv) == 5 and sys.argv[4] != "limit"):
-        raise SystemExit("使い方: finish.py <WAV> <ループの秒数> <書き出す ogg> [limit]")
+    flags = sys.argv[4:]
+    if len(sys.argv) < 4 or any(f not in ("limit", "once") for f in flags):
+        raise SystemExit("使い方: finish.py <WAV> <ループの秒数> <書き出す ogg> [limit] [once]")
     src, loop_seconds, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-    use_limit = len(sys.argv) == 5
+    use_limit = "limit" in flags
     audio, rate = soundfile.read(src, always_2d=True)
     n = int(round(loop_seconds * rate))
     if audio.shape[0] < n:
         audio = np.vstack([audio, np.zeros((n - audio.shape[0], audio.shape[1]))])
-    loop = audio[:n].copy()
-    tail = audio[n:]
-    # 尾を頭に重ねる（ループより長い尾は無い前提。あれば何周でも重ねる）。
-    for start in range(0, tail.shape[0], n):
-        piece = tail[start:start + n]
-        loop[: piece.shape[0]] += piece
+    if "once" in flags:
+        # 1 回だけ鳴らす曲（決着の曲）: ループにしない。残響の尾まで残し、終わりの 1.5 秒を消えていくように。
+        loop = audio.copy()
+        fade = min(len(loop), int(1.5 * rate))
+        loop[-fade:] *= np.linspace(1.0, 0.0, fade)[:, None]
+        n = len(loop)
+    else:
+        loop = audio[:n].copy()
+        tail = audio[n:]
+        # 尾を頭に重ねる（ループより長い尾は無い前提。あれば何周でも重ねる）。
+        for start in range(0, tail.shape[0], n):
+            piece = tail[start:start + n]
+            loop[: piece.shape[0]] += piece
 
     meter = pyloudnorm.Meter(rate)
     lufs = meter.integrated_loudness(np.vstack([loop, loop]))
