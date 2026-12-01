@@ -453,3 +453,41 @@ func test_skip_button_skips_the_following_reading_scenes_too() -> void:
 	only.press_skip()
 	assert_false(context.skipping_reading, "press_skip は、続く場面まで飛ばさない")
 	only.free()
+
+
+## キーボードだけで（docs/keyboard.md）: Tab で右上の「スキップ」を選んで Enter でこの場面を飛ばす。
+## 終わりの行き先の選択では、矢印で「話の一覧へ」まで行ける（前は Enter の「次の話へ」だけ）。
+func test_skip_and_the_end_choice_by_keys() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	context.story = Story.new()
+	var ended: Array = []
+	var first := TalkScreen.new()
+	first.context = context
+	first.talk = _narration_talk(TalkScene.Shape.MAP, ["一。", "二。"])
+	first.finished.connect(func(outcome: StringName) -> void: ended.append(outcome))
+	await settle(first)
+	_key(first, KEY_TAB)
+	assert_eq(first.keys().current(), first.skip_button(), "Tab で、最初に「スキップ」")
+	_key(first, KEY_ENTER)
+	assert_eq(ended.size(), 1, "選んだ「スキップ」を Enter で押すと、この場面を終える")
+	first.free()
+	var last := TalkScreen.new()
+	last.context = context
+	var talk := _narration_talk(TalkScene.Shape.MAP, ["終わり。"])
+	talk.next_episode = Story.military().episodes[0]
+	last.talk = talk
+	last.finished.connect(func(outcome: StringName) -> void: ended.append(outcome))
+	await settle(last)
+	_key(last, KEY_TAB)
+	assert_eq(last.keys().current(), last.skip_button())
+	_key(last, KEY_ENTER)  # キーで「スキップ」
+	await settle(last)
+	await settle(last)
+	assert_true(last.is_choosing(), "最後の場面で、行き先を選ぶ")
+	assert_eq(last.keys().current(), null, "行き先を出したら、キーで選んでいた「スキップ」の選びをやめる（Enter は「次の話へ」のまま）")
+	_key(last, KEY_DOWN)
+	_key(last, KEY_DOWN)
+	assert_eq((last.keys().current() as Button).text, Text.t("result.to_episodes"), "矢印で「話の一覧へ」を選べる")
+	_key(last, KEY_ENTER)
+	assert_eq(ended.size(), 2, "Enter で「話の一覧へ」")
+	last.free()
