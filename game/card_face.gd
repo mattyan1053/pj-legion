@@ -14,11 +14,11 @@ const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Crest := preload("res://game/crest.gd")
 
-## 名前の代わりに出す文（「もう一度押して使用」など。改行で 2 行に分けて書く）の字の大きさの上限と、行の間。
-const NOTE_FONT := 10
-const NOTE_LINE_SPACING := -3
-## 置き換えた文を出す間の、名前の札の高さの下限（2 行が入る）。
-const NOTE_PLATE := 30.0
+## 絵の枠に重ねて出す文（「もう一度押して使用」など。改行で行を分けて書く）の字の大きさの上限と下限、行の間。
+## 名前の札は名前のまま（小さい必殺の札でも、文を名前の札に詰めて字が小さくならないように）。
+const NOTE_FONT := 15
+const NOTE_FONT_MIN := 11
+const NOTE_LINE_SPACING := -4
 
 var card := -1
 var usable := true
@@ -26,10 +26,11 @@ var lifted := false
 var chosen := false
 var glowing := false
 var face_down := false
-## 名前の代わりに出す文（「もう一度押して使用」など。空なら札の名前）。
+## 絵の枠に重ねて出す文（「もう一度押して使用」など。空なら出さない）。
 var note := ""
 
 var _name: Label
+var _note: Label
 var _crest: Control
 
 
@@ -46,6 +47,17 @@ func _init(size_ := Vector2(72.0, 100.0)) -> void:
 	_name.add_theme_constant_override("outline_size", 4)
 	_name.clip_text = true
 	add_child(_name)
+	_note = Label.new()
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_note.add_theme_font_override("font", UiTheme.FONT_BOLD)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_note.add_theme_color_override("font_color", Palette.ACCENT)
+	_note.add_theme_color_override("font_outline_color", Palette.OUTLINE)
+	_note.add_theme_constant_override("outline_size", 4)
+	_note.add_theme_constant_override("line_spacing", NOTE_LINE_SPACING)
+	_note.clip_text = true
+	add_child(_note)
 	resized.connect(_layout)
 
 
@@ -61,10 +73,12 @@ func show_card(id: int, can_use := true, is_lifted := false, is_chosen := false,
 	if _crest != null:
 		_crest.queue_free()
 		_crest = null
-	if card >= 0 and not face_down and Card.army_of(card) != UnitKind.Army.NONE:
+	if card >= 0 and not face_down and note == "" and Card.army_of(card) != UnitKind.Army.NONE:  # 重ねた文の間は、紋を出さない
 		_crest = Crest.new(Card.army_of(card), 14.0, Color(CardLooks.card_color(card), 0.9))
 		add_child(_crest)
-	_name.text = "" if card < 0 or face_down else (note if note != "" else Names.card(card))
+	_name.text = "" if card < 0 or face_down else Names.card(card)
+	_note.text = "" if card < 0 or face_down else note
+	_note.visible = _note.text != ""
 	_name.add_theme_color_override("font_color", Palette.ACCENT if card >= 0 and Card.is_special(card) else Palette.TEXT)
 	visible = card >= 0
 	modulate = Color(1, 1, 1, 1.0 if usable or face_down else 0.55)
@@ -72,15 +86,22 @@ func show_card(id: int, can_use := true, is_lifted := false, is_chosen := false,
 	queue_redraw()
 
 
-## いま出している文（札の名前か、置き換えた文。裏や空なら空）。検査用。
+## いま出している文（絵の枠に重ねた文があればそれ、無ければ札の名前。裏や空なら空）。検査用。
 func text() -> String:
-	return _name.text if visible else ""
+	if not visible:
+		return ""
+	return _note.text if _note.visible else _name.text
 
 
-## 名前（置き換えた文も）が、名前の札に、読める大きさ（名前は 9 以上、置き換えた文は 8 以上）の字で収まっているか。検査用。
+## 名前が名前の札に 9 以上の字で、重ねた文が絵の枠に NOTE_FONT_MIN 以上の字で、収まっているか。検査用。
 func name_fits() -> bool:
 	var font_size := _name.get_theme_font_size(&"font_size")
-	return font_size >= (8 if note != "" else 9) and _plate_holds(_name.text, font_size, _plate())
+	if font_size < 9 or not _plate_holds(_name.text, font_size, _plate()):
+		return false
+	if _note.text == "":
+		return true
+	var note_size := _note.get_theme_font_size(&"font_size")
+	return note_size >= NOTE_FONT_MIN and _plate_holds(_note.text, note_size, _art_box())
 
 
 ## text（改行で分けた行）が、font_size の字で名前の札 plate に、幅も高さも収まるか。
@@ -90,15 +111,13 @@ func _plate_holds(shown: String, font_size: int, plate: Rect2) -> bool:
 	for line in lines:
 		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > plate.size.x - 4.0:
 			return false
-	var spacing := NOTE_LINE_SPACING if lines.size() > 1 else 0
+	var spacing := NOTE_LINE_SPACING if lines.size() > 1 else 0  # 名前は 1 行なので、行の間が効くのは重ねた文だけ
 	return font.get_height(font_size) * lines.size() + spacing * (lines.size() - 1) <= plate.size.y + 2.0
 
 
 ## 名前の札の四角（下の帯）。
 func _plate() -> Rect2:
 	var h := maxf(18.0, size.y * 0.24)
-	if note != "":
-		h = maxf(h, NOTE_PLATE)  # 置き換えた文は 2 行（絵の枠が、そのぶん縮む）
 	return Rect2(Vector2(4.0, size.y - h - 4.0), Vector2(size.x - 8.0, h))
 
 
@@ -114,19 +133,24 @@ func _layout() -> void:
 	var plate := _plate()
 	_name.position = plate.position
 	_name.size = plate.size
-	var long := note != ""
-	var font_size := NOTE_FONT if long else int(clampf(size.x * 0.17, 11.0, 26.0))
-	# 名前（置き換えた文は、改行で分けた行の全部）が名前の札に収まるまで、字を小さくする（狭い札でも切れない）。
+	var font_size := int(clampf(size.x * 0.17, 11.0, 26.0))
+	# 名前が名前の札に収まるまで、字を小さくする（狭い札でも切れない）。
 	while font_size > 8 and not _plate_holds(_name.text, font_size, plate):
 		font_size -= 1
 	_name.add_theme_font_size_override("font_size", font_size)
-	_name.add_theme_constant_override("line_spacing", NOTE_LINE_SPACING if long else 0)
 	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# 重ねた文は、絵の枠に収まるまで字を小さくする（下限 NOTE_FONT_MIN）。
+	var art := _art_box()
+	_note.position = art.position
+	_note.size = art.size
+	var note_size := NOTE_FONT
+	while note_size > NOTE_FONT_MIN and not _plate_holds(_note.text, note_size, art):
+		note_size -= 1
+	_note.add_theme_font_size_override("font_size", note_size)
 	if _crest != null:
 		var side := clampf(size.x * 0.2, 10.0, 30.0)
 		_crest.custom_minimum_size = Vector2.ONE * side
 		_crest.size = Vector2.ONE * side
-		var art := _art_box()
 		_crest.position = art.position + Vector2(art.size.x - side - 2.0, 2.0)
 
 
@@ -173,6 +197,8 @@ func _draw() -> void:
 			var d := Vector2.UP.rotated(i * TAU / 10.0)
 			draw_line(c + d * art.size.x * 0.12, c + d * minf(art.size.x, art.size.y) * 0.48, Color(Palette.ACCENT, 0.14), art.size.x * 0.05)
 	CardArt.draw(self, card, art.grow(-2.0), color.lightened(0.15))
+	if note != "":
+		draw_style_box(UiTheme.box(Color(Palette.INK, 0.82), Color(Palette.ACCENT, 0.7), 1, maxi(UiTheme.CORNER - 1, 2)), art)  # 絵を沈めて、重ねた文を読ませる
 	draw_style_box(UiTheme.box(Color(Palette.INK, 0.85), Color(color, 0.5), 1, maxi(UiTheme.CORNER - 2, 2)), _plate())
 
 

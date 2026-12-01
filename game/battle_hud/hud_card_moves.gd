@@ -121,7 +121,9 @@ func special_flip(card: int) -> void:
 			var face := _special_faces[cards.size() - 1]
 			var turn := face.create_tween()
 			turn.tween_property(face, "scale:x", 0.0, SPECIAL_FLIP_TIME / 2.0).set_ease(Tween.EASE_IN)
-			turn.tween_callback(_paint_specials)
+			turn.tween_callback(func() -> void:
+				_paint_specials()
+				face.scale.x = 0.0)  # 描き直しは大きさを戻すので、縮んだまま裏にしてから広げる
 			turn.tween_property(face, "scale:x", 1.0, SPECIAL_FLIP_TIME / 2.0).set_ease(Tween.EASE_OUT)
 			var others := _special_cards.duplicate()
 			others[cards.size() - 1] = entry  # 裏返るまでは表のまま
