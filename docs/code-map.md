@@ -27,6 +27,7 @@
 - 手札の札の顔は `game/card_face.gd`（絵は `game/card_art.gd`、枠と色は `game/card_looks.gd`、盤の兵に掛かる形は `game/card_effects.gd`。`docs/hand-cards.md` の「画面」）。
   札を使ったときの帯の上の動きは `game/battle_hud/hud_card_moves.gd`、札の出来事の再生は `game/battle_playback/playback_cards.gd`。
 - 必殺の見せ場は、帯 `game/finisher_cut_in.gd`、技ごとの動き `game/finisher_moves.gd`、再生 `game/battle_playback/playback_finisher.gd`（`docs/battle-view.md` の「必殺の見せ場」）。
+- 演出の部品（両端へ消える帯、帯を横切る光、上下の黒い帯、札の裏返し）は `game/effect_parts.gd`。知らせの帯・対戦設定の帯・必殺の見せ場・カットシーン・解放の窓・手札の必殺の札が使う。帯や光を足すときは、まずここの部品で描く。
 - 画面の中央の知らせの帯は `game/banner_band.gd`。長押しで別のことをするボタン（会話の「スキップ」）は `game/hold_button.gd`。
 - 話のクリアで増えたものを見せる窓は `game/unlock_window.gd`（`docs/story.md` の「解放」）。
 - 盤と読み物の背景の見た目は `game/stage_look.gd`（定義は `game/stage_look/` に、マップ `map_looks.gd` と背景 `scape_looks.gd`）。

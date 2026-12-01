@@ -5,6 +5,7 @@ extends Node
 const Text := preload("res://game/text.gd")
 const KeyMarks := preload("res://game/key_marks.gd")
 const Palette := preload("res://game/ui_palette.gd")
+const EffectParts := preload("res://game/effect_parts.gd")
 const AppContext := preload("res://game/app_context.gd")
 const UnitFrame := preload("res://game/unit_frame.gd")
 const ItemIcon := preload("res://game/item_icon.gd")
@@ -127,7 +128,7 @@ var _figures: Array[TalkFigure] = []
 ## 下の名前の札・「飛ばす」・文の枠をまとめたもの（姿と重ねない）。
 var _bottom: Control
 ## カットシーンの上下の黒い帯（カットシーンでなければ空）。
-var _cut_bars: Array[ColorRect] = []
+var _cut_bars: EffectParts.Letterbox
 ## 会話を終えるときの行き先の選択（次の話があるときだけ。_end で出す）。
 var _choice: Control
 var _layer: CanvasLayer

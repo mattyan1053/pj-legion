@@ -12,6 +12,7 @@ const UnitPortrait := preload("res://game/unit_portrait.gd")
 const CardFace := preload("res://game/card_face.gd")
 const Crest := preload("res://game/crest.gd")
 const Steady := preload("res://game/steady.gd")
+const EffectParts := preload("res://game/effect_parts.gd")
 
 ## 上下の黒い帯の高さ（画面の高さに対する割合）と、帯の高さ（画面の高さに対する割合と、下限・上限 px）。
 const BARS := 0.085
@@ -275,12 +276,7 @@ func _draw() -> void:
 	if _open > 0.0 and _reach > 0.0:
 		_draw_band()
 	if _bars > 0.0:
-		var bar := size.y * BARS * _bars
-		var edge := Color(Palette.ACCENT, 0.55 * _bars)
-		draw_rect(Rect2(0.0, 0.0, size.x, bar), Color(0.0, 0.0, 0.0, 0.92))
-		draw_rect(Rect2(0.0, size.y - bar, size.x, bar), Color(0.0, 0.0, 0.0, 0.92))
-		draw_line(Vector2(0.0, bar), Vector2(size.x, bar), edge, 2.0)
-		draw_line(Vector2(0.0, size.y - bar), Vector2(size.x, size.y - bar), edge, 2.0)
+		EffectParts.letterbox(self, size, size.y * BARS * _bars, Color(0.0, 0.0, 0.0, 0.92), Color(Palette.ACCENT, 0.55 * _bars))
 
 
 ## 斜めの帯: 左から伸び（_reach）、退くときは縦に閉じる（_open）。地は陣営の色の濃淡、上下の縁は金、流れる光の筋。

@@ -9,6 +9,7 @@ extends Control
 const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Crest := preload("res://game/crest.gd")
+const EffectParts := preload("res://game/effect_parts.gd")
 
 ## 帯の高さ（ふつう・強い知らせ）。
 const HEIGHT := 84.0
@@ -144,26 +145,19 @@ func _draw() -> void:
 	var clear := Color(fill, 0.0)
 	var line := Palette.ACCENT if _strong else _color.lightened(0.45)
 	var line_clear := Color(line, 0.0)
-	# 横に 4 つに分けて、両端へ消える。
-	var stops: Array[float] = [0.0, 0.22, 0.78, 1.0]
-	var fills: Array[Color] = [clear, fill, fill, clear]
+	# 横に 4 つの点で、両端へ消える。
+	var xs: Array[float] = [0.0, size.x * 0.22, size.x * 0.78, size.x]
 	var lines: Array[Color] = [line_clear, line, line, line_clear]
-	for i in 3:
-		var left := size.x * stops[i]
-		var right := size.x * stops[i + 1]
-		draw_polygon(
-			PackedVector2Array([Vector2(left, middle - half), Vector2(right, middle - half), Vector2(right, middle + half), Vector2(left, middle + half)]),
-			PackedColorArray([fills[i], fills[i + 1], fills[i + 1], fills[i]]))
-		for edge: float in [middle - half, middle + half - 2.0]:
-			draw_polygon(
-				PackedVector2Array([Vector2(left, edge), Vector2(right, edge), Vector2(right, edge + 2.0), Vector2(left, edge + 2.0)]),
-				PackedColorArray([lines[i], lines[i + 1], lines[i + 1], lines[i]]))
-		if _strong:
-			# 強い知らせは、縁の内側にもう 1 本、細い線。
-			for edge: float in [middle - half + 6.0, middle + half - 7.0]:
-				draw_polygon(
-					PackedVector2Array([Vector2(left, edge), Vector2(right, edge), Vector2(right, edge + 1.0), Vector2(left, edge + 1.0)]),
-					PackedColorArray([Color(lines[i], lines[i].a * 0.6), Color(lines[i + 1], lines[i + 1].a * 0.6), Color(lines[i + 1], lines[i + 1].a * 0.6), Color(lines[i], lines[i].a * 0.6)]))
+	EffectParts.strip(self, xs, [clear, fill, fill, clear] as Array[Color], middle - half, middle + half)
+	for edge: float in [middle - half, middle + half - 2.0]:
+		EffectParts.strip(self, xs, lines, edge, edge + 2.0)
+	if _strong:
+		# 強い知らせは、縁の内側にもう 1 本、細い線。
+		var faint: Array[Color] = []
+		for color in lines:
+			faint.append(Color(color, color.a * 0.6))
+		for edge: float in [middle - half + 6.0, middle + half - 7.0]:
+			EffectParts.strip(self, xs, faint, edge, edge + 1.0)
 	if _sweep >= 0.0:
 		_draw_sweep(middle, half)
 
@@ -171,15 +165,5 @@ func _draw() -> void:
 ## 帯を斜めに横切る光（真ん中が明るく、左右へ消える平行四辺形）。帯の両端ほど薄い。
 func _draw_sweep(middle: float, half: float) -> void:
 	var x := lerpf(-SWEEP_WIDTH, size.x + SWEEP_WIDTH, _sweep)
-	var lean := half * 0.6
 	var edge_fade := clampf(minf(x, size.x - x) / (size.x * 0.22), 0.0, 1.0)
-	var bright := Color(Color.WHITE, SWEEP_ALPHA * edge_fade)
-	var clear := Color(Color.WHITE, 0.0)
-	var top := middle - half
-	var bottom := middle + half
-	for piece: Array in [[x - SWEEP_WIDTH / 2.0, x, clear, bright], [x, x + SWEEP_WIDTH / 2.0, bright, clear]]:
-		var a: float = piece[0]
-		var b: float = piece[1]
-		draw_polygon(
-			PackedVector2Array([Vector2(a + lean, top), Vector2(b + lean, top), Vector2(b - lean, bottom), Vector2(a - lean, bottom)]),
-			PackedColorArray([piece[2], piece[3], piece[3], piece[2]]))
+	EffectParts.sweep(self, x, SWEEP_WIDTH, middle - half, middle + half, half * 0.6, Color(Color.WHITE, SWEEP_ALPHA * edge_fade))
