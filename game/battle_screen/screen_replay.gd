@@ -52,7 +52,9 @@ func start_replay() -> void:
 	_replay_leaving = false
 	_playback.announce_result = false
 	_playback.spectating = true  # どちらの陣営の駒も、CPU の番と同じにカメラが追う
+	_replay_foe_hand = false
 	_hud.show_replay_bar(true)
+	_hud.replay_bar().show_foe_hand(battle.hand_on, false)
 	# 決着の曲（か、そのあとの静かな曲）を消し、その対戦の曲を頭から鳴らし直す（同じ曲でも頭から）。終盤の曲も、その時が来たら替わる。
 	_climax = false
 	context.play_scene_music(&"")
@@ -67,6 +69,29 @@ func toggle_replay_pause() -> void:
 		return
 	_replay_paused = not _replay_paused
 	_show_replay_state()
+
+
+## リプレイの帯の「相手の手札」: 手札の帯に、相手の側の手札を出す（反省に、両方の手札を見られるように）。止めている間も、すぐ描き直す。
+func set_replay_foe_hand(on: bool) -> void:
+	if not _replaying:
+		return
+	_replay_foe_hand = on
+	_refresh_hand(true)
+
+
+## リプレイの帯の「相手の手札」を押す（クリックと同じ道）。出ていれば真。検査とスクリーンショットの道具用。
+func press_replay_foe_hand() -> bool:
+	return _hud.replay_bar().press_foe_hand()
+
+
+## リプレイの帯の四角（出ていなければ空）。検査用。
+func replay_bar_rect() -> Rect2:
+	return _hud.replay_bar_rect() if _hud.replay_bar_shown() else Rect2()
+
+
+## 手札の帯に出している側（リプレイの間）。検査用。
+func replay_hand_side() -> int:
+	return _replay_hand_side()
 
 
 ## リプレイの速さ（1・2・4 倍）。

@@ -76,6 +76,7 @@ func _ready() -> void:
 	_hud.replay_bar().pause_pressed.connect(toggle_replay_pause)
 	_hud.replay_bar().speed_chosen.connect(set_replay_speed)
 	_hud.replay_bar().leave_pressed.connect(stop_replay)
+	_hud.replay_bar().foe_hand_toggled.connect(set_replay_foe_hand)
 	_hud.result_shown.connect(_on_result_shown)
 	_hud.minimap().pointed.connect(_on_minimap_pointed)
 	_hud.result_screen().overlays = context.overlays

@@ -231,7 +231,7 @@ func _special_index(index: int) -> int:
 ## 必殺の札の欄を出す。shown が偽なら隠す（手札の無い対戦）。cards は手札の札と同じ形の辞書の列（選んだ順。使った札は used が真）。
 ## percent は必殺技のゲージの溜まり具合（0〜100）、side は欄の持ち主。同じ持ち主のゲージが使える量に届いたら、欄を小さく光らせる。
 func set_specials(shown: bool, cards: Array[Dictionary] = [], percent := 0, side := -1) -> void:
-	_special_panel.visible = shown and not _replay_bar.visible  # リプレイの間は出さない（リプレイの帯と同じ右下に重なる）
+	_special_panel.visible = shown
 	_special_cards = cards
 	if not shown:
 		_special_side = -1
@@ -258,7 +258,7 @@ func _paint_specials() -> void:
 		slot.disabled = used or not card["usable"]
 		slot.z_index = 2 if hovered else 0
 		_lift_face(_special_faces[index], 5.0 if hovered else 0.0, 1.05 if hovered else 1.0)
-		_special_faces[index].show_card(card["card"], card["usable"] or used, hovered, card["chosen"],
+		_special_faces[index].show_card(card["card"], card["usable"] or used or card.get("view", false), hovered, card["chosen"],
 			Text.t("battle.hand.confirm") if card["confirming"] else "", card["usable"], used)
 
 
@@ -342,10 +342,10 @@ func _hand_side_label(row: HBoxContainer, text: String) -> Label:
 
 ## 手札の帯を出す。shown が偽なら隠す（手札の無い対戦）。cards は札ごとの辞書の列（手に入れた順。何枚でも。HAND_SLOTS 枚まで並べる）:
 ## card（Card.Id）、usable（押せるか）、off（押せない理由の短い文。押せれば空）、chosen（相手を選んでいる途中の札か）、
-## confirming（もう一度押すと使う札か）。pile は山の残り、foe は相手の手札の枚数、discards は捨て札の枚数。side は手札の持ち主（帯の縁を、その陣営の色にする）。
+## confirming（もう一度押すと使う札か）、view（あれば。真なら、押せなくても押せる札の見た目で出す。リプレイ）。pile は山の残り、foe は相手の手札の枚数、discards は捨て札の枚数。side は手札の持ち主（帯の縁を、その陣営の色にする）。
 ## brace は構えのボタンの状態（Brace）。
 func set_hand(shown: bool, cards: Array[Dictionary] = [], pile := 0, foe := 0, side := Unit.Side.PLAYER1, discards := 0, brace := Brace.OFF) -> void:
-	_hand_panel.visible = shown and not _replay_bar.visible  # リプレイの間は出さない（帯と同じ所に重なり、押せる札も無い）
+	_hand_panel.visible = shown
 	(_hand_panel.get_theme_stylebox("panel") as StyleBoxFlat).border_color = _side_color(side).lerp(Palette.BORDER, 0.35)
 	bottom_reserved = HAND_SIZE.y + HAND_RISE + HAND_GAP if shown else 0.0
 	_ult_panel.offset_top = -BOTTOM_BAR_HEIGHT - 8.0 - bottom_reserved
@@ -383,12 +383,13 @@ func _paint_hand() -> void:
 		var hovered := index == _hand_hover
 		var middle := (count - 1) / 2.0
 		var lift := HAND_LIFT if hovered else (10.0 if card["chosen"] else 0.0)
+		var look: bool = card["usable"] or card.get("view", false)
 		slot.disabled = not card["usable"]
 		# 押す所（ボタン）は動かさず、札の顔だけを持ち上げる（ボタンごと動かすと、ポインタが外れて、乗せる・外れるを繰り返す）。
 		slot.position = Vector2(left + step * index, base - (middle * middle - (index - middle) * (index - middle)) * HAND_ARC)
 		slot.z_index = 3 if hovered else 0
 		_lift_face(_hand_faces[index], lift, HAND_LIFT_SCALE if hovered else 1.0)
-		_hand_faces[index].show_card(card["card"], card["usable"], hovered and card["usable"], card["chosen"],
+		_hand_faces[index].show_card(card["card"], look, hovered and look, card["chosen"],
 			Text.t("battle.hand.confirm") if card["confirming"] else "")
 
 
@@ -498,14 +499,6 @@ func press_hand(index: int) -> bool:
 ## 構えのボタンが押せるか、押した状態か。検査用。
 func brace_state() -> Array[bool]:
 	return [not _hand_brace.disabled, bool(_hand_brace.get_meta(&"on", false))]
-
-
-## リプレイの帯を出す間は、手札の帯と必殺の札の欄を隠す（リプレイの帯と同じ高さに並んで重なり、押せる札も無い。docs/battle-view.md の「リプレイ」）。
-func show_replay_bar(shown: bool) -> void:
-	super(shown)
-	if shown:
-		set_hand(false)
-		set_specials(false)
 
 
 ## 画面（論理の大きさ）。

@@ -215,19 +215,22 @@ func _refresh() -> void:
 
 ## 手札の帯（docs/hand-cards.md）を、見ている側（_viewer_side）の手札で作り直す。手札の無い対戦では隠す。
 ## 構えを選んでいる途中は、どの札も押せる（捨てる札を選ぶ）。
+## リプレイの間は、その時点の手札を、いつもの見た目で出す（押せない。乗せると説明。_replay_hand_side。docs/battle-view.md の「リプレイ」）。
 func _refresh_hand(cpu_turn: bool) -> void:
-	if not battle.hand_on or battle.is_over():
+	if not battle.hand_on or (battle.is_over() and not _replaying):
 		_hud.set_hand(false)
 		_hud.set_specials(false)
 		return
-	var side := _viewer_side()
-	var mine := not cpu_turn and battle.phase == side and battle.evolving_unit() == null
+	var side := _replay_hand_side() if _replaying else _viewer_side()
+	var mine := not cpu_turn and battle.phase == side and battle.evolving_unit() == null and not _replaying
 	var cards: Array[Dictionary] = []
 	for id in Hand.of(battle, side):
 		var card := id as Card.Id
 		var usable := mine and (Hand.can_play_now(battle) if _ui.bracing else Hand.can_play(battle, card))
 		var off := ""
-		if not mine:
+		if _replaying:
+			pass  # 見るだけ（押せない理由は書かない）
+		elif not mine:
 			off = Text.t("battle.hand.off.turn")
 		elif battle.acting_unit_id != 0:
 			off = Text.t("battle.hand.off.acting")
@@ -236,7 +239,7 @@ func _refresh_hand(cpu_turn: bool) -> void:
 		var chosen := _ui.card == id and cards.all(func(other: Dictionary) -> bool: return not other["chosen"])
 		cards.append({
 			"card": id, "usable": usable, "off": off, "chosen": chosen,
-			"confirming": chosen and not _ui.bracing and Card.aim(card) == Card.Aim.NONE,
+			"confirming": chosen and not _ui.bracing and Card.aim(card) == Card.Aim.NONE, "view": _replaying,
 		})
 	var brace := BattleHud.Brace.OFF
 	if _ui.bracing:
@@ -250,7 +253,9 @@ func _refresh_hand(cpu_turn: bool) -> void:
 		var card := id as Card.Id
 		var usable := mine and not _ui.bracing and Hand.can_play(battle, card)
 		var off := ""
-		if not mine:
+		if _replaying:
+			pass
+		elif not mine:
 			off = Text.t("battle.hand.off.turn")
 		elif battle.acting_unit_id != 0:
 			off = Text.t("battle.hand.off.acting")
@@ -259,10 +264,16 @@ func _refresh_hand(cpu_turn: bool) -> void:
 		elif not usable:
 			off = Text.t("battle.hand.off.target")
 		var chosen := _ui.card == id
-		specials.append({"card": id, "usable": usable, "off": off, "chosen": chosen, "confirming": chosen and Card.aim(card) == Card.Aim.NONE})
+		specials.append({"card": id, "usable": usable, "off": off, "chosen": chosen, "confirming": chosen and Card.aim(card) == Card.Aim.NONE, "view": _replaying})
 	for id: int in battle.specials_used[side]:  # 使った札は裏で、欄の後ろに
 		specials.append({"card": id, "usable": false, "off": "", "chosen": false, "confirming": false, "used": true})
 	_hud.set_specials(true, specials, Ults.percent(battle, side), side)
+
+
+## リプレイで手札の帯に出す側: CPU 戦なら人の側、人どうしならいまの番の側（中立の番はプレイヤー1）。「相手の手札」が入なら、その反対。
+func _replay_hand_side() -> Unit.Side:
+	var side := _human_side() if cpu_opponent else _viewer_side()
+	return (1 - side) as Unit.Side if _replay_foe_hand else side
 
 
 ## 動ける範囲に重ねる、ポータルの塗り（マス -> 色）。範囲の中の、転移に使えるポータル（止まると「転移」を選べる）と、
