@@ -72,6 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 盤のマスの枠を、画面の向き way（上が (0, -1)）へ 1 マス動かす。枠が無ければ、出すだけ。
 func move_key_cell(way: Vector2) -> void:
+	var before := _key_cell
 	if _key_cell == NO_CELL:
 		_key_cell = _key_start()
 	else:
@@ -79,6 +80,8 @@ func move_key_cell(way: Vector2) -> void:
 	hover(_key_cell)
 	_board_view.set_key_frame(_key_cell)
 	_keep_in_view(_key_cell)
+	if _key_cell != before:
+		context.play_sound(&"ui_move")
 
 
 ## キーで動かしている盤のマス（無ければ NO_CELL。検査とスクリーンショットの道具用）。

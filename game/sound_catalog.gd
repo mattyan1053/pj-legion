@@ -179,24 +179,38 @@ const MOOD_BRIGHT := &"bright"
 const MOOD_QUIET := &"quiet"
 const MOODS: Array[StringName] = [MOOD_BRIGHT, MOOD_QUIET]
 
+## 必殺の見せ場（表の hush のある音）が鳴っている間に、hushable の音を下げる dB。
+const HUSH_DB := -9.0
+## 会話の曲のうち、いちばん静かな所の大きさ（LUFS。曲ごとの短い窓（3 秒）の大きさの下から 1 割の所に、表の volume_db を足したもの）。
+## いちばん静かなのは talk_calm（Waiting II）。測り方は docs/sound.md の「大きさ」。
+const TALK_QUIET_LUFS := -25.6
+## 操作の音（ui_ で始まる音と menu_ の音）の、鳴っている間でいちばん大きい所の上限（TALK_QUIET_LUFS より 8 dB 下）。
+const UI_CEILING_DB := -33.6
+
 ## 効果音。
 ## - path: 素材。volume_db: 音ごとの大きさ（操作の音は控えめに、BGM の下に置く）。
 ## - weak: 真なら、同じフレームにほかの操作の音が鳴ったら鳴らさない（ボタンの音。押した結果の音のほうを聞かせる）。
+## - limit: 同じ音を同時に鳴らす数の上限（無ければ sound.gd の SAME_LIMIT）。
+## - hush（秒）: 鳴らしたら、その間は hushable の音を HUSH_DB 下げる（必殺の見せ場の上で、札・ゲージ・操作の小さい音が濁らないように）。
+## - 大きさ（docs/sound.md の「大きさ」）: 操作の音は、会話の静かな曲の静かな所（TALK_QUIET_LUFS）より 8 dB 以上下（UI_CEILING_DB）。
+##   ボタンの音（ui_click）と、キーで選ぶ先が動いた音（ui_move）は、さらに下。
 const EFFECTS := {
 	## ボタンを押した（どのボタンも。ほかの音が鳴るなら譲る）。
-	&"ui_click": {"path": "res://assets/audio/kenney/click_001.ogg", "volume_db": -10.0, "weak": true},
+	&"ui_click": {"path": "res://assets/audio/janschupke/wood-bowl-spoon-04.ogg", "volume_db": -14.5, "weak": true, "gap": 0.04, "hushable": true},
+	## キーボードで選ぶ先が動いた（矢印・Tab。ボタン・カード・盤のマスの枠・会話の答え）。木を軽く叩く、ごく小さい音。押しっぱなしの連続でも刻みすぎない。
+	&"ui_move": {"path": "res://assets/audio/janschupke/wood-bowl-spoon-03.ogg", "volume_db": -16.0, "gap": 0.06, "limit": 1, "weak": true, "hushable": true},
 	## 決めた（駒を選ぶ、対戦を始める、確かめて進む）。
-	&"ui_confirm": {"path": "res://assets/audio/rubberduck/item_gem_01.ogg", "volume_db": -12.0},
+	&"ui_confirm": {"path": "res://assets/audio/rubberduck/item_gem_01.ogg", "volume_db": -13.5},
 	## 1 つ戻した（右クリック・Esc で戻す、確かめをやめる）。
-	&"ui_back": {"path": "res://assets/audio/kenney/cloth1.ogg", "volume_db": -6.0},
+	&"ui_back": {"path": "res://assets/audio/kenney/cloth1.ogg", "volume_db": -12.0},
 	## 押せないものを押した（灰色のボタン）。
-	&"ui_denied": {"path": "res://assets/audio/kenney/dropLeather.ogg", "volume_db": -10.0},
+	&"ui_denied": {"path": "res://assets/audio/kenney/dropLeather.ogg", "volume_db": -16.0},
 	## 部隊編成で兵を雇った（鎧の当たる音）、持ち物を持たせた（刃を収める音）。
 	&"deck_hire": {"path": "res://assets/audio/rubberduck/bfh1_metal_hit_01.ogg", "volume_db": -12.0, "gap": 0.08},
 	&"deck_equip": {"path": "res://assets/audio/rubberduck/blade_01.ogg", "volume_db": -17.0, "gap": 0.08},
 	## メニュー・ログを開いた、閉じた。
 	&"menu_open": {"path": "res://assets/audio/kenney/bookOpen.ogg", "volume_db": -2.0},
-	&"menu_close": {"path": "res://assets/audio/kenney/bookClose.ogg", "volume_db": -12.0},
+	&"menu_close": {"path": "res://assets/audio/kenney/bookClose.ogg", "volume_db": -16.5},
 
 	## ---- 対戦の中の出来事（docs/sound.md の「対戦の音」）----
 	## 大きさは、素材の大きさ（鳴っている間の平均）から、BGM より少し下にそろえた（耳では確かめていない）。
@@ -223,17 +237,17 @@ const EFFECTS := {
 	## スキル（系統ごと。battle_effects.gd の SKILL_SOUNDS）。形が対象に届いた瞬間に鳴る。
 	&"skill_fire": {"path": "res://assets/audio/untamedpixels/fire_spell_impact_4.ogg", "volume_db": -18.0, "gap": 0.3},
 	&"skill_guard": {"path": "res://assets/audio/untamedpixels/earth_spell_impact_4.ogg", "volume_db": -18.0, "gap": 0.3},
-	&"skill_holy": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_11.ogg", "volume_db": -19.0, "gap": 0.3},
+	&"skill_holy": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_15.ogg", "volume_db": -9.5, "gap": 0.3},
 	&"skill_wind": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -17.0, "gap": 0.3},
 	&"skill_focus": {"path": "res://assets/audio/untamedpixels/ice_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.3},
 	## 必殺の見せ場の帯が走り込む（風を切る音。docs/battle-view.md の「必殺の見せ場」）。
-	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5},
+	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5, "hush": 1.2},
 	## 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
-	&"ult": {"path": "res://assets/audio/untamedpixels/lightning_spell_impact_3.ogg", "volume_db": -11.0, "gap": 0.5},
+	&"ult": {"path": "res://assets/audio/untamedpixels/earth_spell_impact_2.ogg", "volume_db": -8.5, "gap": 0.5, "hush": 1.2},
 	## 必殺の札のゲージが、使える量（50%）に届いた（ゲージがいっぱいの鐘より小さく）。
-	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -18.0, "gap": 0.5},
+	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -18.0, "gap": 0.5, "hushable": true},
 	## 必殺技のゲージがいっぱいになった。
-	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5},
+	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5, "hushable": true},
 
 	## ポータルで転移した。
 	&"portal": {"path": "res://assets/audio/rubberduck/spell_02.ogg", "volume_db": -14.0, "gap": 0.3},
@@ -245,7 +259,7 @@ const EFFECTS := {
 	&"capture": {"path": "res://assets/audio/rubberduck/gong_02.ogg", "volume_db": -12.0, "gap": 0.5},
 	## レベルが上がった（竪琴）、進化した（光が満ちる音）。
 	&"level_up": {"path": "res://assets/audio/spring-spring/health_restore.ogg", "volume_db": -12.0, "gap": 0.6},
-	&"evolved": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_3.ogg", "volume_db": -14.0, "gap": 0.6},
+	&"evolved": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_7.ogg", "volume_db": -8.5, "gap": 0.6},
 	## 機械の兵（docs/machines.md）。大きさは、素材の平均の大きさから、ほかの対戦の音（-32 dB ほど）にそろえた（耳では確かめていない）。
 	## 機械の兵の攻撃が当たった（金属を打つ音。当たり方の音の代わり）。
 	&"hit_machine": {"path": "res://assets/audio/rubberduck/sfx100v2_metal_hit_01.ogg", "volume_db": -7.0, "gap": 0.08},
@@ -254,7 +268,16 @@ const EFFECTS := {
 	## 巻き手が残骸を直した（ぜんまいを巻く）。
 	&"repair": {"path": "res://assets/audio/bmaczero/multiwind2.ogg", "volume_db": 0.0, "gap": 0.3},
 	## 残骸に直る兆しが付いた（時計の刻み。控えめに）。
-	&"repair_due": {"path": "res://assets/audio/antumdeluge/clock-1.ogg", "volume_db": -3.0, "gap": 2.0},
+	&"repair_due": {"path": "res://assets/audio/antumdeluge/clock-1.ogg", "volume_db": -2.0, "gap": 2.0},
+	## ---- 札（手札。docs/hand.md）。紙の音（本をめくる・置く）。続けて引く・捨てるときに刻みすぎないよう gap を置く ----
+	## 札を引いた（番の始めの引き、札の効果で引く）。
+	&"card_draw": {"path": "res://assets/audio/kenney/bookFlip3.ogg", "volume_db": -5.0, "gap": 0.12, "limit": 1, "hushable": true},
+	## 札を使った（札が飛び立つ瞬間。必殺の札は見せ場の音だけ）。
+	&"card_play": {"path": "res://assets/audio/kenney/bookPlace1.ogg", "volume_db": -6.5, "gap": 0.2},
+	## 札を捨てた・捨てさせられた。
+	&"card_discard": {"path": "res://assets/audio/kenney/bookFlip2.ogg", "volume_db": -3.0, "gap": 0.12, "limit": 1, "hushable": true},
+	## 捨て札が山に戻った（山切れの再構築・補給）。
+	&"pile_shuffle": {"path": "res://assets/audio/kenney/bookFlip1.ogg", "volume_db": -4.0, "gap": 0.5, "hushable": true},
 	## 陣営の番が始まった（中立の番は鳴らさない）。
 	&"phase": {"path": "res://assets/audio/rubberduck/gong_01.ogg", "volume_db": -14.0},
 }

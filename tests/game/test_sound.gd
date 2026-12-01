@@ -392,6 +392,78 @@ func test_gap_keeps_the_same_sound_from_repeating() -> void:
 	_drop(sound)
 
 
+## 同じ音は、同時に limit（無ければ SAME_LIMIT）までしか鳴らさない（範囲の攻撃・続けて起きる被弾で、何重にも重ならないように）。
+func test_the_same_sound_plays_at_most_a_few_at_once() -> void:
+	var sound := _sound()
+	for i in 4:
+		sound._played_frame.clear()
+		sound._played_msec.clear()  # 間が過ぎたつもり（鳴っている間のうち）
+		sound.play(&"hit_plain")
+	assert_eq(sound.recent.count(&"hit_plain"), Sound.SAME_LIMIT, "鳴っている数がいっぱいなら、間引く")
+	assert_eq(sound.playing_count(&"hit_plain"), Sound.SAME_LIMIT)
+	_drop(sound)
+
+
+## 同じフレームに違う音がいくつも鳴っても、どれも鳴る（2 つ目から少し遅らせる。声は、空いている声から使う）。
+func test_sounds_in_one_frame_all_play_and_take_free_voices() -> void:
+	var sound := _sound()
+	for name: StringName in [&"hit_slam", &"critical", &"defeated"]:
+		sound.play(name)
+	assert_eq(sound.recent, [&"defeated", &"critical", &"hit_slam"] as Array[StringName])
+	assert_eq(sound._started_count, 3, "同じフレームに鳴らし始めた音を数える（2 つ目から STAGGER ずつ遅らせる）")
+	var used := {}
+	for name: StringName in sound._voices_of:
+		for at: int in sound._voices_of[name]:
+			used[at] = true
+	assert_eq(used.size(), 3, "鳴っている声を奪わない")
+	_drop(sound)
+
+
+## 必殺の見せ場の音（hush）の間は、札・ゲージ・操作の小さい音（hushable）を下げる。
+func test_the_finisher_hushes_small_sounds() -> void:
+	var sound := _sound()
+	sound.play(&"ult")
+	sound._played_frame.clear()
+	sound.play(&"card_draw")
+	var voice: AudioStreamPlayer = sound._voices[sound._voices_of[&"card_draw"][0]]
+	assert_eq(voice.volume_db, Catalog.EFFECTS[&"card_draw"]["volume_db"] + Catalog.HUSH_DB, "見せ場の間は、札の音を下げる")
+	sound.play(&"hit_slam")
+	voice = sound._voices[sound._voices_of[&"hit_slam"][0]]
+	assert_eq(voice.volume_db, Catalog.EFFECTS[&"hit_slam"]["volume_db"], "見せ場の技の音（当たった音など）は下げない")
+	_drop(sound)
+
+
+## 操作の音は、会話の静かな曲の静かな所より 8 dB 以上下（docs/sound.md の「大きさ」の表の「鳴る大きさ」）。
+func test_ui_sounds_stay_under_the_quiet_talk_music() -> void:
+	assert_eq(Catalog.UI_CEILING_DB, Catalog.TALK_QUIET_LUFS - 8.0)
+	var rows := _doc_effect_rows()
+	for name: StringName in Catalog.EFFECTS:
+		if not (String(name).begins_with("ui_") or String(name).begins_with("menu_")):
+			continue
+		assert_true(rows.has(String(name)), "docs/sound.md の効果音の大きさの表に %s が無い" % name)
+		if rows.has(String(name)):
+			assert_true(rows[String(name)] <= Catalog.UI_CEILING_DB, "%s が会話の静かな曲の上でうるさい: %.1f dB" % [name, rows[String(name)]])
+
+
+## docs/sound.md の効果音の大きさの表: 名前 -> 鳴る大きさ（dB）。測った値 + volume_db が、鳴る大きさと合い、volume_db が表と合うことも確かめる。
+func _doc_effect_rows() -> Dictionary:
+	var rows := {}
+	for line in FileAccess.get_file_as_string("res://docs/sound.md").split("\n"):
+		var cells := line.split("|")
+		if cells.size() < 6 or not cells[1].strip_edges().begins_with("`"):
+			continue
+		var name := cells[1].strip_edges().trim_prefix("`").trim_suffix("`")
+		if not Catalog.EFFECTS.has(StringName(name)) or not cells[2].strip_edges().is_valid_float():
+			continue
+		var measured := cells[2].strip_edges().to_float()
+		var volume := cells[3].strip_edges().trim_prefix("`").trim_suffix("`").to_float()
+		var played := cells[4].strip_edges().to_float()
+		assert_eq(volume, Catalog.EFFECTS[StringName(name)]["volume_db"], "docs/sound.md の %s の volume_db が表と違う" % name)
+		assert_true(absf(measured + volume - played) < 0.051, "docs/sound.md の %s の鳴る大きさが、測った値 + volume_db と違う" % name)
+		rows[name] = played
+	return rows
+
+
 func test_battle_sounds_cover_every_style_and_skill() -> void:
 	for style: int in BattleEffects.Style.values():
 		assert_true(Catalog.has_effect(BattleEffects.STYLE_SOUNDS[style]), "当たり方 %d の音" % style)
