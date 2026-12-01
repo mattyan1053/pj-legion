@@ -104,6 +104,7 @@ setup.caption.deck,部隊
 setup.caption.stronghold,拠点
 setup.rule.on,あり
 setup.rule.off,なし
+setup.rule.stronghold.short,{holds} 回 番を終えて勝利
 setup.rule.stronghold.note,拠点の上で {holds} 回番を終えると勝利。隣に敵がいる間は数えない
 setup.deck_preview,編成確認
 setup.edit_deck,部隊編成
@@ -131,6 +132,7 @@ deploy.note.selected,選択中
 deploy.note.role_level,{role}　レベル {level}
 setup.caption.seam,縫い目の様子
 setup.rule.seam.on,ランダム
+setup.rule.seam.short,効果 0〜2 つ
 setup.rule.seam.note,マップに付く効果が、対戦ごとに 0〜2 つ
 title.button.credits,クレジット
 credits.title,クレジット
@@ -144,4 +146,5 @@ credits.license_files,ライセンスの文（この文書の隣の licenses/ �
 credits.license_text,{name} のライセンスの文
 credits.thanks,素材を作り、使えるように公開してくださった方々に感謝します。
 setup.caption.hand,手札
+setup.rule.hand.short,毎ターン 1 枚・手元に {keep} 枚まで
 setup.rule.hand.note,部隊の山 7 枚から毎ターン札を引く。ターンの終わりは 3 枚まで

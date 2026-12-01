@@ -194,7 +194,7 @@ func test_the_cpu_row_picks_a_squad_too() -> void:
 	panel.free()
 
 
-## 選べる決まりは、行ごとに「あり」「なし」と、右に決まりの説明。説明の欄の大きさは、入・切で変わらない（木に入れて測る）。
+## 選べる決まりは、行ごとに「あり」「なし」と、右に決まりの印とごく短い文（説明は乗せると出る）。説明の欄の大きさは、入・切で変わらない（木に入れて測る）。
 func test_the_rule_rows_switch_and_keep_their_note_size() -> void:
 	var panel := MatchSetupPanel.new()
 	panel.setup([Color.BLUE, Color.RED] as Array[Color], DeckLibrary.new(), OverlayStack.new())
@@ -204,10 +204,12 @@ func test_the_rule_rows_switch_and_keep_their_note_size() -> void:
 	assert_true(panel.current_choice().has_rule(OptionalRules.SEAM), "縫い目の様子は既定でランダム")
 	assert_false(MatchSetupPanel.RULE_ROWS.has(&"formation"), "軍略は決まりの行に無い（部隊が持つ）")
 	for rule: StringName in MatchSetupPanel.RULE_ROWS:
-		var note: Label = panel._rule_notes[rule]
+		var note: Control = panel._rule_notes[rule]
 		var before := note.size
 		assert_eq(before, MatchSetupPanel.TRIAL_NOTE_SIZE)
-		assert_eq(panel.rule_note_text(rule), panel.rule_note(rule))
+		assert_eq(panel.rule_note_text(rule), panel.rule_note(rule), "ひとことの説明は、乗せると出る")
+		assert_eq(panel.rule_short_text(rule), panel.rule_short(rule))
+		assert_true(panel.rule_short(rule).length() < panel.rule_note(rule).length(), "%s: 行の右の文が、説明より短くない" % rule)
 		for on: bool in [true, false, true]:
 			panel._choose(StringName("rule_%s" % rule), on)
 			await settle(panel)
