@@ -33,14 +33,14 @@ wins = routed
 [cut 二日目の朝]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 修練場の朝は、小さい見習いが石畳を掃く音で始まる。
 2 日目の朝は、それより先に、白い石の壁の向こうで、炎のはぜる音がした。
 
 [talk 夜明けの稽古]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 イェルダ: ティオ。日の出前から、何をしている。
 ティオ: き、騎士長！ 稽古です。壁ごしに落とす稽古。昨日、いい炎だって言ってもらったから……。
 イェルダ: 引いた糸に、礼は。
@@ -111,7 +111,7 @@ music = battle_undead
 (fallen enemy) ウル: ほれ、また寄ってきおった。固まった所が狙い目じゃ。
 
 [talk 焼いたあと]
-music = talk_calm
+music = talk_court
 ティオ: まとめて、ぼわっ！ って！ ぼく、役に立ちましたよね、騎士長！
 (choice fantasy_tio_praise)
 (answer praise) よくやった、ティオ
@@ -129,7 +129,7 @@ music = talk_calm
 [talk 蔵の戸]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 蔵の戸が開くと、小さい見習いたちが、いっせいにティオを取り巻いた。
 ティオ: 見えた！？ 戸のすきまから！ 十字にね、ぼわって広がるんだよ！
 (if fantasy_tio_praise = praise) ティオ: 騎士長が、よくやったって！ ほんとだよ！ あとで聞いてみな！
@@ -144,7 +144,7 @@ music = talk_calm
 [talk 裏の見回り]
 place = drill_field
 look = chapel
-music = talk_calm
+music = talk_eerie
 > 修練場の裏。墓標の並ぶ先で、土が 3 か所、内から割れていた。
 ウル: ここから上がったか。……深い所からじゃな。
 イェルダ: 導師。亡者は、倒しても土へ戻るだけだと聞きます。同じ者が、また上がってくるのでありますか。
@@ -160,7 +160,7 @@ music = talk_calm
 [talk 掟の余白]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 夕べ。騎士長は庭の卓で、預かった掟の書を開いていた。
 ティオ: 騎士長、それが掟の書ですか。……字が、頁ごとにちがう。
 イェルダ: 代々の騎士長が、余白に書き足してきた。縫い目で見たこと、困ったこと、次の者への申し送りだ。
@@ -176,7 +176,7 @@ music = talk_calm
 [talk 二日目の夜]
 place = drill_field
 look = court_night
-music = talk_calm
+music = talk_night
 > 夜。師と弟子は、庭の卓で、薄い蜂蜜酒を分けた。
 (if fantasy_tio_praise = praise) ウル: 今日のほめ方は、悪うなかった。よくやった、のひとこと。短うてよい。
 (if fantasy_tio_praise = sober) ウル: 見事だ、喜ぶな、と来たか。ほめながら叱るとは、お前らしいわ。
@@ -197,7 +197,7 @@ music = talk_calm
 
 [cut 二日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 小さい見習いたちは、その晩、寝床で十字の炎のまねをして、古参の術士に叱られた。
 裏の土は、ティオがならした。割れ目は 3 つとも、朝まで閉じていた。
 

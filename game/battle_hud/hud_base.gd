@@ -29,6 +29,7 @@ const ResultScreen := preload("res://game/result_screen.gd")
 const Minimap := preload("res://game/minimap.gd")
 const MinimapGeometry := preload("res://game/minimap_geometry.gd")
 const BannerBand := preload("res://game/banner_band.gd")
+const FinisherCutIn := preload("res://game/finisher_cut_in.gd")
 const UnitFrame := preload("res://game/unit_frame.gd")
 const StatsRow := preload("res://game/stats_row.gd")
 const InfoCard := preload("res://game/info_card.gd")
@@ -142,17 +143,9 @@ const COLOR_STATUS := Palette.INFO
 const COLOR_GOAL := Palette.GOAL
 const COLOR_GOAL_BORDER := Palette.GOAL_BORDER
 const COLOR_GOAL_URGENT := Palette.GOAL_URGENT
-## 必殺技の画面のフラッシュ（濃さと、消えるまでの秒数）。
-const FLASH_ALPHA := 0.45
-const FLASH_TIME := 0.45
 ## READY の明滅（いちばん色づいたときの色と、1 回の秒数）。
 const COLOR_PULSE := Palette.WARN
 const PULSE_PERIOD := 1.1
-## 必殺技の知らせの色（軍ごと）。
-const ULT_COLORS := {
-	Ult.Id.ALL_OUT_ASSAULT: Color("ff5a4a"),
-	Ult.Id.MANA_ERUPTION: Color("9a7bff"),
-}
 
 
 ## 盤の四隅を沈める幕の濃さ（景色の上に題字を置く画面を 1 として）。
@@ -277,8 +270,6 @@ const MENU_SEE_THROUGH_ALPHA := 0.6
 ## 文字の幅の覚え（"文字の大きさ:文字" -> px）。折り返しに使う。
 var _char_widths := {}
 var _banner: BannerBand
-var _flash: ColorRect
-var _flash_tween: Tween
 var _result: ResultScreen
 var _guide_panel: PanelContainer
 var _minimap: Minimap

@@ -182,9 +182,102 @@ func _ult_frame(army: UnitKind.Army, after: float) -> bool:
 	return true
 
 
+## 必殺の見せ場の帯（技の名前が出そろったところ）と、技の動きの途中。
 func _scene_ult_assault() -> bool:
-	return await _ult_frame(UnitKind.Army.MILITARY, 0.1)
+	return await _ult_frame(UnitKind.Army.MILITARY, 0.7)
 
 
 func _scene_ult_eruption() -> bool:
-	return await _ult_frame(UnitKind.Army.FANTASY, 0.62)
+	return await _ult_frame(UnitKind.Army.FANTASY, 1.75)
+
+
+# ---- 必殺技の途中（ult.<軍>.<秒>。docs/battle-view.md の「必殺の見せ場」） ----
+
+const ULT_SHOT := "ult."
+const ULT_SHOT_USAGE := "ult.<military か fantasy>.<使ってからの対戦の秒>。例: ult.military.1.7"
+
+
+## ult.<軍>.<秒> を [軍, 秒] に分ける（読めなければ空）。
+func _ult_shot_parts(name: String) -> Array:
+	var rest := name.trim_prefix(ULT_SHOT)
+	var dot := rest.find(".")
+	if dot < 0:
+		return []
+	var army: int = {"military": UnitKind.Army.MILITARY, "fantasy": UnitKind.Army.FANTASY}.get(rest.substr(0, dot), -1)
+	var seconds := rest.substr(dot + 1)
+	if army < 0 or not seconds.is_valid_float():
+		return []
+	return [army, float(seconds)]
+
+
+func _ult_shot_known(name: String) -> bool:
+	return not _ult_shot_parts(name).is_empty()
+
+
+func _ult_shot(name: String) -> bool:
+	var parts := _ult_shot_parts(name)
+	return await _ult_frame(parts[0], parts[1])
+
+
+# ---- 札を使った途中（card.<札>.<秒>。docs/hand-cards.md の「使うと何が見えるか」） ----
+
+## 名前の頭と、書き方。札は Card.Id の名前を小文字で（snare、great_stitch）、秒は札を使ってからの対戦の時間（ゆっくり流すので、実の時間はその 4 倍）。
+const CARD_SHOT := "card."
+const CARD_SHOT_USAGE := "card.<札（Card.Id の名前を小文字で）>.<札を使ってからの秒>。例: card.great_stitch.1.4"
+## 札の場面を流す速さ（時間の倍率）。
+const CARD_SHOT_SCALE := 0.25
+
+
+## card.<札>.<秒> を [札, 秒] に分ける（読めなければ空）。
+func _card_shot_parts(name: String) -> Array:
+	var rest := name.trim_prefix(CARD_SHOT)
+	var dot := rest.find(".")
+	if dot < 0:
+		return []
+	var key := rest.substr(0, dot).to_upper()
+	var seconds := rest.substr(dot + 1)
+	if not Card.Id.has(key) or not seconds.is_valid_float():
+		return []
+	return [Card.Id[key], float(seconds)]
+
+
+func _card_shot_known(name: String) -> bool:
+	return not _card_shot_parts(name).is_empty()
+
+
+## 手札ありの対戦を、プレイヤー1 の番（ターン 3 から）まで進め、札をプレイヤー1 の手札（必殺の札なら必殺の欄とゲージ）に入れて、
+## 選べる最初の相手・最初のマスに使い、秒の時点で撮る。クールダウンに触る札のために、両方の陣営のスキルを持つ兵のクールダウンを 2 にしておく。
+func _card_shot(name: String) -> bool:
+	var parts := _card_shot_parts(name)
+	var card: Card.Id = parts[0]
+	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
+	if not _advance(func() -> bool: return _battle.phase == Unit.Side.PLAYER1 and _battle.turn >= 3 and not Hand.of(_battle, Unit.Side.PLAYER2).is_empty()):
+		return false
+	var me := Unit.Side.PLAYER1
+	for unit in _battle.units:
+		if Skills.of(unit) != null and unit.skill_cooldown == 0:
+			unit.skill_cooldown = 2  # 撮るためだけ（瞑想・魔力解放が戻すもの）
+	if Card.is_special(card):
+		_battle.specials[me] = [card]
+		_battle.ult_gauge[me] = maxi(_battle.ult_gauge[me], Card.SPECIAL_COST)
+	else:
+		_battle.hands[me].append(card)
+	if card == Card.Id.SUPPLY or card == Card.Id.RESUPPLY:
+		_battle.discards[me].append_array([Card.Id.SHOVE, Card.Id.PULL, Card.Id.SWAP])  # 撮るためだけ（山へ流れる札）
+	if not Hand.can_play(_battle, card):
+		return false
+	var target := Board.NO_CELL
+	var spot := Board.NO_CELL
+	if Card.aim(card) != Card.Aim.NONE:
+		target = Hand.targets(_battle, card)[0]
+		if Card.aim(card) == Card.Aim.UNIT_THEN_CELL:
+			spot = Hand.spots(_battle, card, target)[0]
+	_show()
+	await _idle()
+	await _settle_camera(target if target != Board.NO_CELL else _battle.units[0].cell)
+	_park_mouse()
+	_scene.set_time_scale_base(CARD_SHOT_SCALE)
+	_scene.act(PlayCardAction.new(card, target, spot))
+	await get_tree().create_timer(float(parts[1])).timeout  # 対戦の時間で測る（Engine.time_scale に従う）
+	_mid_animation = true
+	return true

@@ -59,7 +59,7 @@ const MUSIC := {
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
 	## 勝って明るい会話（祝いの曲）。
 	&"talk_bright": {"path": "res://assets/audio/randommind/medieval_rejoicing_loop.ogg", "loop": true, "volume_db": -8.5},
-	## 落ち着いた会話（ピアノと弦。戦いのあとの一息、和解）。あとの会話の既定。
+	## 落ち着いた会話（ピアノと弦。戦いのあとの一息、和解）。あとの会話の既定。場面に合う曲（下の場面の会話の曲）が無い所。
 	&"talk_calm": {"path": "res://assets/audio/oga-talk/waiting_ii.ogg", "loop": true, "volume_db": -1.0},
 	## 悲しい会話（弔い）。
 	&"talk_sad": {"path": "res://assets/audio/randommind/fantasy_lament_for_a_warriors_soul.ogg", "loop": true, "volume_db": -3.5},
@@ -67,6 +67,25 @@ const MUSIC := {
 	&"talk_dark": {"path": "res://assets/audio/oga-talk/the_confrontation.ogg", "loop": true, "volume_db": -2.0},
 	## 戦いのあとの重い会話（倒れた兵を思う）。
 	&"talk_aftermath": {"path": "res://assets/audio/oga-talk/aftermath.ogg", "loop": true, "volume_db": -3.5},
+	## ---- 場面の会話の曲（場所と空気ごと。assets/audio/oga-talk/。Issue #46 の 11/30「ストーリーの雰囲気にあった BGM」）----
+	## 連邦の駐屯地・砦・練兵場の日常（オーケストラの町の曲。Waiting III のループ版）。
+	&"talk_garrison": {"path": "res://assets/audio/oga-talk/waiting_iii_loop.ogg", "loop": true, "volume_db": -1.5},
+	## 騎士領の修練場の日常（竪琴の独奏。A New Town）。
+	&"talk_court": {"path": "res://assets/audio/oga-talk/a_new_town.ogg", "loop": true, "volume_db": -4.5},
+	## 夜の詰所・野営・焚き火（アコースティックの静かな曲。Wooden Inn）。
+	&"talk_night": {"path": "res://assets/audio/oga-talk/wooden_inn.ogg", "loop": true, "volume_db": 3.5},
+	## 道を行く（弦とホルンの、穏やかな野の曲。GrassLands Theme）。
+	&"talk_road": {"path": "res://assets/audio/oga-talk/grasslands.ogg", "loop": true, "volume_db": -7.0},
+	## 縫い目・糸・祈り・番人の見せたもの（風の夜の、神秘の曲。Fantasy: Rising Moon）。
+	&"talk_mystic": {"path": "res://assets/audio/oga-talk/rising_moon.ogg", "loop": true, "volume_db": -6.5},
+	## 森（森の探索の曲。Forest Exploration のループ版）。
+	&"talk_forest": {"path": "res://assets/audio/oga-talk/forest_exploration_loop.ogg", "loop": true, "volume_db": -4.5},
+	## 亡者の気配・古戦場（亡霊の曲。A Cold Wind）。
+	&"talk_eerie": {"path": "res://assets/audio/oga-talk/a_cold_wind.ogg", "loop": true, "volume_db": 2.0},
+	## 出撃の前の緊迫（Prepare your swords）。
+	&"talk_tense": {"path": "res://assets/audio/oga-talk/prepare_your_swords.ogg", "loop": true, "volume_db": -5.5},
+	## 物語の締め（オーケストラの終わりの曲。Ending Scene のオーケストラ版）。
+	&"talk_finale": {"path": "res://assets/audio/oga-talk/ending_scene.ogg", "loop": true, "volume_db": -1.0},
 	&"victory": {"path": "res://assets/audio/randommind/medieval_victory_theme.ogg", "loop": false, "volume_db": -6.0},
 	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -6.0},
 }
@@ -137,7 +156,9 @@ const EFFECTS := {
 	&"skill_holy": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_11.ogg", "volume_db": -19.0, "gap": 0.3},
 	&"skill_wind": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -17.0, "gap": 0.3},
 	&"skill_focus": {"path": "res://assets/audio/untamedpixels/ice_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.3},
-	## 必殺技を使った（画面が光る瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
+	## 必殺の見せ場の帯が走り込む（風を切る音。docs/battle-view.md の「必殺の見せ場」）。
+	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5},
+	## 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
 	&"ult": {"path": "res://assets/audio/untamedpixels/lightning_spell_impact_3.ogg", "volume_db": -11.0, "gap": 0.5},
 	## 必殺技のゲージがいっぱいになった。
 	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5},
@@ -211,18 +232,19 @@ const ARRANGEMENT_SET := 4
 ## 夏: 「夏」第 3 楽章を、山3 と同じ作りで。旧夏: 前の「夏」（比べ用。強い所だけを切り出して全部 f）。
 ## 聴き比べて外した版（山1・山2・新重・暗重・重 など）は、tools/classical_bgm/ で作り直せる（assets/audio/classical/README.md）。
 ## 終盤・中ボス・物語の終わりの 2 話の戦い（と、締めの話の終盤）だけ。ほかは、いまの組のまま。
+## 山3・山4 では、中ボス（battle_boss）は「夏」、物語の終わりの戦いと終盤は「冬」（Issue #46 の 11/30「夏が一番ボスっぽいかも」。置き場の表は docs/sound.md）。
 ## 大きさは、書き出しで -16 LUFS にそろえてある（tools/classical_bgm/finish.py）ので、対戦のねらい -21.5 LUFS との差。
 const ARRANGEMENT_SETS: Array[Dictionary] = [
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak3.ogg", "loop": true, "volume_db": -5.5},
 	},
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},

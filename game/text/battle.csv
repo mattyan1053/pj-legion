@@ -69,7 +69,7 @@ battle.log.trait_down,{unit}の{effect}: ダメージ -{amount}
 battle.log.status_group,{status}（{turns} ターン）: {units}
 battle.log.status_self,{status}が付いた（{turns} ターン）
 battle.log.ult,{side}が必殺技「{ult}」を使った
-battle.log.start_gauge,{side}の必殺技のゲージは {percent}% から
+battle.log.start_gauge,{side}の必殺のゲージは {percent}% から
 battle.log.ult_ready,{side}の必殺技「{ult}」が使えるようになった
 battle.log.defeated,{unit}が倒れた
 battle.log.boss_fell,{place}の{boss}が倒れた
@@ -250,7 +250,6 @@ battle.pop.durability,耐久 -{amount}
 battle.pop.smoked,煙幕で防いだ
 battle.pop.refreshed,再行動
 battle.pop.skill_ready,スキル使用可
-battle.banner.ult,{side}　必殺技: {ult}!!
 battle.banner.relic,{side}　{relic}を手に入れた（{effect}）
 battle.banner.stronghold_near,{side}　拠点の確保まで、あと 1 回
 battle.banner.phase,ターン {turn}　{side}の番
@@ -317,7 +316,7 @@ battle.forecast.experience_level,経験 +{amount}　レベルアップ（Lv{leve
 battle.forecast.barricade_broken,盾: 耐久 {before} → 壊れる
 battle.forecast.barricade_hit,盾: 耐久 {before} → {after}
 battle.forecast.relic,聖遺物「{relic}」を得る（{effect}）
-battle.forecast.gauge,必殺技のゲージ {before}% → {after}%
+battle.forecast.gauge,必殺のゲージ {before}% → {after}%
 battle.forecast.draw,引き分けになる
 battle.forecast.win,{side}の勝ち
 battle.forecast.no_damage,0 ダメージ
@@ -493,6 +492,7 @@ battle.discard.count,{count} / {need}
 battle.discard.keep,ターンの終わりの手札は {keep} 枚まで
 battle.discard.cancel,キャンセル
 battle.discard.ok,決定
+battle.discard.stamp,破棄
 battle.log.pile_empty,{side}の山が 0 枚
 battle.pile.title,山が 0 枚
 battle.pile.status,捨て札 {discards} 枚
@@ -505,4 +505,5 @@ battle.specials.tooltip,必殺の札: ゲージ {cost}% で 1 枚使える（1 �
 battle.specials.off.gauge,ゲージ不足
 battle.ult_button.specials,必殺のゲージ（{percent}%）
 battle.log.barrel_card,{cell} の起爆樽が爆発した
-battle.banner.special,{side}　必殺の札: {card}!!
+battle.finisher.ult,{side}　必殺技
+battle.finisher.special,{side}　必殺の札

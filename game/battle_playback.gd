@@ -7,7 +7,7 @@ extends "res://game/battle_playback/playback_cut.gd"
 ## 待っている再生や CPU の番は続きを走らない（消えた場面に触れない）。
 ##
 ## ここは、列を順に再生する流れ（play_all、飛ばす、中立のフェーズ）と、番・行動済み・決着のイベントだけ。
-## イベントの種類ごとのファイル（game/battle_playback/playback_*.gd）: 駒（playback_units）、盤（playback_board）、スキルと必殺技・軍略・状態（playback_skills）、台本の出来事（playback_cut。カットシーン）。
+## イベントの種類ごとのファイル（game/battle_playback/playback_*.gd）: 駒（playback_units）、盤（playback_board）、スキル・軍略・状態（playback_skills）、必殺の見せ場（playback_finisher。必殺技と必殺の札）、札（playback_cards）、台本の出来事（playback_cut。カットシーン）。
 ## 読み込み・調整値・受け取るものと状態、イベントと再生するメソッドの表（event_players）、見せる道具は playback_base。
 ## ファイルは playback_base.gd からこの順に継いで積み重なり、このファイルが最後（前のファイルは、後のファイルの関数を呼べない）。
 ## イベントの種類を足すときは、event_players に載せ、_play_<名前> をその種類のファイルに書く。
@@ -38,6 +38,14 @@ func play_all(events: Array[BattleEvent]) -> void:
 				i += 1
 			await _play_ult_effects(ult.side, effects)
 			continue
+		var card := event as CardPlayedEvent
+		if card != null:
+			var effects: Array[BattleEvent] = []
+			while i < events.size() and is_card_effect(events[i]):
+				effects.append(events[i])
+				i += 1
+			await _play_card_effects(card, effects)
+			continue
 		var started := event as PhaseStartedEvent
 		if started == null or started.side != Unit.Side.NEUTRAL:
 			continue
@@ -58,10 +66,13 @@ func _show_status_marks() -> void:
 		var piece := replay.piece(unit_id)
 		if piece != null:
 			_view(unit_id).set_status_mark(not piece.statuses.is_empty())
+			_view(unit_id).set_snare_mark(piece.statuses.has(Status.Type.SNARE))
 
 
 ## スキップした: 残り（rest）を見せずに済ませ、盤の見た目を作り直してから、決着だけを見せる。
 func _finish_skipped(rest: Array[BattleEvent]) -> void:
+	if _finisher_back_to > 0.0:
+		_finisher_end()  # 必殺の見せ場の途中で飛ばした
 	var finals: Array[BattleEvent] = []
 	for event in rest:
 		if event is GameWonEvent or event is GameDrawnEvent:

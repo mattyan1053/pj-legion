@@ -27,6 +27,10 @@ const BASE_EDGE := 0.035
 const BASE_RIM_DARK := Color(0.06, 0.05, 0.08)
 const BASE_EDGE_LIGHTEN := 0.55
 const COLOR_STATUS := Color("7fe3ff")
+## 絡みの縫い目の色（糸の淡い藤色）と、刻みの数・輪の半径。
+const COLOR_SNARE := Color("e2d2ff")
+const SNARE_STITCHES := 10
+const SNARE_RADIUS := 0.47
 ## 軍略の輪（状態の輪の外。隣のマスの円盤には掛からない太さ）と、頭の上の札の高さ（頭の上から）。
 const TRAIT_RING_INNER := 0.58
 const TRAIT_RING_OUTER := 0.68
@@ -48,11 +52,12 @@ var _bar: Sprite3D
 var _evolved_ring: MeshInstance3D
 var _crowned := false
 var _status_ring: MeshInstance3D
+var _snare_mark: Node3D
 var _trait_ring: MeshInstance3D
 var _trait_tag: TraitMark
 var _trait_pip: Sprite3D
 var _trait_pip_kind := TraitPip.Kind.NONE
-var _shift_omen: CPUParticles3D
+var _shift_omen: Node3D
 ## 占めるマスの大きさ（大きい魔物は 2・3。docs/big-monsters.md）。体と足元は _pivot ごと大きくし、駒の位置（position）は占めるマスの真ん中に置く（spot）。
 var footprint := 1
 ## 体・足元の円盤・輪・冠の親。大きい魔物は、これだけを大きさの倍にする（駒の position と scale は、動きの演出が使う）。
@@ -196,6 +201,37 @@ func set_status_mark(marked: bool) -> void:
 		_status_ring.visible = marked
 
 
+## 絡み（動けない。docs/unit-statuses.md）が付いている間、足元の状態の輪の上に、糸の縫い目（斜めの短い刻みの輪）を出す。
+## 何の状態かは、乗せたときの駒の情報に出る（状態の輪と同じ）。動けないことだけは、盤の上で見て分かるようにする。
+func set_snare_mark(marked: bool) -> void:
+	if marked and _snare_mark == null:
+		_snare_mark = Node3D.new()
+		_snare_mark.name = "SnareMark"
+		var material := StandardMaterial3D.new()
+		material.albedo_color = COLOR_SNARE
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var stitch := BoxMesh.new()
+		stitch.size = Vector3(0.05, 0.03, 0.2)
+		for i in SNARE_STITCHES:
+			var angle := TAU * i / SNARE_STITCHES
+			var piece := MeshInstance3D.new()
+			piece.mesh = stitch
+			piece.material_override = material
+			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			piece.position = Vector3(cos(angle), 0.0, sin(angle)) * SNARE_RADIUS
+			piece.rotation.y = -angle + 0.6  # 輪を斜めに横切る（縫い目）
+			_snare_mark.add_child(piece)
+		_snare_mark.position.y = 0.05
+		_pivot.add_child(_snare_mark)
+	if _snare_mark != null:
+		_snare_mark.visible = marked
+
+
+## 絡みの縫い目が出ているか（検査用）。
+func has_snare_mark() -> bool:
+	return _snare_mark != null and _snare_mark.visible
+
+
 ## 状態の輪が出ているか（検査用）。
 func has_status_mark() -> bool:
 	return _status_ring != null and _status_ring.visible
@@ -251,7 +287,7 @@ func trait_mark_text() -> String:
 ## 変身の兆し（HP が半分を切り、次の自分の番の始めに変わる。docs/shifters.md）を、体からにじみ出て立ちのぼる夜色の粒で見せる（omen_motes.gd）。
 func set_shift_sign(marked: bool) -> void:
 	if marked and _shift_omen == null and not _dying:
-		_shift_omen = OmenMotes.make(height(), footprint, OmenMotes.NIGHT)
+		_shift_omen = OmenMotes.night(height(), footprint)
 		add_child(_shift_omen)
 	elif not marked and _shift_omen != null:
 		_shift_omen.queue_free()

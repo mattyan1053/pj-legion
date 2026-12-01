@@ -65,7 +65,7 @@ func test_a_gauge_that_starts_charged_is_noted() -> void:
 	var battle := setup.create_battle()
 	battle.ult_gauge[P1] = 600
 	var book := BattleLog.new(battle)
-	assert_eq(_lines(book), ["%sの必殺技のゲージは 60%% から" % Names.side_word(P1)] as Array[String])
+	assert_eq(_lines(book), ["%sの必殺のゲージは 60%% から" % Names.side_word(P1)] as Array[String])
 	assert_eq(book.entries[1].side, P1)
 	battle.ult_gauge[P1] = 0
 	assert_eq(_lines(BattleLog.new(battle)), [] as Array[String], "0 から始まるなら書かない")

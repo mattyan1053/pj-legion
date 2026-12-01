@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 const UiTheme := preload("res://game/ui_theme.gd")
 const BattleHud := preload("res://game/battle_hud.gd")
 const CardFace := preload("res://game/card_face.gd")
+const Names := preload("res://game/names.gd")
 
 
 func _faces(hud: Node) -> Array[Node]:
@@ -69,3 +70,78 @@ func test_hovering_a_hand_card_keeps_its_hitbox_still() -> void:
 	await settle(hud)
 	assert_eq(hud.hand_card_rect(1), before, "乗せると、押す所が動いた")
 	hud.free()
+
+
+## 札の効果を帯の上で見せる動き（引く・混ぜて戻す・砕ける）は、帯が出ていても（持ち主・相手）、出ていなくても（リプレイ）、終わると何も残さない。
+func test_card_moves_on_the_band_leave_nothing_behind() -> void:
+	UiTheme.install()
+	var hud := BattleHud.new()
+	hud.setup([Color.BLUE, Color.RED, Color.GRAY] as Array[Color])
+	var cards: Array[Dictionary] = [{"card": Card.Id.SHOVE, "usable": true, "off": "", "chosen": false, "confirming": false}]
+	for shown: bool in [true, false]:
+		hud.set_hand(shown, cards, 3, 2, Unit.Side.PLAYER1, 1)
+		await settle(hud)
+		for side: Unit.Side in [Unit.Side.PLAYER1, Unit.Side.PLAYER2]:
+			for move: Callable in [hud.draw_card.bind(side, Card.Id.PULL), hud.recycle_cards.bind(side), hud.shatter_card.bind(side, Card.Id.SNARE)]:
+				var done: Signal = move.call()
+				assert_true(_faces(hud).size() >= 1, "札が出ない（帯 %s、陣営 %d）" % [shown, side])
+				await done
+				await settle(hud)
+				await settle(hud)
+				assert_eq(_faces(hud).size(), 0, "動き終えても札が残る（帯 %s、陣営 %d）" % [shown, side])
+				var shards := hud.get_children().filter(func(child: Node) -> bool: return child is Polygon2D)
+				assert_eq(shards.size(), 0, "砕けたかけらが残る")
+				var screen := Rect2(Vector2.ZERO, hud.screen_size())
+				for spot: int in [BattleHud.Spot.PILE, BattleHud.Spot.DISCARD, BattleHud.Spot.HAND]:
+					assert_true(screen.has_point(hud.hand_spot(side, spot)), "札の動く先が画面の外: %s" % hud.hand_spot(side, spot))
+	hud.free()
+
+
+## 再生の間、帯の枚数と扇は出来事に合わせて増え減りする: 相手の枚数、持ち主の山・捨て札、扇の札（使った札が抜け、引いた札が入る）。
+func test_hand_counts_follow_the_playback() -> void:
+	UiTheme.install()
+	var hud := BattleHud.new()
+	hud.setup([Color.BLUE, Color.RED, Color.GRAY] as Array[Color])
+	var cards: Array[Dictionary] = []
+	for card: int in [Card.Id.SHOVE, Card.Id.PULL]:
+		cards.append({"card": card, "usable": true, "off": "", "chosen": false, "confirming": false})
+	hud.set_hand(true, cards, 3, 4, Unit.Side.PLAYER1, 1)
+	await settle(hud)
+	assert_eq(hud.band_side(), Unit.Side.PLAYER1)
+	hud.hand_counts(Unit.Side.PLAYER2, 3)
+	assert_true(hud.hand_side_texts()[1].contains("3"), "相手の枚数が減らない: %s" % [hud.hand_side_texts()])
+	hud.hand_counts(Unit.Side.PLAYER1, 5, 1, 0)
+	assert_true(hud.hand_side_texts()[0].contains("1") and hud.hand_side_texts()[0].contains("0"), "山・捨て札が変わらない: %s" % [hud.hand_side_texts()])
+	hud.fan_take(Card.Id.SHOVE)
+	await settle(hud)
+	assert_eq(hud.hand_texts().filter(func(text: String) -> bool: return text != ""), [Names.card(Card.Id.PULL)], "使った札が扇に残る")
+	hud.fan_put(Card.Id.SNARE)
+	await settle(hud)
+	assert_eq(hud.hand_texts().filter(func(text: String) -> bool: return text != ""), [Names.card(Card.Id.PULL), Names.card(Card.Id.SNARE)], "引いた札が扇に入らない")
+	hud.free()
+
+
+## 札が飛んでいる間にスキップしても、札の効果の出来事は 1 つずつ、1 度だけ済ませる（数えるのも、再生の盤とログに食わせるのも 1 度）。
+func test_skipped_card_effects_settle_once() -> void:
+	var Playback: GDScript = load("res://game/battle_playback.gd")
+	var ReplayBoard: GDScript = load("res://game/replay_board.gd")
+	var board := Board.new(Vector2i(6, 6))
+	var battle := Battle.new(board)
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	var foes: Array[Unit] = []
+	for x in 3:
+		foes.append(battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER2, Vector2i(x + 1, 1)))
+	for mixed: bool in [false, true]:
+		var playback: Node = Playback.new()
+		playback.replay = ReplayBoard.of(battle)
+		playback.skipping = true
+		var effects: Array[BattleEvent] = []
+		for foe in foes:
+			effects.append(StatusAppliedEvent.new(foe.id, Status.Type.SNARE, Card.SNARE_TURNS))
+		if mixed:
+			effects.append(CardDrawnEvent.new(Unit.Side.PLAYER1, Card.Id.SHOVE, 1, 0))
+		var use := CardPlayedEvent.new(Unit.Side.PLAYER1, Card.Id.GREAT_STITCH, 0, Board.NO_CELL, Board.NO_CELL, 0)
+		await playback._play_card_effects(use, effects)
+		assert_eq(playback.played.get(StatusAppliedEvent, 0), foes.size(), "スキップした兵の出来事を二重に数えた（帯の出来事が後に %s）" % mixed)
+		assert_eq(playback.played.get(CardDrawnEvent, 0), 1 if mixed else 0)
+		playback.free()
