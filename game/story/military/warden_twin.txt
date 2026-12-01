@@ -36,14 +36,14 @@ wins = boss_slain
 # → 盤の前の会話 → 対戦 → 盤の前の会話 → 峠の石 → 夜の道 → 休みの間（主人公のいない場面）→ 締めのカットシーン。
 [cut 森のあと]
 place = mist_forest
-music = talk_calm
+music = talk_forest
 リュエルの森で、偵察隊は騎士に退けられた。
 退く隊を、騎士長イェルダは呼び止めた。
 武器を置いて話したのは、森の奥の、木の根もとだった。
 
 [talk 森のはずれ]
 place = mist_forest
-music = talk_calm
+music = talk_forest
 ピップ: 森は散々だったっすね〜。木の陰から騎士、騎士、また騎士。
 ドーソン: 押し入ったのはこっちだ。文句は言えん。
 マルタ: それで、少尉さん。騎士長さんは、木の根もとで何て言ったの。
@@ -57,7 +57,7 @@ music = talk_calm
 
 [talk 獣道]
 place = mist_forest
-music = talk_calm
+music = talk_road
 > 森を出て、獣道を北へ。騎士の地図は、木の皮のように薄い紙だった。
 ピップ: しょ〜い〜、この地図、おれのより細かいっす。水の出る所まで描いてあるっす。
 ハーデン: 歩いた者が描いた地図だ。お前の走り書きと、同じ作りだ。
@@ -135,7 +135,7 @@ music = battle_boss
 (fallen ally) ドーソン: 構うな、進め！ 倒れた分は、番人で取り返す！
 
 [talk 番人の記憶]
-music = talk_dark
+music = talk_mystic
 ノエ: ……雪です。祠のときと、同じ雪。その下で、土地が 2 枚、重なっています。
 ノエ: 合わせ目に、石が生えていきます。1 つずつ。……重なりを、留めているみたいに。
 マルタ: 留める……。縫い糸ってこと？ 騎士の言う縫い目って、地名じゃなかったのね。
@@ -149,7 +149,7 @@ music = talk_dark
 
 [talk 峠の石]
 place = boulder_pass
-music = talk_dark
+music = talk_mystic
 > 番人のいた所に、石が 1 つ残った。新兵は、それを両手で包んだまま、しばらく動かなかった。
 マルタ: ノエちゃん。手、冷たいわよ。
 ノエ: ……少尉。祠で見たのも、これだったんです。番人の、覚えていたことだったんです。
@@ -171,7 +171,7 @@ music = talk_dark
 [talk 夜の道]
 place = boulder_pass
 look = night
-music = talk_calm
+music = talk_night
 > 夜。隊は休まずに尾根へ向かい、途中で一度だけ足を止めた。
 ハーデン: 曹長。今日の報告は、2 行目で止まっている。
 ドーソン: 1 行目は。
@@ -195,7 +195,7 @@ music = talk_calm
 [talk 休みの間]
 place = boulder_pass
 look = camp_night
-music = talk_calm
+music = talk_night
 > 少尉が地図を見ている間、曹長と衛生兵は、岩に腰を下ろした。
 マルタ: 20 年、せっせと糸を抜いてきた、ってあなた言ったわね。
 ドーソン: 言った。
@@ -213,7 +213,7 @@ music = talk_calm
 
 [cut 峠の夜]
 color = night
-music = talk_calm
+music = talk_night
 少尉は、名簿の裏の最後の行に、初めて答えを書いた。
 糸とは、何か。書類の燃料、兵の口の石。同じ物。
 偵察隊は、夜のうちに尾根の砦へ向かった。

@@ -34,7 +34,7 @@ wins = turns_held
 [cut 三日目の朝]
 place = drill_field
 look = court_night
-music = talk_calm
+music = talk_eerie
 導師は、その夜も裏の縫い代に立っていた。
 ティオのならした土に、割れ目が 1 つ、増えていた。
 夜明け、導師は杖の先でそれを埋め、だれにも言わずに庭へ戻った。
@@ -42,7 +42,7 @@ music = talk_calm
 [talk 幻の銃]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 3 日目。庭の向こうの端に、銃を構えた幻が 2 体、編み上がった。
 ティオ: 先生、あれが連邦の銃？ あんな遠くから、ほんとに届くの？
 ウル: 届く。お前の炎より、ずっと遠くからじゃ。それも、ひと月習えば当たるようになるという。
@@ -61,7 +61,7 @@ music = talk_calm
 [talk 祈りの手]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 稽古の前。少年の右手には、昨日の朝の炎の火ぶくれが残っていた。
 ウル: ティオ、手を出せ。……ほれ、やはり焼いておる。借りを溜めて撃つから、こうなる。
 ティオ: ばれてた……。
@@ -105,7 +105,7 @@ music = talk_bright
 [talk 木立の根もと]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 稽古のあと。導師は、庭の木立の根もとに腰を下ろして、息を整えていた。
 ティオ: 先生、だいじょうぶ？ 顔が白いよ。
 ウル: 祈りは、編む者の息を使うでのう。若いころは、6 度続けても平気じゃったが。
@@ -121,7 +121,7 @@ music = talk_calm
 [talk 支度]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 昼すぎ。導師は庭の隅で、古い旅の杖の石突きを打ち直していた。
 イェルダ: 導師。修練場は、どうなさるのですか。小さい者らの稽古は。
 ウル: 古参の術士に預けた。蔵の鍵も、上座に椀を置く役も、もう渡してある。
@@ -146,7 +146,7 @@ music = talk_calm
 [talk 三人の卓]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 夕べ。庭の卓。湖の魚をいぶす煙が、白い石の壁の上を流れていた。
 ティオ: 先生も来るなら、隊は 3 人だ！ ……あれ。ぼく、半分から 3 分の 1 に減った？
 イェルダ: 減ってはいない。欠けたら困る者が、増えたのだ。
@@ -166,7 +166,7 @@ music = talk_calm
 [talk 三日目の夜]
 place = drill_field
 look = court_night
-music = talk_calm
+music = talk_night
 > 夜。庭の隅で、騎士長がひとり、白い壁に向かって何か言っていた。
 (if fantasy_ul_order = order) イェルダ: 下がれ、ウル導師。……下がれ。……導師、下がれ。
 (if fantasy_ul_order = front) イェルダ: 導師が 1 歩なら、私は 2 歩。導師が 2 歩なら……きりが無いな。
@@ -185,7 +185,7 @@ music = talk_calm
 
 [cut 三日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 その夜おそく、導師は使いの鳥を 1 羽、森の向こうへ放した。
 宛て先は、騎士の家の者ではなかった。
 
