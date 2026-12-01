@@ -103,6 +103,46 @@ func hand_side_texts() -> Array[String]:
 	return [_hand_pile.text, _hand_foe.text]
 
 
+## 必殺の札の欄で、札 card を裏返す（使った。必殺の見せ場が始まるとき。再生の間の見かけ）。
+## 使った札は欄の後ろに並ぶので、後ろへ移してから、横に縮んで裏になって広がる。
+func special_flip(card: int) -> void:
+	if not _special_panel.visible:
+		return
+	for i in _special_cards.size():
+		var entry: Dictionary = _special_cards[i]
+		if entry["card"] == card and not entry.get("used", false):
+			var cards := _special_cards.duplicate()
+			cards.remove_at(i)
+			var used := entry.duplicate()
+			used.merge({"usable": false, "chosen": false, "confirming": false, "used": true}, true)
+			cards.append(used)
+			_special_cards = cards
+			_special_hover = -1
+			var face := _special_faces[cards.size() - 1]
+			var turn := face.create_tween()
+			turn.tween_property(face, "scale:x", 0.0, SPECIAL_FLIP_TIME / 2.0).set_ease(Tween.EASE_IN)
+			turn.tween_callback(_paint_specials)
+			turn.tween_property(face, "scale:x", 1.0, SPECIAL_FLIP_TIME / 2.0).set_ease(Tween.EASE_OUT)
+			var others := _special_cards.duplicate()
+			others[cards.size() - 1] = entry  # 裏返るまでは表のまま
+			_special_cards = others
+			_paint_specials()
+			_special_cards = cards
+			return
+
+
+## 必殺の札が裏返る秒数（Engine.time_scale に従う）。
+const SPECIAL_FLIP_TIME := 0.2
+
+
+## 必殺の札の欄の札ごとの、裏か（検査用）。
+func special_faces_down() -> Array[bool]:
+	var result: Array[bool] = []
+	for index in mini(_special_cards.size(), _special_faces.size()):
+		result.append(_special_cards[index].get("used", false))
+	return result
+
+
 ## 帯の持ち主の扇から、札 card を 1 枚抜く（使った・捨てさせられた。再生の間の見かけ）。
 func fan_take(card: int) -> void:
 	if not _hand_panel.visible:

@@ -163,6 +163,8 @@ const EFFECTS := {
 	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5},
 	## 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
 	&"ult": {"path": "res://assets/audio/untamedpixels/lightning_spell_impact_3.ogg", "volume_db": -11.0, "gap": 0.5},
+	## 必殺の札のゲージが、使える量（50%）に届いた（ゲージがいっぱいの鐘より小さく）。
+	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -22.0, "gap": 0.5},
 	## 必殺技のゲージがいっぱいになった。
 	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5},
 
