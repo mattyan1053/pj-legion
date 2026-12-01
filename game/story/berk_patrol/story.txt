@@ -46,3 +46,5 @@ patrol_night
 patrol_clockwork
 # 8 話目も試し（同じ案の段 1。兵が 1 マスのまま狼・小魔に変わる。docs/shifters.md）。人間が案の問いに答えたら作り直す。
 patrol_wolves
+# 9 話目も試し（同じ案の段 1。歯車砲。docs/machines.md）。人間が案の問いに答えたら作り直す。
+patrol_cannons
