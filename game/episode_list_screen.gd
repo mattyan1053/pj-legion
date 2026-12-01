@@ -30,9 +30,10 @@ const Story := preload("res://game/story.gd")
 const StoryBattle := preload("res://game/story_battle.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
 const SceneFlow := preload("res://game/scene_flow.gd")
-const TextWrap := preload("res://game/text_wrap.gd")
 const CardPicker := preload("res://game/card_picker.gd")
 const UnitFrame := preload("res://game/unit_frame.gd")
+const ItemIcon := preload("res://game/item_icon.gd")
+const CostGems := preload("res://game/cost_gems.gd")
 const App := preload("res://game/app.gd")
 const HeroNameWindow := preload("res://game/hero_name_window.gd")
 
@@ -40,7 +41,10 @@ signal finished(outcome: StringName)
 
 const CARD_WIDTH := 280.0
 ## 下の欄（いま雇える駒・持ち物・コスト上限）の文の幅。
-const ROSTER_WIDTH := 830.0
+## 下の欄（いま雇える兵・持ち物・コスト上限）の大きさ。兵の額と持ち物の印の大きさ。持ち物が全部そろっても 1 行に収まる。
+const NOTE_SIZE := Vector2(860.0, 94.0)
+const ROSTER_FACE := 44.0
+const ROSTER_ITEM := 28.0
 ## 縮図の 1 マスの大きさ（px）と、縮図を置く枠の高さ。
 const MAP_CELL := 8
 const MAP_HEIGHT := 180.0
@@ -61,7 +65,10 @@ const COLOR_LOCKED := Palette.TEXT_OFF
 var context: AppContext
 ## 話（episode.gd）-> カード（Button）。
 var _cards := {}
-var _roster: Label
+## 下の欄の、兵の額と持ち物の印の並び（検査用）。
+var _roster_kinds: HBoxContainer
+var _roster_items: HBoxContainer
+var _roster_budget: Label
 var _saved: Label
 var _scroll: ScrollContainer
 var _backdrop: TitleBackdrop
@@ -148,20 +155,7 @@ func _ready() -> void:
 		_cards[episode] = card
 	scroll.ensure_control_visible.call_deferred(_cards[context.story.next_episode()])
 
-	var note := _panel(COLOR_PANEL)
-	note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	note.custom_minimum_size = Vector2(860.0, 0.0)
-	root.add_child(note)
-	note.add_child(NationDecor.new(army, 0.0, 40.0))  # 上の縁に、その国の色の帯
-	_roster = _label("", 17)
-	_roster.add_theme_color_override("font_color", COLOR_TEXT_DIM)
-	_roster.custom_minimum_size = Vector2(ROSTER_WIDTH, 0.0)
-	note.add_child(_roster)
-	# 持ち物が増えると 1 行に収まらない。Label の折り返しは語の切れ目を見ない（「コスト上限:」と数を分ける）ので、ここで折り返す。
-	var font := _roster.get_theme_font("font")
-	var font_size := _roster.get_theme_font_size("font_size")
-	_roster.text = TextWrap.fold(roster_text(), ROSTER_WIDTH, func(character: String) -> float:
-		return font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	root.add_child(roster_note(army))
 
 	var footer := HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -253,22 +247,100 @@ func saved_text() -> String:
 	return App.last_saved_text(context.slots)
 
 
-func roster_text() -> String:
+## 下の欄: いま雇える兵の額、持ち物の印、コスト上限の宝石と数を、小さな札の見出しで 3 つに分けて 1 行に。
+## 額と印は、乗せると名前が出る。欄の大きさは中身で変えない（NOTE_SIZE）。
+func roster_note(army: UnitKind.Army) -> PanelContainer:
 	var now: RefCounted = context.story.unlocked()
-	var kinds: Array[String] = []
+	var note := _panel(COLOR_PANEL)
+	note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	note.custom_minimum_size = NOTE_SIZE
+	note.name = &"Roster"
+	Steady.mark(note, "episodes.roster")
+	note.add_child(NationDecor.new(army, 0.0, 40.0))  # 上の縁に、その国の色の帯
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 22)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.add_child(row)
+	_roster_kinds = _roster_group(row, Text.t("story.episodes.roster_kinds"), 6)
 	for kind: UnitKind.Id in now.kinds:
-		kinds.append(Names.kind(kind))
-	var items: Array[String] = []
+		var frame := UnitFrame.new(kind, 0, ROSTER_FACE)
+		frame.edge = Crest.color_of(army)
+		frame.mouse_filter = Control.MOUSE_FILTER_PASS
+		frame.tooltip_text = Names.kind(kind)
+		_roster_kinds.add_child(frame)
+	row.add_child(_divider())
+	_roster_items = _roster_group(row, Text.t("story.episodes.roster_items"), 4)
 	for item: Equipment.Id in now.items:
-		items.append(Names.item(item))
-	return Text.t("story.episodes.roster", {
-		"kinds": Text.join_dot(kinds), "items": Text.join_dot(items) if not items.is_empty() else Text.t("battle.hud.no_items"), "budget": now.budget,
-	})
+		var slot := PanelContainer.new()
+		slot.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.INK, 0.7), Color(Palette.BORDER, 0.8), 1, 5, 4.0))
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+		slot.tooltip_text = Names.item(item)
+		slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		slot.add_child(ItemIcon.new(item, ROSTER_ITEM))
+		_roster_items.add_child(slot)
+	if now.items.is_empty():
+		var none := _label(Text.t("battle.hud.no_items"), 15)
+		none.add_theme_color_override("font_color", COLOR_LOCKED)
+		_roster_items.add_child(none)
+	row.add_child(_divider())
+	var budget := _roster_group(row, Text.t("story.episodes.roster_budget"), 6)
+	var gem := CostGems.new(1, 0, 14.0)
+	gem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	budget.add_child(gem)
+	_roster_budget = _label(str(now.budget), 28)
+	_roster_budget.add_theme_font_override("font", UiTheme.FONT_BOLD)
+	_roster_budget.add_theme_color_override("font_color", Palette.ACCENT)
+	budget.add_child(_roster_budget)
+	return note
 
 
-## 下の欄に出している文（折り返したあと。検査用）。
-func roster_shown() -> String:
-	return _roster.text
+## 下の欄の 1 つの塊: 上に小さな見出し、下に中身の並び（返す）。
+func _roster_group(row: HBoxContainer, caption: String, gap: int) -> HBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	var head := _label(caption, 13)
+	head.add_theme_color_override("font_color", COLOR_TEXT_DIM)
+	column.add_child(head)
+	var items := HBoxContainer.new()
+	items.alignment = BoxContainer.ALIGNMENT_CENTER
+	items.add_theme_constant_override("separation", gap)
+	items.custom_minimum_size.y = ROSTER_FACE
+	items.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(items)
+	return items
+
+
+func _divider() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = Color(Palette.BORDER, 0.7)
+	line.custom_minimum_size = Vector2(1.0, 48.0)
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+## 下の欄に並べた兵の種類・持ち物と、コスト上限の数。検査用。
+func roster_kinds() -> Array[UnitKind.Id]:
+	var kinds: Array[UnitKind.Id] = []
+	for frame in _roster_kinds.get_children():
+		kinds.append(frame.get_child(0).get_meta(&"icon_kind"))
+	return kinds
+
+
+func roster_items() -> Array[Equipment.Id]:
+	var items: Array[Equipment.Id] = []
+	for slot in _roster_items.get_children():
+		if slot is PanelContainer:
+			items.append(slot.get_child(0).item)
+	return items
+
+
+func roster_budget() -> int:
+	return int(_roster_budget.text)
 
 
 ## 話 episode のクリアで増えるものの短い文（無ければ空）。カードに出す。
