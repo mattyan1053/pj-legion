@@ -83,9 +83,9 @@ func after_result_music() -> StringName:
 	return track if track != &"" else super()
 
 
-## 曲を選ぶ軍: CPU と対戦するなら人の軍、人どうしならプレイヤー 1 の軍。
+## 曲を選ぶ軍: CPU と対戦するなら人の軍（人の設定の行。手番がランダムで後手を引いても、行は替わらない）、人どうしならプレイヤー 1 の軍。
 func music_army() -> UnitKind.Army:
-	return armies[human_side_now() if cpu_opponent else Unit.Side.PLAYER1]
+	return armies[human_row() if cpu_opponent else Unit.Side.PLAYER1]
 
 
 ## 中ボスの名前は、マップのファイルの boss（生成のマップは既定の「番人」）。

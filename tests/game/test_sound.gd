@@ -107,7 +107,7 @@ func test_versus_battle_plays_the_music_of_the_army() -> void:
 		for field: StringName in VersusFields.ids():
 			var choice := MatchChoice.new()
 			choice.field = field
-			choice.armies[choice.human_side_now()] = army
+			choice.armies[choice.human_row()] = army
 			var track := choice.music()
 			assert_true(pool.has(track), "%s: %s の対戦の曲 %s が、軍の組 %s に無い" % [army, field, track, pool])
 			assert_true(Catalog.THEMES.has(track) and Catalog.MUSIC[track]["loop"], "%s: 物語の主題の曲（%s）" % [field, track])
@@ -117,6 +117,15 @@ func test_versus_battle_plays_the_music_of_the_army() -> void:
 			assert_false(pool.has(choice.climax_music()), "終盤は組に無い曲へ替わる（%s）" % choice.climax_music())
 			assert_false(Catalog.FINALS.has(choice.climax_music()), "最終章だけの曲は、対戦モードで鳴らさない")
 			assert_true(Catalog.has_music(choice.after_result_music()), "決着のあとの曲が表にある")
+	# 手番がランダムで、人が後手（プレイヤー 2）を引いても、人の設定の行の軍。
+	var drawn := MatchChoice.new()
+	drawn.random_side = true
+	drawn.drawn_side = Unit.Side.PLAYER2
+	drawn.armies = [Armies.all()[1], Armies.all()[0]] as Array[UnitKind.Army]
+	drawn.armies[drawn.human_row()] = Armies.all()[1]
+	drawn.armies[drawn.cpu_row()] = Armies.all()[0]
+	assert_true(ArmyLook.battles(Armies.all()[1]).has(drawn.music()), "後手を引いても、人の選んだ軍の曲")
+	assert_eq(drawn.climax_music(), ArmyLook.climax(Armies.all()[1]))
 	# 人どうしは、プレイヤー 1 の軍。
 	var both := MatchChoice.new()
 	both.cpu_opponent = false
@@ -124,7 +133,7 @@ func test_versus_battle_plays_the_music_of_the_army() -> void:
 	assert_true(ArmyLook.battles(Armies.all()[1]).has(both.music()), "人どうしはプレイヤー 1 の軍の曲")
 	# 表に無い軍は、盤の見た目の曲。
 	var none := MatchChoice.new()
-	none.armies[none.human_side_now()] = UnitKind.Army.NONE
+	none.armies[none.human_row()] = UnitKind.Army.NONE
 	assert_eq(none.music(), Catalog.battle_music(none.look()), "表に無い軍は、盤の見た目の曲")
 
 
