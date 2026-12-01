@@ -11,6 +11,19 @@
 `quartet_peak.ogg`（ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。ハーデンの偵察隊の主題 `battle_scouts`。Mutopia-2006/07/30-790、浄書者がパブリックドメインに。音は AVL Drumkits を使うので CC BY-SA 3.0）。
 作りは同じ（`arrange.py` の `HUNT_PEAK_FORM`・`QUARTET_PEAK_FORM`）。原稿は `tools/classical_bgm/autumn/`・`quartet18/`。
 
+**12/1（段 4 の 3 つ目）: タイトル・選ぶ画面・決着の曲**（`docs/sound.md` の「物語ごとの曲の設計」）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」（ピアノ）から作った。
+楽譜は Mutopia-2016/12/31-475（Knute Snortum、**CC BY-SA 4.0**。取ってきた日・ライセンスを確かめた日: 2026-12-01。原稿は `tools/classical_bgm/pictures/`、`LICENSE.txt` 付き）なので、**この 4 曲の音は CC BY-SA 4.0**。
+決着の 2 曲はループにしない（`finish.py` の `once`: 残響の尾まで残し、終わりの 1.5 秒を消えていくように）。
+
+| ファイル | 曲 | 鳴る場面 | 作り | テンポ | 長さ | 大きさ |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gate_peak.ogg` | 第 10 曲「キエフの大門」 | タイトル（`title`） | 戦いの曲と同じ（`peak.py`。`GATE_PEAK_FORM`） | ♩=104 | 1:39（ループ） | 1220 KB |
+| `menu_promenade.ogg` | 「プロムナード」 | 選ぶ画面（`menu`） | 会話の曲と同じ静かな作り（`quiet.py`。5/4 と 6/4 の 2 小節を 1 つに） | ♩=80 | 0:50（ループ） | 515 KB |
+| `victory_gate.ogg` | 「キエフの大門」の終わり（102〜109） | 勝ち（`victory`） | 2 回目のサビと締め（`peak.py`）。1 回だけ | ♩=104 | 0:23 | 278 KB |
+| `defeat_catacombae.ogg` | 第 8 曲「カタコンベ」の頭（0〜3） | 負け（`defeat`） | 静かな作り（合唱のパッドとホルン）。1 回だけ | ♩=50 | 0:22 | 212 KB |
+
+- 大きさは -16 LUFS（表の `volume_db` -3.5 で、タイトル・選ぶ画面・決着のねらい -19.5 LUFS）。**耳では聴いていない。**
+
 **12/1（段 4 の 2 つ目）: 相手の主題の残り**（`docs/sound.md` の「物語ごとの曲の設計」）。作りは「冬」山4 と同じ（`peak.py`、転調なし。`arrange.py` の `CORIOLAN_PEAK_FORM` など）。太鼓に AVL Drumkits を使うので **CC BY-SA 3.0**。
 ogg は品質 3（exe を軽くする）。楽譜はどれも浄書者がパブリックドメインにしたもの（取ってきた日・ライセンスを確かめた日: 2026-12-01。原稿は `tools/classical_bgm/` の `coriolan/`・`mountainking/`・`erlkonig/`・`woodensoldiers/`、`LICENSE.txt` 付き）。
 

@@ -94,6 +94,13 @@ PIECES = {
     "woodensoldiers": {"beats": 4},
     # ベートーヴェン「コリオラン」序曲 作品 62（ハ短調、4/4）。
     "coriolan": {"beats": 4},
+    # ---- 段 4 の 3 つ目（タイトル・選ぶ画面・決着）の楽譜。ムソルグスキー「展覧会の絵」（ピアノ）----
+    # 第 10 曲「キエフの大門」の Allegro の所（変ホ長調、2/2 を 4 拍で）。
+    "gate": {"beats": 4},
+    # 頭の「プロムナード」（変ロ長調）。5/4 と 6/4 が交互なので、2 小節（11 拍）を 1 つの小節として扱う。
+    "promenade": {"beats": 11},
+    # 第 8 曲「カタコンベ」（ロ短調、3/4）。
+    "catacombae": {"beats": 3},
 }
 
 
@@ -336,6 +343,30 @@ VERSIONS.update({
     "coriolan_peak": {"piece": "coriolan", "peak_arrangement": True, "tempo": 144, "form": CORIOLAN_PEAK_FORM, "mix": PEAK_MIX,
                       "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 0, "ogg_quality": 3,
                       "motif": "scale", "motif_bars": (0, 2, 4, 6, 8, 10)},
+})
+
+# 段 4 の 3 つ目: タイトル・選ぶ画面・決着の曲。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」でそろえる
+# （絵から絵へ歩くプロムナードと、終わりの大門。亡者の主題「禿山」と同じ作曲家。docs/sound.md の「物語ごとの曲の設計」）。楽器の組は同じ。
+# タイトル: 「キエフの大門」。入り = 静かな賛歌（29〜32）、独奏 = 大門の主題（0〜7）、溜め = 大きな走り（46〜49）、サビの前 = 20、
+#   サビ = 変ホの総奏（21〜28）、抜き = 賛歌の続き（37〜40）、溜め 2 = 鐘（84〜87）、2 回目のサビ = 終わりの大きな主題（92〜99）、締め = 終わりの変ホ（109）。♩=104。
+GATE_PEAK_FORM = [(29, 33, "intro"), (0, 8, "solo"), (46, 50, "build"), (20, 21, "pre"), (21, 29, "peak"),
+                  (37, 41, "break"), (84, 88, "rise"), (92, 100, "peak2"), (109, 110, "end"), (109, 110, "turn")]
+VERSIONS.update({
+    "gate_peak": {"piece": "gate", "peak_arrangement": True, "tempo": 104, "form": GATE_PEAK_FORM, "mix": PEAK_MIX,
+                  "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 3, "major": True, "ogg_quality": 3,
+                  "motif": "scale", "motif_bars": (21, 22, 92, 93)},
+    # 勝ち（1 回だけ鳴らす。"once"）: 「キエフの大門」の終わり（102〜109）を、2 回目のサビと締めで。
+    "victory_gate": {"piece": "gate", "peak_arrangement": True, "tempo": 104, "form": [(102, 109, "peak2"), (109, 110, "end")],
+                     "mix": PEAK_MIX, "tone": "blend", "thick": True, "tonic": 3, "major": True, "ogg_quality": 3, "once": True,
+                     "motif": "scale", "motif_bars": (102, 103)},
+})
+# 選ぶ画面（物語・話の一覧・出撃準備・部隊編成・対戦設定。menu）: 「プロムナード」を、会話の曲と同じ静かな作りで（薄い 1 回目と、厚い 2 回目）。
+# 負け（1 回だけ）: 「カタコンベ」の頭の重い和音（0〜3）を、合唱で。
+VERSIONS.update({
+    "menu_promenade": {"piece": "promenade", "peak_arrangement": False, "quiet_arrangement": True, "tone": "blend", "ogg_quality": 2,
+                       "tempo": 80, "form": [(0, 3, "thin"), (0, 3, "full")]},
+    "defeat_catacombae": {"piece": "catacombae", "peak_arrangement": False, "quiet_arrangement": True, "tone": "blend", "ogg_quality": 3,
+                          "tempo": 50, "pad": "choir", "double": "horns", "once": True, "form": [(0, 4, "full")]},
 })
 
 # 会話の静かな編曲（quiet.py。docs/sound.md の「会話の曲」）。戦いの曲と同じ音色の組（blend）で、層を少なく・遅く・打楽器なし。
@@ -950,6 +981,8 @@ def main():
     with open(out + ".loop", "w") as f:
         f.write(f"{seconds:.6f}\n")
     # 音色の組（tones.py）で鳴らす版は、その名前と、同じ編曲のもとの版を書き出す（build.sh が読む）。
+    if VERSIONS[version].get("once"):  # 1 回だけ鳴らす曲（決着の曲。finish.py の once）
+        open(out + ".once", "w").close()
     if VERSIONS[version].get("ogg_quality"):
         with open(out + ".quality", "w") as f:
             f.write(f"{VERSIONS[version]['ogg_quality']}\n")
