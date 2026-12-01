@@ -145,6 +145,23 @@ func test_bad_values_in_a_readable_file_fall_back() -> void:
 	_clean(store)
 
 
+## 版 2 → 3: 編曲の版から山3（0 番）を外した。山3 は山4（新しい 0 番）に、ほかは 1 つ前の番号に読み替える。
+func test_arrangement_moves_down_when_winter_peak3_is_dropped() -> void:
+	var store := _store()
+	for pair: Array in [[0, 0], [1, 0], [2, 1], [3, 2]]:
+		_write_raw(store, JSON.stringify({"version": 2, "data": {"arrangement": pair[0]}}))
+		var settings := Settings.new()
+		settings.store = store
+		settings.load_saved()
+		assert_eq(settings.value(Settings.ARRANGEMENT), pair[1], "版 2 の編曲の版 %d" % pair[0])
+	_write_raw(store, JSON.stringify({"version": 3, "data": {"arrangement": 1}}))
+	var current := Settings.new()
+	current.store = store
+	current.load_saved()
+	assert_eq(current.value(Settings.ARRANGEMENT), 1, "いまの版のファイルは読み替えない")
+	_clean(store)
+
+
 func test_older_or_newer_files_keep_the_known_items() -> void:
 	# 項目が足りない古いファイル、版が新しいファイルでも、知っている項目は読む（足りない項目は既定の値）。
 	var store := _store()

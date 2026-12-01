@@ -138,6 +138,7 @@ func _scene_story_rout_start() -> bool:
 func _scene_story_rout_wide() -> bool:
 	if not await _scene_story_rout_start():
 		return false
+	_scene.hide_notice()  # 対戦ルールの知らせが、引いた盤の真ん中に重なる
 	var size: Vector2i = _scene.battle.board.size
 	_look_at(Vector3(size.x / 2.0, 0.0, size.y / 2.0))
 	_aim(OrbitCamera.max_distance_for(size), 0.0, OrbitCamera.MIN_PITCH)

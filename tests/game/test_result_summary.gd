@@ -28,11 +28,11 @@ func _stats() -> BattleStats:
 
 
 func test_cpu_match_says_victory_or_defeat_for_the_human() -> void:
-	var won: RefCounted = ResultSummary.of(_stats(), false, P1, "敵の将を倒した", true, P1, NAMES, "中央平原")
+	var won: RefCounted = ResultSummary.of(_stats(), false, P1, "敵の大将を倒した", true, P1, NAMES, "中央平原")
 	assert_eq(won.headline, "VICTORY")
 	assert_eq(won.tone, ResultSummary.Tone.VICTORY)
 	assert_eq(won.focus_side, P1)
-	var lost: RefCounted = ResultSummary.of(_stats(), false, P1, "敵の将を倒した", true, P2, NAMES, "中央平原")
+	var lost: RefCounted = ResultSummary.of(_stats(), false, P1, "敵の大将を倒した", true, P2, NAMES, "中央平原")
 	assert_eq(lost.headline, "DEFEAT", "人が後手で、先手（CPU）が勝った")
 	assert_eq(lost.focus_side, P2, "戦績は人の側")
 	assert_true(lost.reason.begins_with("青の勝ち"), lost.reason)
@@ -98,13 +98,13 @@ func test_tables_have_a_row_per_unit_and_mark_the_mvp() -> void:
 
 
 func test_story_says_what_happened_from_the_players_side() -> void:
-	var lost_line := ResultSummary.story_reason(false, GameWonEvent.Reason.KING_DEFEATED, "敵の将を倒した")
-	assert_eq(lost_line, "敗北　将が倒れた", "負けは、遊ぶ人の側から何が起きたか")
+	var lost_line := ResultSummary.story_reason(false, GameWonEvent.Reason.KING_DEFEATED, "敵の大将を倒した")
+	assert_eq(lost_line, "敗北　大将が倒れた", "負けは、遊ぶ人の側から何が起きたか")
 	assert_eq(ResultSummary.story_reason(false, GameWonEvent.Reason.HQ_CAPTURED, ""), "敗北　本陣を取られた")
 	assert_eq(ResultSummary.story_reason(true, GameWonEvent.Reason.TURNS_HELD, "最後まで守り切った"), "勝利　最後まで守り切った")
 	for reason: GameWonEvent.Reason in GameWonEvent.Reason.values():
 		assert_true(ResultSummary.LOSS_TEXTS.has(reason), "負けの理由の文が無い: %s" % GameWonEvent.Reason.find_key(reason))
-	var lost: RefCounted = ResultSummary.of(_stats(), false, P2, "敵の将を倒した", true, P1, NAMES, "", lost_line)
+	var lost: RefCounted = ResultSummary.of(_stats(), false, P2, "敵の大将を倒した", true, P1, NAMES, "", lost_line)
 	assert_eq(lost.reason, lost_line, "「CPU（赤）の勝ち」と書かない")
 	assert_eq(lost.headline, "DEFEAT")
 
