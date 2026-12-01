@@ -50,7 +50,7 @@ render() {
 		fluidsynth -ni -q -g 0.6 -r 44100 -R 1 -C 0 -T wav -F "$2" "$sf2" "$1" >/dev/null
 	fi
 }
-for pair in ${VERSIONS:-winter_peak3:winter1 winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3}; do
+for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3}; do
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"
