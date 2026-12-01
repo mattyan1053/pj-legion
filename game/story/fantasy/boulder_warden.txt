@@ -15,7 +15,8 @@
 [episode]
 title = 峠の番人
 map = boulder_pass
-music = battle_boss
+music = battle_warden
+climax_music = battle_warden
 victory_mood = quiet
 wins = boss_slain
 
@@ -78,7 +79,7 @@ music = talk_tense
 [sortie]
 
 [talk 番人の前]
-music = battle_boss
+music = battle_warden
 ウル: 大岩の脇の、あの大きいの。あれが峠の番人じゃ。縫い目の結び目に立って、起きたことを覚えておる。
 ティオ: ……でっかい。先生、あれ、ほんとに倒していいの？
 ウル: 倒せば、糸の端を渡してくれる。聖遺物じゃ。番人の覚えておることも、共にな。

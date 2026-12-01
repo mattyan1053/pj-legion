@@ -48,7 +48,21 @@ PIECES = {
     "winter1": {"beats": 4},
     # ヴィヴァルディ「夏」第 3 楽章 Presto（ト短調、3/4）。
     "summer3": {"beats": 3},
+    # ヴィヴァルディ「春」第 1 楽章（ホ長調、4/4）。頭に 8 分の弱起がある（pickup: 弱起の拍の数）。
+    "spring1": {"beats": 4, "pickup": 0.5},
+    # ヴィヴァルディ「秋」第 1 楽章（ヘ長調、4/4。村人の踊りと歌）。
+    "autumn1": {"beats": 4},
 }
+
+
+def shift_pickup(parts, piece):
+    """弱起のある楽譜は、音を後ろへずらして、小節 0 を弱起だけの小節、小節 1 を最初の小節にする（小節の境目を楽譜とそろえる）。"""
+    info = PIECES[piece]
+    pickup = info.get("pickup", 0)
+    if not pickup:
+        return parts
+    move = info["beats"] - pickup
+    return {name: [(a + move, b + move, pitch) for (a, b, pitch) in notes] for name, notes in parts.items()}
 
 # 版。form は鳴らす区切りの並び: (始めの小節, 終わりの小節（含まない）, level)。小節は 0 始まり。並びの終わりから頭へループする。
 # layers は層の名前 -> 楽器（CHANNELS の名前）や型。
@@ -171,6 +185,29 @@ VERSIONS.update({
     "summer_peak": {"piece": "summer3", "peak_arrangement": True, "tempo": 132, "form": SUMMER_PEAK_FORM, "mix": PEAK_MIX,
                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 7,
                     "motif": "scale", "motif_bars": (0, 1, 2, 3, 5, 6, 7, 8)},
+})
+
+# 連邦の物語の曲（docs/sound.md の「物語ごとの曲の設計」。Issue #46 の 12/1「同じ作曲家の曲をベースにしたものを同じ物語にまとめる」）。
+# どれも「冬」「夏」と同じ作り（peak.py、音色の組 blend、thick・gap・turn）。転調（lift）は最終章の「冬」（山4）だけ。
+# 「春」第 1 楽章（ホ長調、4/4。小節は弱起をずらしたあとの番号。小節 1 が最初の小節）。教導隊（演習の相手）の主題。
+#   入り = 泉のささやき（16 分の弦。31〜34）、独奏 = 独奏とチェロ（71〜75）、溜め = 鳥の歌が戻る所（59〜62）、サビの前 = 下りる 16 分（43）、
+#   サビ = 頭のリトルネロ（1〜3）と続き（7〜12）、抜き = 鳥の歌（独奏と 2 つのヴァイオリン。14〜19）、溜め 2 = 嵐（独奏の音階と弦の連打。47〜51）、
+#   2 回目のサビ = 嵐の終わり（52〜54）と終わりのリトルネロ（76〜81）、締め = 終わりの小節（82）。♩=104。
+SPRING_PEAK_FORM = [(31, 35, "intro"), (71, 76, "solo"), (59, 63, "build"), (43, 44, "pre"), (1, 4, "peak"), (7, 13, "peak"),
+                    (14, 20, "break"), (47, 52, "rise"), (52, 55, "peak2"), (76, 82, "peak2"), (82, 83, "end"), (82, 83, "turn")]
+# 「秋」第 1 楽章（ヘ長調、4/4。村人の踊りと歌、酔って眠る人）。連邦のふつうの対戦。
+#   入り = 酔った人の独奏とチェロ（13〜15）、独奏 = 同じく（16〜21）、溜め = 下りていく連なり（40〜43）、サビの前 = 44、
+#   サビ = 頭の踊り（全員が同じ音を打つ「タタタタン」。0〜12）、抜き = 独奏とチェロ（69〜75）、溜め 2 = 酔った人の速い走り（48〜51）、
+#   2 回目のサビ = 終わりの踊り（105〜113）、締め = 終わりの小節（114）。♩=100。
+AUTUMN_PEAK_FORM = [(13, 16, "intro"), (16, 22, "solo"), (40, 44, "build"), (44, 45, "pre"), (0, 13, "peak"),
+                    (69, 76, "break"), (48, 52, "rise"), (105, 114, "peak2"), (114, 115, "end"), (114, 115, "turn")]
+VERSIONS.update({
+    "spring_peak": {"piece": "spring1", "peak_arrangement": True, "tempo": 104, "form": SPRING_PEAK_FORM, "mix": PEAK_MIX,
+                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 4,
+                    "motif": "scale", "motif_bars": (1, 2, 76, 77, 79, 80, 52, 53, 54)},
+    "autumn_peak": {"piece": "autumn1", "peak_arrangement": True, "tempo": 100, "form": AUTUMN_PEAK_FORM, "mix": PEAK_MIX,
+                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5,
+                    "motif": "scale", "motif_bars": (0, 1, 3, 4, 105, 106, 108, 109)},
 })
 
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。
@@ -715,8 +752,8 @@ PEAK_MELODY_LAYERS = MELODY_LAYERS + ("horns", "choir_lead", "violin_hi")  # 山
 def main():
     if len(sys.argv) != 4 or sys.argv[2] not in VERSIONS:
         raise SystemExit(f"使い方: arrange.py <楽譜の MIDI> <{'|'.join(VERSIONS)}> <書き出す MIDI>")
-    parts = read_parts(sys.argv[1])
     version, out = sys.argv[2], sys.argv[3]
+    parts = shift_pickup(read_parts(sys.argv[1]), VERSIONS[version]["piece"])
     score, total_beats, tempo, beats, sections = arrange(parts, version)
     mix = VERSIONS[version].get("mix")
     reuse = bool(VERSIONS[version].get("tone"))

@@ -14,6 +14,8 @@
 [episode]
 title = 手当て
 map = drill_field
+music = battle_drill
+climax_music = battle_drill
 lesson = 衛生兵と回復の泉で HP が戻る。衛生兵の隣で番を迎えれば、そのたびに傷がふさがる。
 
 [cast]
@@ -81,7 +83,7 @@ music = talk_road
 [sortie]
 
 [talk 手当て]
-music = battle_knight
+music = battle_drill
 マルタ: はいはい、衛生兵のマルタよ。怪我人はどこ？
 ドーソン: まだいない。これから出る。
 マルタ: 出す気でいるのね。新兵のころから変わらないんだから、ドーソンは。

@@ -54,18 +54,35 @@ func test_each_look_has_its_battle_music() -> void:
 	assert_eq(Catalog.battle_music(&"no_such_look"), &"battle", "知らない見た目は、いつもの対戦の曲")
 
 
-## 同じ曲が続けて当たらない: 物語の並びで隣り合う話の対戦の曲は違う。対戦モードの、並びで隣り合うマップの曲も違う。
+## 同じ曲が続けて当たらない: 物語の並びで隣り合う話の対戦の曲は違う（同じ相手の主題 SoundCatalog.THEMES は続いてよい）。対戦モードの、並びで隣り合うマップの曲も違う。
 func test_neighbouring_battles_differ_in_music() -> void:
 	for of_campaign: RefCounted in Story.campaigns():
 		var previous := &""
 		for episode: RefCounted in of_campaign.episodes:
 			var track: StringName = StoryBattle.new(episode, null).music()
-			assert_ne(track, previous, "%s: 前の話と同じ対戦の曲 %s" % [episode.id, track])
+			if not Catalog.THEMES.has(track):
+				assert_ne(track, previous, "%s: 前の話と同じ対戦の曲 %s" % [episode.id, track])
 			previous = track
 	var ids := VersusFields.ids()
 	for i in range(1, ids.size()):
 		assert_ne(Catalog.battle_music(VersusFields.look_of(ids[i])), Catalog.battle_music(VersusFields.look_of(ids[i - 1])),
 				"対戦モードの隣り合うマップ %s と %s" % [ids[i - 1], ids[i]])
+
+
+## 物語ごとの曲の設計（docs/sound.md）: 主題の話と最終章は、終盤でも曲を替えない（その曲の山で盛り上げる）。主題の曲は、どれかの話で鳴る。
+func test_theme_episodes_keep_their_theme_through_the_climax() -> void:
+	var heard := {}
+	for episode: RefCounted in Story.all_episodes():
+		var battle := StoryBattle.new(episode, null)
+		if Catalog.THEMES.has(battle.music()) or battle.music() == &"battle_berk_final":
+			heard[battle.music()] = true
+			assert_eq(battle.climax_music(), battle.music(), "%s: 主題の話は、終盤も同じ曲" % episode.id)
+	for track: StringName in Catalog.THEMES:
+		assert_true(Catalog.MUSIC.has(track) and Catalog.MUSIC[track]["loop"], "主題 %s は表にあるループの曲" % track)
+		assert_true(heard.has(track), "主題 %s が、どの話でも鳴らない" % track)
+	assert_eq(StoryBattle.new(Story.military().episodes[-1], null).music(), &"battle_berk_final", "連邦の物語の最終章は、最終章だけの曲")
+	var finals := Story.all_episodes().filter(func(episode: RefCounted) -> bool: return StoryBattle.new(episode, null).music() == &"battle_berk_final")
+	assert_eq(finals.size(), 1, "最終章だけの曲は、最終章の 1 話だけ")
 
 
 func test_story_climax_music() -> void:
@@ -423,8 +440,8 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 			assert_true(ResourceLoader.exists(of_set[track]["path"]), "組の曲の素材がある（%s）" % of_set[track]["path"])
 		assert_false(of_set.has(&"title"), "タイトルの曲は決まった（組で差し替えない）")
 	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.BGM_SETS_DIR + "the_last_horn.ogg", "タイトルは The Last Horn")
-	# 選ばれなかったタイトルの候補は、物語の終わりの 2 話の戦いに使う。
-	assert_eq(StoryBattle.new(Story.military().find_episode(&"quarry_blast"), null).music(), &"battle_eve")
+	# 選ばれなかったタイトルの候補は、騎士領の物語の終わりの戦いに使う（連邦の最終章は「冬」。docs/sound.md の「物語ごとの曲の設計」）。
+	assert_eq(StoryBattle.new(Story.military().find_episode(&"quarry_blast"), null).music(), &"battle_berk_final")
 	assert_eq(StoryBattle.new(Story.campaign_by_id(&"fantasy").find_episode(&"vale_keeper"), null).music(), &"battle_last")
 
 

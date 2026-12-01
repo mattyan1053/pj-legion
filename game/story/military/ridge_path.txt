@@ -15,6 +15,8 @@
 [episode]
 title = 尾根の小道
 map = ridge_path
+music = battle_yelda
+climax_music = battle_yelda
 
 [cast]
 ハーデン = ally
@@ -74,7 +76,7 @@ music = talk_tense
 
 # 盤の前の会話。ノエの 1 行が、第 6 話の答え（military_valley_fear）で替わる。
 [talk 尾根の入り口]
-music = battle_march
+music = battle_yelda
 ハーデン: 偵察隊の初仕事だ。この尾根を越えて、谷へ下りる道を確かめる。
 (if military_valley_fear = afraid) ノエ: 荷は、出る前に 2 度確かめました。……少尉の真似です。
 (if military_valley_fear != afraid) ノエ: 見るまでは分からない、ですよね。……見てきます。
