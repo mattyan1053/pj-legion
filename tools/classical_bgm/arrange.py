@@ -203,10 +203,10 @@ AUTUMN_PEAK_FORM = [(13, 16, "intro"), (16, 22, "solo"), (40, 44, "build"), (44,
                     (69, 76, "break"), (48, 52, "rise"), (105, 114, "peak2"), (114, 115, "end"), (114, 115, "turn")]
 VERSIONS.update({
     "spring_peak": {"piece": "spring1", "peak_arrangement": True, "tempo": 104, "form": SPRING_PEAK_FORM, "mix": PEAK_MIX,
-                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 4,
+                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 4, "major": True,
                     "motif": "scale", "motif_bars": (1, 2, 76, 77, 79, 80, 52, 53, 54)},
     "autumn_peak": {"piece": "autumn1", "peak_arrangement": True, "tempo": 100, "form": AUTUMN_PEAK_FORM, "mix": PEAK_MIX,
-                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5,
+                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5, "major": True,
                     "motif": "scale", "motif_bars": (0, 1, 3, 4, 105, 106, 108, 109)},
 })
 
