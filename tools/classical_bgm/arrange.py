@@ -85,6 +85,15 @@ PIECES = {
     "moonlight": {"beats": 4},
     # ベートーヴェン「悲愴」第 2 楽章 Adagio cantabile（変イ長調、2/4。2/4 の 2 小節を 1 つの小節として扱う）。
     "pathetique": {"beats": 4},
+    # ---- 段 4 の 2 つ目（相手の主題の残り）の楽譜 ----
+    # グリーグ「山の魔王の宮殿にて」（ロ短調、4/4。ピアノ編）。
+    "mountainking": {"beats": 4},
+    # シューベルト「魔王」D.328（ト短調、4/4。歌とピアノ）。
+    "erlkonig": {"beats": 4},
+    # チャイコフスキー「木の兵隊の行進」作品 39-5（ニ長調、2/4。2 小節を 1 つの小節として扱う）。
+    "woodensoldiers": {"beats": 4},
+    # ベートーヴェン「コリオラン」序曲 作品 62（ハ短調、4/4）。
+    "coriolan": {"beats": 4},
 }
 
 
@@ -290,6 +299,43 @@ VERSIONS.update({
     "quartet_peak": {"piece": "q18", "peak_arrangement": True, "tempo": 132, "form": QUARTET_PEAK_FORM, "mix": PEAK_MIX,
                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 0,
                      "motif": "scale", "motif_bars": (53, 55, 57, 60, 61, 62, 63, 292)},
+})
+
+# 段 4 の 2 つ目（相手の主題の残り）。作りは「冬」山4 と同じ（peak.py、転調なし）。
+# 番外（連邦の見回り）の魔物は、ロマン派でそろえる（グリーグ・シューベルト・チャイコフスキー。docs/sound.md の「物語ごとの曲の設計」）。
+# グリーグ「山の魔王の宮殿にて」（ロ短調。ピアノ編）。縫い代の魔物（蝙蝠・石喰い・蟹と茸）の主題。
+#   入り = 低い所で忍び寄る主題（1〜4）、独奏 = 同じ主題を上で（9〜16）、溜め = 音域が上がっていく所（33〜40）、サビの前 = 24、
+#   サビ = 主題の総奏（25〜32）、抜き = 低い主題に戻る（17〜20）、溜め 2 = 高い所の速い刻み（65〜68）、2 回目のサビ = 41〜48、締め = 終わりの主音（87）。♩=138。
+MOUNTAIN_PEAK_FORM = [(1, 5, "intro"), (9, 17, "solo"), (33, 41, "build"), (24, 25, "pre"), (25, 33, "peak"),
+                      (17, 21, "break"), (65, 69, "rise"), (41, 49, "peak2"), (87, 88, "end"), (87, 88, "turn")]
+# シューベルト「魔王」D.328（ト短調。歌とピアノ）。黒い外套の一隊（姿を変える者たち）の主題。
+#   入り = 頭の 3 連の連打と低い動機（0〜4）、独奏 = 語り手の歌（14〜19）、溜め = 39〜44、サビの前 = 13、サビ = 子の叫び（71〜78）、
+#   抜き = 魔王の甘い誘い（49〜54）、溜め 2 = 116〜121、2 回目のサビ = 3 度目の叫び（122〜129）、締め = 130。♩=138。
+ERLKING_PEAK_FORM = [(0, 5, "intro"), (14, 20, "solo"), (39, 45, "build"), (13, 14, "pre"), (71, 79, "peak"),
+                     (49, 55, "break"), (116, 122, "rise"), (122, 130, "peak2"), (130, 131, "end"), (130, 131, "turn")]
+# チャイコフスキー「木の兵隊の行進」作品 39-5（ニ長調、2/4。2 小節を 1 つの小節として扱う）。真鍮の人形（巻かれて動く機械）の主題。
+#   入り = 頭の 2 小節、独奏 = 中間部（イ長調。8〜11）、溜め = 12〜15、サビの前 = 7、サビ = 頭の行進（0〜7）、抜き = 8〜9、
+#   溜め 2 = 12〜15、2 回目のサビ = 終わりの行進（16〜22）、締め = 23。♩=120。
+SOLDIERS_PEAK_FORM = [(0, 2, "intro"), (8, 12, "solo"), (12, 16, "build"), (7, 8, "pre"), (0, 8, "peak"),
+                      (8, 10, "break"), (12, 16, "rise"), (16, 23, "peak2"), (23, 24, "end"), (23, 24, "turn")]
+# ベートーヴェン「コリオラン」序曲 作品 62（ハ短調）。ヴァルト少佐の主題（騎士領の物語で）。
+#   入り = 第 1 主題の弱い刻み（14〜17）、独奏 = 第 2 主題（51〜56）、溜め = 16 分の上がっていく連なり（33〜38）、サビの前 = 13、
+#   サビ = 頭のユニゾンの C と、休みをはさむ総奏の和音（0〜11）、抜き = 74〜79、溜め 2 = 16 分の受け渡し（83〜90）、2 回目のサビ = 91〜98、締め = 終わりの C（309）。♩=144。
+CORIOLAN_PEAK_FORM = [(14, 18, "intro"), (51, 57, "solo"), (33, 39, "build"), (13, 14, "pre"), (0, 12, "peak"),
+                      (74, 80, "break"), (83, 91, "rise"), (91, 99, "peak2"), (309, 310, "end"), (309, 310, "turn")]
+VERSIONS.update({
+    "mountain_peak": {"piece": "mountainking", "peak_arrangement": True, "tempo": 138, "form": MOUNTAIN_PEAK_FORM, "mix": PEAK_MIX,
+                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 11, "ogg_quality": 3,
+                      "motif": "scale", "motif_bars": (25, 26, 41, 42)},
+    "erlking_peak": {"piece": "erlkonig", "peak_arrangement": True, "tempo": 138, "form": ERLKING_PEAK_FORM, "mix": PEAK_MIX,
+                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 7, "ogg_quality": 3,
+                     "motif": "scale", "motif_bars": (71, 72, 122, 123)},
+    "soldiers_peak": {"piece": "woodensoldiers", "peak_arrangement": True, "tempo": 120, "form": SOLDIERS_PEAK_FORM, "mix": PEAK_MIX,
+                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 2, "major": True, "ogg_quality": 3,
+                      "motif": "scale", "motif_bars": (0, 1, 16, 17)},
+    "coriolan_peak": {"piece": "coriolan", "peak_arrangement": True, "tempo": 144, "form": CORIOLAN_PEAK_FORM, "mix": PEAK_MIX,
+                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 0, "ogg_quality": 3,
+                      "motif": "scale", "motif_bars": (0, 2, 4, 6, 8, 10)},
 })
 
 # 会話の静かな編曲（quiet.py。docs/sound.md の「会話の曲」）。戦いの曲と同じ音色の組（blend）で、層を少なく・遅く・打楽器なし。

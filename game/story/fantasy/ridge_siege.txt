@@ -17,6 +17,8 @@
 title = 尾根の砦
 map = ridge_path
 wins = hq_captured, routed
+music = battle_wald
+climax_music = battle_wald
 
 [cast]
 イェルダ = ally, paladin evolved crown yelda
@@ -56,7 +58,7 @@ music = talk_ruel_bright
 
 [talk 登る前]
 place = ridge_path
-music = talk_ruel_tense
+music = battle_wald
 > 登る前。少年は、杖を握ったり離したりしていた。
 セリス: 坊や。手が汗だらけだよ。
 ティオ: ねえさんは、ここで負けたんでしょ。こわくないの。
@@ -70,7 +72,7 @@ music = talk_ruel_tense
 [sortie]
 
 [talk 砦の前]
-music = battle_march
+music = battle_wald
 セリス: ここだね、騎士長どの。あんたが 2 度退いて、あたしが落とし損ねた尾根だ。
 イェルダ: ……そうだ。2 度とも、相手は連邦の指揮官、ハーデンだった。
 セリス: 岩山でも散らされたよ。……笑いなよ。

@@ -18,6 +18,8 @@
 title = 石喰いの採掘場
 map = crystal_quarry
 wins = routed
+music = battle_beasts
+climax_music = battle_beasts
 
 [cast]
 ハーデン = ally
@@ -39,7 +41,7 @@ music = talk_berk_bright
 [talk 帰りの道]
 place = drill_field
 look = highway
-music = talk_berk_bright
+music = battle_beasts
 > 昼。乾いた道を、偵察隊は一列になって歩いていた。
 ドーソン: 少尉。ピップが、列のいちばん後ろを歩いてますよ。
 ハーデン: 気付いていた。腕が痛むのか。
@@ -67,7 +69,7 @@ music = talk_berk_bright
 [sortie]
 
 [talk 採掘場の前]
-music = battle_march
+music = battle_beasts
 > 見回りの帰り道、偵察隊は掘るのを止めた採掘場に寄った。
 マルタ: ほんとに、音がしないわね。
 ノエ: 坑道の口に、翼のある小さな竜がいます。石を……かじっています。

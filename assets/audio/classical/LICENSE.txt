@@ -1,7 +1,8 @@
 Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg,
 fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg, hunt_peak.ogg, quartet_peak.ogg,
 talk_winter2.ogg, talk_autumn2.ogg, talk_summer2.ogg, talk_spring3.ogg, talk_op3.ogg, talk_romanze.ogg, talk_menuetto.ogg,
-talk_k421.ogg, talk_moonlight.ogg, talk_pathetique.ogg, talk_dawn.ogg - the talk_* files are described at the end of this file)
+talk_k421.ogg, talk_moonlight.ogg, talk_pathetique.ogg, talk_dawn.ogg - the talk_* files are described at the end of this file,
+coriolan_peak.ogg, mountain_peak.ogg, erlking_peak.ogg, soldiers_peak.ogg - also at the end)
 
 fate_peak.ogg, kleine_peak.ogg and nobm_peak.ogg are described at the end of this file (different score sources and licences).
 
@@ -544,3 +545,20 @@ talk_pathetique.ogg is an arrangement of Ludwig van Beethoven, Piano Sonata No. 
 talk_dawn.ogg is an arrangement of the closing section (the dawn) of Modest Mussorgsky, "Night on Bald Mountain"
 (piano arrangement by Konstantin Chernov), made from the same Mutopia Project engraving as nobm_peak.ogg
 (Mutopia-2017/11/24-1892, typeset by Robert Clausecker, CC BY 3.0; attribution as for nobm_peak.ogg).
+
+------------------------------------------------------------------------------
+Further battle themes (made like fate_peak.ogg: tools/classical_bgm/peak.py; ogg quality 3). They use the AVL Drumkits samples
+(CC BY-SA 3.0), so the audio is released under CC BY-SA 3.0 (attribution: this repository; samples as listed above).
+The engravings were placed in the public domain by their typesetters; the compositions are in the public domain.
+Changes: bars selected, reordered and looped; re-orchestrated with the same instruments and samples; tempo changed;
+a closing bar of new chords added before the loop point; loudness normalised. For the piano scores, the right hand (and, for
+Erlkoenig, the voice) is given to the solo and violin layers and the left hand to the viola and cello layers.
+
+coriolan_peak.ogg: Ludwig van Beethoven, "Coriolan" Overture, Op. 62 -- Mutopia-2013/02/06-57, typeset by Jan Nieuwenhuizen.
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O62/Coriolan/Coriolan-lys
+mountain_peak.ogg: Edvard Grieg, "In the Hall of the Mountain King" (Peer Gynt, Op. 46), piano -- Mutopia-2013/12/07-1888, typeset by Coyau.
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne
+erlking_peak.ogg: Franz Schubert, "Erlkönig", D. 328 -- Mutopia-2007/09/07-1030, typeset by Ph. Raynaud.
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/SchubertF/D328/Erlkoenig
+soldiers_peak.ogg: Pyotr Ilyich Tchaikovsky, "March of the Wooden Soldiers", Op. 39 No. 5 -- Mutopia-2015/01/17-1806, typeset by "Anonymous".
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers

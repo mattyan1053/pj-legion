@@ -127,7 +127,8 @@ func test_story_music_comes_from_the_episode() -> void:
 				assert_eq(played, track, "%s [%s]: 対戦より前の会話の対戦の曲は、その話の対戦の曲（そのまま対戦へつながる）" % [episode.id, scene.part])
 	# 守り切る話は、相手の主題が無ければ緊迫した曲（主題のある話は、主題が先。docs/sound.md の「物語ごとの曲の設計」）。
 	var hold: RefCounted = Story.campaign_by_id(&"berk_patrol").find_episode(&"patrol_shells")
-	assert_eq(StoryBattle.new(hold, null).music(), &"battle_tense", "守り切る話は、緊迫した曲")
+	var held: StringName = StoryBattle.new(hold, null).music()
+	assert_true(held == &"battle_tense" or Catalog.THEMES.has(held), "守り切る話は、緊迫した曲か相手の主題: %s" % held)
 
 
 func test_battle_tracks_are_loops_apart_from_the_menu() -> void:
@@ -584,6 +585,7 @@ func test_story_scenes_never_play_the_menu_music() -> void:
 ## 物語ごとの会話の曲（docs/sound.md の「会話の曲」。Issue #46 の 12/1「同じ作曲家の曲をベースにしたものを同じ物語にまとめる」）:
 ## 会話と出撃準備の会話の曲は、その物語の組（SoundCatalog.STORY_TALKS）か、相手の主題の静かな形（THEME_TALKS）。
 ## 主題の相手（番人・亡者）と戦う話は、出撃準備がその主題の静かな形か対戦の曲（会話 → 出撃準備 → 対戦が同じ曲でつながる）。
+## 番外の魔物の主題（INTRO_THEMES）の話は、出撃準備から対戦の曲。
 func test_each_story_talks_in_its_own_composer() -> void:
 	for of_campaign: RefCounted in Story.campaigns():
 		var own: Array = Catalog.STORY_TALKS.get(of_campaign.id, [])
@@ -596,6 +598,8 @@ func test_each_story_talks_in_its_own_composer() -> void:
 					assert_true(own.has(track) or Catalog.THEME_TALKS.has(track), "%s: 会話の曲 %s が、この物語の組 %s に無い" % [episode.id, track, own])
 				if pair[0] == SceneFlow.SORTIE and Catalog.THEME_TALKS.values().has(battle):
 					assert_true(track == battle or Catalog.THEME_TALKS.get(track, &"") == battle, "%s: 出撃準備の曲 %s が、主題 %s の静かな形でない" % [episode.id, track, battle])
+				if pair[0] == SceneFlow.SORTIE and Catalog.INTRO_THEMES.has(battle):
+					assert_eq(track, battle, "%s: 会話の組と作曲家の違う主題の話は、出撃準備から対戦の曲" % episode.id)
 
 
 ## 話の頭の出撃準備は、話の一覧の曲に戻らず、その話の対戦の曲。
