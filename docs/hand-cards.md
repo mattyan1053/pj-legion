@@ -300,6 +300,8 @@
 2. `rules/hand.gd`: `_suits`（選べる兵）・`targets`（マスを選ぶ札）・`spots`（動かす先）・`can_play`（相手を選ばない札の条件）と `play`（効果）。状態は `Statuses.add`（`docs/unit-statuses.md` の「状態を足すとき」）。
    `tests/rules/test_card_coverage.gd` の `_scene` に、その札の使える場面を 1 つ足す（足さないと落ちる。その場面で使えないか、使っても何も変わらなければ落ちる）。効果は `tests/rules/test_hand_cards.gd`。
 3. 文: `game/text/names.csv` の `card.<鍵>` と `card.<鍵>.summary`（1 文。倒置にしない。`docs/wording.md`）。
-4. CPU: `rules/cpu/cpu_cards.gd` の `RANK`（必殺の札は `SPECIAL_RANK`）と `_choose`（`_choose_special`）。並びに足さないと検査が落ちる（`tests/rules/test_hand.gd` の `test_the_cpu_ranks_every_card_once`）。`_choose` に足さないと、CPU はその札を使わない（検査は落ちない）。山を組むときに選ぶかは `_fits`。
-5. 新しい出来事が要るなら `docs/battle.md` の「出来事を 1 つ足すとき」。
-6. 札の数が変わるなら、`tests/rules/test_hand.gd` の数と、ここの表。
+4. CPU: `rules/cpu/cpu_cards.gd` の `RANK`（必殺の札は `SPECIAL_RANK`）と `_choose`（`_choose_special`）。並びに足さないと検査が落ちる（`tests/rules/test_hand.gd` の `test_the_cpu_ranks_every_card_once`）。`_choose` に足さないと、CPU はその札を使わない（検査は落ちない。`docs/code-health.md` の 4）。山を組むときに選ぶかは `_fits`。
+5. 絵: `game/card_art.gd` の `draw` の `match` に、札の絵の枝を 1 つ。書かないと既定の絵（爆発）になるので、検査が落ちる（`tests/game/test_card_art.gd`）。
+   必殺の札なら、見せ場の技の動きと音も（`game/finisher_moves.gd` の `play` と `SOUNDS`。音が無いと `tests/game/test_finisher.gd` が落ちる）。
+6. 新しい出来事が要るなら `docs/battle.md` の「出来事を 1 つ足すとき」。
+7. 札の数が変わるなら、`tests/rules/test_hand.gd` の数と、ここの表。
