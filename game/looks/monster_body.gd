@@ -1,5 +1,5 @@
 extends RefCounted
-## 骸骨でない魔物（大蝙蝠・ほつれ・糸針・糸蜘蛛・糸喰い・殻蟹・糸茸）と骸骨旗手の体。どの見た目の組でも同じ形（組が形を持たなければ、look_set.gd がこれを使う）。
+## 骸骨でない魔物（大蝙蝠・ほつれ・糸針・糸蜘蛛・糸喰い・殻蟹・糸茸・夜の竜・夜の狼・夜の小魔・機械の兵）と骸骨旗手の体。どの見た目の組でも同じ形（組が形を持たなければ、look_set.gd がこれを使う）。
 ##
 ## - 大蝙蝠: Quaternius の Animated Monster Pack の Bat（assets/quaternius/monsters/Bat.fbx。CC0）。宙に浮かせる。腹を陣営の色に塗る
 ## - ほつれ: 同じパックの Slime（Slime.fbx）。体を糸の青白い色に塗り、目を陣営の色にする
@@ -11,6 +11,9 @@ extends RefCounted
 ## 絵が 1 枚で面を分けられない素材は、絵の決まった色合いの所を陣営の色に塗り替える（"recolor"。team_recolor.gdshader）。
 ## - 骸骨旗手: Quaternius の骸骨（quaternius_skeleton.gd）に、陣営の色の旗を持たせたもの
 ## - 夜の竜（変身した夜の民の長。docs/shifters.md）: 糸喰いと同じ Dragon を、腹を熾火の色、翼を陣営の色に塗る。糸喰いより大きい（仮の姿）
+## - 夜の狼（変身した夜の民の兵）: Quaternius の Animal Pack の Wolf（assets/quaternius/animals/Wolf.fbx。CC0）。毛を、陣営の色を夜に沈めた色に塗る。
+##   素材の動きは立つ・歩くだけ（噛む・倒れるは unit_body.gd の代わりの動き）
+## - 夜の小魔（変身した夜の民の兵）: Cute Animated Monsters の Demon（Demon.fbx）。体の赤を陣営の色に塗り替え、ほかの所を夜の紫に沈める
 ## - 機械の兵（歯車兵・杭打ち・巻き手。docs/machines.md）: Quaternius の Robot（assets/quaternius/robot/Robot.fbx。CC0）。本体を真鍮の色に、
 ##   継ぎ目（Grey）を陣営の色に塗る。兵種は大きさと真鍮の色合いで分ける（仮の姿）
 ## 動きは素材の 4〜5 つ（立つ・走る・殴る・倒れる。大蝙蝠は被弾も）。糸針は unit_body.gd の代わりの動き。
@@ -32,6 +35,10 @@ const EMBER := Color("b0432a")
 const BRASS := Color("9a7330")
 const BRONZE := Color("7a5228")
 const BRASS_LIGHT := Color("b8964a")
+## 夜の狼の毛（陣営の色を夜に沈めた色。NIGHT_FUR の割合で夜の色に寄せる）と、夜の小魔の体の陣営の色でない所に掛ける色（夜の紫）。
+const NIGHT := Color("161320")
+const NIGHT_FUR := 0.78
+const NIGHT_TINT := Color(0.72, 0.66, 0.9)
 const ROBOT := "res://assets/quaternius/robot/Robot.fbx"
 const ROBOT_MOVES := {
 	&"idle": &"RobotArmature|Robot_Idle", &"run": &"RobotArmature|Robot_Walking", &"attack": &"RobotArmature|Robot_Punch",
@@ -95,6 +102,19 @@ const MODELS := {
 	},
 	UnitKind.Id.COG: {"path": ROBOT, "raw": 4.6, "size": 0.85, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS, "Grey": "team"}},
 	UnitKind.Id.PILE: {"path": ROBOT, "raw": 4.6, "size": 0.75, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRONZE, "Grey": "team"}},
+	UnitKind.Id.WOLF: {
+		"path": "res://assets/quaternius/animals/Wolf.fbx", "raw": 4.5, "size": 0.45, "lift": 0.0,
+		"moves": {&"idle": &"WolfArmature|Idle", &"run": &"WolfArmature|Walking"},
+		"paint": {"Wolf": "night"},
+	},
+	UnitKind.Id.DEMON: {
+		"path": CUTE + "Demon.fbx", "raw": 1.47, "size": 0.55, "lift": 0.0,
+		"moves": {
+			&"idle": &"MonsterArmature|Idle", &"run": &"MonsterArmature|Walk", &"attack": &"MonsterArmature|Bite_Front",
+			&"hit": &"MonsterArmature|HitRecieve", &"death": &"MonsterArmature|Death",
+		},
+		"recolor": {"texture": CUTE + "Demon_Texture.png", "hue": 0.0, "width": 0.06, "value": 0.45, "tint": NIGHT_TINT},
+	},
 	UnitKind.Id.WINDER: {"path": ROBOT, "raw": 4.6, "size": 0.7, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS_LIGHT, "Grey": "team"}},
 }
 
@@ -162,7 +182,7 @@ static func _paint(mesh: MeshInstance3D, paint: Dictionary, team_color: Color, s
 		var name := original.resource_name if original != null else ""
 		var color: Color = original.albedo_color if original != null else Color.WHITE
 		if paint.has(name):
-			color = team_color if paint[name] is String else paint[name]
+			color = _paint_color(paint[name], team_color)
 		var key := "%s:%s:%s" % [name, color.to_html(), shade]
 		if not _materials.has(key):
 			var material := StandardMaterial3D.new()
@@ -172,6 +192,13 @@ static func _paint(mesh: MeshInstance3D, paint: Dictionary, team_color: Color, s
 				material.albedo_texture = original.albedo_texture
 			_materials[key] = material
 		mesh.set_surface_override_material(i, _materials[key])
+
+
+## paint の値の色: "team" は陣営の色、"night" は陣営の色を夜に沈めた色（夜の狼）、色ならその色。
+static func _paint_color(value: Variant, team_color: Color) -> Color:
+	if value is Color:
+		return value
+	return team_color.lerp(NIGHT, NIGHT_FUR) if value == "night" else team_color
 
 
 ## 糸針: 地面から斜めに突き出す結晶の針の束と、根元の陣営の色の輪。

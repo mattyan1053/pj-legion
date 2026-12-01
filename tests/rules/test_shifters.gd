@@ -224,3 +224,46 @@ func test_deployment_and_reinforcements_carry_the_shift() -> void:
 	var joined: Array = battle.apply(EndPhaseAction.new()).events.filter(func(event: BattleEvent) -> bool: return event is UnitJoinedEvent)
 	assert_eq(joined.size(), 1)
 	assert_eq(battle.unit_by_id((joined[0] as UnitJoinedEvent).unit_id).shift_kind, UnitKind.Id.BAT)
+
+
+## 兵が 1 マスのまま変わる: ソーサラーは夜の狼に（離れて撃つ後衛が、速い奇襲に裏返る）、
+## パラディンは夜の小魔に（壁の前衛が、支配領域を越えて撃つ後衛に裏返る）。
+func test_soldiers_turn_into_beasts_of_one_cell() -> void:
+	var battle := _battle()
+	var witch := battle.add_unit(UnitKind.Id.SORCERER, P2, Vector2i(1, 1))
+	Shift.prepare(witch, UnitKind.Id.WOLF)
+	var knight := battle.add_unit(UnitKind.Id.PALADIN, P2, Vector2i(5, 1))
+	Shift.prepare(knight, UnitKind.Id.DEMON)
+	_wound(witch)
+	_wound(knight)
+	assert_true(UnitKind.exerts_zoc(knight.kind))
+	battle.apply(EndPhaseAction.new())
+	assert_eq(witch.kind, UnitKind.Id.WOLF)
+	assert_eq(witch.size, 1)
+	assert_eq(witch.cell, Vector2i(1, 1), "1 マスのまま、同じマス")
+	assert_eq(witch.attack_range(), 1)
+	assert_eq(witch.move_range(), UnitKind.move_range(UnitKind.Id.WOLF))
+	assert_true(witch.has_trait(Evolution.Trait.IGNORES_ZOC))
+	assert_true(witch.has_trait(Evolution.Trait.FOREST_WALK))
+	assert_eq(knight.kind, UnitKind.Id.DEMON)
+	assert_eq(knight.attack_range(), 2)
+	assert_false(UnitKind.exerts_zoc(knight.kind), "壁ではなくなる")
+	assert_true(knight.has_trait(Evolution.Trait.IGNORES_ZOC))
+	assert_eq(knight.hp, knight.max_hp())
+
+
+## 狼に変わる兵は、相手の盾の支配領域で止まらずに後ろへ回り込む（変わる前は止まる）。
+func test_the_wolf_slips_past_a_wall() -> void:
+	var rows: Array[String] = OPEN
+	var battle := _battle(rows)
+	var witch := battle.add_unit(UnitKind.Id.SORCERER, P2, Vector2i(3, 0))
+	Shift.prepare(witch, UnitKind.Id.WOLF)
+	battle.add_unit(UnitKind.Id.SHIELD_TROOPER, P1, Vector2i(3, 2))
+	battle.add_unit(UnitKind.Id.KING, P1, Vector2i(0, 5))
+	battle.add_unit(UnitKind.Id.KING, P2, Vector2i(7, 0))
+	var before := Movement.reachable(battle, witch)
+	assert_false(before.has(Vector2i(3, 4)), "人の姿は、盾の脇で止まる")
+	_wound(witch)
+	battle.apply(EndPhaseAction.new())
+	assert_eq(witch.kind, UnitKind.Id.WOLF)
+	assert_true(Movement.reachable(battle, witch).has(Vector2i(3, 4)), "狼は、盾の脇を抜ける")

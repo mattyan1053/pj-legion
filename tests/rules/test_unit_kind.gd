@@ -61,6 +61,7 @@ func test_monsters_have_a_role_but_no_army() -> void:
 		UnitKind.Id.SKELETON_CALLER, UnitKind.Id.SKELETON_DRUMMER, UnitKind.Id.SKELETON_BANNER,
 		UnitKind.Id.BAT, UnitKind.Id.FRAY, UnitKind.Id.NEEDLE, UnitKind.Id.SPIDER, UnitKind.Id.EATER,
 		UnitKind.Id.CRAB, UnitKind.Id.SHROOM, UnitKind.Id.DRAGON, UnitKind.Id.COG, UnitKind.Id.PILE, UnitKind.Id.WINDER,
+		UnitKind.Id.WOLF, UnitKind.Id.DEMON,
 	]
 	for id: UnitKind.Id in UnitKind.Id.values():
 		assert_eq(UnitKind.is_monster(id), monsters.has(id), str(UnitKind.Id.find_key(id)))
