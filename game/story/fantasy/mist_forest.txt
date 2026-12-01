@@ -168,7 +168,7 @@ music = talk_forest
 
 [talk 森の砦の夜]
 place = mist_forest
-look = night
+look = knight_hall_night
 music = talk_night
 > 夜。森の砦の灯りの下で、少年が椀を並べていた。
 ティオ: 騎士長。今夜の椀、上座のぶんと、ぼくらの 4 つです。

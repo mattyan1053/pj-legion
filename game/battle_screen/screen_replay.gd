@@ -1,5 +1,5 @@
 extends "res://game/battle_screen/screen_overlays.gd"
-## 対戦の場面のリプレイ（docs/battle-view.md の「リプレイ」）: 決着の画面の「もう一度見る」で、いま終えた 1 局を頭から見せる。
+## 対戦の場面のリプレイ（docs/battle-view.md の「リプレイ」）: 決着の画面の「リプレイ」で、いま終えた 1 局を頭から見せる。
 ## 対戦の記録（battle_record.gd。始めの写しと、受け付けられた行動の列）を、見えない対戦（battle を差し替える）へ 1 つずつ当て直し、
 ## 出た出来事をふだんの道（_do。再生・ログ・戦績・上の帯）で見せる。CPU は考えない（記録した行動を流すだけ）。途中の台詞と「対戦ルール」は出さない。
 ## ターンの頭へ飛ぶときは、記録を頭からそこまで見せずに当て直し、盤を作り直す。終わり（か「リザルトへ」）で、終えた対戦とリザルトの画面へ戻す。
@@ -29,7 +29,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	super(event)
 
 
-## 「もう一度見る」を押せるか: 記録を取った対戦が決着して、リザルトの画面が出ているとき。
+## 「リプレイ」を押せるか: 記録を取った対戦が決着して、リザルトの画面が出ているとき。
 func can_replay() -> bool:
 	return _record != null and battle != null and battle.is_over() and not _replaying and not _ui.busy \
 		and _hud.result_screen().shown_summary() != null
@@ -40,7 +40,7 @@ func is_replaying() -> bool:
 	return _replaying
 
 
-## リプレイを始める（決着の画面の「もう一度見る」）。
+## リプレイを始める（決着の画面の「リプレイ」）。
 func start_replay() -> void:
 	if not can_replay():
 		return
@@ -258,7 +258,7 @@ func replay_controls() -> Array:
 	return [_hud.replay_bar_shown(), bar.pause_text(), turns[0], turns[1], bar.chosen_speed(), _hud.end_turn_shown()]
 
 
-## 記録を、始めの対戦 start と行動の列 actions に差し替える（スクリーンショットの道具用。決着のあとに「もう一度見る」の元を渡す）。
+## 記録を、始めの対戦 start と行動の列 actions に差し替える（スクリーンショットの道具用。決着のあとに「リプレイ」の元を渡す）。
 func use_record(start: Battle, actions: Array[BattleAction]) -> void:
 	_record = BattleRecord.of(start)
 	for action in actions:

@@ -151,6 +151,7 @@ music = talk_garrison
 
 [talk 本隊の天幕]
 place = ridge_path
+look = command_tent
 music = talk_garrison
 > 夕方。少佐の天幕の机には、偵察隊の報告が、日付の順に重ねてあった。
 ヴァルト: 報告は読んだわ、少尉。騎士の隊と 2 度。2 度とも、追わず、と書いてあったわね。

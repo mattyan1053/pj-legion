@@ -98,7 +98,7 @@ music = talk_bright
 
 [talk 蔵の盾]
 place = drill_field
-look = trial_court
+look = storehouse
 music = talk_court
 > 修練場の蔵。亡者の出た朝に、小さい見習いを入れる蔵だ。
 ウル: これじゃ。古い留め金を 3 枚ぶん溶かして、1 枚に打ち直してある。

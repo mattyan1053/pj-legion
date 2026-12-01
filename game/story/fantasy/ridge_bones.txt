@@ -117,6 +117,7 @@ music = talk_aftermath
 
 [talk 砦の卓]
 place = ridge_path
+look = fort_room
 music = talk_calm
 > 夕べ。石壁の内側で、少年は椀を並べた。上座に 1 つ、隊の者に 4 つ。
 ティオ: 騎士長。……出しても、いいですか。

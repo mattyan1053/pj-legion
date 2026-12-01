@@ -66,8 +66,6 @@ hero.rename,名前を変える
 story.episodes.roster_kinds,雇える兵
 story.episodes.roster_items,持ち物
 story.episodes.roster_budget,コスト上限
-story.episodes.rewards,"クリア報酬:
-{rewards}"
 story.episodes.number_drill,第 {number} 話（演習）
 story.episodes.number,第 {number} 話
 sortie.option.unplayable,出撃不可: {issue}
