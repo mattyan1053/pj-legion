@@ -32,7 +32,7 @@ victory_mood = quiet
 # → 会話（命令に条件を付ける。選択肢）→ 崩れた所 → 古戦場の二晩目 → 背中（主人公のいない場面）→ 締めのカットシーン。
 [talk 十二日目の朝]
 place = old_battlefield
-music = talk_dark
+music = talk_eerie
 > 12 日目の朝。古戦場は、昨日より静かだった。
 ノエ: 少尉。昨日崩れた骨が、見当たりません。盾も、半分しか残っていません。
 ハーデン: 持っていかれたのか。
@@ -55,7 +55,7 @@ music = talk_dark
 # 主人公のいない場面: 奥へ歩くノエとピップ。
 [talk 奥への道]
 place = old_battlefield
-music = talk_dark
+music = talk_eerie
 > 隊は、崩れた石壁を縫うように、奥へ歩いた。新兵と斥候は、列の真ん中にいた。
 ピップ: ノエ。こわくないっすか。
 ノエ: こわいです。昨日から、ずっと。
@@ -120,7 +120,7 @@ music = talk_dark
 
 [talk 崩れた所]
 place = old_battlefield
-music = talk_calm
+music = talk_sad
 > 崩れた石の墓の前に、墓守の杖が 1 本だけ残っていた。
 ハーデン: 曹長。祠で番人を倒したあと、倒した所はもう見ない、と言ったな。
 ドーソン: 言いました。石を拾ったら、あとは見ない。番人狩りは、そういうものです。
@@ -144,7 +144,7 @@ music = talk_calm
 [talk 古戦場の二晩目]
 place = old_battlefield
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜。古戦場で 2 度目の火を焚いた。今夜は、亡者は立たなかった。
 ハーデン: 曹長。今夜の報告は、もう書いた。読んでみてくれ。
 ドーソン: 私が、ですか。……読みます。古戦場にて、墓守を倒す。
@@ -169,7 +169,7 @@ music = talk_calm
 [talk 背中]
 place = old_battlefield
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜更け。新兵は毛布にくるまったまま、目を開けていた。
 マルタ: ノエちゃん。眠れないの。
 ノエ: ……マルタさん。祠で、石を拾ったときのこと、覚えていますか。
@@ -187,7 +187,7 @@ music = talk_calm
 
 [cut 十二日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 少尉は、墓守とは何者か、と書いた行の横に書き足した。谷の亡者を、留めていた者。
 その下に、もう 1 行。糸とは、何か。
 

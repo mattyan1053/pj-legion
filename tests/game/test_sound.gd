@@ -413,7 +413,9 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 	assert_eq(arrangements.size(), Catalog.ARRANGEMENT_SETS.size(), "編曲の版の選択肢は、版の数だけ")
 	assert_true(arrangements.size() <= 7, "編曲の版は 1 行に収まる 7 つまで")
 	assert_eq(Settings.item(Settings.ARRANGEMENT)["default"], 0, "既定は 0 番の版")
-	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_boss"]["path"], Catalog.CLASSICAL_DIR + "winter_peak3.ogg", "0 番の版（既定）は山3")
+	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_last"]["path"], Catalog.CLASSICAL_DIR + "winter_peak3.ogg", "0 番の版（既定）は山3")
+	for version in 2:
+		assert_eq(Catalog.ARRANGEMENT_SETS[version][&"battle_boss"]["path"], Catalog.CLASSICAL_DIR + "summer_peak.ogg", "山3・山4 の中ボスは「夏」")
 	for of_set: Dictionary in Catalog.MUSIC_SETS + Catalog.ARRANGEMENT_SETS:
 		for track: StringName in of_set:
 			assert_true(Catalog.has_music(track), "組が差し替えるのは表の曲（%s）" % track)
@@ -458,14 +460,14 @@ func test_arrangement_picks_the_version_only_in_the_arrangement_set() -> void:
 	var settings := Settings.new()
 	settings.set_value(Settings.ARRANGEMENT, 3)
 	Sound.apply_settings(settings)
-	assert_eq(Catalog.music_entry(&"battle_boss")["path"], Catalog.MUSIC[&"battle_boss"]["path"], "組が「いま」なら、版を選んでも、いまの曲")
+	assert_eq(Catalog.music_entry(&"battle_last")["path"], Catalog.MUSIC[&"battle_last"]["path"], "組が「いま」なら、版を選んでも、いまの曲")
 	settings.set_value(Settings.MUSIC_SET, Catalog.ARRANGEMENT_SET)
 	var paths := {}
 	for version in Catalog.ARRANGEMENT_SETS.size():
 		settings.set_value(Settings.ARRANGEMENT, version)
 		Sound.apply_settings(settings)
-		var path: String = Catalog.music_entry(&"battle_boss")["path"]
-		assert_eq(path, Catalog.ARRANGEMENT_SETS[version][&"battle_boss"]["path"])
+		var path: String = Catalog.music_entry(&"battle_last")["path"]
+		assert_eq(path, Catalog.ARRANGEMENT_SETS[version][&"battle_last"]["path"])
 		paths[path] = true
 		assert_eq(Catalog.music_entry(&"menu")["path"], Catalog.MUSIC[&"menu"]["path"], "編曲が差し替えない曲は、いまの曲のまま")
 	assert_eq(paths.size(), Catalog.ARRANGEMENT_SETS.size(), "版ごとに別の曲")
@@ -525,14 +527,21 @@ func test_story_music_runs_through_the_scenes() -> void:
 
 ## 全部の話の全部の場面の [場面, 曲] の表: 会話の場面にも出撃準備にも、画面を選ぶ所の曲（話の一覧の menu など。SoundCatalog.NOT_FOR_STORY）を置かない。
 ## 会話の曲は、会話の曲（talk_ で始まる）か、対戦より前ならその話の対戦の曲。出撃準備は、直前の会話の曲か（話の頭なら）その話の対戦の曲。
+## 話の中で曲が替わりすぎない（場所か空気が替わる所でだけ替える。MAX_SWITCHES 回まで）。表の会話の曲は、どれもどこかの場面で鳴る。
+const MAX_SWITCHES := 7
 func test_story_scenes_never_play_the_menu_music() -> void:
 	var talks := 0
+	var heard_tracks := {}
 	for episode: RefCounted in Story.all_episodes():
 		var through := _tracks_through(Story.run_of(episode, Story.default_deck(Story.starting())), true)
 		var fought := false
+		var switches := 0
 		for i in through.size():
 			var scene: StringName = through[i][0]
 			var track: StringName = through[i][1]
+			heard_tracks[track] = true
+			if i > 0 and track != through[i - 1][1]:
+				switches += 1
 			assert_true(Catalog.has_music(track), "%s: %d 番目の %s の曲 %s が表に無い" % [episode.id, i, scene, track])
 			assert_false(Catalog.NOT_FOR_STORY.has(track), "%s: %d 番目の %s で、画面を選ぶ所の曲 %s が鳴る（表 %s）" % [episode.id, i, scene, track, through])
 			match scene:
@@ -546,7 +555,11 @@ func test_story_scenes_never_play_the_menu_music() -> void:
 					assert_eq(track, expected, "%s: %s の曲（通しの列 %s）" % [episode.id, scene, through])
 				SceneFlow.BATTLE:
 					fought = true
+		assert_true(switches <= MAX_SWITCHES, "%s: 曲が %d 回替わる（表 %s）" % [episode.id, switches, through])
 	assert_true(talks > 300, "会話の場面を数えきれていない: %d" % talks)
+	for track: StringName in Catalog.MUSIC:
+		if String(track).begins_with("talk_"):
+			assert_true(heard_tracks.has(track), "会話の曲 %s が、どの話の場面でも鳴らない" % track)
 
 
 ## 話の頭の出撃準備は、話の一覧の曲に戻らず、その話の対戦の曲。

@@ -30,7 +30,7 @@ map = ridge_path
 [talk 峠の朝]
 place = boulder_pass
 look = mess_yard
-music = talk_calm
+music = talk_garrison
 > 7 日目の朝。峠の駐屯地の門の前に、偵察隊の荷がそろった。
 ドーソン: 少尉、荷は全部です。旗は私が持ちます。尾根で番を決めるまでは。
 ハーデン: 頼む。報告は、駐屯地の伝令に預けた。次からは、尾根から送る。
@@ -45,14 +45,14 @@ music = talk_calm
 # 頭のカットシーン: 駐屯地を発って、尾根に着くまで（章の変わり目。演習の話から、尾根の話へ）。
 [cut 尾根へ]
 place = ridge_path
-music = talk_calm
+music = talk_road
 > 演習を終えた偵察隊は、峠の駐屯地を発った。
 > 峠道を上るにつれ、磁針はまた回り始めた。隊は、曹長の担ぐ旗を前に歩いた。
 > 昼すぎ。隊は、縫い目の土地の尾根に着いた。20 年前、戦の場だった所だ。
 
 [talk 石壁の手前]
 place = ridge_path
-music = talk_calm
+music = talk_tense
 > 尾根の上は、風が強かった。道の真ん中を、古い石壁がふさいでいる。
 ノエ: 峠道から見えた石の壁は、これだったんですね。近くで見ると、ずっと高いです。
 ハーデン: 曹長。道は、壁の左右に分かれているのか。
@@ -124,7 +124,7 @@ music = talk_calm
 [talk 尾根の日暮れ]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 日が落ちた。尾根の上では、炉の代わりに、石を 1 つずつ焚いた。
 ハーデン: 曹長。騎士長は、剣を抜く前に名乗った。軍曹の言ったとおりだった。
 ドーソン: 名乗られると、斬りにくいでしょう。
@@ -148,7 +148,7 @@ music = talk_calm
 [talk 見張りの番]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 見張りの 1 番目は、曹長だった。曹長は、石壁の端に立っていた。
 マルタ: やっぱり、そこに立つのね。
 ドーソン: 風がよく通るんだ。見張りには、いい場所だ。
@@ -162,7 +162,7 @@ music = talk_calm
 
 [cut 七日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 尾根で書いた最初の報告は、3 行だった。
 騎士長イェルダの隊と交戦し、退かせた。追わず。斥候 1 名、合流。
 名簿の余白の名前は、これで全部、顔とつながった。

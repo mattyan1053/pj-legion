@@ -30,7 +30,7 @@ map = mist_forest
 
 [talk 森の砦]
 place = mist_forest
-music = talk_calm
+music = talk_tense
 > 森の砦。丸太の見張り台の下で、見張りの騎士が駆け寄ってきた。
 砦の見張り: 騎士長どの！ お戻りを、お待ちしておりました。
 イェルダ: 連邦の旗を見た。どこまで来ている。
@@ -51,7 +51,7 @@ music = talk_calm
 
 [talk 森の掟]
 place = mist_forest
-music = talk_calm
+music = talk_tense
 > 砦の陰。騎士長は、掟の書の古い頁を開いた。
 ティオ: 騎士長、また掟の書ですか。
 イェルダ: 森の掟を、読み直している。
@@ -99,7 +99,7 @@ music = talk_calm
 # 対戦のあとの、別の場所の会話。2 人が初めて言葉を交わす（選択肢: 地図を渡す理由）。
 [talk 森の奥]
 place = mist_forest
-music = talk_calm
+music = talk_forest
 > 森の奥、古い木の根もと。連邦の銃と騎士の剣が、同じ根に立てかけてあった。
 ハーデン: 墓守に会った。亡者は両方の国の兵だった。墓守は、起こしたのではない。留めていた、と言った。
 イェルダ: 峠の番人も、同じ日を見せた。……われらは、同じものを見たのだな。
@@ -127,7 +127,7 @@ music = talk_calm
 
 [talk 鉄の人の椀]
 place = mist_forest
-music = talk_calm
+music = talk_forest
 > 森の奥。偵察隊は、獣道の入り口で、発つ前の腹ごしらえをしていた。
 ティオ: ……ねえさん。鉄の人も、椀で食べるんだね。
 セリス: そりゃ食べるさ。何だと思ってたんだい。
@@ -148,7 +148,7 @@ music = talk_calm
 
 [talk 獣道の先]
 place = mist_forest
-music = talk_calm
+music = talk_forest
 > 偵察隊が獣道へ消えたあと。騎士長は、しばらく木々の奥を見ていた。
 ウル: 地図を渡したのう。
 イェルダ: はい。……掟の書にも、何も書いておりませぬ。敵に地図を渡す騎士長は、私が初めてかもしれませぬ。
@@ -169,7 +169,7 @@ music = talk_calm
 [talk 森の砦の夜]
 place = mist_forest
 look = night
-music = talk_calm
+music = talk_night
 > 夜。森の砦の灯りの下で、少年が椀を並べていた。
 ティオ: 騎士長。今夜の椀、上座のぶんと、ぼくらの 4 つです。
 イェルダ: よい。
@@ -189,7 +189,7 @@ music = talk_calm
 [cut 獣道へ]
 place = mist_forest
 look = night
-music = talk_calm
+music = talk_night
 偵察隊は、獣道を峠へ向かった。
 騎士長の隊は、森の砦で夜明けを待った。
 

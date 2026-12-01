@@ -33,7 +33,7 @@ wins = routed
 # → 盤の前の会話 → 崩れた盾 → 古戦場の夜 → 夜更けの火（主人公のいない場面）→ 締めのカットシーン。
 [talk 岩山の北の朝]
 place = crystal_gorge
-music = talk_calm
+music = talk_tense
 > 11 日目の朝。斥候の寝床は、もう空だった。
 ノエ: 少尉。ピップさんの毛布が、畳んでありました。上に、石で押さえた紙が。
 ハーデン: 読んでくれ。
@@ -54,14 +54,14 @@ music = talk_calm
 
 [cut 谷へ下りる]
 place = old_battlefield
-music = talk_dark
+music = talk_eerie
 岩山を越えると、道は谷へ下りはじめた。
 崩れた石壁と、折れた柱。20 年前の戦の跡が、片付けられないまま残っている。
 先に下りた斥候は、崩れた壁の陰で、隊を待っていた。
 
 [talk 古戦場の縁]
 place = old_battlefield
-music = talk_dark
+music = talk_eerie
 ピップ: しょ〜い〜、こっちっす。ここから先が古戦場っす。
 ハーデン: 何か見たか。
 ピップ: 壁が 7 つ、柱が 12 本。……それと、地面から盾の縁が出てるっす。いっぱい。数えるの、途中でやめたっす。
@@ -161,7 +161,7 @@ music = talk_dark
 [talk 古戦場の夜]
 place = old_battlefield
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜。隊は古戦場の縁まで退いて、火を小さく焚いた。
 ハーデン: 曹長、今日の報告だ。古戦場にて、亡者の群れを倒す。率いる者は見当たらず。
 ハーデン: 亡者の盾に、連邦の古い紋と、騎士領の紋。
@@ -187,7 +187,7 @@ music = talk_calm
 [talk 夜更けの火]
 place = old_battlefield
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜更け。斥候はいちばん先に眠り、火の番は、結局また曹長だった。
 マルタ: 眠れないんでしょ。
 ドーソン: こういう所では、な。
@@ -206,7 +206,7 @@ music = talk_calm
 
 [cut 十一日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 報告は、隊の若い者に持たせて、夜のうちに尾根の砦へ上げた。
 少尉は、名簿の裏に 3 つ目の言葉を書いた。墓守さまが、尾根へ行かせてくれぬ。
 その下に、もう 1 行。墓守とは、何者か。

@@ -34,14 +34,14 @@ signs = haze
 # 読み物の書き足し（Issue #49 の 11/29）で足した場面は docs/story-outline.md の「番外の読み物の書き足し」。
 [cut 二日目]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 見回りの 2 日目。空は、朝から白くかすんでいた。
 偵察隊は、岩山を下りて、古戦場の外れへ向かった。
 
 [talk くしゃみ岩]
 place = drill_field
 look = highway
-music = talk_calm
+music = talk_road
 > 昼前。道の脇に、ひとかかえほどの岩が 1 つ、ぽつんと立っていた。
 ピップ: しょ〜い〜、ここっす。くしゃみ岩っす。
 ノエ: ここが……。少尉、確かめてもいいですか。
@@ -61,7 +61,7 @@ music = talk_calm
 
 [talk 古戦場の縁]
 place = old_battlefield
-music = talk_dark
+music = talk_eerie
 > 古戦場の縁。曹長は、隊のいちばん前を、黙って歩いていた。
 ノエ: マルタさん。曹長、さっきから、ひとことも話していません。
 マルタ: 古戦場に来ると、ああなの。放っておいてあげて。
@@ -77,7 +77,7 @@ music = talk_dark
 
 # 盤のカットシーンの盤は、対戦の配置とは別（塊が湧いて、撃たれて、また膨らむ所だけを見せる）。
 [board 古戦場の外れ]
-music = talk_dark
+music = talk_eerie
 unit ハーデン ally king 8,19
 unit ドーソン ally shield_trooper 7,19
 unit ノエ ally sniper 9,19
@@ -158,7 +158,7 @@ music = talk_dark
 [talk 古戦場の野営]
 place = old_battlefield
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜。古戦場から少し離れた窪地に、偵察隊は火を起こした。
 ハーデン: 帳面の 2 頁目だ。青白い塊 3、旗の骸骨 3、骸骨の兵と射手が 5。空がかすんで、遠くへ届かない。
 ノエ: 塊は、倒すと結び目が残って、踏まないと膨らみ直しました。
@@ -180,7 +180,7 @@ music = talk_calm
 [talk 火の番]
 place = old_battlefield
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜更け。少尉が火に薪を足していると、曹長が毛布を肩に掛けたまま起きてきた。
 ドーソン: 眠れませんでね。……命令違反で、すみません。
 ハーデン: 座ってくれ。火は 2 人で見ても、減らない。
@@ -205,7 +205,7 @@ music = talk_calm
 
 [cut 二日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 帳面の 2 頁目には、数の下に、古い旗の紋が小さく描き写してあった。
 曹長は、明け方まで寝返りを打たなかった。眠っていたのかどうかは、だれにも分からない。
 
