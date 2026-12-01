@@ -20,7 +20,7 @@
 title = 分かれ道
 map = drill_field
 look = trial_court
-music = battle_ruins
+music = battle_knight
 lesson = レベル 3 に上がった味方は、進化先を 2 つから選ぶ。選んだ型で戦い方が変わる。
 
 [cast]
@@ -88,7 +88,7 @@ music = talk_court
 [sortie]
 
 [talk 仕上げ]
-music = battle_ruins
+music = battle_knight
 ウル: 仕上げじゃ。パラディンとティオは、あと 1 撃で一人前になる。
 ティオ: 一人前！ どうなるの？
 ウル: 縫い代に長くおれば、糸は人にも入る。そうして道が 2 つに分かれる。選べるのは 1 度きり。戻れぬぞ。

@@ -20,7 +20,8 @@ title = 白い縁の人形
 map = ridge_path
 wins = routed
 lesson = 人形は倒れても、隣に巻き手がいると次の番に立つ。巻き手を先に倒すか、残骸に乗る
-music = battle_tense
+music = battle_crystal
+victory_mood = quiet
 
 [cast]
 ハーデン = ally
@@ -57,7 +58,7 @@ music = talk_mystic
 [talk 動きだす]
 place = ridge_path
 look = night
-music = battle_tense
+music = battle_crystal
 > 灯りの覆いが風でめくれ、石の光が縁に届いた。真鍮の人形の背の鍵が、ひとつずつ回りはじめた。
 巻き手: ……カチ。カチ。……巻き、はじめ。
 ノエ: しゃべりました。……人形が。
