@@ -29,8 +29,8 @@ const SIDE_WEIGHT := 3.0
 ## 横に重ならないもの（まっすぐ先にないもの）に足す距離（px）。まっすぐ先にあるものを、いつも先に選ぶ。
 const OFF_LINE := 100000.0
 
-## 選べるものを探す根。
-var root: Control
+## 選べるものを探す根（Control か、帯や枠を直に並べた CanvasLayer）。
+var root: Node
 ## 何も選んでいないときに、最初に選ぶもの。() -> Control。無いか null を返せば、読む順の最初。
 var start: Callable
 ## 押した（Enter）ときに、押す前に呼ぶ（無くてよい）。(Control) -> void。
@@ -46,7 +46,7 @@ var _chosen := false
 var _ring: KeyRing
 
 
-func _init(target: Control) -> void:
+func _init(target: Node) -> void:
 	root = target
 
 
@@ -137,7 +137,7 @@ func select(control: Control) -> void:
 
 
 ## 選べるものを探す根を替える（画面の中で、見せる板を切り替える場面）。替わったら、選ぶのをやめる。
-func set_root(target: Control) -> void:
+func set_root(target: Node) -> void:
 	if target != root:
 		clear()
 		root = target

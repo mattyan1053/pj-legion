@@ -96,6 +96,7 @@ func _input(event: InputEvent) -> void:
 				press_back()
 	elif CardKeys.is_pointer_move(event):
 		_keys.clear()
+		_deploy.stop_keys()  # 縮図の外でマウスを動かしても、キーで縮図を動かすのをやめる
 
 
 ## 矢印・Tab で画面のボタン（部隊の選択、出撃、部隊編成、駒の札、初期位置の縮図…）を選び、Enter で押す（docs/keyboard.md）。

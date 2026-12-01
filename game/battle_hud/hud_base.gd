@@ -36,6 +36,7 @@ const StatsRow := preload("res://game/stats_row.gd")
 const InfoCard := preload("res://game/info_card.gd")
 const UnitSheet := preload("res://game/unit_sheet.gd")
 const UnitEffects := preload("res://game/unit_effects.gd")
+const KeyNav := preload("res://game/key_nav.gd")
 
 
 signal menu_pressed(id: StringName)

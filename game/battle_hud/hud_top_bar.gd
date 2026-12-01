@@ -339,6 +339,7 @@ func _build_top_bar() -> void:
 		mark.mouse_filter = Control.MOUSE_FILTER_STOP  # 乗せると 2 行の文、クリックで軍略の窓
 		mark.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var side := player
+		mark.set_meta(KeyNav.PRESS, func() -> void: toggle_trait_note(side))  # キーボードでも選んで Enter で（key_nav.gd）
 		mark.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 				toggle_trait_note(side)
@@ -486,6 +487,7 @@ func _build_top_bar() -> void:
 		slot.custom_minimum_size = Vector2(SIGN_SLOT_WIDTH, 0.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_STOP  # 乗せると効果の文、クリックで札の窓
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		slot.set_meta(KeyNav.PRESS, func() -> void: toggle_sign_note(i))  # キーボードでも選んで Enter で（key_nav.gd）
 		slot.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 				toggle_sign_note(i)
@@ -508,6 +510,7 @@ func _build_top_bar() -> void:
 	_sign_note.add_theme_stylebox_override("panel", UiTheme.box(COLOR_PANEL_SOLID, Palette.BORDER_BRIGHT, 1, 8, 4.0, 6))  # 盤の上でも読めるよう、透かさない
 	_sign_note.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sign_note.visible = false
+	_sign_note.set_meta(KeyNav.PRESS, hide_sign_note)
 	add_child(_sign_note)
 	_sign_note_card = SignCard.new()
 	_sign_note_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -522,6 +525,7 @@ func _build_top_bar() -> void:
 	_trait_note.add_theme_stylebox_override("panel", UiTheme.box(COLOR_PANEL_SOLID, Palette.BORDER_BRIGHT, 1, 8, 4.0, 6))
 	_trait_note.mouse_filter = Control.MOUSE_FILTER_STOP
 	_trait_note.visible = false
+	_trait_note.set_meta(KeyNav.PRESS, hide_trait_note)
 	add_child(_trait_note)
 	_trait_note_card = TraitCard.new()
 	_trait_note_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
