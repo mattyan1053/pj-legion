@@ -88,3 +88,11 @@ static func cap(control: Control, max_size: Vector2, margin := Vector4.ZERO) -> 
 	control.tree_exiting.connect(func() -> void:
 		if control.get_viewport().size_changed.is_connected(fit):
 			control.get_viewport().size_changed.disconnect(fit))
+
+
+## 縦長の窓で、基準より増えた高さ（論理の px）。view は画面の大きさ。幅を基準の幅にそろえたときの高さから、基準の高さを引く
+## （4:3 なら 240。16:9 と横長は 0）。拡大の設定の無い検査でも、縦横比だけで決まる。
+static func extra_height(view: Vector2) -> float:
+	if view.x < base_size().x or view.y < base_size().y:
+		return 0.0  # 論理の大きさは、いつも基準以上（画面の無い検査の小さな窓は、基準と同じに扱う）
+	return maxf(0.0, view.y * base_size().x / view.x - base_size().y)

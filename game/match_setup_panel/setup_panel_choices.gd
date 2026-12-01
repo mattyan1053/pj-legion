@@ -47,9 +47,35 @@ func choose_rule(id: StringName, on: bool) -> void:
 	_show_choice()
 
 
-## 選べる決まりの行の右の説明（検査用）。
+## 選べる決まりの行の右の短い文と、乗せると出るひとことの説明（検査用）。
 func rule_note_text(id: StringName) -> String:
-	return (_rule_notes[id] as Label).text
+	return (_rule_notes[id] as Control).tooltip_text
+
+
+func rule_short_text(id: StringName) -> String:
+	for part in (_rule_notes[id] as Control).get_children():
+		if part is Label:
+			return (part as Label).text
+	return ""
+
+
+## 選べる決まりの、行の右に出すごく短い文。
+static func rule_short(id: StringName) -> String:
+	return Text.t("setup.rule.%s.short" % id, {"holds": Stronghold.HOLDS_TO_WIN, "keep": Hand.KEEP})
+
+
+## 選べる決まりの印（拠点は勝ち方の印、縫い目の様子は縫い目の札の印、手札は伏せた札）。
+static func rule_mark(id: StringName) -> Control:
+	match id:
+		OptionalRules.STRONGHOLD:
+			return GoalMark.new(GameWonEvent.Reason.STRONGHOLD_HELD, 24.0)
+		OptionalRules.SEAM:
+			return SignMark.new(Seam.Sign.GLEAM, 24.0)
+		_:
+			var face := CardFace.new(Vector2(18.0, 25.0))
+			face.show_card(Card.COMMON[0], true, false, false, "", false, true)
+			face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			return face
 
 
 ## 選べる決まりの、ひとことの説明。

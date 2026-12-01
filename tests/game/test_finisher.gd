@@ -9,6 +9,7 @@ const FinisherMoves := preload("res://game/finisher_moves.gd")
 const FinisherCutIn := preload("res://game/finisher_cut_in.gd")
 const SoundCatalog := preload("res://game/sound_catalog.gd")
 const Names := preload("res://game/names.gd")
+const OrbitCamera := preload("res://game/orbit_camera.gd")
 
 const COLORS: Array[Color] = [Color.BLUE, Color.RED, Color.GRAY]
 
@@ -115,8 +116,8 @@ func _rig_battle() -> Battle:
 	return battle
 
 
-## 再生の土台（帯と演出の起点。カメラと駒の見た目は無し）を作る。sounds に鳴らした音の名前が入る。
-func _playback(battle: Battle, sounds: Array) -> Array:
+## 再生の土台（帯と演出の起点と駒の見た目。カメラは rig を渡したときだけ）を作る。sounds に鳴らした音の名前が入る。
+func _playback(battle: Battle, sounds: Array, rig: OrbitCamera = null) -> Array:
 	var Playback: GDScript = load("res://game/battle_playback.gd")
 	var ReplayBoard: GDScript = load("res://game/replay_board.gd")
 	var tree := Engine.get_main_loop() as SceneTree
@@ -138,7 +139,9 @@ func _playback(battle: Battle, sounds: Array) -> Array:
 		views[unit.id] = view
 	var playback: Node = Playback.new()
 	stage.add_child(playback)
-	playback.setup(stage, views, null, hud, fx, null, COLORS, {}, {})
+	if rig != null:
+		stage.add_child(rig)
+	playback.setup(stage, views, rig, hud, fx, null, COLORS, {}, {})
 	playback.replay = ReplayBoard.of(battle)
 	playback.side_name = func(side: int) -> String: return "P%d" % (side + 1)
 	playback.refresh_status = func(_turn: int, _phase: int) -> void: pass
@@ -201,4 +204,44 @@ func test_a_special_card_plays_the_finisher_unless_skipped() -> void:
 		assert_eq(sounds.has(&"finisher"), not skip)
 		assert_false(hud.finisher().visible, "終わっても黒い帯が残る")
 		hud.free()
+		parts[2].free()
+
+
+## 見せ場の間はカメラが寄って引くが、見せ終えたら（相手の番のスキップで途中から飛ばしても）、見せ場の前の距離に戻る。
+func test_the_camera_distance_comes_back_after_the_finisher() -> void:
+	var battle := _rig_battle()
+	var tree := Engine.get_main_loop() as SceneTree
+	for skip_after: float in [-1.0, 0.1, 1.4]:  # 飛ばさない / 帯の途中で / 技の動きの途中で
+		var rig := OrbitCamera.new()
+		var parts := _playback(battle, [], rig)
+		await tree.process_frame
+		var playback: Node = parts[0]
+		rig.zoom_to(20.0)
+		var seen := [20.0]
+		var events: Array[BattleEvent] = [CardPlayedEvent.new(Unit.Side.PLAYER2, Card.Id.WARCRY, 0, Board.NO_CELL, Board.NO_CELL, 0)]
+		for unit in battle.units:
+			if unit.side == Unit.Side.PLAYER2:
+				events.append(StatusAppliedEvent.new(unit.id, Status.Type.RESOLVE, 1))
+		var done := [false]
+		var run := func() -> void:
+			await playback.play_all(events)
+			done[0] = true
+		Engine.time_scale = 4.0
+		run.call()
+		var started := Time.get_ticks_msec()
+		var waited := 0.0  # 実の秒（コマの数ではなく時計で測る。コマの速さに依らず、飛ばす所が見せ場の同じ段に来る）
+		while not done[0] and waited < 20.0:
+			await tree.process_frame
+			waited = (Time.get_ticks_msec() - started) / 1000.0
+			if not is_equal_approx(rig.target_distance(), 20.0):
+				seen.append(rig.target_distance())
+			if skip_after >= 0.0 and not playback.skipping and waited * Engine.time_scale >= skip_after:
+				playback.skipping = true
+		Engine.time_scale = 1.0
+		assert_true(done[0], "見せ場が終わらない（飛ばし %s）" % skip_after)
+		if skip_after < 0.0:
+			assert_true(seen.size() > 1, "見せ場の間にカメラが動かない")
+		assert_between(rig.target_distance(), 19.99, 20.01, "カメラの距離が戻らない（飛ばし %s）" % skip_after)
+		assert_false(parts[1].finisher().visible, "黒い帯が残る（飛ばし %s）" % skip_after)
+		parts[1].free()
 		parts[2].free()

@@ -48,6 +48,8 @@ const HOVER_TIME := 0.12
 ## 段の見出しと、カードの形の札（生成のマップ / 手で作ったマップ）。
 const ROW_GENERATED := "map_select.row.generated"
 const ROW_HAND := "map_select.row.hand"
+const ROW_GENERATED_NOTE := "map_select.row.generated.note"
+const ROW_HAND_NOTE := "map_select.row.hand.note"
 const TAG_GENERATED := "map_select.tag.generated"
 const TAG_HAND := "map_select.tag.hand"
 
@@ -119,6 +121,7 @@ func _ready() -> void:
 	for group: Array[StringName] in [generated, hand]:
 		if group.is_empty():
 			continue
+		# 見出しは段の名前だけ。どう違うか（対戦のたびに形が変わる・いつも同じ形）は、乗せると出る。
 		var caption := _label(Text.t(ROW_GENERATED if group == generated else ROW_HAND), 17)
 		caption.add_theme_color_override("font_color", (COLOR_TAG_GENERATED if group == generated else COLOR_TAG_HAND).lightened(0.3))
 		# 背景の景色の上でも読めるよう、暗い札に載せる。
@@ -128,6 +131,8 @@ func _ready() -> void:
 		(caption_panel.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = 16.0
 		(caption_panel.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = 16.0
 		caption_panel.add_child(caption)
+		caption_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		caption_panel.tooltip_text = Text.t(ROW_GENERATED_NOTE if group == generated else ROW_HAND_NOTE)
 		root.add_child(caption_panel)
 		root.add_child(_card_row(group))
 

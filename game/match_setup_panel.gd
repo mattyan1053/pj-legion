@@ -59,14 +59,27 @@ func setup(team_colors: Array[Color], library: RefCounted, overlays: RefCounted)
 		for button: Button in (_rows[StringName("rule_%s" % rule)] as Dictionary).values():
 			button.custom_minimum_size = Vector2(TRIAL_BUTTON_WIDTH, TRIAL_BUTTON_HEIGHT)
 			button.add_theme_font_size_override("font_size", 15)
-		var note := _label(13)
-		note.text = rule_note(rule)
-		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		note.max_lines_visible = 1
+		# 右に、決まりの印とごく短い文（決まった大きさ）。ひとことの説明は、行に乗せると出る。
+		var note := HBoxContainer.new()
+		note.add_theme_constant_override("separation", 8)
 		note.custom_minimum_size = TRIAL_NOTE_SIZE
+		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		note.mouse_filter = Control.MOUSE_FILTER_PASS
 		Steady.mark(note, "setup.rule_note")
+		note.add_child(rule_mark(rule))
+		var short := _label(14)
+		short.text = rule_short(rule)
+		short.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		short.add_theme_color_override("font_color", Palette.TEXT_DIM)
+		note.add_child(short)
 		rule_row.add_child(note)
+		var full := rule_note(rule)
+		note.tooltip_text = full
+		var caption := rule_row.get_child(0) as Label
+		caption.mouse_filter = Control.MOUSE_FILTER_PASS
+		caption.tooltip_text = full
+		for button: Button in (_rows[StringName("rule_%s" % rule)] as Dictionary).values():
+			button.tooltip_text = full
 		_rule_notes[rule] = note
 	# 対戦モードの先手が必殺技のゲージをためて始まるなら（Ults.FIRST_PLAYER_START_GAUGE が 0 より大きい）、手番の行の右に書いておく。
 	# 2 行にして、ボタンの高さに収める（行もパネルも大きくしない）。
