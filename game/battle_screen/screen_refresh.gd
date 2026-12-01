@@ -157,6 +157,7 @@ func _refresh() -> void:
 	for shown in battle.units:
 		if _views.has(shown.id):
 			_view(shown.id).set_status_mark(not Statuses.types_of(shown).is_empty())
+			_view(shown.id).set_snare_mark(Statuses.has(shown, Status.Type.SNARE))  # 動けない（絡み）は、縫い目でも見せる
 			_view(shown.id).set_shift_sign(Shift.is_due(shown))  # 次の番の始めに変身する（docs/shifters.md）
 	_refresh_wreck_signs(battle)
 	_refresh_traits()
