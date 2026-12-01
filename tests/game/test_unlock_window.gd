@@ -10,7 +10,7 @@ const UiTheme := preload("res://game/ui_theme.gd")
 const Line := TalkScene.Line
 
 
-## 全部の物語の全部の話の知らせが、札に収まる（名前は 1 行、中身は TEXT_LINES 行まで）。種類と名前は空でない。
+## 全部の物語の全部の話の知らせが、札に収まる（名前は 1 行、表の要点は POINT_LINES 行まで、裏の詳しい説明は TEXT_LINES 行まで）。種類・名前・要点は空でない。
 func test_every_news_fits_its_card() -> void:
 	var font: Font = UiTheme.FONT_HEADING
 	var seen := 0
@@ -22,10 +22,14 @@ func test_every_news_fits_its_card() -> void:
 				assert_true(parts[0] != "" and parts[1] != "" and parts[2] != "", "%s: 札の種類・名前・中身が空: %s" % [episode.id, parts])
 				assert_true(font.get_string_size(parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, UnlockWindow.NAME_FONT).x <= UnlockWindow.TEXT_WIDTH,
 					"%s: 札の名前が 1 行に収まらない: %s" % [episode.id, parts[1]])
-				var lines := 0
+				var points := 0
 				for paragraph: String in parts[2].split("\n"):
+					points += UnlockWindow.text_lines(paragraph, UnlockWindow.POINT_FONT)
+				assert_true(points <= UnlockWindow.POINT_LINES, "%s: 札の要点が %d 行で、長い: %s" % [episode.id, points, parts[2]])
+				var lines := 0
+				for paragraph: String in parts[3].split("\n"):
 					lines += UnlockWindow.text_lines(paragraph)
-				assert_true(lines <= UnlockWindow.TEXT_LINES, "%s: 札の中身が %d 行で、収まらない: %s" % [episode.id, lines, parts[2]])
+				assert_true(lines <= UnlockWindow.TEXT_LINES, "%s: 札の裏の説明が %d 行で、収まらない: %s" % [episode.id, lines, parts[3]])
 	assert_true(seen >= 10, "知らせが少なすぎる（話のファイルを読めていない）: %d" % seen)
 
 
@@ -57,6 +61,13 @@ func test_news_lines_open_one_window_of_cards() -> void:
 	await settle(screen)
 	for card: Control in window.cards():
 		assert_eq(card.get_meta(&"face").size, UnlockWindow.CARD_SIZE, "札の大きさが中身で変わる: %s" % [card.get_meta(&"texts")])
+	# 乗せると裏返って詳しい説明（大きさは同じ）。外すと表へ。
+	window.flip_card(0)
+	await settle(screen)
+	assert_true(window.is_flipped(0) and not window.is_flipped(1), "乗せた札だけが裏返る")
+	assert_eq(window.cards()[0].get_meta(&"face").size, UnlockWindow.CARD_SIZE, "裏返しても札の大きさは同じ")
+	window.flip_card(-1)
+	assert_false(window.is_flipped(0))
 	var first_rects := window.cards().map(func(card: Control) -> Rect2: return card.get_global_rect())
 	# 右クリック: 前の文へ戻る（窓は閉じる）。送り直すと、また窓。
 	screen.press_back()
