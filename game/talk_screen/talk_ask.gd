@@ -2,7 +2,8 @@ extends "res://game/talk_screen/talk_choice.gd"
 ## 会話の場面（game/talk_screen.gd）の選択肢（docs/story.md の「選択肢」）: 問いの行（choice を持つ行）を出しきったら、答えを選ばせる。
 ## 選んだ答えは、記録（story.gd の choose_answer）に覚える。出す条件（when）を持つ行は、答えに合うものだけを出す。
 ##
-## - 答えは、クリックか、上下の矢印（W/S）で選んで Enter・Space、数字のキー（1〜3）。選ぶまで、先へ進まない（「スキップ」も止まる）。
+## - 答えは、クリックか、上下の矢印（W/S）で選んで Enter・Space、数字のキー（1〜3）。出たときは最初の答え（選び直しなら前の答え）に印。
+##   出てから OPTION_GUARD 秒は、Enter・Space で決めない（文を送る Enter の連打で決まらないように）。選ぶまで、先へ進まない（「スキップ」も止まる）。
 ## - 右クリックで前の文へ戻れる。選んだあとに問いの行へ戻れば、選び直せる。
 ## - 枠は、いつも答え 3 つぶんの大きさで、舞台の真ん中（答えの数と長さで変えない）。左右の話し手の姿とは重ならない（姿が、枠の幅を空けて立つ）。
 
@@ -102,7 +103,8 @@ func _ask_if_due() -> void:
 			_option_buttons[i].text = options[i].text
 			if String(options[i].key) == chosen:
 				_option_at = i  # 選び直しに戻ってきたときは、前に選んだ答えに印
-	_mark_option(_option_at)
+	_mark_option(maxi(_option_at, 0))  # まだ選んでいなければ、最初の答えに印（Enter で決められる形）
+	_asked_msec = Time.get_ticks_msec()
 	_options.visible = true
 	_skip.disabled = true
 	_set_guide(true)
@@ -114,6 +116,11 @@ func _close_options() -> void:
 		_options.visible = false
 		_skip.disabled = false
 		_set_guide(false)
+
+
+## 答えが出たばかりで、Enter・Space をまだ受けないか。
+func _option_guarded() -> bool:
+	return Time.get_ticks_msec() - _asked_msec < int(OPTION_GUARD * 1000.0)
 
 
 ## キーで選んでいる答え at に印を付ける（押す前の見た目）。
