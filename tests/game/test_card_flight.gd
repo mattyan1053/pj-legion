@@ -203,9 +203,15 @@ func test_a_flipping_special_opens_from_its_edge() -> void:
 	hud.special_flip(Card.Id.ASSAULT)
 	var face: Control = hud._special_faces[1]
 	var widths: Array[float] = []
+	# 時間ではなく、裏返りの動きを手で 1 / 100 秒ずつ進めて測る（重い CI ではコマの間が開き、縮み切ったコマを飛ばすため）。
 	var tree := Engine.get_main_loop() as SceneTree
+	var tweens := tree.get_processed_tweens()
+	for tween in tweens:
+		tween.pause()
 	for i in 40:
-		await tree.process_frame
+		for tween in tweens:
+			if tween.is_valid():
+				tween.custom_step(0.01)
 		widths.append(face.scale.x)
 	var narrowest := widths.find(widths.min())
 	assert_true(widths.min() < 0.2, "縮まない: %s" % [widths])
