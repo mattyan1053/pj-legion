@@ -101,9 +101,11 @@ func _play_card_effects(use: CardPlayedEvent, effects: Array[BattleEvent]) -> vo
 		if unit_event:
 			on_units.append(event)
 	for event in effects:
+		if not mixed and on_units.has(event):
+			continue  # 兵の出来事は下でまとめて（飛ばすときも、1 度だけ済ませる）
 		if skipping:
 			_settle(event)
-		elif mixed or not on_units.has(event):
+		else:
 			await _play(event)
 	if not mixed and not on_units.is_empty():
 		if skipping:

@@ -119,3 +119,29 @@ func test_hand_counts_follow_the_playback() -> void:
 	await settle(hud)
 	assert_eq(hud.hand_texts().filter(func(text: String) -> bool: return text != ""), [Names.card(Card.Id.PULL), Names.card(Card.Id.SNARE)], "引いた札が扇に入らない")
 	hud.free()
+
+
+## 札が飛んでいる間にスキップしても、札の効果の出来事は 1 つずつ、1 度だけ済ませる（数えるのも、再生の盤とログに食わせるのも 1 度）。
+func test_skipped_card_effects_settle_once() -> void:
+	var Playback: GDScript = load("res://game/battle_playback.gd")
+	var ReplayBoard: GDScript = load("res://game/replay_board.gd")
+	var board := Board.new(Vector2i(6, 6))
+	var battle := Battle.new(board)
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	var foes: Array[Unit] = []
+	for x in 3:
+		foes.append(battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER2, Vector2i(x + 1, 1)))
+	for mixed: bool in [false, true]:
+		var playback: Node = Playback.new()
+		playback.replay = ReplayBoard.of(battle)
+		playback.skipping = true
+		var effects: Array[BattleEvent] = []
+		for foe in foes:
+			effects.append(StatusAppliedEvent.new(foe.id, Status.Type.SNARE, Card.SNARE_TURNS))
+		if mixed:
+			effects.append(CardDrawnEvent.new(Unit.Side.PLAYER1, Card.Id.SHOVE, 1, 0))
+		var use := CardPlayedEvent.new(Unit.Side.PLAYER1, Card.Id.GREAT_STITCH, 0, Board.NO_CELL, Board.NO_CELL, 0)
+		await playback._play_card_effects(use, effects)
+		assert_eq(playback.played.get(StatusAppliedEvent, 0), foes.size(), "スキップした兵の出来事を二重に数えた（帯の出来事が後に %s）" % mixed)
+		assert_eq(playback.played.get(CardDrawnEvent, 0), 1 if mixed else 0)
+		playback.free()
