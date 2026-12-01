@@ -198,7 +198,16 @@ func _build_army_picker() -> Control:
 	var root := _frame()
 	root.visible = false
 	var column := root.get_child(0).get_child(0) as VBoxContainer
-	column.add_child(_heading(Text.t("deck.army.title")))
+	# 見出しは、一覧と同じく明朝の題と、右へ伸びる飾りの線（題だけが左上に浮かないように）。
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	column.add_child(header)
+	header.add_child(_heading(Text.t("deck.army.title")))
+	var header_line := Ornament.new(200.0, 12.0)
+	header_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header_line.color = Palette.BORDER
+	header.add_child(header_line)
 	var center := CenterContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(center)
@@ -211,6 +220,7 @@ func _build_army_picker() -> Control:
 	for army in armies:
 		var card := _card_button("", 18)
 		card.custom_minimum_size = Vector2(card_width, 380.0)
+		card.set_meta(&"sound", &"ui_confirm")  # 軍を決めた
 		card.pressed.connect(func() -> void: choose_new_army(army))
 		# その国の色の帯と、薄く大きな紋（物語のカードと同じ向き）。
 		var decor := NationDecor.new(army, 230.0, 120.0)
