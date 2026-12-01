@@ -264,6 +264,8 @@ func _card_shot(name: String) -> bool:
 		_battle.hands[me].append(card)
 	if card == Card.Id.SUPPLY or card == Card.Id.RESUPPLY:
 		_battle.discards[me].append_array([Card.Id.SHOVE, Card.Id.PULL, Card.Id.SWAP])  # 撮るためだけ（山へ流れる札）
+	if card == Card.Id.SECOND_WAVE or card == Card.Id.RECALL:
+		_spend_three(me, card == Card.Id.RECALL)
 	if not Hand.can_play(_battle, card):
 		return false
 	var target := Board.NO_CELL
@@ -281,3 +283,16 @@ func _card_shot(name: String) -> bool:
 	await get_tree().create_timer(float(parts[1])).timeout  # 対戦の時間で測る（Engine.time_scale に従う）
 	_mid_animation = true
 	return true
+
+
+## 撮るためだけ: 番の始め（ターン 3）では、行動を終えた兵も倒れた兵もいないので、再攻撃命令と帰還が使えない。
+## side の将でない兵を 3 体まで行動済みにする（再攻撃命令が起こす兵）。fallen なら、その 1 体目を倒れた兵の並びにも入れる（帰還が戻す兵）。
+func _spend_three(side: Unit.Side, fallen: bool) -> void:
+	var count := 0
+	for unit in _battle.units:
+		if unit.side != side or unit.kind == UnitKind.Id.KING or count >= 3:
+			continue
+		unit.acted = true
+		if fallen and count == 0:
+			_battle.fallen_units[side].append([unit.kind, unit.level])
+		count += 1
