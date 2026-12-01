@@ -157,7 +157,7 @@ music = talk_garrison
 place = boulder_pass
 look = office_night
 music = talk_night
-> 夜。少尉が報告を書いていると、衛生兵が包帯の束を持ってきた。
+> 夜。詰所の卓に、衛生兵が包帯の束を置いた。
 マルタ: はい、約束の巻き方。……その前に。少尉さん、昼に言ったこと、本気なの。
 (if military_marta_ask = all) ハーデン: 全員を連れて帰る。本気だ。簡単でないのは分かっている。だから、頼んだ。
 (if military_marta_ask != all) ハーデン: 前に出る者を支える。本気だ。盾が立っていれば、後ろの者は撃てる。だから、頼んだ。
