@@ -383,4 +383,11 @@ func test_a_rebuilt_button_is_chosen_again() -> void:
 	keys.input(_key(KEY_UP))
 	assert_true(keys.current() != null and keys.current() != second and keys.current().is_inside_tree(), "消えたボタンの代わりに、作り直した並びから選ぶ")
 	assert_eq(root.get_children().filter(func(c: Node) -> bool: return c is Button).find(keys.current()), 0, "同じ所（2 つ目）から上へ")
+	# 選んだものが消えたあとでマウスに持ち替えたら、次のキーで消えたものの所を選び直さない（最初から）。
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_ENTER))
+	await settle(root)
+	keys.clear()
+	keys.input(_key(KEY_DOWN))
+	assert_eq(root.get_children().filter(func(c: Node) -> bool: return c is Button).find(keys.current()), 0, "やめたあとは、最初のものから")
 	root.free()
