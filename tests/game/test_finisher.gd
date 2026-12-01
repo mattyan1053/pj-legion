@@ -228,13 +228,14 @@ func test_the_camera_distance_comes_back_after_the_finisher() -> void:
 			done[0] = true
 		Engine.time_scale = 4.0
 		run.call()
-		var waited := 0.0
+		var started := Time.get_ticks_msec()
+		var waited := 0.0  # 実の秒（コマの数ではなく時計で測る。コマの速さに依らず、飛ばす所が見せ場の同じ段に来る）
 		while not done[0] and waited < 20.0:
 			await tree.process_frame
-			waited += 1.0 / 60.0
+			waited = (Time.get_ticks_msec() - started) / 1000.0
 			if not is_equal_approx(rig.target_distance(), 20.0):
 				seen.append(rig.target_distance())
-			if skip_after >= 0.0 and not playback.skipping and waited * 4.0 >= skip_after:
+			if skip_after >= 0.0 and not playback.skipping and waited * Engine.time_scale >= skip_after:
 				playback.skipping = true
 		Engine.time_scale = 1.0
 		assert_true(done[0], "見せ場が終わらない（飛ばし %s）" % skip_after)
