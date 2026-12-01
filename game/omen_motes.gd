@@ -13,11 +13,12 @@ const AMOUNT := 48
 const MOTE_SIZE := 0.2
 const LIFETIME := 1.8
 ## 夜色（変身の兆し）: 1 マスぶんの明るい粒と暗い煙の筋の数、それぞれの大きさ。粒は体の輪郭（半径 NIGHT_RIM の輪の面）から出る。
-const NIGHT_MOTES := 40
-const NIGHT_WISPS := 26
-const NIGHT_MOTE_SIZE := 0.19
-const NIGHT_WISP_SIZE := 0.42
-const NIGHT_RIM := 0.36
+## 兵の姿がはっきり見える薄さにする（Issue #46 の 12/1「エフェクトが濃い......兵がよく見えないくらい」）: 粒は少なく小さく、体の輪郭より少し外から出す。
+const NIGHT_MOTES := 20
+const NIGHT_WISPS := 14
+const NIGHT_MOTE_SIZE := 0.15
+const NIGHT_WISP_SIZE := 0.36
+const NIGHT_RIM := 0.42
 ## 暗い煙の筋の色（夜の深い紫）。
 const NIGHT_SMOKE := Color(0.1, 0.02, 0.2)
 
@@ -29,8 +30,8 @@ static func night(height: float, size: int) -> Node3D:
 	var wisps := _rising(height, size, NIGHT_WISPS * size, NIGHT_WISP_SIZE, 0.8)
 	var smoke := Gradient.new()
 	smoke.set_color(0, Color(NIGHT_SMOKE, 0.0))
-	smoke.add_point(0.25, Color(NIGHT_SMOKE, 0.55))
-	smoke.add_point(0.7, Color(NIGHT_SMOKE.lerp(NIGHT[1], 0.5), 0.35))
+	smoke.add_point(0.25, Color(NIGHT_SMOKE, 0.38))
+	smoke.add_point(0.7, Color(NIGHT_SMOKE.lerp(NIGHT[1], 0.5), 0.22))
 	smoke.set_color(smoke.get_point_count() - 1, Color(NIGHT_SMOKE, 0.0))
 	wisps.color_ramp = smoke
 	wisps.mesh = _quad(NIGHT_WISP_SIZE, _soft_dot(), 2)
@@ -38,8 +39,8 @@ static func night(height: float, size: int) -> Node3D:
 	var motes := _rising(height, size, NIGHT_MOTES * size, NIGHT_MOTE_SIZE, 1.0)
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(NIGHT[0], 0.0))
-	ramp.add_point(0.15, Color(NIGHT[0], 1.0))
-	ramp.add_point(0.65, Color(NIGHT[0], 1.0))
+	ramp.add_point(0.15, Color(NIGHT[0], 0.9))
+	ramp.add_point(0.65, Color(NIGHT[0], 0.8))
 	ramp.set_color(ramp.get_point_count() - 1, Color(NIGHT[1], 0.0))
 	motes.color_ramp = ramp
 	motes.mesh = _quad(NIGHT_MOTE_SIZE, _rimmed_dot(), 4)
@@ -59,7 +60,7 @@ static func _rising(height: float, size: int, amount: int, _mote: float, speed: 
 	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	motes.emission_ring_axis = Vector3.UP
 	motes.emission_ring_radius = NIGHT_RIM * size
-	motes.emission_ring_inner_radius = NIGHT_RIM * size * 0.75
+	motes.emission_ring_inner_radius = NIGHT_RIM * size * 0.9
 	motes.emission_ring_height = height * 0.8
 	motes.position.y = height * 0.45
 	motes.direction = Vector3.UP
