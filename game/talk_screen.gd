@@ -101,21 +101,10 @@ func _ready() -> void:
 		below.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		below.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(below)
-		for edge: float in [0.0, 1.0]:
-			# 上の端（0）か下の端（1）に、高さ CUT_BAR の帯。木に入る前は親の大きさが 0 なので、
-			# 大きさを預ける置き方（set_anchors_and_offsets_preset）だと、下の帯が画面の外にずれる。端と高さで直に置く。
-			var bar := ColorRect.new()
-			bar.color = Palette.OUTLINE
-			bar.anchor_left = 0.0
-			bar.anchor_right = 1.0
-			bar.anchor_top = edge
-			bar.anchor_bottom = edge
-			bar.offset_top = -CUT_BAR * edge
-			bar.offset_bottom = CUT_BAR * (1.0 - edge)
-			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_cut_bars.append(bar)
-			layer.add_child(bar)
-			layer.move_child(bar, shade.get_index() + 1)
+		# 上と下の端に、高さ CUT_BAR の帯（画面いっぱいに広げた部品が描く）。
+		_cut_bars = EffectParts.Letterbox.new(CUT_BAR, Palette.OUTLINE)
+		layer.add_child(_cut_bars)
+		layer.move_child(_cut_bars, shade.get_index() + 1)
 
 	var top_row := HBoxContainer.new()
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -616,10 +605,9 @@ func buttons_rect() -> Rect2:
 
 ## カットシーンの上下の黒い帯が画面に占める四角（検査用。カットシーンでなければ空）。
 func cut_bar_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = []
-	for bar in _cut_bars:
-		rects.append(bar.get_global_rect())
-	return rects
+	if _cut_bars == null:
+		return [] as Array[Rect2]
+	return _cut_bars.bar_rects()
 
 
 ## 「ログ」のボタンが画面に占める四角（検査用。対戦の上の帯の「ログ」と同じ所）。

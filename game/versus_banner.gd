@@ -7,6 +7,7 @@ extends Control
 const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Crest := preload("res://game/crest.gd")
+const EffectParts := preload("res://game/effect_parts.gd")
 
 const HEIGHT := 96.0
 const CREST_SIZE := 60.0
@@ -112,17 +113,13 @@ func _draw() -> void:
 		var tint := _tints[side] if _tints[side].a > 0.0 else Palette.BORDER
 		var strength := 0.34 if _tints[side].a > 0.0 else 0.16
 		var edge := 0.0 if side == 0 else size.x
-		draw_polygon(
-			PackedVector2Array([Vector2(edge, 0.0), Vector2(middle, 0.0), Vector2(middle, size.y), Vector2(edge, size.y)]),
-			PackedColorArray([Color(tint, strength), Color(tint, 0.0), Color(tint, 0.0), Color(tint, strength)]))
+		EffectParts.strip(self, [edge, middle] as Array[float], [Color(tint, strength), Color(tint, 0.0)] as Array[Color], 0.0, size.y)
 	# 上と下の細い線（両端が濃く、真ん中へ薄く）。
 	for y: float in [0.5, size.y - 0.5]:
 		for side in 2:
 			var tint := _tints[side] if _tints[side].a > 0.0 else Palette.BORDER_BRIGHT
 			var edge := 0.0 if side == 0 else size.x
-			draw_polygon(
-				PackedVector2Array([Vector2(edge, y - 0.75), Vector2(middle, y - 0.75), Vector2(middle, y + 0.75), Vector2(edge, y + 0.75)]),
-				PackedColorArray([Color(tint.lightened(0.3), 0.9), Color(Palette.BORDER, 0.5), Color(Palette.BORDER, 0.5), Color(tint.lightened(0.3), 0.9)]))
+			EffectParts.strip(self, [edge, middle] as Array[float], [Color(tint.lightened(0.3), 0.9), Color(Palette.BORDER, 0.5)] as Array[Color], y - 0.75, y + 0.75)
 	if _map == null:
 		return
 	var rect := map_rect()

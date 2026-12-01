@@ -6,6 +6,7 @@ extends CanvasLayer
 ## 駒のそばのメニューの項目が押された。id は set_menu() に渡した項目の名前。
 const Text := preload("res://game/text.gd")
 const Palette := preload("res://game/ui_palette.gd")
+const EffectParts := preload("res://game/effect_parts.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const ReplayBar := preload("res://game/replay_bar.gd")
 const TextWrap := preload("res://game/text_wrap.gd")

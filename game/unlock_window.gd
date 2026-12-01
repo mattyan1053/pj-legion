@@ -19,6 +19,7 @@ const CostGems := preload("res://game/cost_gems.gd")
 const KeyMarks := preload("res://game/key_marks.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
 const Steady := preload("res://game/steady.gd")
+const EffectParts := preload("res://game/effect_parts.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
 const DeckText := preload("res://game/deck_text.gd")
 
@@ -353,9 +354,7 @@ func _flip(card: Control, back: bool) -> void:
 	if _instant:
 		_show_side(card, back)
 		return
-	turn.tween_property(face, "scale:x", 0.0, FLIP_TIME / 2.0).set_ease(Tween.EASE_IN)
-	turn.tween_callback(_show_side.bind(card, back))
-	turn.tween_property(face, "scale:x", 1.0, FLIP_TIME / 2.0).set_ease(Tween.EASE_OUT)
+	EffectParts.flip(turn, face, FLIP_TIME, _show_side.bind(card, back))
 
 
 func _show_side(card: Control, back: bool) -> void:
