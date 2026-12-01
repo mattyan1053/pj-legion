@@ -726,7 +726,7 @@ func _scene_result_defeat_burst() -> bool:
 	return await _cpu_result(false, 0.5)
 
 
-## 終えた 1 局のリプレイ。CPU どうしで決着まで進めて（行動を控える）、決着の画面の「もう一度見る」から、ターン 4 の頭まで飛んで止める。
+## 終えた 1 局のリプレイ。CPU どうしで決着まで進めて（行動を控える）、決着の画面の「リプレイ」から、ターン 4 の頭まで飛んで止める。
 func _scene_replay() -> bool:
 	var start := _battle.clone()
 	var actions: Array[BattleAction] = []
