@@ -35,14 +35,14 @@ victory_mood = quiet
 [cut 北の尾根]
 place = ridge_path
 look = night
-music = talk_mystic
+music = talk_warden
 別の見回りの日。偵察隊は、北の尾根に登った。
 尾根の向こうは、白地。夜になると、星が二重に見えるという。
 
 [talk 白地の縁]
 place = ridge_path
 look = night
-music = talk_mystic
+music = talk_warden
 > 尾根の上。北の白い所から、風と関係の無い雨が、細く降っていた。
 ノエ: 少尉。星が、二重です。……本当に、二重に見えます。
 ドーソン: 兆しですな。本隊でも、うわさになってます。北に着くのは、残りの 9 州かもしれん、と。
@@ -77,7 +77,7 @@ music = battle_crystal
 [talk 止まった縁]
 place = ridge_path
 look = night
-music = talk_mystic
+music = talk_warden
 > 最後の巻き手が膝をつき、背の鍵がゆっくり止まりかけていた。
 巻き手: ……巻き、終わり。……作り手は、まだか。
 ハーデン: 作り手。……だれを、待っている。
@@ -95,7 +95,7 @@ music = talk_mystic
 ハーデン: 星が見えるうちに、尾根を下りる。
 
 [cut 帳面の 7 頁目]
-music = talk_mystic
+music = talk_warden
 {hero}少尉の帳面の 7 頁目は、短かった。
 二重の星。風と関係の無い雨。背に鍵の刺さった、真鍮の人形。
 いちばん下に、人形の言葉が、聞いたとおりに写してあった。作り手は、まだか。

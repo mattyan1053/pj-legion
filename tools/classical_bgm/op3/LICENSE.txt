@@ -1,0 +1,7 @@
+The files notes2.ily and vivaldi-o3-header.ily are from the Mutopia Project ("L'estro Armonico, Op. 3", by Antonio Vivaldi,
+Mutopia-2016/06/27-2048, typeset by Felix Janda; source: Estienne Roger & Michel Charles Le Cene, IMSLP #52254), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O3/vivaldi-o3/vivaldi-o3-lys
+(notes2.ily is the 2nd movement, Largo, of Concerto No. 6 (RV 356), from the folder 6/; vivaldi-o3-header.ily is the folder's header.ily.)
+The typesetter placed this sheet music in the public domain (header: license = "Public Domain";
+"Placed in the public domain by the typesetter", http://creativecommons.org/licenses/publicdomain).
+The composition is in the public domain. op3-midi.ly was written for this repository and is also placed in the public domain.

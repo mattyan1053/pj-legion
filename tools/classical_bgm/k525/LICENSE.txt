@@ -1,0 +1,6 @@
+The folders common/, 02_andante/ and 03_allegretto/ are from the Mutopia Project ("Eine Kleine Nachtmusik", K. 525,
+by Wolfgang Amadeus Mozart, Mutopia-2018/08/04-2230, typeset by Mike Blackstock; source: Breitkopf & Härtel, 1883), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MozartWA/KV525/MozartWA-KV525/MozartWA-KV525-lys
+The typesetter placed this sheet music in the public domain (header: license = "Public Domain";
+"Placed in the Public Domain by the typesetter", http://creativecommons.org/licenses/publicdomain).
+The composition is in the public domain. k525-2-midi.ly and k525-3-midi.ly were written for this repository and are also placed in the public domain.

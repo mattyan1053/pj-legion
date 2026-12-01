@@ -1,5 +1,7 @@
 # RandomMind の曲（BGM と決着の曲）
 
+**12/1（段 4 の 1 つ目）から、`medieval_rejoicing_loop.ogg`（もとの `talk_bright`）と `fantasy_lament_for_a_warriors_soul.ogg`（もとの `talk_sad`）は鳴らない**（話の会話の曲を、物語ごとのクラシックの編曲に替えた。表から外した。消す候補。`docs/sound.md` の「消す候補」）。
+
 クレジット（タイトルの「クレジット」の窓と、書き出しに添える CREDITS.txt）に出す名前・作者・出どころ・ライセンスは、`game/credits.csv` に 1 行ずつ置いてある（`docs/credits.md`）。ここの素材を足したら、そこにも足す。
 
 - 作者: RandomMind（OpenGameArt のユーザー。https://opengameart.org/users/randommind ）
