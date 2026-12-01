@@ -4,6 +4,7 @@ extends RefCounted
 
 const StoryFile := preload("res://game/story_file.gd")
 const StageLook := preload("res://game/stage_look.gd")
+const RoomLooks := preload("res://game/stage_look/room_looks.gd")
 const SoundCatalog := preload("res://game/sound_catalog.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
 const Maps := preload("res://game/maps.gd")

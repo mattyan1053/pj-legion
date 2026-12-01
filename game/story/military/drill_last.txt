@@ -52,6 +52,7 @@ music = talk_tense
 
 [talk 砦の報告]
 place = ridge_path
+look = command_tent
 music = talk_dark
 > 尾根の砦。{hero}は、峠の聖遺物を持って、ヴァルト少佐の前に立った。
 ヴァルト: 報告書は読んだわ。命じた森は押さえず、峠で番人狩り。……話を聞くわ、{hero}少尉。

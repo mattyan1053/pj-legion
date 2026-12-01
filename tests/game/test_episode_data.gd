@@ -209,6 +209,7 @@ func test_scene_sections_are_checked() -> void:
 		"盤のカットシーンの知らない兵": [text.replace("attack 新兵 骸骨", "attack 新兵 骸骨兵"), "知らない兵「骸骨兵」"],
 		"盤のカットシーンの知らない話し手": [text.replace("レオ: 撃て。", "隊長: 撃て。"), "知らない話し手「隊長」"],
 		"盤のカットシーンに選択肢": [text.replace("レオ: 撃て。", "レオ: 撃て。\n(choice shoot)"), "選択肢・条件は書けない"],
+		"盤のカットシーンに家の中": [text.replace("[board 尾根の朝]", "[board 尾根の朝]\nplace = ridge_path\nlook = office"), "盤のカットシーンには使えない"],
 		"盤のカットシーンに色": [text.replace("[board 尾根の朝]", "[board 尾根の朝]\ncolor = night"), "知らない設定「color」"],
 		"動きの無い盤のカットシーン": [text.replace("[sortie]", "[board 空]\nmusic = talk_calm\nレオ: 行くぞ。\n[sortie]"), "兵の動き"],
 	}

@@ -604,7 +604,9 @@ func bottom_rect() -> Rect2:
 
 ## 背景が景色だけか（検査用。マス目も本陣の旗も出さない。色の幕なら偽）。
 func is_scenery_only() -> bool:
-	return _backdrop != null and _backdrop.scenery_only and not _backdrop.board_view().is_grid_visible()
+	if _backdrop == null or not _backdrop.scenery_only:
+		return false
+	return _backdrop.room_view() != null or not _backdrop.board_view().is_grid_visible()
 
 
 ## 「ログ」と「スキップ」が画面に占める四角（検査用）。
