@@ -246,7 +246,7 @@ static func winder_of(battle: Battle, gun: Unit) -> Unit:
 	return null
 
 
-## 歯車砲 gun（sim は gun の番の始め）が、その番のうちに巻かれうるか: もう隣に巻き手がいるか、味方の巻き手が動いて隣に止まれる。
+## 歯車砲 gun（sim は gun の番の始め）が、その番のうちに巻かれうるか: もう隣に巻き手がいるか、味方の巻き手が動いて（巡航・ポータルも）隣に止まれる。
 ## 脅威範囲（Threat）が読む。広めに数える（巻き手が先に動くとは限らないが、動けば撃てる）。
 static func can_be_wound(sim: Battle, gun: Unit) -> bool:
 	if not is_unwound(sim, gun):
@@ -254,7 +254,8 @@ static func can_be_wound(sim: Battle, gun: Unit) -> bool:
 	for unit in sim.units:
 		if unit == gun or unit.side != gun.side or not unit.has_trait(Evolution.Trait.REPAIRS):
 			continue
-		for cell: Vector2i in Movement.reachable(sim, unit):
+		# 巡航（攻撃しない長い移動。巻き手は撃たないので使える）とポータルも数える。巡航の届くマスは、ふつうの移動の届くマスを含む。
+		for cell: Vector2i in Movement.reachable(sim, unit, true, true):
 			if Footprint.gap(cell, unit.size, gun.cell, gun.size) == 1:
 				return true
 	return false
