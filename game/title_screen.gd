@@ -17,6 +17,8 @@ const StageLook := preload("res://game/stage_look.gd")
 const Story := preload("res://game/story.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
 const CreditsPanel := preload("res://game/credits_panel.gd")
+const KeyNav := preload("res://game/key_nav.gd")
+const CardKeys := preload("res://game/card_keys.gd")
 
 ## 「対戦」で &"start"、「ストーリー」で &"story"（話の一覧へ）。
 signal finished(outcome: StringName)
@@ -45,6 +47,8 @@ var _scape_time := 0.0
 ## クレジットの窓（「クレジット」で開く。開くまで作らない）。
 var _credits: CreditsPanel
 var _layer: CanvasLayer
+## キーボードでメニューを選ぶ（key_nav.gd。最初の矢印で「ストーリー」）。
+var _keys: KeyNav
 
 
 func _ready() -> void:
@@ -115,6 +119,8 @@ func _ready() -> void:
 	_add_button(menu, &"credits", Text.t("title.button.credits"), press_credits)
 	_add_button(menu, &"quit", Text.t("title.button.quit"), press_quit)
 	_enter([top_row, title], ornament)
+	_keys = KeyNav.new(menu)
+	_keys.start = func() -> Control: return _buttons[&"story"]
 
 
 ## 入ったときの短い動き: 題字が浮かび、飾りの線が左右へ伸び、メニューが上から順に現れる。入力は止めない（すぐ押せる）。
@@ -228,10 +234,22 @@ func press_quit() -> void:
 	context.ask_quit()
 
 
-## Esc は、戻すものが無いので、システムメニューを開く（ほかの場面と同じ）。
+## Esc は、戻すものが無いので、システムメニューを開く（ほかの場面と同じ）。矢印・Tab で選び、Enter で押す（重なる画面が無いとき）。
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		context.open_menu()
+	elif not context.overlays.is_open() and _keys.input(event):
+		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if CardKeys.is_pointer_move(event):
+		_keys.clear()
+
+
+## キーボードで選ぶ道具（検査用）。
+func keys() -> KeyNav:
+	return _keys
 
 
 func _add_button(column: VBoxContainer, id: StringName, text: String, action: Callable) -> void:

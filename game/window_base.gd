@@ -21,6 +21,7 @@ const CardKeys := preload("res://game/card_keys.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const Steady := preload("res://game/steady.gd")
+const KeyNav := preload("res://game/key_nav.gd")
 
 ## 開いている間、後ろの場面の時間を止めるか（overlay_stack.gd の pausing）。開く前に決める。
 var pausing := false
@@ -30,6 +31,8 @@ var _overlays: RefCounted
 var _window_panel: PanelContainer
 ## 積み上げに積んでいるか（見えなくなったときに、一度だけ _on_hidden を呼ぶ）。
 var _stacked := false
+## キーボードでボタンを選んで押す（key_nav.gd。矢印・Tab・Enter）。いちばん上の重なる画面のときだけ受ける。
+var _keys: KeyNav
 
 
 ## host の全体に、幕と真ん中の入れ物を置き、入れ物を返す。shade は幕の不透明度（負なら Palette.SHADE のまま）。
@@ -53,6 +56,7 @@ static func add_shell(host: Control, shade := -1.0) -> CenterContainer:
 ## style を渡すと、板の地をそれにする（無ければ PANEL_SOLID）。
 func build_window(overlays: RefCounted, what := "", size := Vector2.ZERO, shade := -1.0, outside_closes := false, style: StyleBox = null) -> PanelContainer:
 	_overlays = overlays
+	_keys = KeyNav.new(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
@@ -109,6 +113,13 @@ func _input(event: InputEvent) -> void:
 	if not visible or (_overlays != null and not _overlays.is_top(self)):
 		return
 	_on_window_input(event)
+	if _keys != null and not get_viewport().is_input_handled() and _keys.input(event):
+		get_viewport().set_input_as_handled()
+
+
+## キーボードで選ぶ道具（検査用。窓の中身から選び始めるものを決める窓は、start を渡す）。
+func keys() -> KeyNav:
+	return _keys
 
 
 func _track_overlay() -> void:
@@ -119,6 +130,8 @@ func _track_overlay() -> void:
 		_stacked = true
 	else:
 		_overlays.close(self)
+		if _keys != null:
+			_keys.clear()
 		if _stacked:
 			_stacked = false
 			_on_hidden()
