@@ -558,6 +558,12 @@ func test_campaign_cards_hold_any_number_of_faces() -> void:
 	await _frames(1)
 	for campaign: RefCounted in Story.campaigns():
 		assert_eq(SteadyProbe.spill_of(screen.card_of(campaign)), "", "%s のカードの中身がはみ出す" % campaign.title)
+		# 「部隊編成」の帯は、カードの下にすき間なくつながり、幅がそろう（カードの一部に見える）。中身ははみ出さない。
+		var card: Control = screen.card_of(campaign)
+		var tab: Control = screen.deck_tab_of(campaign)
+		assert_eq(tab.get_global_rect().position.y, card.get_global_rect().end.y, "%s: 帯がカードの下につながる" % campaign.title)
+		assert_eq(tab.size.x, card.size.x, "%s: 帯とカードの幅" % campaign.title)
+		assert_eq(SteadyProbe.spill_of(tab), "", "%s: 帯の中身がはみ出す" % campaign.title)
 	screen.free()
 	var crowded: RefCounted = Story.military().get_script().new()
 	crowded.army = UnitKind.Army.MILITARY
