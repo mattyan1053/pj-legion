@@ -164,13 +164,13 @@ func _play_phase_started(event: PhaseStartedEvent) -> void:
 	if event.side == Unit.Side.NEUTRAL:
 		# 中立の駒は行動済みを持たないので、明るさは変えない。カメラは、攻撃する駒だけを追う（_play_neutral_phase）。
 		played[NEUTRAL_PHASE_SHOWN] = played.get(NEUTRAL_PHASE_SHOWN, 0) + 1
-		_hud.show_banner(Text.t("battle.banner.phase", {"turn": event.turn, "side": side_name.call(event.side)}), team_colors[event.side])
+		_hud.show_phase_banner(Text.t("battle.banner.phase", {"turn": event.turn, "side": side_name.call(event.side)}), team_colors[event.side], event.side)
 		await after(0.5)
 		return
 	for unit_id in replay.ids_of(event.side):
 		if _views.has(unit_id):
 			_view(unit_id).set_acted(false)
 	_sound(&"phase")
-	_hud.show_banner(Text.t("battle.banner.phase", {"turn": event.turn, "side": side_name.call(event.side)}), team_colors[event.side])
+	_hud.show_phase_banner(Text.t("battle.banner.phase", {"turn": event.turn, "side": side_name.call(event.side)}), team_colors[event.side], event.side)
 	_rig.focus_on(camera_point.call(event.side))
 	await after(0.5)
