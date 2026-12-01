@@ -1,9 +1,9 @@
 extends Control
-## 画面の中央の知らせの帯（番の切り替わり、必殺技、聖遺物）。画面の幅いっぱいに、真ん中が濃く、両端へ消える帯を描き、
+## 画面の中央の知らせの帯（番の切り替わり、聖遺物、拠点）。画面の幅いっぱいに、真ん中が濃く、両端へ消える帯を描き、
 ## 上と下の縁に細い線を引く。文字は、上に重ねる Label（label）。絵は使わない。
 ##
 ## 出すとき（play）は、帯が上下に開き、文字が横から滑り込む。消えるまでの長さは、開く動きを足しても変えない（待ち時間を増やさない）。
-## 強い知らせ（strong。必殺技）は、帯を高くし、縁の線を金にする。
+## 強い知らせ（strong。拠点の占拠が近い）は、帯を高くし、縁の線を金にする。
 
 const Palette := preload("res://game/ui_palette.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
@@ -41,7 +41,7 @@ func _init() -> void:
 	resized.connect(_place_label)
 
 
-## text を color（陣営や必殺技の色）の帯で出す。
+## text を color（陣営の色など）の帯で出す。
 func play(text: String, color: Color, strong := false) -> void:
 	_color = color
 	_strong = strong

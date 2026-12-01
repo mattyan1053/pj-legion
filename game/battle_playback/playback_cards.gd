@@ -1,4 +1,4 @@
-extends "res://game/battle_playback/playback_skills.gd"
+extends "res://game/battle_playback/playback_finisher.gd"
 ## 札（手札。docs/hand-cards.md）のイベントの再生。札が飛んだあとの「起きたこと」を、目で追える形で見せる
 ## （札ごとの見え方の表は docs/hand-cards.md の「使うと何が見えるか」）。
 ## - 手札・山・捨て札に触る札: 帯の上で札が動く（引く = 山から手もとへ滑り込む、捨てさせる = 手もとの札が砕ける、混ぜて戻す = 捨て札が山へ流れる）。
@@ -46,7 +46,7 @@ static func is_card_effect(event: BattleEvent) -> bool:
 ## 札を使った（手札。docs/hand-cards.md）。札の顔が、使った側の手もと（相手なら画面の上）から相手の兵（相手を選ばない札は画面の真ん中）へ飛んで弾ける。
 ## 手札の帯の持ち主の札は、飛び立つときに扇から抜け、相手の札なら、相手の枚数が飛び立つときに減る。
 ## 相手の兵がいれば、カメラを寄せて、兵の上に札の名前を出す。帯の持ち主でない側（相手・リプレイ）の札は、名前の帯も出す（何を使ったか分かるように）。
-## 必殺の札は、画面の真ん中で大きく開いて見せ、画面を光らせ、強い知らせを出す。
+## 必殺の札は、必殺の見せ場（playback_finisher.gd）: 帯に将の姿・札の名前・札の顔が出て、技ごとの動きを見せる（札は飛ばさない）。
 ## 効果は、続くイベントが見せる（札が飛び終えてから。同時に 2 つの物を動かさない）。
 func _play_card_played(event: CardPlayedEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
@@ -61,24 +61,18 @@ func _play_card_played(event: CardPlayedEvent) -> void:
 			_hud.hand_counts(event.side, event.hand_size)
 	var view: UnitView = _view(event.unit_id) if event.unit_id != 0 and _views.has(event.unit_id) else null
 	var at := view.position if view != null else (BoardView.cell_center(event.target) if event.target != Board.NO_CELL else Vector3.INF)
+	if special:
+		await _finisher_open(event.side, name, event.card, Card.army_of(event.card), Text.t("battle.finisher.special", {"side": side_name.call(event.side)}), event.card)
+		await _finisher_move(event.card, event.side, at)
+		return
 	if at != Vector3.INF:
 		_rig.focus_on(at)
 	var middle: Vector2 = _hud.screen_size() / 2.0
 	var target := func() -> Vector2: return _rig.camera.unproject_position(at) if at != Vector3.INF and _rig != null else middle
-	if special:
-		var color: Color = team_colors[event.side]
-		_sound(&"ult")
-		_hud.show_banner(Text.t("battle.banner.special", {"side": side_name.call(event.side), "card": name}), color, true)
-		await _hud.fly_card(event.card, _hud.card_origin(event.side, true), target)
-		_hud.flash_screen(color)
-		if at != Vector3.INF:
-			_flash(at, COLOR_CARD, 1.6)
-		await after(0.2)
-		return
 	_sound(&"ui_confirm")
 	if not mine or view == null:
 		_hud.show_banner(Text.t("battle.banner.card", {"side": side_name.call(event.side), "card": name}), COLOR_CARD)
-	await _hud.fly_card(event.card, _hud.card_origin(event.side, false), target)
+	await _hud.fly_card(event.card, _hud.card_origin(event.side), target)
 	if view != null:
 		_flash(view.position, COLOR_CARD, 1.1)
 		_pop_number(view.position + Vector3(0.0, 0.7, 0.0), Text.t("battle.pop.card", {"card": name}), COLOR_CARD)
@@ -116,6 +110,8 @@ func _play_card_effects(use: CardPlayedEvent, effects: Array[BattleEvent]) -> vo
 		else:
 			await _card_wave_play(use, on_units)
 	_card_in_play = -1
+	if Card.is_special(use.card):
+		_finisher_end()
 
 
 ## 全体に掛かる札: 記録（再生の盤・ログ）には起きた順に食わせ、見せるのは画面の左から右へ、兵を順に短く光らせる（盤を横切る波）。

@@ -152,8 +152,8 @@ const SCENES := {
 	"skill_aim": "精密照準（相手に縮む赤い照準）",
 	"skill_shadow": "シャドウステップ（紫の煙と、消える駒）",
 	"skill_adrenaline": "アドレナリン注射（立ち昇る黄緑の光）",
-	"ult_assault": "総員突撃の発動の瞬間（画面のフラッシュと、必殺技の名前）",
-	"ult_eruption": "魔力解放の効果（全員に同時に立つ光の柱と知らせ）",
+	"ult_assault": "総員突撃の必殺の見せ場の帯（黒い帯、将の姿、技の名前）",
+	"ult_eruption": "魔力解放の技の動き（盤を走り抜ける光の壁）",
 	"spring": "寄って見た回復の泉（水面に広がる波紋。迷宮回廊）",
 	"portal": "寄って見たポータル（渦を巻いて昇る光の粒と、脈打つ面。双子結晶）",
 	"battery_cell": "砲台（マップの物）のマスをクリックして、説明が出ている（砲台のある、並びの先頭のマップ）",
@@ -356,6 +356,10 @@ func _ready() -> void:
 			if not _card_shot_known(name):
 				_quit("screenshots: 知らない札の場面: %s（%s）" % [name, CARD_SHOT_USAGE], 1)
 				return
+		elif name.begins_with(ULT_SHOT):
+			if not _ult_shot_known(name):
+				_quit("screenshots: 知らない必殺技の場面: %s（%s）" % [name, ULT_SHOT_USAGE], 1)
+				return
 		elif not SCENES.has(name):
 			_quit("screenshots: 知らない場面: %s（場面: %s）" % [name, ", ".join(SCENES.keys())], 1)
 			return
@@ -379,6 +383,8 @@ func _run() -> void:
 				ok = await _after_shot(name)
 			elif name.begins_with(CARD_SHOT):
 				ok = await _card_shot(name)
+			elif name.begins_with(ULT_SHOT):
+				ok = await _ult_shot(name)
 			else:
 				ok = await call("_scene_" + name)
 			if ok:
