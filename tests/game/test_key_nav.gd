@@ -342,4 +342,45 @@ func test_the_deck_screen_by_keys() -> void:
 		screen._unhandled_input(_key(KEY_TAB))
 	assert_true(hired, "雇う札を選べる")
 	assert_eq(screen.editing_deck().entries.size(), before + 1, "Enter で雇う")
+	# 部隊の行を Enter で選ぶと、行が作り直される。選んでいたボタンが消えても、次のキーで同じ所のボタンを選び直す（止まらない）。
+	await settle(screen)
+	var troop: String = screen.troop_row_texts(0)[0]
+	var rows: Array = screen.keys().choosable().filter(func(c: Control) -> bool: return c.get_meta(&"row_text", "") == troop)
+	assert_eq(rows.size(), 1, "部隊の行を選べる")
+	var was: int = screen.selected_entry()
+	screen.keys().select(rows[0])
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_ne(screen.selected_entry(), was, "部隊の行を Enter で押す（選ぶ・やめる）")
+	await settle(screen)
+	screen._unhandled_input(_key(KEY_RIGHT))
+	assert_true(KeyNav.is_choosable(screen.keys().current()), "作り直したあとも、キーで選び続けられる")
 	screen.free()
+
+
+## 押したボタンが、押した結果で作り直されて消えても、次のキーで、いちばん近い所のボタンを選び直す。
+func test_a_rebuilt_button_is_chosen_again() -> void:
+	var root := VBoxContainer.new()
+	root.size = Vector2(300.0, 200.0)
+	var rebuild := func(self_ref: Array) -> void:
+		for child in root.get_children():
+			if child is Button:
+				root.remove_child(child)
+				child.queue_free()
+		for i in 2:
+			var button := Button.new()
+			button.custom_minimum_size = Vector2(200, 40)
+			button.pressed.connect(func() -> void: (self_ref[0] as Callable).call(self_ref))
+			root.add_child(button)
+	var holder: Array = [rebuild]
+	rebuild.call(holder)
+	await settle(root)
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	var second := keys.current()
+	keys.input(_key(KEY_ENTER))
+	await settle(root)
+	keys.input(_key(KEY_UP))
+	assert_true(keys.current() != null and keys.current() != second and keys.current().is_inside_tree(), "消えたボタンの代わりに、作り直した並びから選ぶ")
+	assert_eq(root.get_children().filter(func(c: Node) -> bool: return c is Button).find(keys.current()), 0, "同じ所（2 つ目）から上へ")
+	root.free()
