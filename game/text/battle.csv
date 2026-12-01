@@ -227,6 +227,9 @@ battle.effect.spores,胞子
 battle.effect.shift,変身
 battle.effect.shift_due,次の番に{kind}
 battle.effect.shift_later,HP 半分で{kind}
+battle.effect.winding,巻き
+battle.effect.wound,巻かれて撃てる
+battle.effect.unwound,隣に巻き手がいない。撃てない
 battle.hud.detail,詳細
 battle.hud.skill_state.used_up,使用済み
 battle.hud.skill_state.ready,使用可

@@ -417,13 +417,28 @@ func _ranked_count(unit: Unit, cell: Vector2i) -> int:
 	return count + (1 if beside else 0)
 
 
-## 残骸（docs/machines.md）: 相手の残骸に乗る価値（相手に巻き手がいるとき）と、巻き手が自分の残骸の隣にいる価値（直せる残骸 1 つぶん）。
+## 歯車砲 gun が、winder のほかの巻き手に巻かれているか（winder が離れても撃てる）。
+func _wound_by_others(gun: Unit, winder: Unit) -> bool:
+	for other in _battle.units:
+		if other != winder and other != gun and other.side == gun.side and other.has_trait(Evolution.Trait.REPAIRS) \
+				and Footprint.gap(other.cell, other.size, gun.cell, gun.size) == 1:
+			return true
+	return false
+
+
+## 残骸（docs/machines.md）: 相手の残骸に乗る価値（相手に巻き手がいるとき）と、巻き手が自分の残骸の隣にいる価値（直せる残骸 1 つぶん）、
+## 巻き手が、巻かれていない自分の歯車砲の隣にいる価値（GUN_TEND_VALUE）。
 func _wreck_value(unit: Unit, cell: Vector2i) -> float:
 	var value := 0.0
 	var wreck := Monsters.wreck_at(_battle, cell)
 	if wreck != null and wreck.side != _me and Monsters.has_repairer(_battle, wreck.side):
 		value += WRECK_STEP_VALUE
 	if unit.has_trait(Evolution.Trait.REPAIRS):
+		for gun in _battle.units:
+			if gun.side == _me and gun.has_trait(Evolution.Trait.WOUND_TO_FIRE) and Footprint.gap(cell, unit.size, gun.cell, gun.size) == 1 \
+					and not _wound_by_others(gun, unit):
+				value += GUN_TEND_VALUE
+				break
 		for effect in _board.field_effects:
 			if effect.type == FieldEffect.Type.WRECK and effect.side == _me and Footprint.gap(cell, unit.size, effect.center, 1) == 1:
 				var standing := _battle.unit_at(effect.center)

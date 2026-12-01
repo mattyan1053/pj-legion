@@ -44,6 +44,7 @@ enum Trait {
 	SPORES,  ## 周り 8 マスにいる敵の攻撃のダメージを減らす。魔物の糸茸（Monsters）
 	WRECK_ON_FALL,  ## 倒れると、残骸が残る。巻き手が隣にいると直って立つ。機械の兵（Monsters。docs/machines.md）
 	REPAIRS,  ## 隣の味方の残骸を、自分のフェーズの始めに直す。機械の巻き手（Monsters。docs/machines.md）
+	WOUND_TO_FIRE,  ## 隣（上下左右）に味方の巻き手がいる間だけ攻撃できる。機械の歯車砲（Monsters。docs/machines.md）
 }
 
 # ---- 調整値（docs/branch-evolution.md の「調整値」） ----

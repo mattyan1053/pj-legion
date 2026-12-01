@@ -99,7 +99,7 @@ static func _place_area(
 ## 届くかどうかは駒への攻撃と同じ（射程と、間の盾。Combat.reaches）。
 static func can_attack_barricade(battle: Battle, attacker: Unit, cell: Vector2i) -> bool:
 	var barricade := battle.board.barricade_at(cell)
-	if attacker == null or barricade == null or attacker.side == barricade.side:
+	if attacker == null or barricade == null or attacker.side == barricade.side or Monsters.is_unwound(battle, attacker):
 		return false
 	return Combat.reaches_from(battle, attacker.cell, attacker.size, cell, 1, attacker.attack_range())
 

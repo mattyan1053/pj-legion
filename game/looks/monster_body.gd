@@ -16,6 +16,8 @@ extends RefCounted
 ## - 夜の小魔（変身した夜の民の兵）: Cute Animated Monsters の Demon（Demon.fbx）。体の赤を陣営の色に塗り替え、ほかの所を夜の紫に沈める
 ## - 機械の兵（歯車兵・杭打ち・巻き手。docs/machines.md）: Quaternius の Robot（assets/quaternius/robot/Robot.fbx。CC0）。本体を真鍮の色に、
 ##   継ぎ目（Grey）を陣営の色に塗る。兵種は大きさと真鍮の色合いで分ける（仮の姿）
+## - 歯車砲（据え付けの砲。docs/machines.md）: Quaternius の Turret Pack の GearCannon_1（assets/quaternius/turrets/。CC0）。暗い面を真鍮、明るい面を陣営の色に。
+##   動きは無い（unit_body.gd の代わりの動き）
 ## 動きは素材の 4〜5 つ（立つ・走る・殴る・倒れる。大蝙蝠は被弾も）。糸針は unit_body.gd の代わりの動き。
 
 const UnitBody := preload("res://game/unit_body.gd")
@@ -114,6 +116,10 @@ const MODELS := {
 			&"hit": &"MonsterArmature|HitRecieve", &"death": &"MonsterArmature|Death",
 		},
 		"recolor": {"texture": CUTE + "Demon_Texture.png", "hue": 0.0, "width": 0.06, "value": 0.45, "tint": NIGHT_TINT},
+	},
+	UnitKind.Id.GEAR_GUN: {
+		"path": "res://assets/quaternius/turrets/GearCannon_1.fbx", "raw": 1.5, "size": 0.6, "lift": 0.0, "turn": 180.0,
+		"moves": {}, "paint": {"Light": "team", "Dark": BRASS},
 	},
 	UnitKind.Id.WINDER: {"path": ROBOT, "raw": 4.6, "size": 0.7, "lift": 0.0, "moves": ROBOT_MOVES, "paint": {"Main": BRASS_LIGHT, "Grey": "team"}},
 }
