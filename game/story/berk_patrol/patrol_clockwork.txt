@@ -70,7 +70,7 @@ music = battle_crystal
 [battle]
 
 [cues]
-(turn 1) ピップ: 倒れても、ばらばらのまま鳴ってるっす。
+(fallen enemy) ピップ: 倒れても、ばらばらのまま鳴ってるっす。
 (turn 3) ノエ: 巻き手の隣の残骸は、また立ちます。
 (fallen ally) ドーソン: 前に出すぎたな。あいつら、遅いが重いぞ。
 
