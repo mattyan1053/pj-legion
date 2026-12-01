@@ -354,10 +354,11 @@ func _scape_known(name: String) -> bool:
 
 
 ## マップの景色を、決まった構図で撮る（どのマップも同じ構図。並べて見比べるため）。部隊は対戦モードのいつもの編成。
+## 対戦モードに出すマップは対戦モードの形（砲台 V・通り道 P）、出さないマップは話の形で撮る。
 func _scape(name: String) -> bool:
 	var parts := _scape_parts(name)
 	var defined: Scenario
-	if VersusFields.has(StringName(parts[0])) and VersusFields.is_generated(StringName(parts[0])):
+	if VersusFields.has(StringName(parts[0])):  # 対戦モードに出すマップは、対戦モードの形（対戦モードだけの物も置く）
 		defined = VersusFields.scenario_of(StringName(parts[0]))
 	else:
 		var found: Dictionary = Maps.find(parts[0])
@@ -370,6 +371,7 @@ func _scape(name: String) -> bool:
 	_stats = BattleStats.new(_battle)
 	_log = BattleLog.new(_battle, ["プレイヤー1（青）", "プレイヤー2（赤）"] as Array[String])
 	_scene.start_with(_battle, parts[1], _seed, defined.title)
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので）
 	var size: Vector2i = _battle.board.size
 	var middle := Vector3(size.x / 2.0, 0.0, size.y / 2.0)
 	match parts[2]:
