@@ -39,14 +39,14 @@ lesson = レベル 3 に上がった味方は、進化先を 2 つから選ぶ�
 [cut 六日目の朝]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 修練場の 6 日目。稽古の、最後の日。
 岩山の向こうの影の知らせは、まだ森の道の途中にあった。
 
 [talk 最後の朝]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 朝。庭の柵に、影刃が腰かけていた。
 セリス: 今日で仕上げだってね。あたしの出番は？
 ウル: 今日は無い。あと 1 撃で一人前になる者の稽古じゃ。お前は柵の上で見ておれ。
@@ -67,7 +67,7 @@ music = talk_court
 [talk 背丈の柱]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 朝餉のあと。少年は、庭の石の柱の前に立っていた。
 ティオ: 騎士長。一人前になる前に、もう 1 回だけ刻んでください。
 イェルダ: 背丈をか。春に刻んだばかりだろう。
@@ -105,7 +105,7 @@ music = battle_trial
 (fallen enemy) イェルダ: 道は選んだな。もう迷うな、その型で押せ。
 
 [talk 選んだ道]
-music = talk_court
+music = talk_ruel_day
 ティオ: 選んだ！ もう戻れないんだよね。……うん、これでいい。
 イェルダ: 選んだ道だ。胸を張れ、ティオ。
 ウル: 同じ術でも、道が違えば、戦い方も変わる。……修練は、ここまでじゃ。
@@ -113,7 +113,7 @@ music = talk_court
 [talk 柵の上から]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 幻がほどけると、影刃は柵から飛び下りた。
 セリス: 見てたよ、坊や。迷ってたわりに、手は早かったね。
 ティオ: 迷ってないよ！ ……ちょっとしか。
@@ -129,7 +129,7 @@ music = talk_court
 [talk 出立の前]
 place = drill_field
 look = study
-music = talk_tense
+music = talk_ruel_tense
 > 修練を終えた修練場に、森の砦から知らせが届いた。
 イェルダ: 導師。岩山の向こうに、連邦の斥候が出ました。隊を出します。初めての、外の戦であります。
 ウル: うむ。……ひとつ聞いておこう、{hero}。騎士長になって、お前は何を預かったと思うておる。
@@ -146,7 +146,7 @@ music = talk_tense
 [talk 支度]
 place = drill_field
 look = stable_yard
-music = talk_tense
+music = talk_ruel_tense
 > 昼すぎ。修練場は、にわかに出立の支度になった。
 セリス: 岩山の噂、ほんとだったね。足の速い鉄の人。
 イェルダ: 斥候だ。森の砦の見張りが、岩山の向こうに影を 1 つ見た。すぐ岩の陰に消えたそうだ。
@@ -165,7 +165,7 @@ music = talk_tense
 [talk 最後の夕餉]
 place = drill_field
 look = court_hall
-music = talk_court
+music = talk_ruel_day
 > 夕べ。修練場での、最後の夕餉。上座には、今夜も椀が 1 つ置いてある。
 ティオ: 騎士長。外へ出たら、王さまの椀はどうするんですか。
 イェルダ: ここの椀は、留守の者が置く。
@@ -183,7 +183,7 @@ music = talk_court
 [talk 六日目の夜]
 place = drill_field
 look = study_night
-music = talk_night
+music = talk_ruel_night
 > 夜。騎士長は、掟の書を荷の上に置いて、しばらく眺めていた。
 ウル: 持って出るのか、それを。
 イェルダ: 預かった物であります。置いていけば、預かったことになりませぬ。
@@ -206,7 +206,7 @@ music = talk_night
 [cut 修練の終わり]
 place = drill_field
 look = trial_court
-music = talk_road
+music = talk_ruel_bright
 次の朝、隊は 4 人で修練場の門を出た。
 柱には、新しい傷が 1 つ。荷の底には、空の椀が 1 つ。
 留守の術士が、門の内から見送った。
