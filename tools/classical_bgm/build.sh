@@ -22,7 +22,7 @@ mkdir -p "$out"
 
 # 1. 楽譜（Mutopia の LilyPond 2.12 の原稿）を 2.24 の書き方に直し、パートごとの MIDI にする。
 #    winter: 「冬」第 1 楽章、summer: 「夏」第 3 楽章 Presto、spring: 「春」第 1 楽章、autumn: 「秋」第 1 楽章。
-for piece in winter:winter1 summer:summer3 spring:spring1 autumn:autumn1; do
+for piece in winter:winter1 summer:summer3 spring:spring1 autumn:autumn1 autumn:autumn3; do
 	dir="${piece%%:*}"; name="${piece##*:}"
 	cp "$here/$dir"/*.ly "$work"/
 	# 「夏」の原稿の頭の old-relative（2.24 に無い）は消す。和音は \relative の外にだけあるので、音の高さは変わらない。
@@ -35,7 +35,7 @@ done
 # 1b. ほかの楽譜（Mutopia の、パートのファイルの名前が曲ごとに違う原稿）。曲ごとの場所で 2.24 の書き方に直し、
 #    こちらで書いた <曲>-midi.ly（どのパートをどの層に当てるか）で MIDI にする。
 #    fate: ベートーヴェン「運命」第 1 楽章、kleine: モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章、nobm: ムソルグスキー「禿山の一夜」（ピアノ編）。
-for piece in fate:fate1 kleine:kleine1 nobm:nobm1; do
+for piece in fate:fate1 kleine:kleine1 nobm:nobm1 quartet18:q18; do
 	dir="${piece%%:*}"; name="${piece##*:}"
 	mkdir -p "$work/$dir"
 	cp "$here/$dir"/*.ly "$work/$dir"/
@@ -63,11 +63,11 @@ render() {
 		fluidsynth -ni -q -g 0.6 -r 44100 -R 1 -C 0 -T wav -F "$2" "$sf2" "$1" >/dev/null
 	fi
 }
-for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1}; do
+for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1 hunt_peak:autumn3 quartet_peak:q18}; do
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"
-	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak) mode="limit";; esac
+	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak|hunt_peak|quartet_peak) mode="limit";; esac
 	python3 "$here/finish.py" "$work/$version.wav" "$(cat "$work/$version.mid.loop")" "$out/$version.ogg" $mode
 	rm -f "$out/$version.loop.wav"
 	if [ -n "$mode" ] || [ -n "${MEASURE:-}" ]; then

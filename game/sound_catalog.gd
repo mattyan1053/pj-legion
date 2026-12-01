@@ -43,7 +43,7 @@ const MUSIC := {
 	&"battle_tense": {"path": "res://assets/audio/oga-battle/determined_pursuit_loop.ogg", "loop": true, "volume_db": -8.5},
 	## 中ボスを倒す戦い（巨大な魔物に挑む曲）。
 	&"battle_boss": {"path": "res://assets/audio/oga-battle/the_fire_dragon_loop.ogg", "loop": true, "volume_db": -8.0},
-	## 敵を全滅させる戦い（攻め込む行進の曲。4 分あり、途中で形が変わる）。
+	## （使っていない。消す候補。12/1 まで連邦の「岩山の掃討」の曲。いまはセリスの主題 battle_celis）QaziJamJam。
 	&"battle_rout": {"path": "res://assets/audio/oga-battle/qazijamjam.ogg", "loop": true, "volume_db": -8.5},
 	## （使っていない。消す候補。12/1 まで騎士領の物語の最後の話の曲。いまは battle_ruel_final）A Legend Will Rise。
 	&"battle_last": {"path": BGM_SETS_DIR + "a_legend_will_rise.ogg", "loop": true, "volume_db": -11.5},
@@ -73,6 +73,10 @@ const MUSIC := {
 	&"battle_ruel_final": {"path": CLASSICAL_DIR + "fate_peak.ogg", "loop": true, "volume_db": -5.5},
 	## 亡者の主題（どの物語でも）。ムソルグスキー「禿山の一夜」。
 	&"battle_dead": {"path": CLASSICAL_DIR + "nobm_peak.ogg", "loop": true, "volume_db": -5.5},
+	## セリスの主題（連邦の物語で、セリスの隊と戦う話）。ヴィヴァルディ「秋」第 3 楽章「狩り」。段 3。
+	&"battle_celis": {"path": CLASSICAL_DIR + "hunt_peak.ogg", "loop": true, "volume_db": -5.5},
+	## ハーデンの偵察隊の主題（騎士領の物語で、連邦の偵察隊と戦う話）。ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。段 3。
+	&"battle_scouts": {"path": CLASSICAL_DIR + "quartet_peak.ogg", "loop": true, "volume_db": -5.5},
 	## ストーリーの会話（話のファイルの before_music・after_music で選ぶ。docs/sound.md）。前の会話は、ふつうは対戦の曲を小さく（TALK_BATTLE_DB）。
 	## 軽い会話（酒場の曲。演習の始まりなど）。
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
@@ -117,6 +121,8 @@ const THEMES := {
 	&"battle_warden": &"warden",  # 番人
 	&"battle_trial": &"trial_phantoms",  # 修練の幻の隊
 	&"battle_dead": &"the_dead",  # 亡者
+	&"battle_celis": &"celis",  # セリス（連邦の物語で）
+	&"battle_scouts": &"harden_scouts",  # ハーデンの偵察隊（騎士領の物語で）
 }
 ## 物語ごとの最終章だけの曲（その物語の最後の話のほかでは鳴らさない。テストが確かめる）。
 const FINALS := [&"battle_berk_final", &"battle_ruel_final"]

@@ -14,6 +14,8 @@
 [episode]
 title = 森の守り
 map = mist_forest
+music = battle_scouts
+climax_music = battle_scouts
 
 [cast]
 イェルダ = ally, paladin evolved crown yelda
@@ -73,7 +75,7 @@ music = talk_tense
 [sortie]
 
 [talk 森の入り口]
-music = battle_knight
+music = battle_scouts
 ハーデン: ベルク連邦、少尉のハーデンだ。騎士長{hero}に話がある。古戦場の亡者のことだ。
 ティオ: この人がハーデン……。ぼくらの森に、鉄の人が並んでる。
 イェルダ: ……貴公か。だが、武器を帯びて森へ入った者の話は聞けぬ。それが掟である。

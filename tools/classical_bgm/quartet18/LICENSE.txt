@@ -1,0 +1,6 @@
+The LilyPond files QuartetOpus18_No4_1.ly, violinoone.ly, violinotwo.ly, viola.ly and cello.ly are from the Mutopia Project
+("String Quartet Op. 18 No. 4, 1st movement" by Ludwig van Beethoven, Mutopia-2006/07/30-790, typeset by Stelios Samelis;
+source: Breitkopf and Hartel (1862-1865)), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O18/QuartetOpus18_No4_1/QuartetOpus18_No4_1-lys
+The typesetter placed this sheet music in the public domain (header: copyright = "Public Domain"). The composition is in the public domain.
+q18-midi.ly was written for this repository and is also placed in the public domain.

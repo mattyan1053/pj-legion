@@ -15,7 +15,8 @@
 [episode]
 title = 岩山の掃討
 map = crystal_gorge
-music = battle_rout
+music = battle_celis
+climax_music = battle_celis
 wins = routed
 
 [cast]
@@ -77,7 +78,7 @@ music = talk_road
 [sortie]
 
 [talk 岩山の前]
-music = battle_rout
+music = battle_celis
 ハーデン: セリスの隊は、この岩山の向こうだ。
 ドーソン: 端から端まで、石の山だ。ピップの言ったとおり、足は掛けるなよ。
 ノエ: 両端だけ、切れています。東か西へ回れば、抜けられそうです。
