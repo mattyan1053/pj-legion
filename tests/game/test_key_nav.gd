@@ -297,3 +297,11 @@ func test_the_map_select_moves_between_rows_and_to_the_deck_button() -> void:
 	assert_true(label in [Text.t("setup.edit_deck"), Text.t("menu.to_title")], "いちばん下でボタン")
 	_texts(screen, [KEY_ENTER])
 	screen.free()
+
+
+## マップ選択でキーで選んだカードは、キーで選んだものとして覚える（送ってカードがマウスの下へ来ても、選びが替わらない）。
+func test_the_map_select_remembers_a_key_choice() -> void:
+	var screen := await _list_screen("res://game/map_select_screen.gd")
+	_texts(screen, [KEY_RIGHT])
+	assert_true(screen.is_choosing_by_key(), "キーで選んだマップを、キーで選んだと覚える")
+	screen.free()

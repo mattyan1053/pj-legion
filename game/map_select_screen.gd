@@ -478,3 +478,8 @@ func _label(text: String, font_size: int) -> Label:
 ## キーボードでカードとボタンを選ぶ道具（key_nav.gd。検査とスクリーンショットの道具用）。
 func keys() -> RefCounted:
 	return _keys.nav
+
+
+## いまのカードを、キーボードで選んだか（検査用）。
+func is_choosing_by_key() -> bool:
+	return _by_key

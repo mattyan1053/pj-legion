@@ -71,9 +71,10 @@ func _nav_start() -> Control:
 
 
 ## nav で選んでいるものに、カードの選び（selected）を合わせる（カードでなければ -1）。
+## カードなら、同じカードでも渡す（選んだときに出す mouse_entered で、画面がもう乗せたことにしていても、キーで選んだと知らせる）。
 func _sync_nav() -> void:
 	var at: int = (cards.call() as Array).find(nav.current())
-	if at != current.call():
+	if at >= 0 or current.call() >= 0:
 		selected.call(at)
 
 
