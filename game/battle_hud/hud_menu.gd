@@ -22,6 +22,7 @@ func set_menu(items: Array) -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.theme_type_variation = UiTheme.BUTTON_ACTION
+		button.name = String(id)  # キーボードで選んでいる項目を、検査が名前で読む
 		# 幅は決めておき、項目の言葉で変えない。入らない言葉は字を小さくし、それでも入らなければ「…」（いまの項目では切れない。tests/game/test_steady_frames.gd）。
 		button.custom_minimum_size = Vector2(MENU_ITEM_WIDTH, 34.0)
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -39,6 +40,16 @@ func set_menu(items: Array) -> void:
 			if font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room:
 				break
 	_menu.reset_size()
+
+
+## 駒のそばのメニューの、押せる最初の項目（出していなければ null）。キーボードの Tab で最初に選ぶ。
+func first_menu_button() -> Control:
+	if not _menu.visible:
+		return null
+	for button: Button in _menu_buttons.values():
+		if not button.disabled:
+			return button
+	return null
 
 
 ## メニューの大きさ（出していなければ 0）。
