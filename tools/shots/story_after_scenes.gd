@@ -46,6 +46,11 @@ func _after_shot(name: String) -> bool:
 	var parts := _after_shot_parts(name)
 	var episode: RefCounted = parts[0]
 	_app.context.story.choose_campaign(Story.campaign_of(episode))  # クリアは、その物語の記録に書く
+	# 前の話はクリアしたことにする（遊ぶ人と同じ進み具合。手札ありの話で、解放した札が山に入る。docs/story-hand.md）。
+	for earlier: RefCounted in Story.campaign_of(episode).episodes:
+		if earlier == episode:
+			break
+		_app.context.story.clear(earlier.id)
 	var run: Run = _app.context.story.run_now(episode)
 	while not run.is_done() and run.scene() != Story.SORTIE:
 		run.index += 1  # 出撃準備より前の場面は通らない
