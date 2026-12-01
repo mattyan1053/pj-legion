@@ -33,13 +33,13 @@ wins = boss_slain
 # カットシーン: 岩山を下りて、大岩の峠へ。
 [cut 峠]
 place = boulder_pass
-music = talk_calm
+music = talk_mystic
 大岩の峠。縫い目の結び目には、番人が立つ。
 岩山を下りた隊は、昼すぎに、峠の上り口に着いた。
 
 [talk 峠の上り]
 place = boulder_pass
-music = talk_calm
+music = talk_tense
 > 峠の上り道。大岩のあいだに、踏み固められた跡が続いていた。
 セリス: 足あとが新しい。鉄の人の靴だよ。数が多い。
 イェルダ: 偵察隊か。
@@ -60,7 +60,7 @@ music = talk_calm
 
 [talk 大岩の陰]
 place = boulder_pass
-music = talk_calm
+music = talk_tense
 > 大岩の陰。騎士長は、剣の柄を握り直した。
 ティオ: 騎士長、手が白くなってます。
 イェルダ: ……そうか。
@@ -157,7 +157,7 @@ music = talk_dark
 [talk 森へ急ぐ夜]
 place = boulder_pass
 look = night
-music = talk_calm
+music = talk_night
 > 夜。峠のふもとで、隊は短い休みを取った。騎士長は、掟の書を開いていた。
 ウル: 書くのか。
 イェルダ: はい。古戦場の 1 行の隣に、もう 1 行。
@@ -181,7 +181,7 @@ music = talk_calm
 
 [cut 森へ]
 place = mist_forest
-music = talk_dark
+music = talk_tense
 夜が明ける前に、隊は峠を発った。
 森の入り口に着いたとき、木々のあいだに、鉄の人の旗が並んでいた。
 

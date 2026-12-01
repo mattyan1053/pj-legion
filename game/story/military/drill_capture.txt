@@ -31,7 +31,7 @@ wins = hq_captured
 [talk 六日目の朝]
 place = boulder_pass
 look = mess_yard
-music = talk_calm
+music = talk_garrison
 > 6 日目の朝。演習は、今日で終わる。
 ドーソン: 少尉、今日の稽古は旗です。教導隊の旗を、引き倒してもらいます。
 ハーデン: 将を倒すのでは、足りないのか。
@@ -47,7 +47,7 @@ music = talk_calm
 
 [talk 旗竿の下]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 少尉たちが着く前。練兵場の旗竿の下で、教導隊の軍曹が待っていた。
 教導隊員: 早いですね、曹長。最後の日くらい、ゆっくり来ればいいのに。
 ドーソン: 最後の日だから早いんだ。旗の立て方を見に来た。
@@ -90,7 +90,7 @@ music = talk_bright
 
 [talk 柵の外]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 片付けのあと。教導隊は、騎士の盾を荷車に積み終えていた。
 教導隊員: 6 日で、旗まで取られました。教導隊としては、面目が無いですよ、新任どの。
 ハーデン: 6 日、相手をしてくれて助かった。軍曹たちの斬り方は、覚えて行く。
@@ -112,7 +112,7 @@ music = talk_calm
 
 [talk 教官室]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 夕方。練兵場の教官室で、曹長は机の引き出しを空にしていた。
 マルタ: あら、もう片付けてるの。言ってから、半日も経ってないのに。
 ドーソン: 鍵は軍曹に預けた。教官の役は、当分あいつが見る。
@@ -129,14 +129,14 @@ music = talk_calm
 
 [cut その夜]
 color = night
-music = talk_calm
+music = talk_night
 出発の前の晩。練兵場の東の端では、縫い目の土地の結晶が、夜どおし光っている。
 夜が明ければ、偵察隊は尾根へ発つ。
 
 [talk 東の端の夜]
 place = drill_field
 look = night
-music = talk_calm
+music = talk_night
 ノエ: 少尉。……こんな端まで、どうされたんですか。
 ハーデン: 尾根のほうを見ていた。お前こそ、早く寝ろ。
 ノエ: 眠れなくて。……少尉は、谷が、こわくないですか。
@@ -154,7 +154,7 @@ music = talk_calm
 [talk 最後の報告]
 place = drill_field
 look = garrison_night
-music = talk_calm
+music = talk_night
 > 夜更け。教官室の灯りの下で、少尉は 6 日目の報告を書いた。
 ドーソン: まだ書いてましたか。最後の報告ですな。
 ハーデン: 演習を終える。偵察隊は明朝、尾根へ発つ。……それと、隊の数だ。
@@ -181,7 +181,7 @@ music = talk_calm
 
 [cut 六日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 演習の報告は、それで終わった。
 少尉は名簿を閉じる前に、余白に書き足した名前を数えた。
 会っていない名前が、まだ 1 つ残っていた。斥候、ピップ上等兵。
