@@ -8,6 +8,7 @@
 区切りの役（form の 3 つ目）:
 - thin: 薄い所。旋律（独奏）+ 低い弦（チェロ）+ 内声を弱く + パッド。
 - full: 厚い所。thin に、コントラバス（チェロの 1 オクターブ下）と、旋律の 1 オクターブ下のホルン（または合唱）を足す。
+- どの役も、音は楽譜の長さのまま（タイで小節をまたぐ音も。区切りの終わりで切る。held_notes）。
 - turn: 戻り。楽譜の和音（その小節の頭の和音）を伸ばすだけ（パッドと低い弦）。ループの頭へ静かにつなぐ。
 
 spec の鍵:
@@ -25,6 +26,13 @@ from arrange import Score, Source, into_range
 
 LEVEL = {"solo": 80, "inner": 60, "cello": 68, "contrabass": 64, "double": 54, "pad": 46, "arp": 58, "timpani": 50}
 INNER = (("violinone", "violin1"), ("violintwo", "violin2"), ("viola", "viola"))
+
+
+def held_notes(src, part, bar, until):
+    """小節 bar に頭のある音: [(小節の中の拍, 長さ, 高さ)]。長さは楽譜のまま（小節をまたいで伸ばす音も）で、区切りの終わり（小節 until の頭）で切る。
+    Source.bar_notes は小節の終わりで切るので、タイで次の小節へ伸ばす音が、次の小節では休みになってしまう。"""
+    lo, hi = bar * src.beats, until * src.beats
+    return [(s - lo, min(e, hi) - s, n) for (s, e, n) in src.parts[part] if lo <= s < lo + src.beats]
 
 
 def arrange_quiet(parts, spec, beats):
@@ -52,7 +60,7 @@ def arrange_quiet(parts, spec, beats):
                         score.add(pad, out, beats - 0.1, q, level["pad"] + 6)
                 continue
             # 旋律
-            for (off, length, pitch) in src.bar_notes(solo_from, bar):
+            for (off, length, pitch) in held_notes(src, solo_from, bar, end):
                 score.add("solo", out + off, length, pitch, level["solo"] if full else level["solo"] - 6)
                 if full and double:
                     score.add(double, out + off, length, into_range(pitch - 12, 48, 72), level["double"])
@@ -63,11 +71,11 @@ def arrange_quiet(parts, spec, beats):
                 if spec.get("quartet") and part == "violinone":
                     continue  # 四重奏は独奏の層が第 1 ヴァイオリン（*-midi.ly）。同じ線を弦の合奏で重ねない
                 name = "pizz" if inner_kind == "pizz" and part != "viola" else layer
-                for (off, length, pitch) in src.bar_notes(part, bar):
+                for (off, length, pitch) in held_notes(src, part, bar, end):
                     v = level["inner"] if full else level["inner"] - 8
                     score.add(name, out + off, min(length, 0.45) if name == "pizz" else length, pitch, v)
             # 低い弦
-            for (off, length, pitch) in src.bar_notes("cello", bar):
+            for (off, length, pitch) in held_notes(src, "cello", bar, end):
                 score.add("cello", out + off, length, pitch, level["cello"] if full else level["cello"] - 6)
                 if full:
                     score.add("contrabass", out + off, length, pitch - 12, level["contrabass"])

@@ -18,17 +18,17 @@
 
 | ファイル | 曲 | 楽譜（Mutopia。浄書者、ライセンス） | 使う小節（0 始まり） | テンポ | 長さ | 楽器の数 | LRA | 大きさ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `talk_winter2.ogg` | ヴィヴァルディ「冬」第 2 楽章 Largo | Mutopia-2010/02/08-351（Anonymous、CC BY-SA 3.0） | 0〜16 | ♩=56 | 1:13 | 7 | 3.5 LU | 760 KB |
-| `talk_autumn2.ogg` | 「秋」第 2 楽章 Adagio molto | Mutopia-2010/02/08-350（同） | 0〜13 | ♩=46 | 0:55 | 8 | 8.1 LU | 580 KB |
+| `talk_winter2.ogg` | ヴィヴァルディ「冬」第 2 楽章 Largo | Mutopia-2010/02/08-351（Anonymous、CC BY-SA 3.0） | 0〜16 | ♩=56 | 1:13 | 7 | 3.4 LU | 756 KB |
+| `talk_autumn2.ogg` | 「秋」第 2 楽章 Adagio molto | Mutopia-2010/02/08-350（同） | 0〜13 | ♩=46 | 0:55 | 8 | 4.1 LU | 584 KB |
 | `talk_summer2.ogg` | 「夏」第 2 楽章 Adagio – Presto | Mutopia-2010/02/08-336（同） | 0〜16 | ♩=54 | 1:16 | 9 | 5.5 LU | 792 KB |
-| `talk_spring3.ogg` | 「春」第 3 楽章 Danza pastorale | Mutopia-2010/02/08-301（同） | 0〜11 | ♩=84 | 0:51 | 8 | 4.3 LU | 564 KB |
-| `talk_op3.ogg` | ヴィヴァルディ 作品 3 第 6 番 第 2 楽章 Largo | Mutopia-2016/06/27-2048（Felix Janda、パブリックドメイン） | 0〜13 | ♩=50 | 1:07 | 7 | 3.6 LU | 704 KB |
+| `talk_spring3.ogg` | 「春」第 3 楽章 Danza pastorale | Mutopia-2010/02/08-301（同） | 0〜11 | ♩=84 | 0:51 | 8 | 2.9 LU | 556 KB |
+| `talk_op3.ogg` | ヴィヴァルディ 作品 3 第 6 番 第 2 楽章 Largo | Mutopia-2016/06/27-2048（Felix Janda、パブリックドメイン） | 0〜13 | ♩=50 | 1:07 | 7 | 3.2 LU | 704 KB |
 | `talk_romanze.ogg` | モーツァルト K.525 第 2 楽章 Romanze | Mutopia-2018/08/04-2230（Mike Blackstock、パブリックドメイン） | 1〜16 | ♩=63 | 1:01 | 7 | 4.2 LU | 636 KB |
 | `talk_menuetto.ogg` | 同 第 3 楽章 Menuetto | 同 | 1〜32 | ♩=96 | 1:00 | 7 | 3.9 LU | 632 KB |
 | `talk_k421.ogg` | モーツァルト 弦楽四重奏曲 K.421 第 1 楽章 | Mutopia-2013/07/07-273（Maurizio Tomasi、パブリックドメイン） | 0〜11 | ♩=60 | 0:48 | 8 | 3.3 LU | 500 KB |
-| `talk_moonlight.ogg` | ベートーヴェン「月光」第 1 楽章 | Mutopia-2007/02/11-276（Stewart Holmes、CC BY-SA 2.5） | 0〜21 | ♩=60 | 1:28 | 6 | 6.0 LU | 872 KB |
+| `talk_moonlight.ogg` | ベートーヴェン「月光」第 1 楽章 | Mutopia-2007/02/11-276（Stewart Holmes、CC BY-SA 2.5） | 0〜21 | ♩=60 | 1:28 | 6 | 6.0 LU | 868 KB |
 | `talk_pathetique.ogg` | ベートーヴェン「悲愴」第 2 楽章 | Mutopia-2011/10/25-295（Chris Sawer、パブリックドメイン） | 0〜13（2/4 の 2 小節ずつ） | ♩=40 | 1:24 | 6 | 3.5 LU | 856 KB |
-| `talk_dawn.ogg` | ムソルグスキー「禿山の一夜」の終わり（夜明け） | `nobm_peak.ogg` と同じ（Robert Clausecker、CC BY 3.0） | 412〜427 | ♩=60 | 1:04 | 6 | 3.4 LU | 676 KB |
+| `talk_dawn.ogg` | ムソルグスキー「禿山の一夜」の終わり（夜明け） | `nobm_peak.ogg` と同じ（Robert Clausecker、CC BY 3.0） | 412〜427 | ♩=60 | 1:04 | 6 | 3.5 LU | 664 KB |
 
 - 大きさは書き出しで -16 LUFS（積分ラウドネス）にそろえ、ゲームの表（`volume_db` -4.0）で会話のねらい -20 LUFS にする。楽器の数は、編曲の MIDI のトラックの数（打楽器はティンパニだけ。緊迫の 2 曲）。
 - ループの終わりは、頭の小節の和音へ戻れる小節（主和音か属和音）で切った。つなぎ目の段差（`finish.py`）はどれも 0.25 以下。**耳では聴いていない。**
