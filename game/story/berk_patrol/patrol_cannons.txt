@@ -20,8 +20,9 @@ title = 巻かれた大砲
 map = seam_vale
 wins = routed
 lesson = 大砲は隣に巻き手がいる間だけ撃つ。巻き手を倒せば、大砲は黙る
-music = battle_tense
+music = battle_brass
 victory_mood = quiet
+climax_music = battle_brass
 
 [cast]
 ハーデン = ally
@@ -54,7 +55,7 @@ music = talk_warden
 
 [talk 谷の底]
 place = seam_vale
-music = talk_warden
+music = battle_brass
 > 谷の底に、筒の長い物が 2 つ据えてあった。歯車の台の上で、筒の口がゆっくり回っていた。
 ノエ: 大砲です。……連邦の大砲とは、形が違います。煙の出る口がありません。
 ドーソン: 歯車の台に載ってますな。脇に小さいのが張り付いて、鍵を巻いてる。
@@ -67,7 +68,7 @@ music = talk_warden
 
 [talk 刻みの合図]
 place = seam_vale
-music = battle_tense
+music = battle_brass
 > 大砲の脇の巻き手が、背の鍵をひと回し巻いた。谷じゅうの人形が、同じ音で鳴った。
 巻き手: ……カチ。……昼の、灯り。……巻き、はじめ。
 ハーデン: 連邦の偵察隊だ。数を数えに来ただけだ。

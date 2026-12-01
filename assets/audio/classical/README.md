@@ -11,6 +11,18 @@
 `quartet_peak.ogg`（ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。ハーデンの偵察隊の主題 `battle_scouts`。Mutopia-2006/07/30-790、浄書者がパブリックドメインに。音は AVL Drumkits を使うので CC BY-SA 3.0）。
 作りは同じ（`arrange.py` の `HUNT_PEAK_FORM`・`QUARTET_PEAK_FORM`）。原稿は `tools/classical_bgm/autumn/`・`quartet18/`。
 
+**12/1（段 4 の 2 つ目）: 相手の主題の残り**（`docs/sound.md` の「物語ごとの曲の設計」）。作りは「冬」山4 と同じ（`peak.py`、転調なし。`arrange.py` の `CORIOLAN_PEAK_FORM` など）。太鼓に AVL Drumkits を使うので **CC BY-SA 3.0**。
+ogg は品質 3（exe を軽くする）。楽譜はどれも浄書者がパブリックドメインにしたもの（取ってきた日・ライセンスを確かめた日: 2026-12-01。原稿は `tools/classical_bgm/` の `coriolan/`・`mountainking/`・`erlkonig/`・`woodensoldiers/`、`LICENSE.txt` 付き）。
+
+| ファイル | 曲 | 主題 | 楽譜（Mutopia。浄書者） | テンポ | 長さ | 楽器の数 | LRA | 大きさ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `coriolan_peak.ogg` | ベートーヴェン「コリオラン」序曲 作品 62 | ヴァルト少佐（騎士領 9。`battle_wald`） | Mutopia-2013/02/06-57（Jan Nieuwenhuizen。弦のパートだけ使う） | ♩=144 | 1:28 | 22 | 5.6 LU | 1120 KB |
+| `mountain_peak.ogg` | グリーグ「山の魔王の宮殿にて」（ピアノ編） | 縫い代の魔物（番外 1・4・5。`battle_beasts`） | Mutopia-2013/12/07-1888（Coyau） | ♩=138 | 1:22 | 22 | 6.2 LU | 988 KB |
+| `erlking_peak.ogg` | シューベルト「魔王」D.328（歌とピアノ） | 黒い外套の一隊（番外 6・8。`battle_cloaks`） | Mutopia-2007/09/07-1030（Ph. Raynaud） | ♩=138 | 1:23 | 22 | 7.8 LU | 1032 KB |
+| `soldiers_peak.ogg` | チャイコフスキー「木の兵隊の行進」作品 39-5 | 真鍮の人形（番外 7・9。`battle_brass`） | Mutopia-2015/01/17-1806（Anonymous） | ♩=120 | 1:08 | 22 | 5.1 LU | 840 KB |
+
+- 大きさは -16 LUFS（表の `volume_db` -5.5 で対戦のねらい -21.5 LUFS）。楽器の数は編曲の MIDI のトラックの数（ほかの戦いの曲と同じ組）。区切りごとの大きさは、どれもサビ（peak・peak2）が入り・独奏・抜きより 3〜8 LU 上（`sections.py`）。**耳では聴いていない。**
+
 **12/1（段 4 の 1 つ目）: 会話の曲**（`talk_*.ogg`。`docs/sound.md` の「会話の曲」）。話の会話の後ろで鳴らす曲を、戦いの曲と同じ楽譜の読み方・同じ楽器の組（`tones.py` の `blend`）で、
 静かに組んだ（`tools/classical_bgm/quiet.py`。層を少なく、遅く、太鼓なし、楽譜の長さのまま。ピッツィカートの弦だけ足した）。どれも **CC BY-SA 3.0** で出す（太鼓の音源は使っていない。
 楽譜のライセンスは下の表。表記はクレジットの表と `LICENSE.txt`）。ogg は品質 2（会話の曲は静かで、低い品質でも崩れにくい。exe を軽くする）。取ってきた日・ライセンスを確かめた日: 2026-12-01。
