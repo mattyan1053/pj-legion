@@ -11,20 +11,23 @@ func _buttons_ready() -> bool:
 ## 「同じマップで再戦」と、流れの外への行き先（set_leave。既定は「タイトルへ」）は、いつも出す。
 func set_destinations(boards: Array[Array], setup: bool, squad := false) -> void:
 	while _board_buttons.size() < boards.size():
-		var button := _button("", 0.0)
+		var button := _button("", SMALL_WIDTH)
 		button.set_meta(&"sound", &"ui_confirm")
 		button.mouse_filter = _again_button.mouse_filter
 		button.pressed.connect(func() -> void: restart_pressed.emit(button.get_meta(&"field"), true))
-		_again_button.get_parent().add_child(button)
+		_maps_row.add_child(button)
+		_small(button)
 		_board_buttons.append(button)
 	for index in _board_buttons.size():
 		var button := _board_buttons[index]
 		button.visible = index < boards.size()
 		if button.visible:
 			button.set_meta(&"field", boards[index][0])
-			button.text = Text.t("result.new_board", {"board": boards[index][1]})
+			button.text = boards[index][1]
+	_maps_button.visible = not boards.is_empty()
 	_setup_button.visible = setup
 	_squad_button.visible = squad
+	show_maps(false)
 
 
 ## 「次へ」を出すか（対戦の画面が、渡されたもの（battle_source.gd）に聞いて決める。決着の画面を出すたびに決める）。
@@ -35,8 +38,6 @@ func set_continue(shown: bool, retry := false) -> void:
 	_continue_button.visible = shown
 	_leave_button.visible = not shown
 	_enter_retries = retry and not shown
-	_again_button.add_theme_font_size_override("font_size", BIG_FONT if _enter_retries else BUTTON_FONT)
-	_prompt.text = Text.t("result.prompt", {"destination": enter_destination()})
 	_mark_enter_button()
 
 
@@ -44,15 +45,71 @@ func set_continue(shown: bool, retry := false) -> void:
 ## 押すと title_pressed（対戦の画面が、その行き先へ進む）。
 func set_leave(text: String) -> void:
 	_leave_button.text = text
-	_prompt.text = Text.t("result.prompt", {"destination": enter_destination()})
 	_mark_enter_button()
 
 
-## Enter で選ぶボタンを、いちばん大事なボタンの見た目（金の地）にする。ほかの行き先は、ふつうのボタン。
+## Enter で選ぶボタンを、上の段に 1 つだけ大きく（金の地。右に「Enter」の札）。ほかの行き先は、下の段に小さく 1 列。
+## 「新しいマップ」は 1 つのボタンにまとめ、押すと下の段がマップの名前の並びに替わる（show_maps）。
 func _mark_enter_button() -> void:
 	var target := _continue_button if _continue_button.visible else (_again_button if _enter_retries else _leave_button)
-	for button: Button in [_continue_button, _again_button, _leave_button]:
-		button.theme_type_variation = UiTheme.BUTTON_PRIMARY if button == target else &""
+	var order: Array[Button] = [_continue_button, _again_button, _maps_button, _setup_button, _squad_button, _replay_button, _leave_button, _detail_button]
+	for button in order:
+		var row := _main_row if button == target else _small_row
+		if button.get_parent() != row:
+			button.get_parent().remove_child(button)
+			row.add_child(button)
+		row.move_child(button, -1)
+		if button == target:
+			button.theme_type_variation = UiTheme.BUTTON_PRIMARY
+			button.add_theme_font_size_override("font_size", BIG_FONT)
+			button.custom_minimum_size = MAIN_SIZE
+		else:
+			button.theme_type_variation = UiTheme.BUTTON_GHOST if button == _detail_button else &""
+			_small(button)
+	if _prompt.get_parent() != target:
+		_prompt.get_parent().remove_child(_prompt)
+		target.add_child(_prompt)
+	# ボタンの右の端に、縦は真ん中に留める（ボタンの大きさが決まる前でも、決まったあとでも同じ所）。
+	_prompt.anchor_left = 1.0
+	_prompt.anchor_right = 1.0
+	_prompt.anchor_top = 0.5
+	_prompt.anchor_bottom = 0.5
+	_prompt.offset_left = -70.0
+	_prompt.offset_right = -12.0
+	_prompt.offset_top = -11.0
+	_prompt.offset_bottom = 11.0
+
+
+func _small(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", SMALL_FONT)
+	button.custom_minimum_size = Vector2(SMALL_WIDTH, SMALL_HEIGHT)
+
+
+## 下の段を、「新しいマップ」のマップの名前の並びにする（偽で、行き先の並びに戻す）。
+func show_maps(shown: bool) -> void:
+	_maps_row.visible = shown
+	_small_row.visible = not shown
+
+
+## 上の段の（Enter で選ぶ）ボタンの文字と、いま見えている下の段のボタンの文字の並び。検査用。
+func main_text() -> String:
+	for button in _main_row.get_children():
+		if button is Button:
+			return button.text
+	return ""
+
+
+func lower_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for button in (_maps_row if _maps_row.visible else _small_row).get_children():
+		if button is Button and button.visible:
+			texts.append(button.text)
+	return texts
+
+
+## 下の段が、マップの名前の並びか。検査用。
+func is_showing_maps() -> bool:
+	return _maps_row.visible
 
 
 ## 流れの外への行き先のボタンを出しているか。検査用。
@@ -65,9 +122,9 @@ func leave_text() -> String:
 	return _leave_button.text
 
 
-## 入力の案内（「行き先を選ぶ（Enter で…）」）の、画面の上の場所。検査用。
-func prompt_rect() -> Rect2:
-	return _prompt.get_global_rect()
+## 行き先のボタン（上の段と下の段）が画面に占める四角。検査用。
+func actions_rect() -> Rect2:
+	return _actions.get_global_rect()
 
 
 ## 出そろったあとの Enter で選ぶ行き先の名前（ボタンの文字）。
@@ -161,45 +218,54 @@ func _place_reason() -> void:
 
 func _build_actions() -> void:
 	_actions = VBoxContainer.new()
-	_actions.add_theme_constant_override("separation", 6)
+	_actions.add_theme_constant_override("separation", 8)
 	_actions.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_body.add_child(_actions)
-	var row := _row()
-	# 「次へ」は「同じマップで再戦」と同じ行の先頭に置く（ストーリーでは新しい盤面のボタンが出ないので、行が空く。
-	# 行を分けると、戦績の行が多いときにボタンが画面の下の帯に重なる）。
-	_continue_button = _button(Text.t("result.next"), 240.0)
+	# 上の段は Enter で選ぶ 1 つ、下の段はほかの行き先（_mark_enter_button が振り分ける）。下の段は、高さを空でも変えない。
+	_main_row = _row()
+	_small_row = _row()
+	_maps_row = _row()
+	_maps_row.visible = false
+	for row: HBoxContainer in [_small_row, _maps_row]:
+		row.add_theme_constant_override("separation", 8)
+		row.custom_minimum_size.y = SMALL_HEIGHT
+	_continue_button = _button(Text.t("result.next"), SMALL_WIDTH)
 	_continue_button.set_meta(&"sound", &"ui_confirm")
-	_continue_button.theme_type_variation = UiTheme.BUTTON_PRIMARY
-	_continue_button.add_theme_font_size_override("font_size", BIG_FONT)
 	_continue_button.pressed.connect(press_continue)
 	_continue_button.visible = false
-	row.add_child(_continue_button)
-	_again_button = _button(Text.t("result.again"), 240.0)
+	_again_button = _button(Text.t("result.again"), SMALL_WIDTH)
 	_again_button.set_meta(&"sound", &"ui_confirm")
 	_again_button.pressed.connect(press_again)
-	row.add_child(_again_button)
-	# 「新しいマップ」のボタンは、この行に set_destinations が足す。
-	var leave := _row()
-	_setup_button = _button(Text.t("result.setup"), 320.0)
+	_maps_button = _button(Text.t("result.new_boards"), SMALL_WIDTH)
+	_maps_button.pressed.connect(show_maps.bind(true))
+	_maps_button.visible = false
+	_setup_button = _button(Text.t("result.setup"), SMALL_WIDTH)
 	_setup_button.pressed.connect(setup_pressed.emit)
-	leave.add_child(_setup_button)
-	_squad_button = _button(Text.t("result.squad"), 220.0)
+	_squad_button = _button(Text.t("result.squad"), SMALL_WIDTH)
 	_squad_button.pressed.connect(press_choose_squad)
 	_squad_button.visible = false
-	leave.add_child(_squad_button)
-	_replay_button = _button(Text.t("result.replay"), 180.0)
+	_replay_button = _button(Text.t("result.replay"), SMALL_WIDTH)
 	_replay_button.pressed.connect(press_replay)
 	_replay_button.visible = false
-	leave.add_child(_replay_button)
-	_leave_button = _button(Text.t("result.to_title"), 180.0)
+	_leave_button = _button(Text.t("result.to_title"), SMALL_WIDTH)
 	_leave_button.pressed.connect(title_pressed.emit)
-	leave.add_child(_leave_button)
-	_detail_button = _button("", 220.0)
-	_detail_button.theme_type_variation = UiTheme.BUTTON_GHOST  # たまに開くもの。行き先のボタンより控えめに
+	_detail_button = _button("", SMALL_WIDTH)
 	_detail_button.pressed.connect(toggle_detail)
-	leave.add_child(_detail_button)
-	_prompt = _label(16)
-	_prompt.text = Text.t("result.prompt_title")
-	_prompt.add_theme_color_override("font_color", COLOR_DIM)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_actions.add_child(_prompt)
+	for button: Button in [_continue_button, _again_button, _maps_button, _setup_button, _squad_button, _replay_button, _leave_button, _detail_button]:
+		_small_row.add_child(button)
+	# 「新しいマップ」を開いたときの下の段: 戻るボタンと、マップの名前（set_destinations が足す）。
+	_maps_back = _button(Text.t("result.boards_back"), SMALL_WIDTH)
+	_maps_back.theme_type_variation = UiTheme.BUTTON_GHOST
+	_maps_back.pressed.connect(show_maps.bind(false))
+	_maps_row.add_child(_maps_back)
+	_small(_maps_back)
+	# Enter で選ぶボタンの右の、小さな「Enter」の札（明滅する）。
+	_prompt = _label(13)
+	_prompt.text = Text.t("result.enter_key")
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt.add_theme_color_override("font_color", Color(Palette.TEXT_ON_GOLD, 0.8))
+	_prompt.add_theme_constant_override("outline_size", 0)
+	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_main_row.add_child(_prompt)
+	_mark_enter_button()
