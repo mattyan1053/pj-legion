@@ -25,16 +25,19 @@ const MUSIC := {
 	&"title": {"path": BGM_SETS_DIR + "the_last_horn.ogg", "loop": true, "volume_db": -3.0},
 	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。
 	&"menu": {"path": "res://assets/audio/randommind/medieval_exploration.ogg", "loop": true, "volume_db": -8.0},
-	## 対戦（草原。弦と金管の勇ましい戦いの曲）。盤の見た目が分からないときの対戦の曲も、これ。
-	&"battle": {"path": "res://assets/audio/oga-battle/battle_theme_a_loop.ogg", "loop": true, "volume_db": -11.0},
+	## 対戦（草原。小太鼓とホルンの、出陣の戦いの曲。To Battle!）。盤の見た目が分からないときの対戦の曲も、これ。
+	## 前の Battle Theme A（ループ版）は 1:32 の間ずっと同じ強さで単調だった（docs/sound.md の「曲の展開」。Issue #46 の 12/1）。
+	&"battle": {"path": "res://assets/audio/oga-battle/to_battle.ogg", "loop": true, "volume_db": -7.5},
 	## 対戦（石の遺跡。重く暗い 3 拍子の戦いの曲）。
 	&"battle_ruins": {"path": "res://assets/audio/oga-battle/great_labyrinth.ogg", "loop": true, "volume_db": -10.0},
-	## 対戦（結晶の森・結晶の祠。打楽器の刻みが続く、異国風の戦いの曲）。
-	&"battle_crystal": {"path": "res://assets/audio/oga-battle/sigil.ogg", "loop": true, "volume_db": -4.0},
+	## 対戦（結晶の森・結晶の祠。神秘の気配のあるオーケストラの戦いの曲。Arcanum）。
+	## 前の Sigil は 4 分の間、強さも音色もほとんど変わらなかった（docs/sound.md の「曲の展開」）。
+	&"battle_crystal": {"path": "res://assets/audio/oga-battle/arcanum.ogg", "loop": true, "volume_db": -6.5},
 	## 対戦（峠。木管と弦と打楽器の、ファンタジーの戦いの曲）。
 	&"battle_fields": {"path": "res://assets/audio/oga-battle/fantasy_battlegrounds.ogg", "loop": true, "volume_db": -10.0},
-	## 対戦（尾根・採掘場。ホルンと小太鼓の、軍の行進のような戦いの曲）。
-	&"battle_march": {"path": "res://assets/audio/oga-battle/the_battlefield.ogg", "loop": true, "volume_db": -4.5},
+	## 対戦（尾根・採掘場。金管と軍の太鼓とバラライカの、軍の行進の曲。Some Militaristic Tune。4 分で形が変わる）。
+	## 前の The Battlefield は、BGM の組の候補 A に回した（聴き比べ用）。
+	&"battle_march": {"path": BGM_SETS_DIR + "some_militaristic_tune.ogg", "loop": true, "volume_db": -5.5},
 	## 対戦（演習場・深い森・修練場。勇ましいが角の立たない、騎士の戦いの曲）。
 	&"battle_knight": {"path": "res://assets/audio/oga-battle/a_knights_challenge.ogg", "loop": true, "volume_db": -8.0},
 	## 魔物（古戦場・縫い目の谷。合唱と太鼓の、戦の嘆きの曲。4 分近くあり、静かな所と山がある）。
@@ -69,8 +72,9 @@ const MUSIC := {
 	## 戦いのあとの重い会話（倒れた兵を思う）。
 	&"talk_aftermath": {"path": "res://assets/audio/oga-talk/aftermath.ogg", "loop": true, "volume_db": -3.5},
 	## ---- 場面の会話の曲（場所と空気ごと。assets/audio/oga-talk/。Issue #46 の 11/30「ストーリーの雰囲気にあった BGM」）----
-	## 連邦の駐屯地・砦・練兵場の日常（オーケストラの町の曲。Waiting III のループ版）。
-	&"talk_garrison": {"path": "res://assets/audio/oga-talk/waiting_iii_loop.ogg", "loop": true, "volume_db": -1.5},
+	## 連邦の駐屯地・砦・練兵場の日常（竪琴とリコーダーの町の曲。Town Theme RPG）。
+	## 前の Waiting III（ループ版）は 0:32 と短く、強さも変わらなかった（docs/sound.md の「曲の展開」）。
+	&"talk_garrison": {"path": "res://assets/audio/oga-talk/town_theme.ogg", "loop": true, "volume_db": -7.0},
 	## 騎士領の修練場の日常（竪琴の独奏。A New Town）。
 	&"talk_court": {"path": "res://assets/audio/oga-talk/a_new_town.ogg", "loop": true, "volume_db": -4.5},
 	## 夜の詰所・野営・焚き火（アコースティックの静かな曲。Wooden Inn）。
@@ -205,7 +209,7 @@ const MUSIC_SETS: Array[Dictionary] = [
 	{
 		&"talk_calm": {"path": BGM_SETS_DIR + "beautiful_forest.ogg", "loop": true, "volume_db": -5.0},
 		&"battle": {"path": BGM_SETS_DIR + "hope_orchestral_battle.ogg", "loop": true, "volume_db": -11.5},
-		&"battle_march": {"path": BGM_SETS_DIR + "some_militaristic_tune.ogg", "loop": true, "volume_db": -5.5},
+		&"battle_march": {"path": "res://assets/audio/oga-battle/the_battlefield.ogg", "loop": true, "volume_db": -4.5},
 		&"battle_climax": {"path": BGM_SETS_DIR + "epic_endgame_cinematic.ogg", "loop": true, "volume_db": -8.5},
 		&"battle_boss": {"path": BGM_SETS_DIR + "epic_endgame_cinematic.ogg", "loop": true, "volume_db": -8.5},
 		&"victory": {"path": BGM_SETS_DIR + "victory_umplix.ogg", "loop": false, "volume_db": -8.5},

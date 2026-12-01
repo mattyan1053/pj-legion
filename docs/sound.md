@@ -44,7 +44,7 @@
 | `talk_sad` | 弔いの曲（Lament for a Warrior's Soul） | 倒した亡者を悼む、など |
 | `talk_dark` | 不穏な曲（The Confrontation） | 対決、明かされる真実 |
 | `talk_aftermath` | 戦いのあとの重い曲（Aftermath） | 倒れた兵を思う、重い結末 |
-| `talk_garrison` | オーケストラの町の曲（Waiting III のループ版） | 連邦の峠の駐屯地・練兵場・尾根の砦の、朝と日中 |
+| `talk_garrison` | 竪琴とリコーダーの町の曲（Town Theme RPG） | 連邦の峠の駐屯地・練兵場・尾根の砦の、朝と日中 |
 | `talk_court` | 竪琴の独奏（A New Town） | 騎士領の修練場の、朝と日中 |
 | `talk_night` | アコースティックの静かな曲（Wooden Inn） | 夜の詰所・野営・焚き火・夜の見張り。日の終わりのカットシーン |
 | `talk_road` | 弦とホルンの穏やかな野の曲（GrassLands Theme） | 道を行く（峠道、森の道、見回りの道）、出立 |
@@ -74,10 +74,10 @@
 
 | 盤の見た目 | 曲の名前 | 曲 |
 | --- | --- | --- |
-| 草原（中央平原）、表に無い見た目（話のためだけの景色など。話のファイルの `music` で選ぶ）、見た目の分からない対戦 | `battle` | 弦と金管の勇ましい曲（Battle Theme A のループ版） |
+| 草原（中央平原）、表に無い見た目（話のためだけの景色など。話のファイルの `music` で選ぶ）、見た目の分からない対戦 | 小太鼓とホルンの、出陣の戦いの曲。静かな所と山がある（To Battle!） |
 | 石の遺跡（迷宮回廊）、月夜の結晶の岩山 | `battle_ruins` | 重く暗い 3 拍子の曲（Great Labyrinth） |
-| 結晶の森（双子結晶）、結晶の祠 | `battle_crystal` | 打楽器の刻みが続く、異国風の曲（Sigil） |
-| 尾根・採掘場 | `battle_march` | ホルンと小太鼓の、軍の行進のような曲（The Battlefield） |
+| 結晶の森（双子結晶）、結晶の祠 | `battle_crystal` | 神秘の気配のあるオーケストラの曲。2 分半あり、静まる所と山がある（Arcanum） |
+| 尾根・採掘場 | `battle_march` | 金管と軍の太鼓とバラライカの、軍の行進の曲。4 分あり、途中で形が変わる（Some Militaristic Tune） |
 | 峠（大岩の峠） | `battle_fields` | 木管と弦と打楽器の、ファンタジーの戦いの曲（Fantasy - Battlegrounds） |
 | 演習場・深い森・修練場 | `battle_knight` | 勇ましいが角の立たない、騎士の曲（A Knight's Challenge） |
 | 古戦場・縫い目の谷 | `battle_lament` | 合唱と太鼓の、戦の嘆きの曲。4 分近くあり、静かな所と山がある（Laments of the War） |
@@ -184,7 +184,7 @@
 | `talk_calm`（あとの会話の既定、対戦モードの決着のあと） | Beautiful Forest（nene） | Prologue Theme（CleytonKauffman） | — |
 | `talk`（軽い会話） | — | — | King's Feast（RandomMind） |
 | `battle`（対戦: 草原。中央平原） | Hope（MintoDog） | Final Stand（iamoneabe） | — |
-| `battle_march`（対戦: 尾根・採掘場） | Some Militaristic Tune（Spring Spring） | Col Legno（Vehicle） | — |
+| `battle_march`（対戦: 尾根・採掘場） | The Battlefield（Umplix。前のいまの曲） | Col Legno（Vehicle） | — |
 | `battle_climax`・`battle_boss`（終盤、中ボスの話） | Epic Endgame Cinematic（cynicmusic） | Duel of the Dungeons（Umplix） | — |
 | `victory`（勝ち） | Victory（Umplix） | Victory Fanfare Short（cynicmusic） | — |
 | `defeat`（負け） | Game Over（Kistol） | Bittersweet（Emma_MA） | Lose Game Short Music Clip（Robin Lamb） |
@@ -283,11 +283,11 @@
 | --- | --- | --- | --- | --- |
 | `title` | the_last_horn.ogg | -16.6 | -3.0 | -19.6 |
 | `menu` | medieval_exploration.ogg | -11.5 | -8.0 | -19.5 |
-| `battle` | battle_theme_a_loop.ogg | -10.4 | -11.0 | -21.4 |
+| `battle` | to_battle.ogg | -14.2 | -7.5 | -21.7 |
 | `battle_ruins` | great_labyrinth.ogg | -11.6 | -10.0 | -21.6 |
-| `battle_crystal` | sigil.ogg | -17.7 | -4.0 | -21.7 |
+| `battle_crystal` | arcanum.ogg | -15.1 | -6.5 | -21.6 |
 | `battle_fields` | fantasy_battlegrounds.ogg | -11.3 | -10.0 | -21.3 |
-| `battle_march` | the_battlefield.ogg | -17.0 | -4.5 | -21.5 |
+| `battle_march` | some_militaristic_tune.ogg | -16.0 | -5.5 | -21.5 |
 | `battle_knight` | a_knights_challenge.ogg | -13.3 | -8.0 | -21.3 |
 | `battle_lament` | laments_of_the_war.ogg | -10.9 | -10.5 | -21.4 |
 | `battle_tense` | determined_pursuit_loop.ogg | -12.9 | -8.5 | -21.4 |
@@ -304,7 +304,7 @@
 | `talk_sad` | fantasy_lament_for_a_warriors_soul.ogg | -16.6 | -3.5 | -20.1 |
 | `talk_dark` | the_confrontation.ogg | -17.8 | -2.0 | -19.8 |
 | `talk_aftermath` | aftermath.ogg | -16.5 | -3.5 | -20.0 |
-| `talk_garrison` | waiting_iii_loop.ogg | -18.7 | -1.5 | -20.2 |
+| `talk_garrison` | town_theme.ogg | -13.0 | -7.0 | -20.0 |
 | `talk_court` | a_new_town.ogg | -15.7 | -4.5 | -20.2 |
 | `talk_night` | wooden_inn.ogg | -23.7 | +3.5 | -20.2 |
 | `talk_road` | grasslands.ogg | -13.1 | -7.0 | -20.1 |
@@ -317,7 +317,7 @@
 | `defeat` | medieval_defeat_theme.ogg | -9.2 | -10.5 | -19.7 |
 | `talk_calm`（組） | beautiful_forest.ogg | -15.1 | -5.0 | -20.1 |
 | `battle`（組） | hope_orchestral_battle.ogg | -10.0 | -11.5 | -21.5 |
-| `battle_march`（組） | some_militaristic_tune.ogg | -16.0 | -5.5 | -21.5 |
+| `battle_march`（組） | the_battlefield.ogg | -17.0 | -4.5 | -21.5 |
 | `battle_climax`（組） | epic_endgame_cinematic.ogg | -12.9 | -8.5 | -21.4 |
 | `battle_boss`（組） | epic_endgame_cinematic.ogg | -12.9 | -8.5 | -21.4 |
 | `victory`（組） | victory_umplix.ogg | -11.0 | -8.5 | -19.5 |
@@ -376,6 +376,61 @@
 | `repair` | -31.6 | +0.0 | -31.6 |
 | `repair_due` | -28.8 | -3.0 | -31.8 |
 | `phase` | -12.2 | -14.0 | -26.2 |
+
+### 曲の展開（単調でないか）
+
+人間の感想「冬と夏以外はなんかちょっと単調？」（Issue #46 の 12/1）を受けて、入っている曲を 1 つずつ測った（12/1。耳では確かめていない）。
+物差しは 3 つ: **長さ**（ループの曲はファイル全体を繰り返すので、ループの長さと同じ）、**大きさの幅**（EBU R128 の LRA。山と谷の差）、
+**強さの幅**（2 秒ごとの大きさの、上から 10% と下から 10% の差）と**音色の変わり方**（2 秒ごとの帯域の形の、曲の平均からの離れ方。楽器が替わると大きい）。
+楽器は、作者の説明とタグから（数えられないものは「—」）。参考に、人間が「単調でない」とした「冬」（山4）は 2:05・LRA 8.6・強さの幅 6.7 dB・音色 0.67、「夏」は 1:19・5.5・4.1・0.52。
+
+**単調と見た目安**: LRA が 4 LU に届かない、またはループが 45 秒より短い、または楽器が 1 つだけ。長い時間鳴る所（対戦、何場面も続く会話）から直した。
+
+| 曲の名前 | 素材 | 長さ | LRA（LU） | 強さの幅（dB） | 音色 | 楽器 | 見立て | 直し方 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `title` | the_last_horn.ogg | 3:46 | 5.8 | 6.5 | 1.15 | — | 長く、山がある | そのまま |
+| `menu` | medieval_exploration.ogg | 3:54 | 3.9 | 3.3 | 0.88 | — | 長いが強さは平ら | 見送り（画面を選ぶ間だけ。話には鳴らない） |
+| `battle` | ~~battle_theme_a_loop.ogg~~ | 1:32 | 3.1 | 3.0 | 0.66 | 弦と金管 | **単調**（ずっと同じ強さ） | (a) **To Battle!**（Umplix）に替えた: 1:31・8.0・8.5・0.81。小太鼓とホルン。静かな所と山がある |
+| `battle_ruins` | great_labyrinth.ogg | 2:13 | 4.7 | 3.7 | 0.98 | — | ふつう | そのまま |
+| `battle_crystal` | ~~sigil.ogg~~ | 4:10 | 0.9 | 1.2 | 0.46 | 打楽器の刻み | **いちばん単調**（長いが、強さも音色も動かない） | (a) **Arcanum**（vitalezzz）に替えた: 2:40・7.4・6.8・1.37。オーケストラ |
+| `battle_fields` | fantasy_battlegrounds.ogg | 1:34 | 6.3 | 9.4 | 1.02 | 木管・弦・打楽器 | 山がある | そのまま |
+| `battle_march` | ~~the_battlefield.ogg~~ | 1:52 | 3.6 | 2.9 | 1.07 | ホルン・小太鼓・シンバル | **単調**（強さが平ら） | (a) **Some Militaristic Tune**（Spring Spring。BGM の組の候補 A に入っていた曲）に替えた: 3:56・6.7・6.0・0.99。金管・軍の太鼓・バラライカ。The Battlefield は候補 A へ回した |
+| `battle_knight` | a_knights_challenge.ogg | 1:02 | 5.2 | 3.7 | 0.70 | — | ループが短め | 次の候補（演習場・深い森・修練場で多く鳴る） |
+| `battle_lament` | laments_of_the_war.ogg | 3:48 | 8.6 | 9.7 | 1.02 | 合唱と太鼓 | 山がある | そのまま |
+| `battle_tense` | determined_pursuit_loop.ogg | 1:48 | 4.0 | 5.2 | 0.62 | 弦の刻みと金管 | ふつう | そのまま |
+| `battle_boss` | the_fire_dragon_loop.ogg | 1:51 | 5.6 | 8.5 | 1.22 | — | 山がある | そのまま（編曲の組では「夏」） |
+| `battle_rout` | qazijamjam.ogg | 3:52 | 5.6 | 5.1 | 0.80 | オーケストラ | 長く、形が変わる | そのまま |
+| `battle_eve` | last_journey.ogg | 1:03 | 5.4 | 7.7 | 0.93 | — | ループが短め | 見送り（1 話だけ。編曲の組では「冬」） |
+| `battle_last` | a_legend_will_rise.ogg | 1:10 | 4.3 | 4.3 | 0.58 | オーケストラ | ループが短め | 見送り（1 話だけ。編曲の組では「冬」） |
+| `battle_undead` | the_march_of_devils_dome.ogg | 2:12 | 6.9 | 8.3 | 2.59 | — | 山がある | そのまま |
+| `battle_climax` | epic_boss_battle_loop.ogg | 2:03 | 4.3 | 3.9 | 0.56 | — | 平ら寄り | 見送り（終盤の数分だけ。編曲の組では「冬」） |
+| `battle_final` | the_final_battle.ogg | 2:25 | 11.1 | 11.2 | 1.16 | 弦と金管 | 山がある | そのまま |
+| `talk` | medieval_the_old_tower_inn_loop.ogg | 0:50 | 3.3 | 4.5 | 0.67 | — | 短い | 見送り（話には鳴らない） |
+| `talk_bright` | medieval_rejoicing_loop.ogg | 0:42 | 4.7 | 5.2 | 0.93 | — | ループが短い | 次の候補（勝ったあとの 1〜2 場面だけ） |
+| `talk_calm` | waiting_ii.ogg | 1:37 | 7.4 | 9.0 | 0.75 | ピアノと弦 | 山がある | そのまま |
+| `talk_sad` | fantasy_lament_for_a_warriors_soul.ogg | 2:35 | 14.3 | 19.2 | 1.25 | — | 山がある | そのまま |
+| `talk_dark` | the_confrontation.ogg | 1:18 | 4.5 | 5.8 | 1.60 | — | ふつう | そのまま |
+| `talk_aftermath` | aftermath.ogg | 2:01 | 5.2 | 4.7 | 0.83 | — | ふつう | そのまま |
+| `talk_garrison` | ~~waiting_iii_loop.ogg~~ | 0:32 | 1.1 | 2.6 | 0.25 | オーケストラ | **いちばん短く平ら**（連邦の話のほぼ全部で、何場面も続けて鳴る） | (a) **Town Theme RPG**（cynicmusic）に替えた: 1:37・4.1・6.3・1.29。竪琴とリコーダー |
+| `talk_court` | a_new_town.ogg | 1:02 | 4.5 | 9.0 | 1.38 | 竪琴の独奏（1 つ） | 楽器が 1 つ、短め | 次の候補（騎士領の修練場で多く鳴る） |
+| `talk_night` | wooden_inn.ogg | 3:24 | 4.4 | 5.7 | 0.59 | アコースティック | 長い | そのまま |
+| `talk_road` | grasslands.ogg | 2:44 | 6.8 | 8.4 | 0.67 | 弦・ホルン・鐘 | 山がある | そのまま |
+| `talk_mystic` | rising_moon.ogg | 3:40 | 5.6 | 15.3 | 1.18 | — | 山がある | そのまま |
+| `talk_forest` | forest_exploration_loop.ogg | 1:25 | 1.9 | 2.5 | 0.85 | — | 平ら | 次の候補（同じページの全体版・変奏は「ほんの少しの変奏」と作者。つないでも直らない） |
+| `talk_eerie` | a_cold_wind.ogg | 0:41 | 6.4 | 7.0 | 2.61 | — | ループが短い | 次の候補 |
+| `talk_tense` | prepare_your_swords.ogg | 1:27 | 6.7 | 6.2 | 1.41 | — | 山がある | そのまま |
+| `talk_finale` | ending_scene.ogg | 2:22 | 9.9 | 12.9 | 1.78 | ピアノ・弦・金管 | 山がある | そのまま |
+| `victory`・`defeat` | medieval_victory_theme.ogg・medieval_defeat_theme.ogg | 0:32・0:45 | — | — | — | — | 1 回だけ鳴る | そのまま |
+
+- どれも楽譜（MIDI）から作った曲ではないので、「冬」「夏」の編曲のやり方（`tools/classical_bgm/`）は使えない。直したものは、どれも (a) 生の楽器の CC0 の曲に替えた。
+  同じ響きでそろうよう、いま使っている作者（Umplix・cynicmusic）を先に探した。ビット音源の曲は選んでいない（作者の説明・タグで確かめた）。
+- 大きさは、上の「大きさ」と同じねらい（対戦 -21.5・会話 -20 LUFS）にそろえた。
+- 測る道具: `ffmpeg` の `ebur128`（LRA）と、2 秒ごとの帯域の形（使い捨ての道具。コミットしていない）。ループのつなぎ目は `tools/loop_seam.py`。
+
+**消す候補**（替えて、どこでも鳴らなくなった曲。消していない。exe を軽くしたくなったら消す。
+`sound_catalog.gd` に path の無いことを確かめてから）: `assets/audio/oga-battle/battle_theme_a_loop.ogg`（1.1 MB）、`assets/audio/oga-battle/sigil.ogg`（2.5 MB）、
+`assets/audio/oga-talk/waiting_iii_loop.ogg`（0.4 MB）。合わせて 3.9 MB。消すときは、同じディレクトリの `README.md`・`LICENSE.txt` と `game/credits.csv` の行も消す。
+（`the_battlefield.ogg` は BGM の組の候補 A で鳴るので、候補ではない。）
 
 ## 音量
 

@@ -13,7 +13,7 @@
 | `waiting_ii.ogg` | ストーリーの会話: 落ち着いた（`talk_calm`） | Waiting II（Kistol。ピアノと弦）— https://opengameart.org/content/waiting-ii | `Waiting II_0.ogg`（1:38） | 終わりの無音 1 秒を切った（1:37） |
 | `the_confrontation.ogg` | ストーリーの会話: 不穏（`talk_dark`） | The Confrontation（Umplix。作者の説明は「対決、突然の真実、闇への転落」）— https://opengameart.org/content/the-confrontation | `i_killed_your_brother_0.wav`（1:20） | 頭の無音 0.2 秒と終わりの無音を切った（1:18） |
 | `aftermath.ogg` | ストーリーの会話: 戦いのあとの重さ（`talk_aftermath`） | Aftermath（indieteur。作者のタグは ending・war・sad）— https://opengameart.org/content/aftermath | `Aftermath.wav`（2:04） | 終わりの無音を切った（2:01） |
-| `waiting_iii_loop.ogg` | 場面の会話: 連邦の駐屯地・砦・練兵場の日常（`talk_garrison`） | Waiting III（Kistol。オーケストラの町の曲。ループ版は「つなぎ目無しで繰り返す」と作者）— https://opengameart.org/content/waiting-iii | `Waiting III Looped.ogg`（0:32） | なし（ループ版のまま） |
+| `waiting_iii_loop.ogg` | **使っていない（消す候補。12/1 に Town Theme RPG へ替えた。`docs/sound.md` の「曲の展開」）**。前は場面の会話: 連邦の駐屯地・砦・練兵場の日常 | Waiting III（Kistol。オーケストラの町の曲。ループ版は「つなぎ目無しで繰り返す」と作者）— https://opengameart.org/content/waiting-iii | `Waiting III Looped.ogg`（0:32） | なし（ループ版のまま） |
 | `a_new_town.ogg` | 場面の会話: 騎士領の修練場の日常（`talk_court`） | A New Town (RPG Theme)（cynicmusic。竪琴の独奏。作者の説明は「新しい町を見つけたときの、澄んで気高い曲」）— https://opengameart.org/content/a-new-town-rpg-theme | `025_A_New_Town.mp3`（1:02） | 頭と終わりの無音を切った（1:02） |
 | `wooden_inn.ogg` | 場面の会話: 夜の詰所・野営・焚き火（`talk_night`） | Wooden Inn（Indieteur。アコースティック。作者のタグは log・cabin・woods・slow・calm）— https://opengameart.org/content/wooden-inn | `Wooden Inn_0.mp3`（3:25） | 頭と終わりの無音を切った（3:24） |
 | `grasslands.ogg` | 場面の会話: 道を行く（`talk_road`） | GrassLands Theme（DST。弦・ホルン・鐘。作者の説明は「穏やかな中世の野の曲」）— https://opengameart.org/content/grasslands-theme | `DST-GrassLands.mp3`（2:44） | 頭の無音を切り、終わりを 2 秒でフェードアウト（曲が鳴ったまま切れていたため） |
@@ -22,6 +22,7 @@
 | `a_cold_wind.ogg` | 場面の会話: 亡者の気配・古戦場（`talk_eerie`） | A Cold Wind（Umplix。作者の説明は「幽霊・霊に」）— https://opengameart.org/content/a-cold-wind | `a_cold_wind.wav`（0:43） | 頭と終わりの無音を切った（0:41） |
 | `prepare_your_swords.ogg` | 場面の会話: 出撃の前の緊迫（`talk_tense`） | "Prepare your swords"（Bojidar Marinov。MuseScore で書いたファンタジーの曲。ループ用ではない）— https://opengameart.org/content/prepare-your-swords | `prepare_your_swords_0.ogg`（1:28） | 頭と終わりの無音を切った（1:27） |
 | `ending_scene.ogg` | 場面の会話: 物語の締め（`talk_finale`） | Ending Scene（nene。ピアノ・弦・金管。オーケストラ版）— https://opengameart.org/content/ending-scene | `ending_scene_orchestral.wav`（2:26） | 頭と終わりの無音を切った（2:22） |
+| `town_theme.ogg` | 場面の会話: 連邦の駐屯地・砦・練兵場の日常（`talk_garrison`） | Town Theme RPG（cynicmusic。作者の説明は「竪琴とリコーダーの、RPG の町の曲」。タグは town・calm・Fantasy）— https://opengameart.org/content/town-theme-rpg | `TownTheme.mp3`（1:37） | 頭と終わりの無音を切った（1:37）。取ってきた日・ライセンスを確かめた日: 2026-12-01 |
 
 ## 測った値（場面の会話の曲。耳では確かめていない）
 
@@ -40,9 +41,10 @@
 | `a_cold_wind.ogg` | 0:41 | -21.9 | 6.4 | -7.1 | +2.0 | +1.0 / -29.5 | 34.2（100%） | 90.4（100%） | -45.0 |
 | `prepare_your_swords.ogg` | 1:27 | -14.5 | 6.7 | +0.1 | -5.5 | -2.7 / -28.3 | 37.5（100%） | 89.9（100%） | -49.4 |
 | `ending_scene.ogg` | 2:22 | -18.9 | 9.9 | -6.3 | -1.0 | -1.7 / -34.2 | 36.6（100%） | 66.1（100%） | -63.4 |
+| `town_theme.ogg` | 1:37 | -13.0 | 4.1 | +0.2 | -7.0 | -0.7 / -6.0 | 5.7（97%） | 107.3（99%） | -31.3 |
 
 - つなぎ目が目立たないのは、ループ版の 2 曲（`waiting_iii_loop.ogg`・`forest_exploration_loop.ogg`。谷が浅い）。ほかは曲の終わりの余韻のあと頭へ戻る。
-- 次点（入れていない。どれも CC0）: Town Theme RPG（cynicmusic。竪琴とリコーダー）、Dark Forest Theme（cynicmusic。暗い森の、ギターと弦）、
+- 次点（入れていない。どれも CC0）: Dark Forest Theme（cynicmusic。暗い森の、ギターと弦）、
   Aria・Prelude in F# Minor・Sadness（Kistol）、Revelation・Long Winter（Indieteur）、Cathedral・The Lord's Court（Umplix）、
   A Small Fire Will Do（Trex0n。焚き火のギターのループ）、New Sunrise・Hero's Reprise（nene）、Another August（cynicmusic）。
   差し替えは `sound_catalog.gd` の `path` と `volume_db` だけ。

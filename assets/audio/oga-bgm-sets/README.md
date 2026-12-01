@@ -21,7 +21,7 @@
 | `prologue_theme.ogg` | B: 落ち着いた会話（`talk_calm`） | Prologue Theme（CleytonKauffman）— https://opengameart.org/content/prologue-theme | `Prologue Theme.zip` の `Prologue Theme.wav`（1:22） | なし |
 | `kings_feast_loop.ogg` | C: 軽い会話（`talk`） | Medieval: King's Feast（RandomMind）— https://opengameart.org/content/medieval-kings-feast | `Loop_Kings_Feast_0.wav`（ループ版。1:21） | なし |
 | `hope_orchestral_battle.ogg` | A: 対戦・草原（`battle`） | Hope (Orchestral battle music)（MintoDog）— https://opengameart.org/content/hopeorchestral-battle-music | `hope_orchestral_battle_music_bpm165.flac`（1:10） | なし |
-| `some_militaristic_tune.ogg` | A: 対戦・尾根と採掘場（`battle_march`） | Some Militaristic Tune（Spring Spring）— https://opengameart.org/content/some-militaristic-tune | `march2_0.ogg`（3:56） | なし（元のファイルのまま） |
+| `some_militaristic_tune.ogg` | 決まった（12/1。前の曲が単調だったため、作業のセッションが選んだ。人間はまだ聴いていない）: 対戦・尾根と採掘場（`battle_march`）。もとは A の `battle_march`（いまの A は前の The Battlefield） | Some Militaristic Tune（Spring Spring）— https://opengameart.org/content/some-militaristic-tune | `march2_0.ogg`（3:56） | なし（元のファイルのまま） |
 | `final_stand.ogg` | B: 対戦・草原（`battle`） | Final Stand（iamoneabe）— https://opengameart.org/content/final-stand | `final_stand.wav`（1:04） | 頭と終わりに 0.03 秒のフェード（つなぎ目の段差を消す） |
 | `col_legno.ogg` | B: 対戦・尾根と採掘場（`battle_march`） | Col Legno（Vehicle）— https://opengameart.org/content/col-legno | `Vehicle - OGA - Col Legno.wav`（1:12） | 終わりに 0.03 秒のフェード |
 | `epic_endgame_cinematic.ogg` | A: 終盤・中ボス（`battle_climax`・`battle_boss`） | Epic Endgame Cinematic（cynicmusic）— https://opengameart.org/content/epic-endgame-cinematic | `ChoirChordsBassMaster.wav`（1:31） | なし |

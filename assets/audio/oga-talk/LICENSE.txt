@@ -26,6 +26,8 @@ https://creativecommons.org/publicdomain/zero/1.0/
                           https://opengameart.org/content/prepare-your-swords
   ending_scene.ogg        "Ending Scene" (orchestral version) by nene
                           https://opengameart.org/content/ending-scene
+  town_theme.ogg          "Town Theme RPG" by cynicmusic (The Cynic Project / pixelsphere.org / cynicmusic.com)
+                          https://opengameart.org/content/town-theme-rpg
 
 Each page above lists its license as CC0 (checked on 2026-11-21; the tracks from waiting_iii_loop.ogg down on 2026-12-01).
 None of the tracks came with a separate license file.
