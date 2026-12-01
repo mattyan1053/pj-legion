@@ -22,13 +22,16 @@ const RULE_ROWS: Array[StringName] = [OptionalRules.STRONGHOLD, OptionalRules.SE
 const RULE_ON_KEYS: Dictionary[StringName, String] = {OptionalRules.SEAM: "setup.rule.seam.on"}
 const TRIAL_BUTTON_WIDTH := 110.0
 const TRIAL_BUTTON_HEIGHT := 26.0
-const TRIAL_NOTE_SIZE := Vector2(440.0, 26.0)
+const TRIAL_NOTE_SIZE := Vector2(440.0, 28.0)
 const Text := preload("res://game/text.gd")
 const MatchChoice := preload("res://game/match_choice.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
 const DeckText := preload("res://game/deck_text.gd")
 const DeckPreview := preload("res://game/deck_preview.gd")
 const Names := preload("res://game/names.gd")
+const GoalMark := preload("res://game/goal_mark.gd")
+const SignMark := preload("res://game/sign_mark.gd")
+const CardFace := preload("res://game/card_face.gd")
 const BattleUiState := preload("res://game/battle_ui_state.gd")
 const VersusBanner := preload("res://game/versus_banner.gd")
 const MapCard := preload("res://game/map_card.gd")
@@ -80,7 +83,7 @@ var _can_edit_decks := false
 var _library: RefCounted
 var _side_caption: Label
 ## 選べる決まりの行の右の説明（決まりの名前 → Label）。
-var _rule_notes: Dictionary[StringName, Label] = {}
+var _rule_notes: Dictionary[StringName, Control] = {}
 var _panel: PanelContainer
 var _first_gauge_note: Label
 var _start_button: Button
