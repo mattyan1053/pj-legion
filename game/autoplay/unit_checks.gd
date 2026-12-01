@@ -373,3 +373,82 @@ func _queue_ult_scene() -> void:
 		_scene.press_ult())
 	_scripted.append(func() -> void:
 		_expect(sorcerer.skill_cooldown == 0, "魔力解放でクールダウンが 0 にならなかった"))
+
+
+## キーボードだけで対戦を進める（docs/keyboard.md の「対戦」）: 矢印で盤のマスの枠、Enter で押す、Tab でメニューの項目、
+## 対象を選んで回復、Esc で枠を消す（メニューは開かない）、Tab と Enter でターン終了。
+func _queue_keys_scene() -> void:
+	var board := _small_board(Vector2i(7, 4))
+	var battle := Battle.new(board)
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
+	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(6, 0))
+	var medic := battle.add_unit(UnitKind.Id.MEDIC, Unit.Side.PLAYER1, Vector2i(1, 1))
+	var wounded := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(4, 1))
+	wounded.hp = 10
+	var ways := {}  # 矢印 -> 盤の向き（カメラの向きで替わるので、押して調べる）
+
+	_scripted.append(func() -> void:
+		_scene.set_opponent(false)
+		_scene.start_with(battle, StageLook.GRASSLAND, 1))
+	_scripted.append(func() -> void:
+		_scene.hide_notice()
+		_press_key(KEY_RIGHT)
+		_expect(_scene.key_cell() != NO_CELL and _scene.hovered_cell() == _scene.key_cell(), "矢印で、盤のマスの枠が出ない")
+		for code: Key in [KEY_UP, KEY_RIGHT]:
+			var from: Vector2i = _scene.key_cell()
+			_press_key(code)
+			var step: Vector2i = _scene.key_cell() - from
+			if step == Vector2i.ZERO:  # 盤の端で止まった: 逆へ動かして調べる
+				_press_key(KEY_DOWN if code == KEY_UP else KEY_LEFT)
+				step = from - _scene.key_cell()
+				_press_key(code)
+			ways[code] = step
+			ways[KEY_DOWN if code == KEY_UP else KEY_LEFT] = -step
+		_expect(ways[KEY_UP] != Vector2i.ZERO and ways[KEY_RIGHT] != Vector2i.ZERO and ways[KEY_UP] != ways[KEY_RIGHT], "矢印で枠が動かない: %s" % [ways])
+		_walk_keys(ways, medic.cell)
+		_press_key(KEY_ENTER)
+		_expect(_scene.selected_unit() == medic, "枠のマスで Enter を押しても、駒を選ばない")
+		_walk_keys(ways, Vector2i(3, 1))
+		_press_key(KEY_ENTER))
+	_scripted.append(func() -> void:
+		_expect(medic.cell == Vector2i(3, 1), "枠のマスで Enter を押しても、動かない")
+		_press_key(KEY_TAB)
+		var chosen: Control = _scene.hud_keys().current()
+		_expect(chosen != null and chosen.name == "heal", "動いたあとの Tab で、メニューの最初の項目（回復）を選ばない: %s" % [chosen.name if chosen != null else "なし"])
+		_expect(_scene.info_text().contains("行動終了"), "Tab で選んだ項目の説明が出ない")
+		_press_key(KEY_ENTER)
+		_expect(_scene.is_choosing_target(), "メニューの項目で Enter を押しても、相手を選び始めない")
+		_walk_keys(ways, wounded.cell)
+		_press_key(KEY_ENTER))
+	_scripted.append(func() -> void:
+		_expect(wounded.hp == 10 + medic.power() and medic.acted, "枠で選んだ相手を回復しない")
+		_press_key(KEY_ESCAPE)
+		_expect(_scene.key_cell() == NO_CELL and not _app_menu_open(), "戻すものが無いときの Esc で、枠が消えない（メニューを開いた）")
+		_press_key(KEY_ENTER)
+		_expect(battle.phase != Unit.Side.PLAYER1 or _scene.is_confirming_end(), "枠が無いときの Enter で、ターン終了にならない"))
+
+
+## キー code を、画面の入力として押す（押して離す）。
+func _press_key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.pressed = down
+		_scene.get_viewport().push_input(key)
+
+
+## 盤のマスの枠を、矢印で goal まで動かす。ways は矢印 -> 盤の向き。
+func _walk_keys(ways: Dictionary, goal: Vector2i) -> void:
+	for i in 40:
+		var at: Vector2i = _scene.key_cell()
+		if at == goal:
+			return
+		for code: Key in ways:
+			var step: Vector2i = ways[code]
+			if (step.x != 0 and signi(goal.x - at.x) == step.x) or (step.y != 0 and signi(goal.y - at.y) == step.y):
+				_press_key(code)
+				break
+
+
+func _app_menu_open() -> bool:
+	return _scene.context.overlays.is_open()

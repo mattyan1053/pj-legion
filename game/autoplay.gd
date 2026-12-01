@@ -42,6 +42,7 @@ const SCENES := {
 	"evolution": "進化",
 	"heal": "回復役の回復、マスの情報、クリックとドラッグ",
 	"inspection": "閲覧（行動の途中に相手の駒を見る）と、敵の全員の脅威範囲、相手の駒の範囲を表示したまま（ピン留め）",
+	"keys": "キーボードだけで対戦を進める（矢印で盤のマスの枠、Enter で押す、Tab でメニューの項目、Esc で枠を消す）",
 	"setup": "対戦設定画面（後手で CPU と対戦する）",
 	"system_menu": "システムメニューとオプションの画面",
 	"minimap": "ミニマップ（押す・ドラッグで視点が移る、設定で隠す）",
@@ -57,7 +58,7 @@ const SCENES := {
 const GROUPS := {
 	"events": ["game", "result", "replay", "portal_and_spring", "capture", "barrel_draw", "reinforcement", "field_effect", "skill", "status", "traits", "hand", "monster_falls", "shift", "repair", "extra_action",
 		"ult", "neutral", "mid_boss", "level_up", "evolution", "heal", "cpu_skip", "auto_turn"],
-	"ui": ["inspection", "setup", "system_menu", "minimap", "cpu", "title", "decks", "story"],
+	"ui": ["inspection", "keys", "setup", "system_menu", "minimap", "cpu", "title", "decks", "story"],
 }
 
 

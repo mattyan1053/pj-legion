@@ -442,3 +442,14 @@ func test_the_sortie_screen_by_keys() -> void:
 		screen._unhandled_input(_key(KEY_TAB))
 	assert_eq(outcomes.size(), 1, "「出撃」まで行ける")
 	screen.free()
+
+
+## 対戦の盤のマスの枠: 画面の矢印を、カメラの向きに合わせた盤の向きにする。
+func test_board_arrows_follow_the_camera() -> void:
+	var Keys: GDScript = load("res://game/battle_screen/screen_keys.gd")
+	assert_eq(Keys.board_step(Vector2.UP, 0.0), Vector2i(0, -1), "向きが 0 なら、上は盤の上")
+	assert_eq(Keys.board_step(Vector2.RIGHT, 0.0), Vector2i(1, 0))
+	assert_eq(Keys.board_step(Vector2.UP, PI), Vector2i(0, 1), "反対から見れば、上は盤の下")
+	assert_eq(Keys.board_step(Vector2.UP, PI / 2.0), Vector2i(-1, 0), "横から見れば、上は盤の横")
+	var up := Keys.board_step(Vector2.UP, PI / 4.0 - 0.01) as Vector2i
+	assert_true(absi(up.x) + absi(up.y) == 1, "斜めから見ても、1 マスずつ")

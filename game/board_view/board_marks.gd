@@ -86,6 +86,18 @@ func set_cursor(cell: Vector2i) -> void:
 	_grid.set_shader_parameter(&"cursor", Vector3(cell.x + 0.5, cell.y + 0.5, 1.0 if _cursor.visible else 0.0))
 
 
+## キーボードで動かしているマスの金の枠。NO_CELL なら消す。
+func set_key_frame(cell: Vector2i) -> void:
+	_key_frame.visible = board.in_bounds(cell)
+	if _key_frame.visible:
+		_key_frame.position = cell_center(cell) + Vector3(0.0, 0.04, 0.0)
+
+
+## キーボードで動かしているマスの枠を出しているか（検査用）。
+func key_frame_shown() -> bool:
+	return _key_frame.visible
+
+
 ## クリックして情報を出しているマスの印（枠）。NO_CELL なら消す。
 func set_marked(cell: Vector2i) -> void:
 	_marked.visible = board.in_bounds(cell)
@@ -166,6 +178,20 @@ func _build_markers() -> void:
 	_marked.scale = Vector3(1.0, 0.1, 1.0)
 	_marked.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_marked.visible = false
+	# キーボードで動かしているマスの枠（docs/keyboard.md）。クリックの印と同じ形で、金で太く。
+	var key_frame := TorusMesh.new()
+	key_frame.inner_radius = 0.58
+	key_frame.outer_radius = 0.76
+	key_frame.rings = 4
+	key_frame.ring_segments = 4
+	var key_material := StandardMaterial3D.new()  # 透かさない（範囲の色や駒の足元の輪に埋もれない）
+	key_material.albedo_color = KEY_FRAME_COLOR
+	key_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_key_frame = _add_mesh(key_frame, key_material, Vector3.ZERO)
+	_key_frame.rotation.y = PI / 4.0
+	_key_frame.scale = Vector3(1.0, 0.5, 1.0)
+	_key_frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_key_frame.visible = false
 
 
 ## 盤の上に重ねる層（同じ形をマスごとに並べる）。
