@@ -1,7 +1,8 @@
 extends "res://tests/base_test.gd"
 ## 対戦の画面の下の段の枠どうしが重ならない（docs/battle-view.md の「リプレイ」、docs/hand-cards.md の「画面」）。
 ## 3 つの窓の大きさ（16:9、横長 21:9、4:3）の論理の大きさで、手札の帯・リプレイの帯・左下の駒の情報・ログ・システムメニューの角のボタン・
-## 決着の画面の「リプレイ」を並べて確かめる。リプレイの間は、手札の帯を出さない（リプレイの帯と同じ高さに並ぶため）。
+## 決着の画面の「リプレイ」を並べて確かめる。リプレイの間も、手札の帯と必殺の札の欄はいつもの所に出し、リプレイの帯は下の帯の右に並べる
+## （人間の 12/1「リプレイで手札が見えなくなった」）。
 
 const UiTheme := preload("res://game/ui_theme.gd")
 const BattleHud := preload("res://game/battle_hud.gd")
@@ -61,15 +62,17 @@ func test_replay_bar_hand_band_and_corner_buttons_never_overlap() -> void:
 			assert_false(other.has_area() and specials.intersects(other), "必殺の札の欄が %s に重なる%s" % [other, at])
 
 		hud.show_replay_bar(true)
+		hud.replay_bar().show_foe_hand(true, false)
+		hud.set_hand(true, _cards(), 20, 3)  # 盤を描き直したとき（_refresh）も、いつもの所に出す
+		hud.set_specials(true, _cards().slice(0, 3), 50)
 		await settle(hud)
-		assert_false(hud.hand_shown() or hud.specials_shown(), "リプレイの帯を出しても、手札の帯か必殺の札の欄が出ている" + at)
-		hud.set_hand(true, _cards(), 20, 3)  # 盤を描き直したとき（_refresh）も出さない
-		await settle(hud)
-		assert_false(hud.hand_shown(), "リプレイの間に描き直すと、手札の帯が出る" + at)
+		assert_true(hud.hand_shown() and hud.specials_shown(), "リプレイの間に、手札の帯か必殺の札の欄が出ない" + at)
+		assert_eq(hud.hand_rect(), hand, "リプレイの間も、手札の帯はいつもの所" + at)
 		var bar := hud.replay_bar_rect()
-		assert_true(area.encloses(bar) and bar.end.y <= screen.y - BattleHud.BOTTOM_BAR_HEIGHT, "リプレイの帯が画面か下の帯にはみ出す: %s%s" % [bar, at])
-		for other: Rect2 in [hud.info_rect(), log_rect, _corner(screen), hud.minimap_rect()]:
+		assert_true(area.encloses(bar) and bar.position.y >= screen.y - BattleHud.BOTTOM_BAR_HEIGHT, "リプレイの帯が画面からはみ出すか、下の帯の外: %s%s" % [bar, at])
+		for other: Rect2 in [hud.hand_rect(), specials, hud.info_rect(), log_rect, _corner(screen), hud.minimap_rect()]:
 			assert_false(other.has_area() and bar.intersects(other), "リプレイの帯が %s に重なる%s" % [other, at])
+		assert_false(hud.guide_overflows(), "リプレイの帯を出すと、下の帯の案内がはみ出す" + at)
 
 		hud.show_replay_bar(false)
 		hud.set_hand(true, _cards(), 20, 3)
