@@ -20,8 +20,9 @@ title = 白い縁の人形
 map = ridge_path
 wins = routed
 lesson = 人形は倒れても、隣に巻き手がいると次の番に立つ。巻き手を先に倒すか、残骸に乗る
-music = battle_crystal
+music = battle_brass
 victory_mood = quiet
+climax_music = battle_brass
 
 [cast]
 ハーデン = ally
@@ -42,7 +43,7 @@ music = talk_warden
 [talk 白地の縁]
 place = ridge_path
 look = night
-music = talk_warden
+music = battle_brass
 > 尾根の上。北の白い所から、風と関係の無い雨が、細く降っていた。
 ノエ: 少尉。星が、二重です。……本当に、二重に見えます。
 ドーソン: 兆しですな。本隊でも、うわさになってます。北に着くのは、残りの 9 州かもしれん、と。
@@ -58,7 +59,7 @@ music = talk_warden
 [talk 動きだす]
 place = ridge_path
 look = night
-music = battle_crystal
+music = battle_brass
 > 灯りの覆いが風でめくれ、石の光が縁に届いた。真鍮の人形の背の鍵が、ひとつずつ回りはじめた。
 巻き手: ……カチ。カチ。……巻き、はじめ。
 ノエ: しゃべりました。……人形が。

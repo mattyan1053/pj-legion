@@ -19,8 +19,9 @@ title = 夜のにじむ森
 map = mist_forest
 wins = routed
 lesson = 黒外套の長は、傷が半分を超えると、次の番に竜に変わる
-music = battle_boss
+music = battle_cloaks
 victory_mood = quiet
+climax_music = battle_cloaks
 
 [cast]
 ハーデン = ally
@@ -41,7 +42,7 @@ music = talk_dead
 [talk 暗い森の縁]
 place = mist_forest
 look = night
-music = talk_dead
+music = battle_cloaks
 > 森の入口。木の影が、日なたの草の上まで長く伸びていた。
 ピップ: しょ〜い〜、この森、変っす。お日さまが、奥まで入っていかないっす。
 ノエ: 影の向きが、ばらばらです。……日のほうを向いている影もあります。
@@ -57,7 +58,7 @@ music = talk_dead
 [talk 黒い外套]
 place = mist_forest
 look = night
-music = battle_boss
+music = battle_cloaks
 > 黒い外套の一隊が、木の間から音も無く出てきた。先頭の者の額には、短い角があった。
 黒外套の長: 昼の者か。ここは、もう我らの森だ。出ていけ。
 ハーデン: 連邦の偵察隊だ。縁を見て回るだけだ。森の奥へは入らない。

@@ -77,6 +77,16 @@ const MUSIC := {
 	&"battle_celis": {"path": CLASSICAL_DIR + "hunt_peak.ogg", "loop": true, "volume_db": -5.5},
 	## ハーデンの偵察隊の主題（騎士領の物語で、連邦の偵察隊と戦う話）。ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。段 3。
 	&"battle_scouts": {"path": CLASSICAL_DIR + "quartet_peak.ogg", "loop": true, "volume_db": -5.5},
+	## ---- 段 4 の 2 つ目（相手の主題の残り）。作りは同じ（peak.py）。ogg は品質 3（exe を軽くする）----
+	## ヴァルト少佐の主題（騎士領の物語で、尾根の砦を守る少佐の隊と戦う話）。ベートーヴェン「コリオラン」序曲。
+	&"battle_wald": {"path": CLASSICAL_DIR + "coriolan_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 番外（連邦の見回り）の相手は、ロマン派でそろえる。
+	## 縫い代の魔物（蝙蝠・石喰い・蟹と茸）の主題。グリーグ「山の魔王の宮殿にて」。
+	&"battle_beasts": {"path": CLASSICAL_DIR + "mountain_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 黒い外套の一隊（竜・悪魔・狼に姿を変える者たち）の主題。シューベルト「魔王」。
+	&"battle_cloaks": {"path": CLASSICAL_DIR + "erlking_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 真鍮の人形（巻かれて動く機械と歯車砲）の主題。チャイコフスキー「木の兵隊の行進」。
+	&"battle_brass": {"path": CLASSICAL_DIR + "soldiers_peak.ogg", "loop": true, "volume_db": -5.5},
 	## ストーリーの会話（話のファイルの before_music・after_music で選ぶ。docs/sound.md）。前の会話は、ふつうは対戦の曲を小さく（TALK_BATTLE_DB）。
 	## 軽い会話（酒場の曲。演習の始まりなど）。
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
@@ -124,6 +134,10 @@ const THEMES := {
 	&"battle_dead": &"the_dead",  # 亡者
 	&"battle_celis": &"celis",  # セリス（連邦の物語で）
 	&"battle_scouts": &"harden_scouts",  # ハーデンの偵察隊（騎士領の物語で）
+	&"battle_wald": &"wald",  # ヴァルト少佐（騎士領の物語で）
+	&"battle_beasts": &"seam_beasts",  # 縫い代の魔物（番外）
+	&"battle_cloaks": &"black_cloaks",  # 黒い外套の一隊（番外。姿を変える）
+	&"battle_brass": &"brass_dolls",  # 真鍮の人形（番外。機械）
 }
 ## 物語ごとの会話の曲（物語の id（game/story/ のディレクトリの名前）-> 会話の曲）。話のファイルは、その物語の組と THEME_TALKS から選ぶ（テストが確かめる）。
 ## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領は古典派。docs/sound.md の「会話の曲」。
@@ -136,6 +150,9 @@ const STORY_TALKS := {
 ## 相手の主題の静かな形（会話の曲 -> その主題の対戦の曲）。どの物語でも使う。主題の相手と戦う話は、出撃準備の前の会話をこの曲にして、
 ## 会話 → 出撃準備 → 対戦を同じ曲（同じ作曲家）でつなぐ（テストが確かめる）。
 const THEME_TALKS := {&"talk_warden": &"battle_warden", &"talk_dead": &"battle_dead"}
+## 会話の組と作曲家が違う主題（番外の魔物の主題はロマン派、会話は連邦と同じヴィヴァルディ）。この主題と戦う話は、出撃準備の前の会話から
+## 対戦の曲を小さく鳴らし（対戦の曲の静かな入り）、会話 → 出撃準備 → 対戦を同じ曲でつなぐ（テストが確かめる）。
+const INTRO_THEMES: Array[StringName] = [&"battle_beasts", &"battle_cloaks", &"battle_brass"]
 ## 物語ごとの最終章だけの曲（その物語の最後の話のほかでは鳴らさない。テストが確かめる）。
 const FINALS := [&"battle_berk_final", &"battle_ruel_final"]
 ## 終盤の曲。対戦の途中で、どちらかの将の HP が CLIMAX_KING_HP（最大 HP に対する割合）以下になったら（倒れたときも）、
