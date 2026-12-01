@@ -39,6 +39,12 @@ const NOT_SHOWN := [
 const PENDING := {
 }
 ## names.gd が列挙から作る鍵の頭と、その列挙（表の鍵が、どれかの列挙の値に当たること）。
+## 画面の文に 1 字で出てよい漢字（test_texts_do_not_shorten_nouns_to_one_kanji）。docs/wording.md の「一文字の名詞」。
+## 人間が前に決めた言葉（兵・札・番）、ゲームの言葉（軍・話・第、曲の名前の山）、数え方（体・枚・回・個・本・倍）、
+## 位置（上・下・隣・間…）、ふつう一文字で言う景色・物・色（森・岩・盾・樽・旗・竜・青…）と、かなが続く言葉の頭（防がれた・結び目・巻き手・持ち物）。
+const SINGLE_KANJI_OK := "兵札番" + "軍話第山" + "体枚回個本倍" + "上下中左右前横縦端側脇角間隣先次" \
+	+ "岩峠森泉道谷野壁樽盾旗砦祠竜狼獣骨鱗蓑糸針縁腹風光色音曲文形型組版姿声鬨夏夜月青赤緑陰力傷敵人長" \
+	+ "手目物防元何全別代対方用調"
 const FAMILIES := {
 	"side": [Unit.Side, ["", ".short"]],
 	"army": [UnitKind.Army, [""]],
@@ -158,6 +164,29 @@ func test_texts_do_not_say_piece() -> void:
 		for episode: Episode in campaign.episodes:
 			for text: String in [episode.title, episode.lesson]:
 				assert_true(piece.search(text) == null, "%s の話 %s: 「駒」と言っている（%s）" % [campaign.id, episode.id, text])
+
+
+## 名詞を漢字一文字に縮めない（docs/wording.md の「一文字の名詞」。人間の 12/1「将とか砲とか。日本語で先ず使わない表現」）。
+## 前後に漢字・カタカナの無い漢字 1 字（後ろが助詞か、かなでないもの）を拾い、許す字の外なら落とす。
+## 新しい字で落ちたら、ふつう一文字で言う言葉か（山・森・盾・敵）、縮めた言い方か（将 → 大将、砲 → 大砲）を見て、
+## 縮めた言い方なら言い換え、ふつうの言葉なら SINGLE_KANJI_OK に足す。
+func test_texts_do_not_shorten_nouns_to_one_kanji() -> void:
+	var single := RegEx.create_from_string(
+		"(?<![\\x{4e00}-\\x{9fff}々\\x{30a1}-\\x{30f6}ー])([\\x{4e00}-\\x{9fff}])"
+		+ "(?=$|[^\\x{4e00}-\\x{9fff}々\\x{30a1}-\\x{30f6}ー\\x{3041}-\\x{3096}]|[のがをにはもとへでや])")
+	var texts := {}
+	for file: String in _table():
+		for key: String in _table()[file]:
+			texts["%s の %s" % [file, key]] = Text.t(key)
+	for campaign in Story.campaigns():
+		for episode: Episode in campaign.episodes:
+			texts["%s の話 %s の題" % [campaign.id, episode.id]] = episode.title
+			texts["%s の話 %s の覚えること" % [campaign.id, episode.id]] = episode.lesson
+	assert_true(texts.size() > 600)
+	for where: String in texts:
+		for found: RegExMatch in single.search_all(texts[where]):
+			var kanji := found.get_string(1)
+			assert_true(SINGLE_KANJI_OK.contains(kanji), "%s: 「%s」1 字で名詞を言っている（%s）" % [where, kanji, texts[where]])
 
 
 ## 部隊が選ぶ戦い方の効果は、画面で「軍略」と呼ぶ。「特徴」「組み方」「戦法」と言わない（docs/wording.md の表。人間の 11/25 の決定）。
