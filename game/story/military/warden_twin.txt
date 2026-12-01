@@ -19,7 +19,8 @@
 [episode]
 title = もう一人の番人
 map = boulder_pass
-music = battle_boss
+music = battle_warden
+climax_music = battle_warden
 victory_mood = quiet
 wins = boss_slain
 
@@ -95,7 +96,7 @@ music = talk_dark
 # 盤のカットシーン（docs/story.md の「盤のカットシーン」）: 騎士が倒したはずの番人も、結び直って立つ。まわりに亡者。
 # 盤は対戦の始めの配置とはつながらない（見せるための別の盤）。
 [board 二体の番人]
-music = battle_boss
+music = battle_warden
 unit ハーデン ally king 9,21
 unit ドーソン ally shield_trooper 8,21
 unit ピップ ally commando 9,20
@@ -121,7 +122,7 @@ pace fast
 move ピップ 9,20
 
 [talk 大岩の峠]
-music = battle_boss
+music = battle_warden
 ノエ: 亡者もいます。番人のまわりに……杖の骸骨と、太鼓を叩く骸骨が。
 ピップ: 番人の横のは……亡者っすか？ 荷車より大きいっすよ。
 マルタ: 全部の相手はしてられないわよ、少尉さん。
