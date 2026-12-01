@@ -33,7 +33,7 @@ wins = turns_held
 # 読み物の書き足し（Issue #49 の 11/29）で足した場面は docs/story-outline.md の「番外の読み物の書き足し」。
 [cut 五日目]
 place = seam_vale
-music = talk_calm
+music = talk_road
 見回りの 5 日目。偵察隊は、朝のうちに、縫い目の谷の上へ出た。
 迎えの荷車とは、昼に、ここで落ち合うことになっていた。
 
@@ -112,7 +112,7 @@ music = talk_bright
 
 [talk 荷を積む間]
 place = seam_vale
-music = talk_bright
+music = talk_finale
 > 夕方。迎えの荷車に荷を積む間、曹長は、荷台の縁に腰を下ろしていた。
 ドーソン: 少尉。帳面を、貸してもらえますか。戻るまで、待てませんでね。
 ハーデン: 頼む。直す所があれば、言ってくれ。
@@ -143,7 +143,7 @@ music = talk_bright
 
 [talk 荷車のそば]
 place = seam_vale
-music = talk_calm
+music = talk_finale
 > 荷を積み終えた荷車のそば。ほかの者は、もう荷台に上がっていた。
 マルタ: ピップったら、上がったとたんに寝息よ。少尉さんも、目が閉じかけてたわ。
 ドーソン: 見回りの間、見張りを俺と取り合ったからな。
@@ -160,7 +160,7 @@ music = talk_calm
 ドーソン: ……はっは。命令なら、仕方ない。
 
 [cut 帰り道]
-music = talk_bright
+music = talk_finale
 迎えの荷車は、縫い目の谷を、ゆっくりと上っていった。
 荷台では、斥候がいちばん先に眠った。
 {hero}少尉の報告には、見たものは見たとおりに、分からないものは分からないと書いてあった。

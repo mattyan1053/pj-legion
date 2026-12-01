@@ -33,13 +33,13 @@ hold_turns = 8
 # カットシーン: 尾根から谷へ（章の変わり目。ここから、亡者の話）。
 [cut 谷へ]
 place = old_battlefield
-music = talk_sad
+music = talk_eerie
 尾根を下りた先は、古戦場。
 20 年前の尾根の戦の、跡だという。その戦がどう終わったかを、{hero}の世代は聞かされていない。
 
 [talk 谷への下り道]
 place = old_battlefield
-music = talk_sad
+music = talk_eerie
 > 谷への下り道。崩れた石壁のあいだに、折れた剣と割れた盾が、そのまま転がっていた。
 ティオ: 騎士長、これ、だれも片付けなかったんですか。20 年も。
 イェルダ: 片付けに来る者が、いなかったのだろう。
@@ -59,7 +59,7 @@ music = talk_sad
 
 [talk 名の無い石]
 place = old_battlefield
-music = talk_sad
+music = talk_eerie
 > 谷の底。石は、だれかが並べたように、列になって立っていた。
 ティオ: 騎士長、この石、並んでます。列になって。
 イェルダ: 墓だろう。だれかが立てたのだ。
@@ -178,7 +178,7 @@ music = talk_sad
 [talk 谷の夜]
 place = old_battlefield
 look = night
-music = talk_calm
+music = talk_night
 > 夜。祈りを終えた導師は、石のひとつに腰を下ろしていた。
 イェルダ: 導師。亡者が兵だと、ご存じだったのですか。
 ウル: ……知っておった。
@@ -201,7 +201,7 @@ music = talk_calm
 [talk 眠れない坊や]
 place = old_battlefield
 look = night
-music = talk_calm
+music = talk_night
 > 少し離れた石の陰で、少年は膝を抱えていた。
 セリス: 眠れないのかい、坊や。
 ティオ: ……ねえさんは、亡者をたくさん斬ったんでしょ。平気なの。
@@ -215,7 +215,7 @@ music = talk_calm
 
 [cut 谷の夜明け]
 place = old_battlefield
-music = talk_calm
+music = talk_road
 谷の奥の筒の音は、夜のうちに止んでいた。
 夜が明けると、4 人は石のあいだに椀を 1 つ残して、峠へ向かった。
 

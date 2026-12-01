@@ -35,7 +35,7 @@ climax_music = battle_final
 [talk 夜明けの揺れ]
 place = crystal_gorge
 look = crystal_night
-music = talk_dark
+music = talk_tense
 > 夜明け前。採掘場へ下りる道で、足もとが揺れた。
 ピップ: うわっ……！ しょ〜い〜、いまの……。
 ドーソン: 発破だ。谷の向こうから来た。
@@ -59,7 +59,7 @@ music = talk_dark
 # 主人公のいない場面: 2 手に分かれる前のノエとピップ。
 [talk 分かれる前]
 place = crystal_gorge
-music = talk_dark
+music = talk_tense
 > 斥候は、日の出の前に戻ってきた。2 つの組は、ここで分かれる。
 ピップ: ノエ。おれ、西の脇から回るっす。
 ノエ: はい。わたしは、正面から見ています。
@@ -74,7 +74,7 @@ music = talk_dark
 
 [cut 樽の並ぶ山]
 place = crystal_quarry
-music = talk_dark
+music = talk_tense
 谷の採掘場。山の腹に、発破の樽が並んでいる。
 偵察隊は、2 手に分かれて近づいた。
 
@@ -153,14 +153,14 @@ music = talk_calm
 
 [cut 樽が下りた日]
 place = crystal_quarry
-music = talk_calm
+music = talk_finale
 その日、谷の採掘場の樽はすべて下ろされた。
 冬まで、あと半年。
 
 [talk 名簿の裏]
 place = crystal_quarry
 look = camp_night
-music = talk_calm
+music = talk_finale
 > 夜。曹長は炉のそばで、帳面に名前を書いていた。衛生兵が、隣で清書していた。
 ハーデン: 曹長。名前は、書けたか。
 ドーソン: 半分です。残りは、思い出しながらです。
@@ -182,7 +182,7 @@ music = talk_calm
 
 [talk 谷の奥へ]
 place = crystal_quarry
-music = talk_calm
+music = talk_finale
 マルタ: 止まったのは、この谷の採掘場だけよ。冬は、今年も来るわ。
 ノエ: 少尉。冬は……どうするんですか。
 (choice military_winter)
