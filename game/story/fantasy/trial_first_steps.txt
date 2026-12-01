@@ -16,7 +16,8 @@
 title = 少数精鋭
 map = drill_field
 look = trial_court
-music = battle_knight
+music = battle_trial
+climax_music = battle_trial
 lesson = 味方を動かして、敵を攻撃する。ソーサラーは 2 マス先から撃てる。
 
 [cast]
@@ -95,7 +96,7 @@ music = talk_mystic
 [sortie]
 
 [talk 幻の前]
-music = battle_knight
+music = battle_trial
 ティオ: 騎士長、ぼくはどこに立てばいいですか！
 イェルダ: 私の後ろだ。前は私が受ける。お前は、私より先へ出るな。
 ウル: 幻の大将を倒せば終いじゃ。さて、お手並み拝見といこうかの、騎士長どの。

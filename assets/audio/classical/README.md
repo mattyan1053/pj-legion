@@ -7,6 +7,12 @@
 `spring_peak.ogg`（「春」第 1 楽章。教導隊の主題 `battle_drill`）、`autumn_peak.ogg`（「秋」第 1 楽章。騎士長イェルダの主題 `battle_yelda`）、
 `summer_peak.ogg`（番人の主題 `battle_warden`）、`winter_peak4.ogg`（連邦の最終章だけの曲 `battle_berk_final`）。
 
+**12/1（段 2）から、騎士領の物語と亡者の話にも使う**: `kleine_peak.ogg`（モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章。修練の幻の隊の主題 `battle_trial`）、
+`fate_peak.ogg`（ベートーヴェン「運命」第 1 楽章。騎士領の最終章だけの曲 `battle_ruel_final`）、`nobm_peak.ogg`（ムソルグスキー「禿山の一夜」チェルノフのピアノ編。亡者の主題 `battle_dead`）。
+作りは「冬」山4 と同じ（転調なし。`arrange.py` の `FATE_PEAK_FORM`・`KLEINE_PEAK_FORM`・`NOBM_PEAK_FORM`）。楽譜は Mutopia（「運命」Mutopia-2017/11/05-941・「アイネ・クライネ」Mutopia-2007/01/01-900 は浄書者がパブリックドメインに、
+「禿山」Mutopia-2017/11/24-1892 は CC BY 3.0。取ってきた日・ライセンスを確かめた日: 2026-12-01）。原稿は `tools/classical_bgm/fate/`・`kleine/`・`nobm/`（`LICENSE.txt` 付き）。
+ライセンスは曲ごとに違う: 「運命」「アイネ・クライネ」の編曲はパブリックドメイン（CC0）、「禿山」は CC BY 3.0（表記はクレジットの表）。
+
 - **春**（`spring_peak.ogg`。`peak.py`）・**秋**（`autumn_peak.ogg`。同じ）: 「冬」山4・「夏」と同じ作り（音色の組 `blend`、`thick`・`gap`・`turn`。転調なし）。
   選んだ小節と役は `tools/classical_bgm/arrange.py` の `SPRING_PEAK_FORM`・`AUTUMN_PEAK_FORM`。「春」は頭に 8 分の弱起があるので、音をずらして小節をそろえた（`shift_pickup`）。
   楽譜は「冬」「夏」と同じ Mutopia の原稿（浄書「Anonymous」、CC BY-SA 3.0。「春」Mutopia-2010/02/08-301、「秋」Mutopia-2010/02/08-350。
