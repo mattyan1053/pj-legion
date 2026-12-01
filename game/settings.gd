@@ -17,7 +17,7 @@ enum Kind { SLIDER, TOGGLE, CHOICE }
 
 ## save_store.gd で置くまとまりの名前と、中身の形の版（形を変えたら上げ、_migrate に読み替えを足す）。
 const STORE_NAME := "settings"
-const FORMAT_VERSION := 2
+const FORMAT_VERSION := 3
 
 const MOUSE_SENSITIVITY := &"mouse_sensitivity"
 const INVERT_VERTICAL_DRAG := &"invert_vertical_drag"
@@ -93,7 +93,7 @@ const ITEMS: Array[Dictionary] = [
 		# 選択肢は 1 行に 7 つまでしか収まらないので、組とは別の行にした。
 		"key": ARRANGEMENT, "section": "settings.section.sound", "label": "settings.arrangement",
 		"note": "settings.arrangement.note",
-		"kind": Kind.CHOICE, "choices": [[0, "settings.arrangement.winter_peak3"], [1, "settings.arrangement.winter_peak4"], [2, "settings.arrangement.summer_peak"], [3, "settings.arrangement.summer_storm"]], "default": 0,
+		"kind": Kind.CHOICE, "choices": [[0, "settings.arrangement.winter_peak4"], [1, "settings.arrangement.summer_peak"], [2, "settings.arrangement.summer_storm"]], "default": 0,
 	},
 	{
 		"key": FULLSCREEN, "section": "settings.section.screen", "label": "settings.fullscreen",
@@ -254,6 +254,7 @@ func save() -> bool:
 
 ## 版 version の中身を、いまの形に読み替える。
 ## - 版 1 → 2: 「音を消す」（mute。全体を消す）をやめ、BGM と効果音の行ごとの消す・戻すにした。mute がオンなら、両方を消した形にする。
+## - 版 2 → 3: 編曲の版から山3（0 番）を外した（Issue #46 の 12/1「山４いいんじゃない？これでいこう」）。山3 は山4 に、ほかは 1 つ前の番号に。
 ## 新しい版（この版より後のもので書かれた）でも、知っている名前は読み、知らない名前は残す（from_dict）。
 static func _migrate(version: int, data: Dictionary) -> Dictionary:
 	var moved := data.duplicate()
@@ -262,4 +263,7 @@ static func _migrate(version: int, data: Dictionary) -> Dictionary:
 			moved[String(MUSIC_MUTED)] = true
 			moved[String(EFFECTS_MUTED)] = true
 		moved.erase("mute")
+	var arrangement: Variant = moved.get(String(ARRANGEMENT))
+	if version < 3 and (arrangement is int or arrangement is float):
+		moved[String(ARRANGEMENT)] = maxi(int(arrangement) - 1, 0)
 	return moved
