@@ -28,3 +28,13 @@ func test_expand_widens_or_heightens_from_the_base() -> void:
 	assert_eq(ScreenSize.logical_size(Vector2(3440, 1440), BASE, Window.CONTENT_SCALE_ASPECT_KEEP), BASE)
 	assert_eq(ScreenSize.logical_size(Vector2.ZERO, BASE, expand), BASE, "大きさの無い窓は基準のまま")
 
+
+
+## 縦長の窓で増えた高さ: 4:3 は 240、16:9 と横長は 0（拡大の無い大きな窓でも、縦横比で決まる）。
+func test_extra_height_follows_the_aspect() -> void:
+	assert_eq(ScreenSize.extra_height(Vector2(1280.0, 960.0)), 240.0)
+	assert_eq(ScreenSize.extra_height(Vector2(1280.0, 720.0)), 0.0)
+	assert_eq(ScreenSize.extra_height(Vector2(1920.0, 1080.0)), 0.0)
+	assert_eq(ScreenSize.extra_height(Vector2(1720.0, 720.0)), 0.0)
+	assert_eq(ScreenSize.extra_height(Vector2(1280.0, 800.0)), 80.0)
+	assert_eq(ScreenSize.extra_height(Vector2(64.0, 64.0)), 0.0)

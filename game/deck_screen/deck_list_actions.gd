@@ -29,6 +29,16 @@ func press_new() -> void:
 	_army_view.visible = true
 
 
+## 軍のカードの並び row を、縦長の窓で大きく見せる（ARMY_TALL_GROW）。
+func _grow_army_row(row: Control) -> void:
+	if not is_instance_valid(row) or not row.is_inside_tree():
+		return
+	var tall := ScreenSize.extra_height(row.get_viewport_rect().size)
+	var grow := 1.0 + minf(tall / ScreenSize.base_size().y, ARMY_TALL_GROW)
+	row.pivot_offset = row.size / 2.0
+	row.scale = Vector2(grow, grow)
+
+
 ## 軍を選ぶカード（検査用）。
 func army_card(army: UnitKind.Army) -> Button:
 	return _army_cards.get(army)
@@ -220,10 +230,8 @@ func _build_army_picker() -> Control:
 	row.add_theme_constant_override("separation", 24)
 	center.add_child(row)
 	# 縦長の窓（4:3 なら論理の高さ 960）では、増えた高さに合わせてカードの並びごと大きく見せる（真ん中を軸に）。
-	var tall := maxf(0.0, get_viewport().get_visible_rect().size.y - ScreenSize.base_size().y) if is_inside_tree() else 0.0
-	var grow := 1.0 + minf(tall / ScreenSize.base_size().y, ARMY_TALL_GROW)
-	row.scale = Vector2(grow, grow)
-	row.resized.connect(func() -> void: row.pivot_offset = row.size / 2.0)
+	# 入れ物（CenterContainer）は並べ直すたびに大きさの倍率を 1 に戻すので、並べ直したあとに掛け直す（窓の高さもそのときに読む）。
+	center.sort_children.connect(func() -> void: _grow_army_row.call_deferred(row))
 	# 軍のカードは、2 枚の並びの幅（400 × 2 と間）に収める。軍が 3 つ以上なら、その幅を等分して細くする（docs/deck-screen.md）。
 	var armies := Armies.all()
 	var card_width := (ARMY_CARD_WIDTH * 2.0 + 24.0 - 24.0 * (armies.size() - 1)) / maxi(2, armies.size())
