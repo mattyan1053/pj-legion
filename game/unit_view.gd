@@ -31,6 +31,11 @@ const COLOR_STATUS := Color("7fe3ff")
 const COLOR_SNARE := Color("e2d2ff")
 const SNARE_STITCHES := 10
 const SNARE_RADIUS := 0.47
+## 巻かれた歯車砲の足元の歯車（真鍮の歯の輪。残骸の直る兆しと同じ色）。歯の数・輪の半径・1 回りの秒数。
+const COLOR_WOUND := Color("f0d27a")
+const WOUND_TEETH := 8
+const WOUND_RADIUS := 0.49
+const WOUND_SPIN := 6.0
 ## 軍略の輪（状態の輪の外。隣のマスの円盤には掛からない太さ）と、頭の上の札の高さ（頭の上から）。
 const TRAIT_RING_INNER := 0.58
 const TRAIT_RING_OUTER := 0.68
@@ -53,6 +58,7 @@ var _evolved_ring: MeshInstance3D
 var _crowned := false
 var _status_ring: MeshInstance3D
 var _snare_mark: Node3D
+var _wound_mark: Node3D
 var _trait_ring: MeshInstance3D
 var _trait_tag: TraitMark
 var _trait_pip: Sprite3D
@@ -230,6 +236,39 @@ func set_snare_mark(marked: bool) -> void:
 ## 絡みの縫い目が出ているか（検査用）。
 func has_snare_mark() -> bool:
 	return _snare_mark != null and _snare_mark.visible
+
+
+## 歯車砲（docs/machines.md）が巻かれて撃てる間、足元に、ゆっくり回る真鍮の歯の輪を出す。巻かれていなければ（撃てない）消す。
+## 文字は出さない（巻きの中身は、乗せたときの駒の情報の「巻き」の札に出る）。
+func set_wound_mark(marked: bool) -> void:
+	if marked and _wound_mark == null:
+		_wound_mark = Node3D.new()
+		_wound_mark.name = "WoundMark"
+		var material := StandardMaterial3D.new()
+		material.albedo_color = COLOR_WOUND
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var tooth := BoxMesh.new()
+		tooth.size = Vector3(0.1, 0.04, 0.08)
+		for i in WOUND_TEETH:
+			var angle := TAU * i / WOUND_TEETH
+			var piece := MeshInstance3D.new()
+			piece.mesh = tooth
+			piece.material_override = material
+			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			piece.position = Vector3(cos(angle), 0.0, sin(angle)) * WOUND_RADIUS
+			piece.rotation.y = -angle  # 歯は外を向く
+			_wound_mark.add_child(piece)
+		_wound_mark.position.y = 0.06
+		_pivot.add_child(_wound_mark)
+		var turning := _wound_mark.create_tween().set_loops()
+		turning.tween_property(_wound_mark, "rotation:y", TAU, WOUND_SPIN).from(0.0)
+	if _wound_mark != null:
+		_wound_mark.visible = marked
+
+
+## 巻かれた歯車砲の歯の輪が出ているか（検査用）。
+func has_wound_mark() -> bool:
+	return _wound_mark != null and _wound_mark.visible
 
 
 ## 状態の輪が出ているか（検査用）。

@@ -123,6 +123,16 @@ func wreck_signed_ids() -> Array[int]:
 	return ids
 
 
+## 巻かれた歯車砲の歯の輪が出ている駒の番号（小さい順。docs/machines.md）。検査用。
+func wound_marked_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for unit_id: int in _views:
+		if _views[unit_id].has_wound_mark():
+			ids.append(unit_id)
+	ids.sort()
+	return ids
+
+
 ## 変身の兆しが出ている駒の番号（小さい順）。検査用。
 func shift_signed_ids() -> Array[int]:
 	var ids: Array[int] = []
