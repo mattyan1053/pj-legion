@@ -101,7 +101,7 @@ func _ready() -> void:
 	add_child(layer)
 	layer.add_child(UiTheme.vista_shade())
 	# 縦長の窓では、増えた高さで縮図を大きくし（その話のマップの絵）、下の欄とボタンは画面の下へ寄せる。
-	var tall := maxf(0.0, get_viewport().get_visible_rect().size.y - ScreenSize.base_size().y) if is_inside_tree() else 0.0
+	var tall := ScreenSize.extra_height(get_viewport().get_visible_rect().size) if is_inside_tree() else 0.0
 	_map_height = MAP_HEIGHT + minf(tall * TALL_MAP_SHARE, TALL_MAP_MAX)
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
