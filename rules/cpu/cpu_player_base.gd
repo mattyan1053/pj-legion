@@ -165,6 +165,8 @@ const WRECK_PENALTY := 25.0
 const WRECK_STEP_VALUE := 40.0
 ## 巻き手が、自分の残骸の隣（上下左右）で行動を終える価値（次の番の始めに直す）。
 const WRECK_TEND_VALUE := 35.0
+## 巻き手が、ほかの巻き手に巻かれていない自分の歯車砲の隣（上下左右）で行動を終える価値（砲 1 つぶん。次の番から撃てる）。
+const GUN_TEND_VALUE := 30.0
 ## 相手の駒に絡み（糸蜘蛛の攻撃。Status.Type.SNARE）を付ける価値（もう絡まっている相手には付けない。docs/monsters.md）。
 const SNARE_VALUE := 12.0
 

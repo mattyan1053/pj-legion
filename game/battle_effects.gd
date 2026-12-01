@@ -99,7 +99,7 @@ static func hit_sound(kind: UnitKind.Id) -> StringName:
 
 static func hit_style(kind: UnitKind.Id) -> Style:
 	match kind:
-		UnitKind.Id.SNIPER, UnitKind.Id.SKELETON_ARCHER, UnitKind.Id.NEEDLE, UnitKind.Id.PILE:
+		UnitKind.Id.SNIPER, UnitKind.Id.SKELETON_ARCHER, UnitKind.Id.NEEDLE, UnitKind.Id.PILE, UnitKind.Id.GEAR_GUN:
 			return Style.SHOT
 		UnitKind.Id.SORCERER, UnitKind.Id.PRIEST, UnitKind.Id.ELITE_MINION, UnitKind.Id.SKELETON_CALLER, UnitKind.Id.SKELETON_DRUMMER, UnitKind.Id.DEMON:
 			return Style.MAGIC

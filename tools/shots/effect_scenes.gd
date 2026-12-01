@@ -266,6 +266,10 @@ func _card_shot(name: String) -> bool:
 		_battle.discards[me].append_array([Card.Id.SHOVE, Card.Id.PULL, Card.Id.SWAP])  # 撮るためだけ（山へ流れる札）
 	if card == Card.Id.SECOND_WAVE or card == Card.Id.RECALL:
 		_spend_three(me, card == Card.Id.RECALL)
+	if card == Card.Id.MOURN:
+		_mark_slayer(me)
+	if card == Card.Id.ORDERS:
+		_spend_near_king(me)
 	if not Hand.can_play(_battle, card):
 		return false
 	var target := Board.NO_CELL
@@ -296,3 +300,34 @@ func _spend_three(side: Unit.Side, fallen: bool) -> void:
 		if fallen and count == 0:
 			_battle.fallen_units[side].append([unit.kind, unit.level])
 		count += 1
+
+
+## 撮るためだけ: 番の始めには行動を終えた兵がいないので、号令が使えない。side の将にいちばん近い 1 マスの兵を、
+## 号令の届く所（Card.ORDERS_RANGE 歩以内）にいなければ将の隣の空いたマスへ置き直し、行動済みにする。
+func _spend_near_king(side: Unit.Side) -> void:
+	var king: Unit = null
+	for unit in _battle.units:
+		if unit.side == side and unit.kind == UnitKind.Id.KING:
+			king = unit
+	if king == null:
+		return
+	var nearest: Unit = null
+	for unit in _battle.units:
+		if unit.side == side and unit != king and unit.size == 1 and (nearest == null or unit.gap_to(king) < nearest.gap_to(king)):
+			nearest = unit
+	if nearest == null:
+		return
+	if nearest.gap_to(king) > Card.ORDERS_RANGE:
+		for step: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1)]:
+			if _battle.can_place(king.cell + step):
+				nearest.cell = king.cell + step
+				break
+	nearest.acted = true
+
+
+## 撮るためだけ: 弔いは、味方を倒した敵が要る。side から見た敵で、最初の兵（将のほか）に「side の兵を倒した」印を付ける。
+func _mark_slayer(side: Unit.Side) -> void:
+	for unit in _battle.units:
+		if unit.side != side and unit.side != Unit.Side.NEUTRAL and unit.kind != UnitKind.Id.KING:
+			unit.slew_sides |= 1 << side
+			return

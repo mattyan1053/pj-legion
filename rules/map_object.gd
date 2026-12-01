@@ -46,7 +46,7 @@ static func is_walkable(type: Type) -> bool:
 
 ## attacker がいまの位置から cell の起爆樽を攻撃できるか。射程の測り方は駒への攻撃と同じ（間に盾があれば届かない）。
 static func can_attack_barrel(battle: Battle, attacker: Unit, cell: Vector2i) -> bool:
-	if attacker == null or battle.board.object_at(cell) != Type.BARREL:
+	if attacker == null or battle.board.object_at(cell) != Type.BARREL or Monsters.is_unwound(battle, attacker):
 		return false
 	return Combat.reaches_from(battle, attacker.cell, attacker.size, cell, 1, attacker.attack_range())
 

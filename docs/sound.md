@@ -118,8 +118,8 @@
 - 曲は、どの場面で鳴らすかを次の順で決める: 流れが渡すもの（対戦の `battle_source.gd` の `music`、会話（`talk_scene.gd`）の `music()`）が決めていればその曲、
   決めていなければ場面の表の曲（`scene_flow.gd` の `music_for`）。対戦の画面は、新しい対戦を始めるたびに `music` の曲にする
   （「新しいマップ」で見た目が替われば曲も替わる。同じ曲なら鳴らし直さない）。
-- 曲の大きさは、曲の平均の大きさ（EBU R128 の積分ラウドネス）を測ってそろえた。対戦の曲（終盤の曲も）は -21.5 LUFS、会話の曲は -20 LUFS ほど
-  （会話の間の対戦の曲は、そこから `TALK_BATTLE_DB` 下げる）
+- 曲の大きさは、曲の平均の大きさ（EBU R128 の積分ラウドネス）を測ってそろえた。対戦の曲（終盤の曲も）は -21.5 LUFS、会話の曲は -20 LUFS、決着の曲は -19.5 LUFS ほど
+  （会話の間の対戦の曲は、そこから `TALK_BATTLE_DB` 下げる。測った値は下の「大きさ」）
   （`volume_db` = ねらい - 測った値）。効果音（下の「対戦の音」）が埋もれないよう、対戦の曲を上げすぎない。耳では確かめていない。
 - 曲が替わるときは、消える曲と入る曲を `Sound.FADE_TIME` 秒重ねてつなぐ（場面の切り替えの暗転と同じころ）。**同じ曲なら鳴らし直さない。**
 - 優勢・劣勢で曲を替えることはしない（じっくり考えるゲームで、曲が形勢を告げると気が散る）。替えるのは上の「終盤」だけ。
@@ -214,7 +214,119 @@
 - 移動（足音）と待機は鳴らさない。駒が何体も続けて動くので、足音は鳴り続けてうるさくなる。
 - **重ならないように**: 必殺技の効果（駒ごとの状態）、スキルと爆発のダメージ（駒ごとの被弾）には、駒ごとの音を付けない（スキル・爆発・必殺技の音が 1 回鳴る）。
   そのうえで、表の `gap` の秒数の間は同じ音を鳴らし直さない（泉の回復が何体も続く、など）。
-- 大きさは、BGM より少し下、操作の音より少し上にそろえた（素材ごとの大きさを測って `volume_db` で合わせた）。必殺技だけ少し大きい。
+- 大きさは、BGM より少し下、操作の音より少し上にそろえた（素材ごとの大きさを測って `volume_db` で合わせた。下の「大きさ」）。必殺技の見せ場の音だけ少し大きい。
+
+### 大きさ
+
+曲と効果音の大きさを測った値（12/1。`ffmpeg` の `ebur128`）。鳴る大きさ = 測った値 + `volume_db`（設定の音量を掛ける前）。
+
+- 曲は、曲の平均の大きさ（積分ラウドネス）。ねらいは、会話 -20 LUFS・対戦（終盤も）-21.5 LUFS・決着の曲（勝ち・負け）-19.5 LUFS。
+  決着の曲は、対戦の曲より少しだけ前に出す（ファンファーレとして聞こえる程度。前は -16 / -15 で、対戦の曲より 5〜6 dB 大きかった）。
+  候補 C の負け（Lose Game Short）は、素材がもう頭打ち（ピーク -0.7 dBFS）なので上げない。
+- 効果音は短いので、鳴っている間でいちばん大きい所（0.4 秒の窓の大きさの最大。素材の後ろに 0.5 秒の無音を足して測る）。
+  対戦の音は -36〜-21 dB、操作の音は -42〜-28 dB ほど（0.1 秒ほどの短い音は、窓に対して短いので小さく出る）。
+  外れていたものを直した: 解放の窓の鐘（`unlock`）が -15.9 と曲より大きかった → -20.9。必殺の札のゲージの鐘（`special_ready`）が -39 と操作の音より小さかった → -35。
+  兵を雇った音（`deck_hire`）を持ち物の音にそろえ、当たった音のうち小さかった `hit_slam`・`hit_shot` を 2〜3 dB 上げた。
+- 測り直すときは、表の素材に同じ測り方をして、ねらいとの差を `volume_db` に足す。耳では確かめていない。
+
+| 曲 | 素材 | 測った値（LUFS） | `volume_db` | 鳴る大きさ（LUFS） |
+| --- | --- | --- | --- | --- |
+| `title` | the_last_horn.ogg | -16.6 | -3.0 | -19.6 |
+| `menu` | medieval_exploration.ogg | -11.5 | -8.0 | -19.5 |
+| `battle` | battle_theme_a_loop.ogg | -10.4 | -11.0 | -21.4 |
+| `battle_ruins` | great_labyrinth.ogg | -11.6 | -10.0 | -21.6 |
+| `battle_crystal` | sigil.ogg | -17.7 | -4.0 | -21.7 |
+| `battle_fields` | fantasy_battlegrounds.ogg | -11.3 | -10.0 | -21.3 |
+| `battle_march` | the_battlefield.ogg | -17.0 | -4.5 | -21.5 |
+| `battle_knight` | a_knights_challenge.ogg | -13.3 | -8.0 | -21.3 |
+| `battle_lament` | laments_of_the_war.ogg | -10.9 | -10.5 | -21.4 |
+| `battle_tense` | determined_pursuit_loop.ogg | -12.9 | -8.5 | -21.4 |
+| `battle_boss` | the_fire_dragon_loop.ogg | -13.4 | -8.0 | -21.4 |
+| `battle_rout` | qazijamjam.ogg | -12.9 | -8.5 | -21.4 |
+| `battle_last` | a_legend_will_rise.ogg | -10.2 | -11.5 | -21.7 |
+| `battle_eve` | last_journey.ogg | -12.9 | -8.5 | -21.4 |
+| `battle_undead` | the_march_of_devils_dome.ogg | -11.5 | -10.0 | -21.5 |
+| `battle_climax` | epic_boss_battle_loop.ogg | -6.9 | -14.5 | -21.4 |
+| `battle_final` | the_final_battle.ogg | -13.9 | -7.5 | -21.4 |
+| `talk` | medieval_the_old_tower_inn_loop.ogg | -17.5 | -2.5 | -20.0 |
+| `talk_bright` | medieval_rejoicing_loop.ogg | -11.4 | -8.5 | -19.9 |
+| `talk_calm` | waiting_ii.ogg | -19.1 | -1.0 | -20.1 |
+| `talk_sad` | fantasy_lament_for_a_warriors_soul.ogg | -16.6 | -3.5 | -20.1 |
+| `talk_dark` | the_confrontation.ogg | -17.8 | -2.0 | -19.8 |
+| `talk_aftermath` | aftermath.ogg | -16.5 | -3.5 | -20.0 |
+| `talk_garrison` | waiting_iii_loop.ogg | -18.7 | -1.5 | -20.2 |
+| `talk_court` | a_new_town.ogg | -15.7 | -4.5 | -20.2 |
+| `talk_night` | wooden_inn.ogg | -23.7 | +3.5 | -20.2 |
+| `talk_road` | grasslands.ogg | -13.1 | -7.0 | -20.1 |
+| `talk_mystic` | rising_moon.ogg | -13.7 | -6.5 | -20.2 |
+| `talk_forest` | forest_exploration_loop.ogg | -15.4 | -4.5 | -19.9 |
+| `talk_eerie` | a_cold_wind.ogg | -21.9 | +2.0 | -19.9 |
+| `talk_tense` | prepare_your_swords.ogg | -14.5 | -5.5 | -20.0 |
+| `talk_finale` | ending_scene.ogg | -18.9 | -1.0 | -19.9 |
+| `victory` | medieval_victory_theme.ogg | -10.3 | -9.0 | -19.3 |
+| `defeat` | medieval_defeat_theme.ogg | -9.2 | -10.5 | -19.7 |
+| `talk_calm`（組） | beautiful_forest.ogg | -15.1 | -5.0 | -20.1 |
+| `battle`（組） | hope_orchestral_battle.ogg | -10.0 | -11.5 | -21.5 |
+| `battle_march`（組） | some_militaristic_tune.ogg | -16.0 | -5.5 | -21.5 |
+| `battle_climax`（組） | epic_endgame_cinematic.ogg | -12.9 | -8.5 | -21.4 |
+| `battle_boss`（組） | epic_endgame_cinematic.ogg | -12.9 | -8.5 | -21.4 |
+| `victory`（組） | victory_umplix.ogg | -11.0 | -8.5 | -19.5 |
+| `defeat`（組） | game_over_kistol.ogg | -18.4 | -1.0 | -19.4 |
+| `talk_calm`（組） | prologue_theme.ogg | -19.3 | -0.5 | -19.8 |
+| `battle`（組） | final_stand.ogg | -14.6 | -7.0 | -21.6 |
+| `battle_march`（組） | col_legno.ogg | -13.8 | -7.5 | -21.3 |
+| `battle_climax`（組） | duel_of_the_dungeons.ogg | -12.6 | -9.0 | -21.6 |
+| `battle_boss`（組） | duel_of_the_dungeons.ogg | -12.6 | -9.0 | -21.6 |
+| `victory`（組） | victory_fanfare_short.ogg | -10.9 | -8.5 | -19.4 |
+| `defeat`（組） | bittersweet.ogg | -21.2 | +1.5 | -19.7 |
+| `talk`（組） | kings_feast_loop.ogg | -20.8 | +1.0 | -19.8 |
+| `defeat`（組） | lose_game_short.ogg | -21.9 | +0.0 | -21.9 |
+| 編曲（終盤・中ボスなど） | winter_peak3.ogg | -16.0 | -5.5 | -21.5 |
+| 編曲（終盤・中ボスなど） | summer_peak.ogg | -16.0 | -5.5 | -21.5 |
+| 編曲（終盤・中ボスなど） | winter_peak4.ogg | -16.0 | -5.5 | -21.5 |
+| 編曲（終盤・中ボスなど） | summer_storm.ogg | -16.0 | -5.5 | -21.5 |
+
+| 音 | 測った値（dB） | `volume_db` | 鳴る大きさ（dB） |
+| --- | --- | --- | --- |
+| `ui_click` | -31.9 | -10.0 | -41.9 |
+| `ui_confirm` | -20.7 | -12.0 | -32.7 |
+| `ui_back` | -22.0 | -6.0 | -28.0 |
+| `ui_denied` | -18.2 | -10.0 | -28.2 |
+| `deck_hire` | -22.9 | -12.0 | -34.9 |
+| `deck_equip` | -17.7 | -17.0 | -34.7 |
+| `menu_open` | -35.1 | -2.0 | -37.1 |
+| `menu_close` | -18.6 | -12.0 | -30.6 |
+| `hit_slam` | -15.1 | -15.0 | -30.1 |
+| `hit_slash` | -17.7 | -10.0 | -27.7 |
+| `hit_shot` | -21.5 | -12.0 | -33.5 |
+| `hit_magic` | -12.8 | -13.0 | -25.8 |
+| `hit_plain` | -21.6 | -12.0 | -33.6 |
+| `critical` | -10.2 | -15.0 | -25.2 |
+| `blocked` | -22.9 | -9.0 | -31.9 |
+| `defeated` | -12.4 | -12.0 | -24.4 |
+| `explosion` | -11.8 | -18.0 | -29.8 |
+| `boss_roar` | -14.1 | -13.0 | -27.1 |
+| `heal` | -8.9 | -16.0 | -24.9 |
+| `skill_fire` | -11.8 | -18.0 | -29.8 |
+| `skill_guard` | -6.5 | -18.0 | -24.5 |
+| `skill_holy` | -9.3 | -19.0 | -28.3 |
+| `skill_wind` | -8.7 | -17.0 | -25.7 |
+| `skill_focus` | -11.8 | -12.0 | -23.8 |
+| `finisher` | -8.7 | -12.0 | -20.7 |
+| `ult` | -11.6 | -11.0 | -22.6 |
+| `special_ready` | -17.2 | -18.0 | -35.2 |
+| `ult_ready` | -17.2 | -14.0 | -31.2 |
+| `portal` | -13.2 | -14.0 | -27.2 |
+| `relic` | -4.9 | -18.0 | -22.9 |
+| `unlock` | -4.9 | -16.0 | -20.9 |
+| `capture` | -15.6 | -12.0 | -27.6 |
+| `level_up` | -11.4 | -12.0 | -23.4 |
+| `evolved` | -9.8 | -14.0 | -23.8 |
+| `hit_machine` | -18.1 | -7.0 | -25.1 |
+| `wreck` | -16.8 | -11.0 | -27.8 |
+| `repair` | -31.6 | +0.0 | -31.6 |
+| `repair_due` | -28.8 | -3.0 | -31.8 |
+| `phase` | -12.2 | -14.0 | -26.2 |
 
 ## 音量
 

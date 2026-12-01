@@ -186,6 +186,8 @@ static func next_phase(battle: Battle, side: Unit.Side) -> Battle:
 static func _player(sim: Battle, unit: Unit, map: Map) -> void:
 	if unit == null:
 		return
+	if not Monsters.can_be_wound(sim, unit):  # 巻かれないままの歯車砲は撃てない（動かないので、止まるマスも無い）
+		return
 	var first := _stops(sim, unit, [unit.cell])
 	_action(sim, unit, first, false, map)
 	if not _can_be_reactivated(sim, unit):

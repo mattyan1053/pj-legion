@@ -107,3 +107,16 @@ func test_a_shifter_shows_what_it_becomes() -> void:
 	assert_eq(effects[0].line(), "変身　HP 半分で夜の竜")
 	chief.hp = chief.max_hp() / 2 - 1
 	assert_eq(UnitEffects.of(battle, chief)[0].line(), "変身　次の番に夜の竜")
+
+
+## 歯車砲（docs/machines.md）: 隣に巻き手がいれば「巻かれて撃てる」、いなければ「撃てない」（悪い札）。
+func test_a_gear_gun_shows_whether_it_is_wound() -> void:
+	var battle := _battle(["....", "...."])
+	var gun := battle.add_unit(K.GEAR_GUN, P2, Vector2i(1, 0))
+	var effect := _find(UnitEffects.of(battle, gun), "巻き") as UnitEffects.Effect
+	assert_eq(effect.line(), "巻き　隣に巻き手がいない。撃てない")
+	assert_false(effect.good)
+	battle.add_unit(K.WINDER, P2, Vector2i(2, 0))
+	effect = _find(UnitEffects.of(battle, gun), "巻き") as UnitEffects.Effect
+	assert_eq(effect.line(), "巻き　巻かれて撃てる")
+	assert_true(effect.good)

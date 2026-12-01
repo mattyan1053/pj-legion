@@ -11,7 +11,8 @@ extends RefCounted
 ## - path: 素材。loop: 終わったら頭へ戻るか（場面の曲）。偽なら 1 回だけ鳴らして止まる（決着の曲）。
 ## - volume_db: 曲ごとの大きさの釣り合い（設定の音量の前に掛ける）。
 ## - 大きさは、曲の平均の大きさ（EBU R128 の積分ラウドネス）を測ってそろえた。対戦の曲は -21.5 LUFS、会話の曲は -20 LUFS ほどに
-##   なるように（volume_db = ねらい - 測った値）。耳では確かめていない。
+##   なるように（volume_db = ねらい - 測った値）。決着の曲（勝ち・負け）は対戦の曲より少しだけ前に出す -19.5 LUFS。
+##   測った値の表は docs/sound.md の「大きさ」。耳では確かめていない。
 ## - メニューと会話は落ち着いた曲（RandomMind の中世の連作）、対戦は戦いの曲（オーケストラ。assets/audio/oga-battle/）。
 ##   対戦の曲を差し替えるときは、path を替えるだけ（次点の曲は assets/audio/oga-battle/README.md）。
 const StageLook := preload("res://game/stage_look.gd")
@@ -86,8 +87,8 @@ const MUSIC := {
 	&"talk_tense": {"path": "res://assets/audio/oga-talk/prepare_your_swords.ogg", "loop": true, "volume_db": -5.5},
 	## 物語の締め（オーケストラの終わりの曲。Ending Scene のオーケストラ版）。
 	&"talk_finale": {"path": "res://assets/audio/oga-talk/ending_scene.ogg", "loop": true, "volume_db": -1.0},
-	&"victory": {"path": "res://assets/audio/randommind/medieval_victory_theme.ogg", "loop": false, "volume_db": -6.0},
-	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -6.0},
+	&"victory": {"path": "res://assets/audio/randommind/medieval_victory_theme.ogg", "loop": false, "volume_db": -9.0},
+	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -10.5},
 }
 
 ## 終盤の曲。対戦の途中で、どちらかの将の HP が CLIMAX_KING_HP（最大 HP に対する割合）以下になったら（倒れたときも）、
@@ -125,7 +126,7 @@ const EFFECTS := {
 	## 押せないものを押した（灰色のボタン）。
 	&"ui_denied": {"path": "res://assets/audio/kenney/dropLeather.ogg", "volume_db": -10.0},
 	## 部隊編成で兵を雇った（鎧の当たる音）、持ち物を持たせた（刃を収める音）。
-	&"deck_hire": {"path": "res://assets/audio/rubberduck/bfh1_metal_hit_01.ogg", "volume_db": -16.0, "gap": 0.08},
+	&"deck_hire": {"path": "res://assets/audio/rubberduck/bfh1_metal_hit_01.ogg", "volume_db": -12.0, "gap": 0.08},
 	&"deck_equip": {"path": "res://assets/audio/rubberduck/blade_01.ogg", "volume_db": -17.0, "gap": 0.08},
 	## メニュー・ログを開いた、閉じた。
 	&"menu_open": {"path": "res://assets/audio/kenney/bookOpen.ogg", "volume_db": -2.0},
@@ -136,9 +137,9 @@ const EFFECTS := {
 	## gap（秒）: その間は同じ音を鳴らし直さない（続けて起きる回復・被弾などが連打に聞こえないように）。
 
 	## 攻撃が当たった（当たり方ごと。battle_effects.gd の STYLE_SOUNDS）。
-	&"hit_slam": {"path": "res://assets/audio/untamedpixels/impact_punch_heavy_002.ogg", "volume_db": -17.0, "gap": 0.08},
+	&"hit_slam": {"path": "res://assets/audio/untamedpixels/impact_punch_heavy_002.ogg", "volume_db": -15.0, "gap": 0.08},
 	&"hit_slash": {"path": "res://assets/audio/rubberduck/blade_01.ogg", "volume_db": -10.0, "gap": 0.08},
-	&"hit_shot": {"path": "res://assets/audio/rubberduck/bfh1_wood_hit_01.ogg", "volume_db": -15.0, "gap": 0.08},
+	&"hit_shot": {"path": "res://assets/audio/rubberduck/bfh1_wood_hit_01.ogg", "volume_db": -12.0, "gap": 0.08},
 	&"hit_magic": {"path": "res://assets/audio/rubberduck/spell_01.ogg", "volume_db": -13.0, "gap": 0.08},
 	&"hit_plain": {"path": "res://assets/audio/rubberduck/bfh1_hit_08.ogg", "volume_db": -12.0, "gap": 0.08},
 	## 当たった音に重ねる: クリティカル（金属の高い響き）、状態が防いだ（金属を叩く短い音）。
@@ -164,7 +165,7 @@ const EFFECTS := {
 	## 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
 	&"ult": {"path": "res://assets/audio/untamedpixels/lightning_spell_impact_3.ogg", "volume_db": -11.0, "gap": 0.5},
 	## 必殺の札のゲージが、使える量（50%）に届いた（ゲージがいっぱいの鐘より小さく）。
-	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -22.0, "gap": 0.5},
+	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -18.0, "gap": 0.5},
 	## 必殺技のゲージがいっぱいになった。
 	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5},
 
@@ -173,7 +174,7 @@ const EFFECTS := {
 	## 聖遺物を手に入れた。
 	&"relic": {"path": "res://assets/audio/rubberduck/bell_03.ogg", "volume_db": -18.0, "gap": 1.0},
 	## 話のクリアで増えたものの窓（unlock_window.gd）。聖遺物と同じ鐘を、少し大きく。
-	&"unlock": {"path": "res://assets/audio/rubberduck/bell_03.ogg", "volume_db": -11.0, "gap": 0.5},
+	&"unlock": {"path": "res://assets/audio/rubberduck/bell_03.ogg", "volume_db": -16.0, "gap": 0.5},
 	## 拠点の占拠が進んだ。
 	&"capture": {"path": "res://assets/audio/rubberduck/gong_02.ogg", "volume_db": -12.0, "gap": 0.5},
 	## レベルが上がった（竪琴）、進化した（光が満ちる音）。
@@ -197,7 +198,7 @@ const EFFECTS := {
 ## タイトルは候補 B に決まったので、組に無い（MUSIC の title）。
 ## 組は「曲の名前 -> 差し替える曲（MUSIC と同じ形）」。組に無い曲は、いまの組（MUSIC）のまま鳴る。0 番がいまの組（何も差し替えない。既定）。
 ## 候補の曲は assets/audio/oga-bgm-sets/（どれも CC0。聴いていない）。大きさは MUSIC と同じねらい（LUFS）にそろえた
-## （会話 -20、対戦・終盤 -21.5、勝ち -16、負け -18。Lose Game Short は頭打ちのため -22）。
+## （会話 -20、対戦・終盤 -21.5、勝ち・負け -19.5。Lose Game Short は頭打ちのため -22 のまま）。
 const MUSIC_SETS: Array[Dictionary] = [
 	{},
 	## 候補 A
@@ -207,8 +208,8 @@ const MUSIC_SETS: Array[Dictionary] = [
 		&"battle_march": {"path": BGM_SETS_DIR + "some_militaristic_tune.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_climax": {"path": BGM_SETS_DIR + "epic_endgame_cinematic.ogg", "loop": true, "volume_db": -8.5},
 		&"battle_boss": {"path": BGM_SETS_DIR + "epic_endgame_cinematic.ogg", "loop": true, "volume_db": -8.5},
-		&"victory": {"path": BGM_SETS_DIR + "victory_umplix.ogg", "loop": false, "volume_db": -5.0},
-		&"defeat": {"path": BGM_SETS_DIR + "game_over_kistol.ogg", "loop": false, "volume_db": 0.0},
+		&"victory": {"path": BGM_SETS_DIR + "victory_umplix.ogg", "loop": false, "volume_db": -8.5},
+		&"defeat": {"path": BGM_SETS_DIR + "game_over_kistol.ogg", "loop": false, "volume_db": -1.0},
 	},
 	## 候補 B
 	{
@@ -217,8 +218,8 @@ const MUSIC_SETS: Array[Dictionary] = [
 		&"battle_march": {"path": BGM_SETS_DIR + "col_legno.ogg", "loop": true, "volume_db": -7.5},
 		&"battle_climax": {"path": BGM_SETS_DIR + "duel_of_the_dungeons.ogg", "loop": true, "volume_db": -9.0},
 		&"battle_boss": {"path": BGM_SETS_DIR + "duel_of_the_dungeons.ogg", "loop": true, "volume_db": -9.0},
-		&"victory": {"path": BGM_SETS_DIR + "victory_fanfare_short.ogg", "loop": false, "volume_db": -5.0},
-		&"defeat": {"path": BGM_SETS_DIR + "bittersweet.ogg", "loop": false, "volume_db": 3.0},
+		&"victory": {"path": BGM_SETS_DIR + "victory_fanfare_short.ogg", "loop": false, "volume_db": -8.5},
+		&"defeat": {"path": BGM_SETS_DIR + "bittersweet.ogg", "loop": false, "volume_db": 1.5},
 	},
 	## 候補 C（3 曲目のある役だけ。ほかは、いまの組のまま）
 	{
