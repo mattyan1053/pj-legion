@@ -7,16 +7,16 @@ const Text := preload("res://game/text.gd")
 
 
 ## side から見た、勝ち方と負け方の 2 行。conditions はプレイヤーごとの勝ちの条件の列、hold_turns は守り切るのターン数。
-## 対戦モードの勝ち方（将の撃破と本陣の占拠）なら、
-## 「敵の将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。」「味方の将が倒されるか、味方の本陣を占拠され続けると負け。」
-## foe_has_king が偽（相手が将のいない群れ。docs/scenario.md）なら、「将を倒しても終わらない」は言い添えない（倒す将がいない）。
+## 対戦モードの勝ち方（大将の撃破と本陣の占拠）なら、
+## 「敵の大将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。」「味方の大将が倒されるか、味方の本陣を占拠され続けると負け。」
+## foe_has_king が偽（相手が将のいない群れ。docs/scenario.md）なら、「大将を倒しても終わらない」は言い添えない（倒す将がいない）。
 static func goal(conditions: Array[Array], hold_turns: int, side: Unit.Side, foe_has_king := true) -> String:
 	var args := {"turns": hold_turns, "capture": Battle.CAPTURE_TURNS_TO_WIN, "holds": Stronghold.HOLDS_TO_WIN}
 	var lines: Array[String] = []
 	var wins := _in_order(conditions[side])
 	if not wins.is_empty():
 		var line := Text.t("battle.goal.win", {"conditions": _joined(wins, "battle.goal.win.", args)})
-		# 全滅させるが勝ち方にあって、将の撃破が無いなら、将を倒しても終わらないことを言い添える（いつもは将の撃破で終わるので）。
+		# 全滅させるが勝ち方にあって、大将の撃破が無いなら、大将を倒しても終わらないことを言い添える（いつもは大将の撃破で終わるので）。
 		if not foe_has_king:
 			pass
 		elif conditions[side].has(GameWonEvent.Reason.ROUTED) and not conditions[side].has(GameWonEvent.Reason.KING_DEFEATED):
@@ -62,11 +62,11 @@ static func turn_text(turn: int) -> String:
 	return Text.t("battle.goal.turn", {"turn": turn})
 
 
-## 上の帯の勝ち方の札: [ひとことの文, 目立たせるか]。side から見る。勝ち方がいつもと同じ戦い（対戦モード）でも、「勝利条件: 将の撃破・本陣の占拠」と出す。
+## 上の帯の勝ち方の札: [ひとことの文, 目立たせるか]。side から見る。勝ち方がいつもと同じ戦い（対戦モード）でも、「勝利条件: 大将の撃破・本陣の占拠」と出す。
 ## 詳しい文は goal_note（札にマウスを乗せると出す）。
 ## - 守り切る: 守る側は「あと 8 ターン守り切れば勝ち」、攻める側は「あと 8 ターンで決着しなければ負け」（いまのターンを含めて数える）。
 ##   最後のターンは「最後のターン: …」にして目立たせる。
-## - 全滅させる: 「勝利条件: 敵の全滅のみ」（「のみ」は将を倒しても終わらないこと）。敵の将が盤にいなければ（将のいない群れ）、「勝利条件: 敵の全滅」。
+## - 全滅させる: 「勝利条件: 敵の全滅のみ」（「のみ」は大将を倒しても終わらないこと）。敵の大将が盤にいなければ（将のいない群れ）、「勝利条件: 敵の全滅」。
 ## - 中ボスの撃破: 「勝利条件: 番人の撃破のみ」。
 ## - 拠点の確保（選べる決まり）: 「拠点の確保 6 回で勝ち　青 ●●○○○○　赤 ○○○○○○」（両方の陣営の確保の数）。
 ##   どちらかがあと 1 回で勝つなら、頭を「あと 1 回の確保で青の勝ち」にして目立たせる（自分の側を先に見る）。
@@ -85,7 +85,7 @@ static func goal_tag(battle: Battle, turn: int, side: Unit.Side) -> Array:
 			parts.append(Text.t("battle.goal.tag.hold", {"left": left}))
 		else:
 			parts.append(Text.t("battle.goal.tag.attack", {"left": left}))
-	# 敵の将がいなければ（将のいない群れ。倒れたあとも）、「将を倒しても終わらない」は言わない。
+	# 敵の大将がいなければ（将のいない群れ。倒れたあとも）、「大将を倒しても終わらない」は言わない。
 	var foe_king := _has_king(battle, (1 - side) as Unit.Side)
 	if own.has(GameWonEvent.Reason.ROUTED):
 		var plain := own.has(GameWonEvent.Reason.KING_DEFEATED) or not foe_king
@@ -99,18 +99,18 @@ static func goal_tag(battle: Battle, turn: int, side: Unit.Side) -> Array:
 		parts.append(Text.t("battle.goal.tag.routed"))
 	# 拠点の確保（選べる決まり）の数は、拠点の札（stronghold_goal など。上の帯の下）に出す。
 	if parts.is_empty():
-		# いつもの勝ち方（将の撃破・本陣の占拠など）でも、札は出す（Issue #46 の 11/30「通常ケースだと何も出ない？それはわかりづらい」）。
+		# いつもの勝ち方（大将の撃破・本陣の占拠など）でも、札は出す（Issue #46 の 11/30「通常ケースだと何も出ない？それはわかりづらい」）。
 		parts.append(Text.t("battle.goal.tag.plain", {"names": Text.join_dot(_in_order(own).map(func(reason: GameWonEvent.Reason) -> String: return _name_of(reason)))}))
 	return [Text.t("battle.hud.separator").join(parts), last]
 
 
-## 勝ち方の短い名前（「将の撃破」。出撃準備の札と同じ）。
+## 勝ち方の短い名前（「大将の撃破」。出撃準備の札と同じ）。
 static func _name_of(reason: GameWonEvent.Reason) -> String:
 	return Text.t("battle.goal.name." + String(GameWonEvent.Reason.find_key(reason)).to_lower())
 
 
 ## 上の帯の勝ち方の札に並べる印（GameWonEvent.Reason の並び。goal_mark.gd）: 札の文が言う勝ち方（守り切る・全滅・中ボスの撃破）。
-## 「対戦ルール」と出撃準備の勝利条件の札と同じ印で、同じものだと分かるようにする。いつもの勝ち方なら、その勝ち方の印（将の撃破・本陣の占拠など）。
+## 「対戦ルール」と出撃準備の勝利条件の札と同じ印で、同じものだと分かるようにする。いつもの勝ち方なら、その勝ち方の印（大将の撃破・本陣の占拠など）。
 static func goal_tag_marks(battle: Battle, side: Unit.Side) -> Array[int]:
 	var marks: Array[int] = []
 	if battle.turns_left() != -1:

@@ -1,11 +1,11 @@
 keys,ja
-battle.log.won.king_defeated,敵の将を倒した
+battle.log.won.king_defeated,敵の大将を倒した
 battle.log.won.hq_captured,敵の本陣を占拠し続けた
 battle.log.won.stronghold_held,拠点を確保した
 battle.log.won.turns_held,最後まで守り切った
 battle.log.won.routed,敵を全滅させた
 battle.log.won.boss_slain,{boss}を倒した
-battle.log.drawn.both_kings_defeated,両方の将が同時に倒れた
+battle.log.drawn.both_kings_defeated,両方の大将が同時に倒れた
 battle.log.detail,　{text}
 battle.log.unknown_unit,不明
 battle.side_cpu,CPU（{color}）
@@ -178,7 +178,7 @@ battle.replay.foe_hand.tooltip,手札の帯に相手の手札を表示
 battle.hud.skipping,スキップ中…
 battle.hud.auto_confirm,もう一度押して実行
 battle.hud.auto,おまかせ
-battle.hud.opponent.tooltip,相手の切り替え（CPU / 人）
+battle.hud.opponent.tooltip,相手の切り替え（CPU / プレイヤー）
 battle.hud.log,ログ
 battle.hud.log.tooltip,ターンごとの出来事
 battle.hud.camera.turn,回転
@@ -266,7 +266,7 @@ battle.system.setup,対戦設定へ
 battle.banner.setup_after_cpu,CPU の番が終わったら、対戦設定を開きます
 battle.banner.setup_after_moves,動きが終わったら、対戦設定を開きます
 battle.hud.opponent.cpu,相手: CPU
-battle.hud.opponent.human,相手: 人
+battle.hud.opponent.human,相手: プレイヤー
 battle.end_turn.cpu,CPU の番
 battle.end_turn.foe,敵の番
 battle.evolution.title,{unit}の進化先
@@ -277,7 +277,7 @@ battle.forecast.barrel,樽を撃つ（爆発 {damage} ダメージ）
 battle.forecast.barricade,盾を攻撃
 battle.log_panel.title,ログ
 battle.log_panel.close,閉じる
-battle.log_panel.show,盤に表示
+battle.log_panel.show,マップに表示
 battle.minimap.tooltip,視点を移動
 battle.forecast.self_hurt,自分も巻き込まれる！
 battle.forecast.defeats_one,倒せる！
@@ -293,7 +293,7 @@ battle.pop.capture_broken,占拠が途切れた
 battle.pop.stronghold,確保 {holds} / {needed}
 battle.pop.stronghold_lost,確保 0 に戻る
 battle.stronghold.mark,{holds} / {needed}
-battle.stronghold.rule,乗ったまま番を終えると確保 +1、{needed} 回で勝ち。隣に敵がいる間は止まり、相手が確保すると 0 に戻る。将は数えない。
+battle.stronghold.rule,乗ったまま番を終えると確保 +1、{needed} 回で勝ち。隣に敵がいる間は止まり、相手が確保すると 0 に戻る。大将は数えない。
 battle.hud.stronghold,拠点
 battle.hud.stronghold_marks,{side} {holds} / {needed}
 battle.notice.title,対戦ルール
@@ -301,7 +301,7 @@ battle.notice.goals,勝利条件
 battle.notice.signs,縫い目の様子
 battle.notice.close,閉じる
 battle.notice.hand,手札
-battle.notice.hand.line,部隊の山 {deck} 枚から、番の始めに {draw} 枚引く。ターンの終わりは {keep} 枚まで
+battle.notice.hand.line,部隊の山札 {deck} 枚から、番の始めに {draw} 枚引く。ターンの終わりは {keep} 枚まで
 battle.hud.troop_trait,{name}\n{text}
 battle.hud.relic_note,{relic}: {effect}
 battle.hud.relic_held,{relic}（持っている）: {effect}
@@ -334,7 +334,7 @@ battle.forecast.row,{unit}: {text}
 battle.forecast.nothing,何も起きない
 battle.forecast.cards_drawn,札を {count} 枚引く
 battle.forecast.cards_dropped,相手の札を {count} 枚捨てさせる
-battle.forecast.recycle,捨て札を山に戻して混ぜる
+battle.forecast.recycle,捨て札を山札に戻して混ぜる
 battle.forecast.spawn,"{kind}が加わる（{x}, {y}）"
 battle.forecast.effect_removed,{effect}が消える
 battle.forecast.skill_ready,{unit}: スキルがすぐ使える
@@ -342,10 +342,10 @@ battle.forecast.skill_sealed,{unit}: スキルのクールダウン {turns}
 battle.goal.win,{conditions}勝ち。
 battle.goal.lose,{conditions}負け。
 battle.goal.or,か、
-battle.goal.rout_note,敵の将を倒しても、ほかの兵が残っていれば終わらない。
-battle.goal.boss_note,敵の将を倒しても終わらない。
-battle.goal.win.king_defeated,敵の将を倒す
-battle.goal.win.king_defeated.last,敵の将を倒せば
+battle.goal.rout_note,敵の大将を倒しても、ほかの兵が残っていれば終わらない。
+battle.goal.boss_note,敵の大将を倒しても終わらない。
+battle.goal.win.king_defeated,敵の大将を倒す
+battle.goal.win.king_defeated.last,敵の大将を倒せば
 battle.goal.win.hq_captured,{capture} ターン、敵の本陣を占拠し続ける
 battle.goal.win.hq_captured.last,敵の本陣を {capture} ターン占拠し続ければ
 battle.goal.win.stronghold_held,拠点を {holds} 回確保する
@@ -356,7 +356,7 @@ battle.goal.win.routed,敵を全滅させる
 battle.goal.win.routed.last,敵を全滅させれば
 battle.goal.win.boss_slain,{boss}を倒す
 battle.goal.win.boss_slain.last,{boss}を倒せば
-battle.goal.name.king_defeated,将の撃破
+battle.goal.name.king_defeated,大将の撃破
 battle.goal.name.hq_captured,本陣の占拠
 battle.goal.name.turns_held,守り切る
 battle.goal.name.routed,全滅
@@ -364,8 +364,8 @@ battle.goal.name.boss_slain,{boss}の撃破
 battle.goal.name.stronghold_held,拠点の確保
 battle.goal.name.deadline,時間の限り
 battle.goal.deadline,{turns} ターン目の終わりまでに勝つ
-battle.goal.lose.king_defeated,味方の将が倒される
-battle.goal.lose.king_defeated.last,味方の将が倒されると
+battle.goal.lose.king_defeated,味方の大将が倒される
+battle.goal.lose.king_defeated.last,味方の大将が倒されると
 battle.goal.lose.hq_captured,味方の本陣を占拠され続ける
 battle.goal.lose.hq_captured.last,味方の本陣を占拠され続けると
 battle.goal.lose.stronghold_held,拠点を {holds} 回確保される
@@ -386,11 +386,11 @@ battle.goal.tag.rout_or_king,勝利条件: 敵の全滅
 battle.goal.tag.routed,全滅すると負け
 battle.goal.tag.stronghold_near,あと 1 回の確保で{side}の勝ち
 battle.goal.tag.boss,勝利条件: {boss}の撃破のみ
-battle.goal.tag.boss_or_king,勝利条件: {boss}の撃破か将の撃破
+battle.goal.tag.boss_or_king,勝利条件: {boss}の撃破か大将の撃破
 battle.goal.tag.boss_only,勝利条件: {boss}の撃破
 battle.goal.tag.plain,勝利条件: {names}
 stats.ending.none,決着していない
-stats.ending.king_defeated,将の撃破
+stats.ending.king_defeated,大将の撃破
 stats.ending.hq_captured,本陣の占拠
 stats.ending.turns_held,守り切り
 stats.ending.routed,全滅
@@ -425,7 +425,7 @@ result.won,{side}の勝ち
 result.won_reason,{side}の勝ち　{reason}
 result.story.won,勝利　{reason}
 result.story.lost,敗北　{reason}
-result.lost.king_defeated,将が倒れた
+result.lost.king_defeated,大将が倒れた
 result.lost.hq_captured,本陣を取られた
 result.lost.turns_held,攻め切れなかった
 result.lost.routed,全滅した
@@ -464,7 +464,7 @@ battle.hud.size,{size}×{size} マス
 battle.hud.sign_note,{name}: {summary}
 default.boss,番人
 battle.hand.title,手札
-battle.hand.pile,山 {count}
+battle.hand.pile,山札 {count}
 battle.hand.foe,相手 {count} 枚
 battle.hand.confirm,もう一度\n押して\n使用
 battle.hand.off.turn,相手の番
@@ -481,13 +481,13 @@ battle.forecast.card,札: {card}
 battle.log.card_salvaged,捨て札から「{card}」を戻した
 battle.log.card_discarded,{side}が札「{card}」を捨てた（手札 {count} 枚）
 battle.log.card_braced,{side}が札「{card}」を捨てて構えた
-battle.log.pile_rebuilt,{side}が山を再構築した（山 {count} 枚）
-battle.log.pile_recycled,{side}の捨て札が山に戻った（山 {count} 枚）
+battle.log.pile_rebuilt,{side}が山札を再構築した（山札 {count} 枚）
+battle.log.pile_recycled,{side}の捨て札が山札に戻った（山札 {count} 枚）
 battle.log.skill_sealed,{unit}のスキルのクールダウン {turns}
-battle.banner.pile_rebuilt,{side}　山を再構築
+battle.banner.pile_rebuilt,{side}　山札を再構築
 battle.pop.sealed,封印 {turns}
 battle.hand.discards,捨て札 {count}
-battle.hand.pile.tooltip,山: 番の始めに {draw} 枚引く。0 枚なら、捨て札を戻すか選ぶ\n捨て札: 使った札・捨てた札
+battle.hand.pile.tooltip,山札: 番の始めに {draw} 枚引く。0 枚なら、捨て札を戻すか選ぶ\n捨て札: 使った札・捨てた札
 battle.hand.brace,構え
 battle.hand.brace.tooltip,札を 1 枚捨てて、味方 1 体の受ける攻撃のダメージ -{guard}
 battle.guide.brace_card,捨てる札を選択
@@ -498,13 +498,13 @@ battle.discard.keep,ターンの終わりの手札は {keep} 枚まで
 battle.discard.cancel,キャンセル
 battle.discard.ok,決定
 battle.discard.stamp,破棄
-battle.log.pile_empty,{side}の山が 0 枚
-battle.pile.title,山が 0 枚
+battle.log.pile_empty,{side}の山札が 0 枚
+battle.pile.title,山札が 0 枚
 battle.pile.status,捨て札 {discards} 枚
 battle.pile.rebuild,再構築
-battle.pile.rebuild.note,捨て札 {count} 枚を混ぜて山に戻し、1 枚引く。将が {damage} ダメージ
+battle.pile.rebuild.note,捨て札 {count} 枚を混ぜて山札に戻し、1 枚引く。大将が {damage} ダメージ
 battle.pile.no_draw,引かない
-battle.pile.no_draw.note,何も引かない。将のほかの味方の全員が {damage} ダメージ
+battle.pile.no_draw.note,何も引かない。大将のほかの味方の全員が {damage} ダメージ
 battle.specials.head,必殺 {percent}%
 battle.specials.tooltip,必殺の札: ゲージ {cost}% で 1 枚使える（1 ターンに 1 枚。使うと無くなる）
 battle.specials.off.gauge,ゲージ不足

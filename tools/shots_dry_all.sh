@@ -86,14 +86,21 @@ run_group() {
     grep -vxF -f <(echo "$done_names") "$todo" >"$todo.next" || true
     mv "$todo.next" "$todo"
     if grep -qE '^screenshots: (OK|作れなかった場面: )' "$log"; then
-      break  # 最後まで回った
+      break  # 最後まで回った（終わりのまとめが出た）
     fi
-    if [ -s "$todo" ] && [ "$still" -ge "$STALL" ]; then
+    # 終わりのまとめが出ずに終わった。場面は「作れた」を、演出の待ちが済んでから出すので、止まったのは残りの先頭の場面。
+    if [ ! -s "$todo" ]; then
+      # 残りが無いのにまとめが出ていない: 全部の場面のあとの終わりの処理で止まったか、落ちた。
+      echo "$g" >>"$logs/broken"
+      tail -20 "$log" >&2
+      break
+    fi
+    if [ "$still" -ge "$STALL" ]; then
       local stuck
       stuck=$(head -1 "$todo")
       echo "$stuck" >>"$logs/stalled"
       sed -i '1d' "$todo"
-    elif [ -s "$todo" ]; then
+    else
       echo "$g" >>"$logs/broken"  # 読み込みの誤りなど、場面まで行かずに終わった
       tail -20 "$log" >&2
       break

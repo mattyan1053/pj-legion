@@ -247,7 +247,7 @@ func _queue_minimap_scene() -> void:
 	battle.turn = 99  # 上の帯のターンの文がいちばん長いとき
 	battle.traits = [Traits.Id.FOCUS, Traits.Id.VENGEANCE]  # 軍略の札（印と名前）も出す
 	_scripted.append(func() -> void:
-		_scene.set_opponent(true)  # 「相手: CPU」（「相手: 人」より幅を取る）。プレイヤー1 の番なので、CPU は動かない
+		_scene.set_opponent(false)  # 「相手: プレイヤー」（「相手: CPU」より幅を取る）
 		_scene.start_with(battle, StageLook.GRASSLAND, 1))
 	_scripted.append(func() -> void:
 		_expect(_scene.top_bar_cut_texts().is_empty(), "上の帯の陣営の欄（駒の数と占拠）が切れている: %s" % [_scene.top_bar_cut_texts()])
