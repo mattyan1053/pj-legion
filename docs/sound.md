@@ -142,7 +142,7 @@
 | 番外 4「石喰いの採掘場」 | `talk_road`（帰り道。ノエの父の話） | `battle_march` | ファンファーレ | `talk_calm` |  |
 | 番外 5「迎えを待つ谷」 | `talk_calm`（迎えを待つ。くつろぎから一転） | `battle_tense` | ファンファーレ | `talk_bright` |  |
 | 番外 6「夜のにじむ森」 | `talk_eerie`（夜の森の縁。不気味） | `battle_boss` | 静か | `talk_mystic` | 勝ったときを静かに（勝っても「分からない」で終わる見回り。ファンファーレのあとに神秘の曲） |
-| 番外 7「白い縁の人形」 | `talk_mystic`（夜の白地の縁。動かない人形） | `battle_crystal` | 静か | `talk_mystic` | `battle_tense` → `battle_crystal`（動かない人形が巻かれて動き出す。打楽器の刻み）。勝ったときを静かに |
+| 番外 7「白い縁の人形」 | `talk_mystic`（夜の白地の縁。動かない人形） | `battle_crystal` | 静か | `talk_mystic` | `battle_tense` → `battle_crystal`（夜の縁の、正体の分からない人形。12/1 に曲を Sigil から神秘の気配の Arcanum に替えたので、なおのこと合う）。勝ったときを静かに |
 | 番外 8「月の無い野」 | `talk_eerie`（月の無い野。魔女と狼） | `battle_ruins` | 静か | `talk_mystic` | `battle_boss` → `battle_ruins`（夜の野の魔女と狼。巨大な魔物に挑む曲が合わない） |
 | 番外 9「巻かれた砲」 | `talk_tense`（谷の底の砲。張りつめる） | `battle_tense` | 静か | `talk_mystic` |  |
 
