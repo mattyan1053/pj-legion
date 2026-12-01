@@ -48,6 +48,9 @@ class Scene:
 	func foe_points() -> Array[Vector3]:
 		return _points(foes)
 
+	func acted_points() -> Array[Vector3]:
+		return _points(acted)
+
 	func _points(views: Array[Node3D]) -> Array[Vector3]:
 		var result: Array[Vector3] = []
 		for view in views:
@@ -87,6 +90,14 @@ static func focus_points(key: int, scene: Scene) -> Array[Vector3]:
 			points = [scene.foe_king if scene.foe_king != Vector3.INF else scene.leader()]
 		Card.Id.SANCTUM:
 			points = [scene.leader()]
+		Card.Id.SECOND_WAVE:
+			# 角笛の輪は将から広がる。将を真ん中に置き（味方の真ん中に寄せると、将が手札の欄の下に隠れることがある）、
+			# 将を挟んだ向こう側にも同じ点を置いて、光る兵（行動を終えた兵）まで収まる広さに引く。
+			var center := scene.leader()
+			points = [center]
+			for at in scene.acted_points():
+				points.append(at)
+				points.append(center * 2.0 - at)
 		_:
 			points = scene.ally_points()
 	if points.is_empty():
