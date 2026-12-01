@@ -59,6 +59,10 @@ PIECES = {
     "kleine1": {"beats": 4},
     # ムソルグスキー「禿山の一夜」（チェルノフのピアノ編。ニ短調、2/2 を 4 拍で）。右手と左手を弦の層に分けて当てる（nobm1-midi.ly）。
     "nobm1": {"beats": 4},
+    # ヴィヴァルディ「秋」第 3 楽章（ヘ長調、3/8。狩り）。3/8 の 2 小節を 1 つの小節（3 拍）として扱う。
+    "autumn3": {"beats": 3},
+    # ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章（ハ短調、4/4。頭に 4 分の弱起）。
+    "q18": {"beats": 4, "pickup": 1},
 }
 
 
@@ -244,6 +248,26 @@ VERSIONS.update({
     "nobm_peak": {"piece": "nobm1", "peak_arrangement": True, "tempo": 132, "form": NOBM_PEAK_FORM, "mix": PEAK_MIX,
                   "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 2,
                   "motif": "scale", "motif_bars": (25, 26, 60, 61, 62)},
+})
+
+# 段 3（相手の主題の残り）。作りは同じ（転調なし）。
+# 「秋」第 3 楽章「狩り」（ヘ長調）。セリスの主題（連邦の物語で、セリスの隊と戦う話）。小節は 3/8 の 2 小節ずつ。
+#   入り = チェロだけの刻み（15〜18）、独奏 = 独奏の狩りの角笛と走り（20〜32）、溜め = 7〜9、サビの前 = 14、サビ = 頭の角笛の合奏（0〜6）、
+#   抜き = 獲物が倒れる静かな所（52〜56）、溜め 2 = 全員の 32 分の震え（41〜46。銃と犬）、2 回目のサビ = 63〜66 と終わりのリトルネロ（70〜77）、締め = 78。♩=132。
+HUNT_PEAK_FORM = [(15, 19, "intro"), (20, 33, "solo"), (7, 10, "build"), (14, 15, "pre"), (0, 7, "peak"),
+                  (52, 57, "break"), (41, 47, "rise"), (63, 67, "peak2"), (70, 78, "peak2"), (78, 79, "end"), (78, 79, "turn")]
+# ベートーヴェン 作品 18-4 第 1 楽章（ハ短調）。ハーデンの偵察隊の主題（騎士領の物語で）。小節 1 が最初の小節（弱起をずらした番号）。
+#   入り = 第 1 主題とチェロの 8 分（1〜4）、独奏 = 第 2 主題（26〜32）、溜め = 34〜41、サビの前 = 59、サビ = 全員が同じリズムで打つ所（53〜57・60〜63）、
+#   抜き = 13〜18、溜め 2 = 展開部の 16 分から 32 分への高まり（205〜212）、2 回目のサビ = コーダ（283〜292）、締め = 293。♩=132。
+QUARTET_PEAK_FORM = [(1, 5, "intro"), (26, 33, "solo"), (34, 42, "build"), (59, 60, "pre"), (53, 58, "peak"), (60, 64, "peak"),
+                     (13, 19, "break"), (205, 213, "rise"), (283, 293, "peak2"), (293, 294, "end"), (293, 294, "turn")]
+VERSIONS.update({
+    "hunt_peak": {"piece": "autumn3", "peak_arrangement": True, "tempo": 132, "form": HUNT_PEAK_FORM, "mix": PEAK_MIX,
+                  "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5, "major": True,
+                  "motif": "scale", "motif_bars": (0, 1, 2, 3, 70, 71, 72, 73)},
+    "quartet_peak": {"piece": "q18", "peak_arrangement": True, "tempo": 132, "form": QUARTET_PEAK_FORM, "mix": PEAK_MIX,
+                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 0,
+                     "motif": "scale", "motif_bars": (53, 55, 57, 60, 61, 62, 63, 292)},
 })
 
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。

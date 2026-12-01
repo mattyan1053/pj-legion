@@ -15,7 +15,8 @@
 [episode]
 title = 尾根の籠城
 map = ridge_path
-music = battle_tense
+music = battle_celis
+climax_music = battle_celis
 hold_turns = 10
 
 [cast]
@@ -75,7 +76,7 @@ music = talk_tense
 [sortie]
 
 [talk 囲まれた尾根]
-music = battle_tense
+music = battle_celis
 セリス: やあ、鉄の人たち。影刃のセリスだよ。うちの騎士長を 2 度も退かせたって？ 顔を見に来た。
 ピップ: か、囲まれてるっす！ 騎士が 7 人はいるっすよ！
 ノエ: 多すぎます……。撃ち切れません。

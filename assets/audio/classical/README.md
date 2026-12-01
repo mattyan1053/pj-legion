@@ -7,6 +7,10 @@
 `spring_peak.ogg`（「春」第 1 楽章。教導隊の主題 `battle_drill`）、`autumn_peak.ogg`（「秋」第 1 楽章。騎士長イェルダの主題 `battle_yelda`）、
 `summer_peak.ogg`（番人の主題 `battle_warden`）、`winter_peak4.ogg`（連邦の最終章だけの曲 `battle_berk_final`）。
 
+**12/1（段 3 の 1 つ目）**: `hunt_peak.ogg`（ヴィヴァルディ「秋」第 3 楽章「狩り」。セリスの主題 `battle_celis`。楽譜は「秋」第 1 楽章と同じ原稿。CC BY-SA 3.0）、
+`quartet_peak.ogg`（ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。ハーデンの偵察隊の主題 `battle_scouts`。Mutopia-2006/07/30-790、浄書者がパブリックドメインに。編曲もパブリックドメイン〔CC0〕）。
+作りは同じ（`arrange.py` の `HUNT_PEAK_FORM`・`QUARTET_PEAK_FORM`）。原稿は `tools/classical_bgm/autumn/`・`quartet18/`。
+
 **12/1（段 2）から、騎士領の物語と亡者の話にも使う**: `kleine_peak.ogg`（モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章。修練の幻の隊の主題 `battle_trial`）、
 `fate_peak.ogg`（ベートーヴェン「運命」第 1 楽章。騎士領の最終章だけの曲 `battle_ruel_final`）、`nobm_peak.ogg`（ムソルグスキー「禿山の一夜」チェルノフのピアノ編。亡者の主題 `battle_dead`）。
 作りは「冬」山4 と同じ（転調なし。`arrange.py` の `FATE_PEAK_FORM`・`KLEINE_PEAK_FORM`・`NOBM_PEAK_FORM`）。楽譜は Mutopia（「運命」Mutopia-2017/11/05-941・「アイネ・クライネ」Mutopia-2007/01/01-900 は浄書者がパブリックドメインに、

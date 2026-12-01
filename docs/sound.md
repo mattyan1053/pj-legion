@@ -90,7 +90,7 @@
 | --- | --- | --- |
 | 守り切る | `battle_tense` | 弦の速い刻みと金管。時間に追われる曲（Determined Pursuit） |
 | 中ボスの撃破（番人でないもの。番人と亡者は下の「物語ごとの曲の設計」の主題） | `battle_boss` | 巨大な魔物に挑む曲（The Fire Dragon） |
-| 全滅させる | `battle_rout` | 攻め込む行進の曲。4 分あり、途中で形が変わる（QaziJamJam） |
+| （使っていない。12/1 まで連邦 10「岩山の掃討」。いまはセリスの主題 `battle_celis`） | `battle_rout` | 攻め込む行進の曲。4 分あり、途中で形が変わる（QaziJamJam） |
 | （使っていない。12/1 まで連邦の物語の最後の話。いまは最終章だけの曲 `battle_berk_final`） | `battle_eve` | 決戦へ向かう旅の曲（Last Journey） |
 | （使っていない。12/1 まで騎士領の物語の最後の話。いまは最終章だけの曲 `battle_ruel_final`） | `battle_last` | 物語が佳境に入った、最後の戦いの曲（A Legend Will Rise） |
 | （使っていない。12/1 まで亡者の話。いまは亡者の主題 `battle_dead`） | `battle_undead` | 不気味な軍の行進（The March of Devils Dome） |
@@ -114,8 +114,8 @@
 | 連邦 6「本陣を取れ」 | `talk_garrison`（演習の最後の日。名残） | `battle_drill` | ファンファーレ | `talk_bright` | 教導隊の主題（12/1 の昼は `battle_ruins` → `battle_knight` にしていた） |
 | 連邦 7「尾根の小道」 | `talk_tense`（石壁の陰。張りつめる） | `battle_yelda` | ファンファーレ | `talk_bright` | 騎士長イェルダの主題 |
 | 連邦 8「尾根の待ち伏せ」 | `talk_tense`（朝の石壁。張りつめる） | `battle_yelda` | ファンファーレ | `talk_mystic` | 騎士長イェルダの主題 |
-| 連邦 9「尾根の籠城」 | `talk_tense`（囲まれた朝） | `battle_tense` | ファンファーレ | `talk_bright` |  |
-| 連邦 10「岩山の掃討」 | `talk_road`（岩山へ歩く） | `battle_rout` | ファンファーレ | `talk_dark` |  |
+| 連邦 9「尾根の籠城」 | `talk_tense`（囲まれた朝） | `battle_celis` | ファンファーレ | `talk_bright` | セリスの主題 |
+| 連邦 10「岩山の掃討」 | `talk_road`（岩山へ歩く） | `battle_celis` | ファンファーレ | `talk_dark` | セリスの主題 |
 | 連邦 11「古戦場の亡者」 | `talk_eerie`（古戦場の縁。亡者の気配） | `battle_dead` | 静か | `talk_dark` | 亡者の主題 |
 | 連邦 12「墓守」 | `talk_eerie`（奥への道。亡者の気配） | `battle_dead` | 静か | `talk_aftermath` | 亡者の主題 |
 | 連邦 13「もう一人の番人」 | `talk_dark`（峠の下。不穏） | `battle_warden` | 静か | `talk_mystic` | 番人の主題 |
@@ -127,13 +127,13 @@
 | 騎士領 4「影渡り」 | `talk_court`（掟の書。修練場） | `battle_trial` | ファンファーレ | `talk_bright` | 修練の幻の隊の主題 |
 | 騎士領 5「魔力解放」 | `talk_mystic`（急ぐな、と諭す） | `battle_trial` | ファンファーレ | `talk_bright` | 修練の幻の隊の主題 |
 | 騎士領 6「分かれ道」 | `talk_court`（背丈の柱。修練の最後の日、温かい） | `battle_trial` | ファンファーレ | `talk_court` | 修練の幻の隊の主題（12/1 の昼は `battle_ruins` → `battle_knight`） |
-| 騎士領 7「岩山越え」 | `talk_tense`（岩山のふもと。張りつめる） | `battle_crystal` | ファンファーレ | `talk_bright` |  |
-| 騎士領 8「岩山の合流」 | `talk_calm`（負けて分かれた夜明け。しんみり） | `battle_tense` | ファンファーレ | `talk_bright` | `battle` → `battle_tense`（しんみりした会話のあと、勇ましい曲が頭から鳴っていた。北の仲間を救う急ぎ） |
+| 騎士領 7「岩山越え」 | `talk_tense`（岩山のふもと。張りつめる） | `battle_scouts` | ファンファーレ | `talk_bright` | ハーデンの偵察隊の主題 |
+| 騎士領 8「岩山の合流」 | `talk_calm`（負けて分かれた夜明け。しんみり） | `battle_scouts` | ファンファーレ | `talk_bright` | ハーデンの偵察隊の主題（12/1 の昼は `battle` → `battle_tense`） |
 | 騎士領 9「尾根の砦」 | `talk_tense`（登る前。張りつめる） | `battle_march` | ファンファーレ | `talk_calm` |  |
 | 騎士領 10「古戦場の祈り」 | `talk_eerie`（名の無い石。亡者を悼む） | `battle_dead` | 静か | `talk_sad` | 亡者の主題（12/1 の昼は `battle_tense` → `battle_lament`） |
 | 騎士領 11「亡者の太鼓」 | `talk_eerie`（亡者を送る言葉と太鼓） | `battle_dead` | 静か | `talk_sad` | 亡者の主題 |
 | 騎士領 12「峠の番人」 | `talk_tense`（大岩の陰。張りつめる） | `battle_warden` | 静か | `talk_dark` | 番人の主題 |
-| 騎士領 13「森の守り」 | `talk_tense`（森の掟。張りつめる） | `battle_knight` | ファンファーレ | `talk_calm` |  |
+| 騎士領 13「森の守り」 | `talk_tense`（森の掟。張りつめる） | `battle_scouts` | ファンファーレ | `talk_calm` | ハーデンの偵察隊の主題 |
 | 騎士領 14「尾根の亡者」 | `talk_tense`（知らせ。地が揺れる） | `battle_dead` | 静か | `talk_aftermath` | 亡者の主題 |
 | 騎士領 15「墓守の眠り」 | `talk_tense`（最後の荷。帰る約束） | `battle_ruel_final` | 静か | `talk_calm` | 最終章だけの曲（「運命」） |
 | 番外 1「岩山の蝙蝠」 | `talk_road`（岩山への道） | `battle_ruins` | ファンファーレ | `talk_calm` |  |
@@ -206,17 +206,17 @@
 | **亡者・墓守**（どの物語でも） | 連邦 11・12、騎士領 2・10・11・14、番外 2（騎士領 15 は最終章の曲） | **ムソルグスキー「禿山の一夜」**（`battle_dead`。段 2。ピアノ編の楽譜から） |
 | **修練の幻の隊**（騎士領の修練場） | 騎士領 1・3〜6 | **モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章**（`battle_trial`。段 2） |
 | ヴァルト少佐 | 連邦 15（最終章）、騎士領 9・12 | 連邦では最終章の曲。騎士領 9 は段 3（最終章だけの曲と、同じ相手の曲がぶつかる。騎士領 12 は番人の主題） |
-| セリス（連邦の物語で） | 連邦 9・10 | 段 2 か 3（いまは `battle_tense`・`battle_rout`） |
-| ハーデンの偵察隊（騎士領の物語で） | 騎士領 7・8・13 | 段 3（いまは `battle_crystal`・`battle_tense`・`battle_knight`） |
+| **セリス**（連邦の物語で） | 連邦 9・10 | **ヴィヴァルディ「秋」第 3 楽章「狩り」**（`battle_celis`。段 3。連邦は「四季」のまま） |
+| **ハーデンの偵察隊**（騎士領の物語で） | 騎士領 7・8・13 | **ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章**（`battle_scouts`。段 3。騎士領は古典派のまま） |
 | 巻かれた人形と砲 | 番外 7・9 | 段 3 |
 | 夜の外套の者（黒外套・魔女） | 番外 6・8 | 段 3 |
 
-場面の役ごとの曲（段 2 の時点。「いま」は CC0 の今の曲のまま）:
+場面の役ごとの曲（段 3 の 1 つ目の時点。「いま」は CC0 の今の曲のまま）:
 
 | 役 | 連邦（「四季」） | 騎士領（段 2） | 番外 |
 | --- | --- | --- | --- |
-| 対戦（相手の主題） | 教導隊 =「春」1、騎士長イェルダ =「秋」1、番人 =「夏」3、亡者 =「禿山」 | 修練の幻 =「アイネ・クライネ」1、番人 =「夏」3、亡者 =「禿山」 | 番人 =「夏」3、亡者 =「禿山」 |
-| 対戦（ほか） | いま（連邦 9・10） | いま（騎士領 7・8・9・13） | いま |
+| 対戦（相手の主題） | 教導隊 =「春」1、騎士長イェルダ =「秋」1、セリス =「秋」3、番人 =「夏」3、亡者 =「禿山」 | 修練の幻 =「アイネ・クライネ」1、ハーデンの偵察隊 = 作品 18-4、番人 =「夏」3、亡者 =「禿山」 | 番人 =「夏」3、亡者 =「禿山」 |
+| 対戦（ほか） | （無し） | いま（騎士領 9。ヴァルト少佐） | いま（番外 1・4〜9。魔物） |
 | 最終章だけ | 「冬」1 山4（`battle_berk_final`。連邦 15。終盤も替えない） | 「運命」1（`battle_ruel_final`。騎士領 15。終盤も替えない） | — |
 | 終盤 | 主題の話と最終章は替えない。ほかは、いまの終盤の曲 | いま | いま |
 | 出撃準備 | 直前の会話の曲を続ける（上の表） | 同じ | 同じ |
@@ -224,9 +224,9 @@
 | 決着（勝ち・負け） | 段 3（いまの曲） | 段 3 | 段 3 |
 
 段の分け方（1 段 1 PR）: 段 1 = この設計と、連邦の主題 2 つ（「春」「秋」）・番人（「夏」）・最終章（「冬」）。段 2 = 騎士領の時代（古典派）、修練の幻の主題（「アイネ・クライネ」）・最終章（「運命」）と、どの物語でも同じ亡者の主題（「禿山」）。
-段 3 = 残りの相手（セリス・ハーデンの偵察隊・ヴァルト少佐・番外の魔物）、会話の曲・決着の曲。
+段 3 = 残りの相手。その 1 つ目でセリス（「秋」3）・ハーデンの偵察隊（作品 18-4）。残りはヴァルト少佐（騎士領 9）・番外の魔物と、会話の曲・決着の曲。
 使わなくなった曲（消す候補。消していない）: 段 1 で `battle_eve`（`oga-bgm-sets/last_journey.ogg`、0.9 MB）。段 2 で `battle_undead`（`oga-battle/the_march_of_devils_dome.ogg`）・
-`battle_last`（`oga-bgm-sets/a_legend_will_rise.ogg`）・`battle_final`（`oga-battle/the_final_battle.ogg`）。`battle_lament` は対戦モードの古戦場・縫い目の谷で鳴るので残る。
+`battle_last`（`oga-bgm-sets/a_legend_will_rise.ogg`）・`battle_final`（`oga-battle/the_final_battle.ogg`）。段 3 で `battle_rout`（`oga-battle/qazijamjam.ogg`）。`battle_lament` は対戦モードの古戦場・縫い目の谷で鳴るので残る。
 
 ### BGM の組（聴き比べ）
 
@@ -296,7 +296,7 @@
   | `lose_game_short.ogg` | 0.1 MB | C の `defeat` |
 
   同じ場所の `the_last_horn.ogg`（タイトル）は、いまの組で鳴るので候補ではない。
-- **物語ごとの曲の設計で、話に当てなくなった曲（4 曲）。** 上の「物語ごとの曲の設計」の「使わなくなった曲」: `oga-bgm-sets/last_journey.ogg`（`battle_eve`、0.9 MB）・
+- **物語ごとの曲の設計で、話に当てなくなった曲（5 曲）。** `oga-battle/qazijamjam.ogg`（`battle_rout`）も。 上の「物語ごとの曲の設計」の「使わなくなった曲」: `oga-bgm-sets/last_journey.ogg`（`battle_eve`、0.9 MB）・
   `oga-bgm-sets/a_legend_will_rise.ogg`（`battle_last`、1.1 MB）・`oga-battle/the_march_of_devils_dome.ogg`（`battle_undead`）・`oga-battle/the_final_battle.ogg`（`battle_final`）。
 - **どこからも鳴らない効果音（1 つ、16 KB）。** `assets/audio/bmaczero/mechanical1.ogg`（機械の兵の動き出しの候補として入れた。表に無い）。
 
