@@ -20,6 +20,32 @@ const READERS: Array[String] = [
 	"res://game/neutral_playback.gd",
 	"res://game/replay_board.gd",
 ]
+## 出来事を選んで読む所（決まった種類だけを `is` / `as` で拾う。全部の種類を決める表は持たない）。道 -> 何を拾うか。
+## 新しい出来事を足しても、ここは落ちない。出来事を足したら、拾うべきものが無いかをこの一覧で見る（docs/battle.md の「出来事を 1 つ足すとき」）。
+## 出来事を `is` / `as` で読むファイルは、READERS・ここ・下の OTHER_NAMERS のどれかに無いと落ちる（黙って読む所が増えないように）。
+const PICKERS := {
+	"res://game/forecast_text.gd": "予測の文の、札・山・スキルの待ち・場の効果・呼んだ駒の行",
+	"res://game/battle_log.gd": "ログの行の前後（占拠の進み・移動の取り消し・状態・加わった駒・呼んだ駒）",
+	"res://game/battle_log/log_fights.gd": "ログの回復の行の言い分け（泉・再生・補給）",
+	"res://game/battle_log/log_moves.gd": "ログの置いた物の行の言い分け（範囲の効果・バリケード・結び目・残骸）",
+	"res://game/battle_playback.gd": "再生の流れ（番の始め・決着・札・必殺技・状態・スキルの待ち）",
+	"res://game/battle_playback/playback_base.gd": "再生の振り分けの前（移動・移動の取り消し・カットシーンの退場）",
+	"res://game/battle_playback/playback_cards.gd": "札の演出のあとに出す状態・スキルの待ち・封じ",
+	"res://game/battle_cues.gd": "対戦の途中の台詞のきっかけ（必殺技・聖遺物・軍略・補給・増援）",
+	"res://game/phase_focus.gd": "番の寄せ（行動を終えた駒）",
+	"res://game/battle_screen/screen_sides.gd": "決着の陣営",
+	"res://game/episode.gd": "話の勝ち負け",
+	"res://rules/battle.gd": "倒れた駒・中ボスの後始末",
+	"res://tools/shots/battle_info_scenes.gd": "撮る道具の場面の待ち（中ボスが倒れた）",
+	"res://tools/shots/story_battle_scenes.gd": "撮る道具の場面の待ち（スキルを使った）",
+}
+## 出来事の名前を出すが、出来事を読む所ではないもの（出来事のスクリプト自身が、自分の型を返す）。
+const OTHER_NAMERS: Array[String] = [
+	"res://rules/events/unit_damaged_event.gd",
+	"res://rules/events/unit_healed_event.gd",
+]
+## 出来事を読む所を探すディレクトリ（テストを除く）。
+const SOURCE_DIRS: Array[String] = ["res://game", "res://rules", "res://tools"]
 
 
 ## 出来事の種類（抽象の親を除く）。dir を渡せば、そのディレクトリの出来事。
@@ -95,3 +121,25 @@ func test_the_read_table_matches_the_code() -> void:
 		var read: Array = reader.call(&"read_events")
 		assert_eq(_class_names(read), _named_in_source(path),
 			"%s: 読む表（read_events）が、コードの `is` / `as` と違う" % path.get_file())
+
+
+## 出来事を `is` / `as` で読むファイルは、全部を決める表（READERS）か、選んで読む一覧（PICKERS）のどちらかに載っている。
+func test_every_file_that_reads_events_is_listed() -> void:
+	var found: Array[String] = []
+	for dir in SOURCE_DIRS:
+		_collect_namers(dir, found)
+	assert_true(found.size() >= 15, "出来事を読むファイルを見つけられていない")
+	for path in found:
+		var listed := READERS.has(path) or SCRIPT_READERS.has(path) or PICKERS.has(path) or OTHER_NAMERS.has(path)
+		assert_true(listed, "%s が出来事を `is` / `as` で読むが、READERS にも PICKERS にも無い（全部の種類を決めるなら READERS、選んで読むなら PICKERS に何を拾うかと足す）" % path)
+	for path: String in PICKERS.keys() + OTHER_NAMERS:
+		assert_true(found.has(path), "%s はもう出来事を読んでいない（一覧から外す）" % path)
+
+
+func _collect_namers(dir: String, found: Array[String]) -> void:
+	for file in DirAccess.get_files_at(dir):
+		var path := dir.path_join(file)
+		if file.ends_with(".gd") and not _named_in_source(path).is_empty():
+			found.append(path)
+	for sub in DirAccess.get_directories_at(dir):
+		_collect_namers(dir.path_join(sub), found)
