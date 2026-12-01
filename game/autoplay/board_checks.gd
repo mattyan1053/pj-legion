@@ -842,6 +842,7 @@ func _queue_shift_scene() -> void:
 
 
 ## 機械の兵の残骸（docs/machines.md）。スナイパーが巻き手の隣の歯車兵を倒すと、残骸に直る兆しが付き、番を終えると、相手の番の始めに直って立つ。
+## 巻き手の隣の歯車砲にだけ、巻かれている歯の輪が出る（隣に巻き手のいない砲には出ない）。
 func _queue_repair_scene() -> void:
 	var battle := Battle.new(_small_board(Vector2i(8, 4)))
 	battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 3))
@@ -849,6 +850,8 @@ func _queue_repair_scene() -> void:
 	var sniper := battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(0, 1))
 	var cog := battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(4, 1))
 	var winder := battle.add_unit(UnitKind.Id.WINDER, Unit.Side.PLAYER2, Vector2i(5, 1))
+	var wound_gun := battle.add_unit(UnitKind.Id.GEAR_GUN, Unit.Side.PLAYER2, Vector2i(6, 1))
+	battle.add_unit(UnitKind.Id.GEAR_GUN, Unit.Side.PLAYER2, Vector2i(7, 3))  # 隣に巻き手がいない（撃てない）
 	cog.hp = 1
 	var cell := cog.cell
 	var spawned: Script = UnitSpawnedEvent
@@ -861,6 +864,7 @@ func _queue_repair_scene() -> void:
 		var wreck := Monsters.wreck_at(battle, cell)
 		_expect(wreck != null, "残骸が残らなかった")
 		_expect(wreck != null and _scene.wreck_signed_ids() == [wreck.id], "直る兆しが出ていない: %s" % [_scene.wreck_signed_ids()])
+		_expect(_scene.wound_marked_ids() == [wound_gun.id], "巻かれた砲にだけ歯の輪が出ていない: %s" % [_scene.wound_marked_ids()])
 		_end_turn())
 	_scripted.append(func() -> void:
 		var risen := battle.unit_at(cell)
