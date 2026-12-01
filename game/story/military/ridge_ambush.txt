@@ -32,7 +32,7 @@ music = battle
 [talk 尾根の夜]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > その晩。隊は、尾根の石壁の陰で夜を明かした。
 ハーデン: ピップ。騎士は、まだ尾根にいると言ったな。どのあたりだ。
 ピップ: 真ん中の岩のあたりっす。旗ごと、どっかり。明るくなったら、もう 1 回見てくるっすよ。
@@ -46,7 +46,7 @@ music = talk_calm
 [talk 夜明け前]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 夜明け前。見張りの最後の番は、新兵だった。斥候が、もう靴ひもを締めていた。
 ピップ: ノエ、交代はまだっすよね。おれ、ひと回りしてくるっす。
 ノエ: ピップさん。……まだ、暗いです。
@@ -64,7 +64,7 @@ music = talk_calm
 
 [talk 朝の石壁]
 place = ridge_path
-music = talk_calm
+music = talk_tense
 > 朝。石壁の陰で、乾いたパンを分けた。焚いた石は、夜のうちに灰になっていた。
 マルタ: 昨日の夜で、石は 1 人 2 つ使ったわ。残りは 1 つずつ。今夜の分ね。
 ハーデン: 帳面に付けておく。……ノエ、見張りの間、騎士のほうに火は見えたか。
@@ -125,7 +125,7 @@ music = battle
 (king_half enemy) イェルダ: 前へ出たのは私だ。ここで膝は突かぬ。
 
 [talk 名を知る]
-music = talk_calm
+music = talk_mystic
 イェルダ: ……2 度まで。貴公、名は。
 ハーデン: ベルク連邦、偵察隊。少尉の{hero}だ。
 イェルダ: 覚えておこう、{hero}。……ひとつ忠告を。あの谷は、どちらの国の土でもない。眠る者たちの土だ。
@@ -135,7 +135,7 @@ music = talk_calm
 
 [talk 騎士の去ったあと]
 place = ridge_path
-music = talk_calm
+music = talk_mystic
 > 騎士長の隊は、尾根の奥の下り口から、岩山のほうへ下りていった。
 ハーデン: 曹長。眠る者たちの土、と言っていた。どういう意味だ。
 ドーソン: 騎士の言い方ですよ。縫い代と同じで、連中にしか分からん言葉です。
@@ -159,7 +159,7 @@ music = talk_calm
 [talk 八日目の夜]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 夜。尾根で 2 度目の報告を書いた。風は、昨日より冷たかった。
 ハーデン: 騎士長イェルダの隊と、2 度目の交戦。退かせた。追わず。
 ハーデン: 騎士長の言葉。あの谷は、どちらの国の土でもない。眠る者たちの土。意味は不明。
@@ -184,7 +184,7 @@ music = talk_calm
 
 [cut 八日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 その夜の報告は、伝令に持たせて峠へ下ろした。
 騎士長に名を問われ、名を名乗った日だった。少尉は、騎士長の言葉を、報告とは別に名簿の裏にも書いた。
 

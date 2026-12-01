@@ -31,13 +31,13 @@ wins = hq_captured, routed
 
 [cut 尾根の下へ]
 place = ridge_path
-music = talk_calm
+music = talk_road
 4 人そろった隊は、岩山を西の端から回って、尾根の下に戻った。
 2 度退いた尾根は、もう騎士の尾根ではなかった。
 
 [talk 尾根の下の朝]
 place = ridge_path
-music = talk_calm
+music = talk_road
 > 朝。尾根の下の木立で、隊は薄焼きを分けた。上座には、今朝も椀が 1 つ。
 ティオ: 騎士長、椀は木の根の上に置きました。平らな所が、そこしか無くて。
 イェルダ: よい。王も、根の上なら文句は言われまい。
@@ -56,7 +56,7 @@ music = talk_calm
 
 [talk 登る前]
 place = ridge_path
-music = talk_calm
+music = talk_tense
 > 登る前。少年は、杖を握ったり離したりしていた。
 セリス: 坊や。手が汗だらけだよ。
 ティオ: ねえさんは、ここで負けたんでしょ。こわくないの。
@@ -148,7 +148,7 @@ music = talk_calm
 [talk 石壁の夜]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 夜。石壁の上で、騎士長はひとり、足もとを見ていた。
 イェルダ: 導師。足もとを見て歩け、と言われた訳が、少し分かりました。
 ウル: ほう。
@@ -170,7 +170,7 @@ music = talk_calm
 
 [cut 旗を畳む]
 place = ridge_path
-music = talk_calm
+music = talk_road
 朝、騎士長は、下ろした連邦の旗を畳んで、石壁の陰に立てかけた。
 踏まずに置いていくのが、騎士の流儀だった。
 4 人は、尾根を下りて、谷へ向かった。
