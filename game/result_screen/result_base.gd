@@ -32,7 +32,7 @@ signal title_pressed
 signal continue_pressed
 ## 「部隊を選び直す」（set_destinations で出したときだけ。ストーリーで、出撃準備へ戻る）。
 signal squad_pressed
-## 「もう一度見る」（set_replay で出したときだけ。いま終えた対戦のリプレイ）。
+## 「リプレイ」（set_replay で出したときだけ。いま終えた対戦のリプレイ）。
 signal replay_pressed
 ## 全部が出そろった（行き先を選べるようになった）。
 signal revealed
@@ -67,7 +67,7 @@ const SKIP_GUARD := 0.25
 const BUTTON_FONT := 17
 const BIG_FONT := 21
 ## Enter で選ぶボタン（上の段に 1 つ）の大きさと、ほかの行き先（下の段に 1 列）の大きさ・文字。
-## 下の段は対戦モードでいちばん多い 6 つ（再戦・新しいマップ・対戦設定・もう一度見る・マップ選択・詳しい戦績）が 1024 幅に収まる幅。
+## 下の段は対戦モードでいちばん多い 6 つ（再戦・新しいマップ・対戦設定・リプレイ・マップ選択・詳しい戦績）が 1024 幅に収まる幅。
 const MAIN_SIZE := Vector2(330.0, 52.0)
 const SMALL_WIDTH := 150.0
 const SMALL_HEIGHT := 36.0
