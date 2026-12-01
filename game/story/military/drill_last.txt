@@ -210,6 +210,8 @@ music = talk_night
 name = ベルク連邦 教導隊
 short = 教導隊
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = vengeance
 unit = paladin, level 2
 unit = sorcerer, level 2

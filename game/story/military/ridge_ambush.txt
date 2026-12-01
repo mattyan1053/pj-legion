@@ -198,6 +198,8 @@ music = talk_night
 
 [enemy]
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。山は持たせない（山を持たせると人の側が 6 割台まで負ける）。必殺の札で寄せた。
+specials = eruption, starfall, aegis
 trait = guard
 unit = paladin + iron_shield + iron_shield
 unit = sorcerer

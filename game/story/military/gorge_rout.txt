@@ -195,6 +195,8 @@ music = talk_night
 
 [enemy]
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = guard
 unit = paladin
 unit = sorcerer

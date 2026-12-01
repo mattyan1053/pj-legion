@@ -219,6 +219,8 @@ music = talk_night
 
 [enemy]
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = oath
 oath = 1, 3
 oath = 2, 4
@@ -228,6 +230,8 @@ unit = sorcerer
 unit = sorcerer
 unit = spellblade
 unit = priest
+unit = sorcerer
+# 6 体目のソーサラーは、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 deploy = 8,4  6,4  10,4  3,4  13,4
 deploy = 8,2  6,2  10,2  8,1
 
