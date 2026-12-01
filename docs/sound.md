@@ -243,9 +243,9 @@
   同じ場所の `the_last_horn.ogg`（タイトル）・`a_legend_will_rise.ogg`（`battle_last`）・`last_journey.ogg`（`battle_eve`）は、いまの組で鳴るので候補ではない。
 - **どこからも鳴らない効果音（1 つ、16 KB）。** `assets/audio/bmaczero/mechanical1.ogg`（機械の兵の動き出しの候補として入れた。表に無い）。
 
-**候補から外したもの（人間が聴き比べ中）。** 「編曲」の組の 4 曲（6.0 MB。`assets/audio/classical/`）は、オプションの「BGM の組」を編曲にしたときだけ鳴るが、
-人間が版を聴き比べている途中なので消す候補にしない: `winter_peak3.ogg`（冬 山3。1.8 MB）・`winter_peak4.ogg`（冬 山4。1.8 MB）・`summer_peak.ogg`（夏。1.1 MB）・`summer_storm.ogg`（旧夏。1.3 MB）。
-版が決まれば、選ばれなかった版（多くて 3 曲、4 MB ほど）が消す候補になる。
+**候補から外したもの（人間が聴き比べ中）。** 「編曲」の組の 3 曲（4.2 MB。`assets/audio/classical/`）は、オプションの「BGM の組」を編曲にしたときだけ鳴るが、
+人間が版を聴き比べている途中なので消す候補にしない: `winter_peak4.ogg`（冬 山4。既定の版。1.8 MB）・`summer_peak.ogg`（夏。中ボスにも使う。1.1 MB）・`summer_storm.ogg`（旧夏。比べ用。1.3 MB）。
+比べ用の旧夏は、比べ終われば消す候補になる。
 
 **音のほかに exe を軽くできる所**（どれも消すかは人間が決める）:
 
