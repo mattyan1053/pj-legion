@@ -35,6 +35,9 @@ music = talk_ruel_sad
 [talk 岩山の南]
 place = crystal_gorge
 music = talk_ruel_sad
+ティオ: 杖の先が、まだ熱いや。……2 度とも、撃っても撃っても、盾が前に来た。
+ウル: 尾根を 2 度も下りると、年寄りはひざが笑うわい。……座らんのか、{hero}。
+イェルダ: ……立っております。
 ティオ: 騎士長……ぼくら、尾根で、本当に負けたんですよね。
 (choice fantasy_ridge_loss)
 (answer admit) 本当だ。2 度負けた
