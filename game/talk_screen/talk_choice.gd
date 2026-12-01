@@ -32,6 +32,10 @@ func is_skip_shown() -> bool:
 	return _skip.visible
 
 
+## 行き先の選択を出した（キーでの選びを、そこで始め直すため）。
+signal choice_opened
+
+
 ## 行き先の選択を出しているか。
 func is_choosing() -> bool:
 	return _choice != null and _choice.visible
@@ -90,6 +94,7 @@ func _open_choice() -> void:
 	_choice.visible = true
 	_hint.visible = false  # 「クリック: 次へ」と「スキップ」は、選ぶ間は出さない
 	_skip.visible = false
+	choice_opened.emit()  # キーで選んでいたもの（「スキップ」など）を、画面がやめる
 	context.play_sound(&"menu_open")
 
 
