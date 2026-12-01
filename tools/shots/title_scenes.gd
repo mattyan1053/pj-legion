@@ -205,6 +205,18 @@ func _scene_deck_built() -> bool:
 	return true
 
 
+## 部隊編成で兵を雇った直後（入った行が光って弾んでいる途中）。
+func _scene_deck_hire_pop() -> bool:
+	var screen: Node = await _deck_editor()
+	if screen == null:
+		return false
+	screen.hire(UnitKind.Id.SNIPER)
+	for i in 3:
+		await get_tree().process_frame
+	_mid_animation = true
+	return true
+
+
 ## 騎士領の部隊で、軍略の「誓い」を選び、2 人を結んだところ（守護の札にマウスを乗せて、文を読んでいる）。
 func _scene_deck_trait() -> bool:
 	var screen: Node = await _deck_scene()
