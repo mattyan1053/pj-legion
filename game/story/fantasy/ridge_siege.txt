@@ -109,6 +109,7 @@ music = talk_calm
 
 [talk 砦の中]
 place = ridge_path
+look = fort_room
 music = talk_calm
 > 石壁の内側には、連邦の木箱が積まれたまま残っていた。
 ティオ: 騎士長、この箱、ぜんぶ石です。……糸の石が、割ってあります。

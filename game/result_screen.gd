@@ -2,7 +2,7 @@ extends "res://game/result_screen/result_actions.gd"
 ## リザルトの画面。決着したら、対戦の画面（盤面）の上に重ねて、段階的に出す（result_summary.gd の中身）。
 ##
 ## 1. 勝敗の見出し（VICTORY / DEFEAT、人どうしは勝った側の名前）が中央に大きく出て、上へ退く。
-## 2. 戦績（マップ・経過ターン・敵軍撃破・中立撃破・聖遺物）が 1 行ずつ出る。
+## 2. 戦績（陣営の軍の飾りと紋の板に、マップの名前と、経過ターン・敵軍撃破・中立撃破・聖遺物の札）が 1 つずつ出る。
 ## 3. MVP が拡大しながら出る。
 ## 4. 行き先のボタンと、入力の案内が出る。**ここまで出そろうまで、行き先は選べない。**
 ## 出そろう前のクリック（Enter・Space でも）は、演出を飛ばして全部を出すだけ（行き先は選ばない）。
@@ -86,35 +86,7 @@ func present(summary: RefCounted) -> void:
 		_glow.stop()
 		_burst.stop()
 	_reason.text = summary.reason
-	_stats_title.text = Text.t("result.stats_title", {"side": summary.focus_name})
-	for row: Array in _stat_rows:
-		for label: Label in row:
-			label.queue_free()
-	_stat_rows.clear()
-	for label: Label in _stat_pads:
-		label.queue_free()
-	_stat_pads.clear()
-	for line: Array in summary.lines:
-		var name_label := _label(18)
-		name_label.text = line[0]
-		name_label.add_theme_color_override("font_color", COLOR_DIM)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		name_label.custom_minimum_size = Vector2(130.0, 0.0)
-		var value_label := _label(STAT_FONT)
-		value_label.add_theme_font_override("font", UiTheme.FONT_BOLD)
-		value_label.text = line[1]
-		_stats_grid.add_child(name_label)
-		_stats_grid.add_child(value_label)
-		_stat_rows.append([name_label, value_label])
-	# 行の少ない戦績でも、上限の行の数ぶんの高さを取る（空の行で埋める。戦績の枠の大きさを中身で変えない）。
-	for i in range(summary.lines.size(), ResultSummary.MAX_LINES):
-		var name_label := _label(18)
-		var value_label := _label(STAT_FONT)
-		value_label.add_theme_font_override("font", UiTheme.FONT_BOLD)
-		value_label.text = " "
-		_stats_grid.add_child(name_label)
-		_stats_grid.add_child(value_label)
-		_stat_pads.append_array([name_label, value_label])
+	_fill_stats(summary)
 	_mvp_icon.visible = summary.mvp_name != ""
 	if summary.mvp_name != "":
 		_mvp_icon.set_kind(summary.mvp_kind, summary.mvp_side, summary.mvp_evolved, _king_look(summary.mvp_side))
@@ -140,8 +112,8 @@ func present(summary: RefCounted) -> void:
 	_reason.modulate.a = 0.0
 	_stats_panel.modulate.a = 0.0
 	for row: Array in _stat_rows:
-		for label: Label in row:
-			label.modulate.a = 0.0
+		for part: Control in row:
+			part.modulate.a = 0.0
 	_mvp_panel.modulate.a = 0.0
 	_actions.modulate.a = 0.0
 	set_remark([])  # 台詞は、出したあとで対戦の画面が渡す（負けた話だけ）
@@ -194,8 +166,8 @@ func _stage() -> void:
 	var at := STATS_AT + 0.1
 	for row: Array in _stat_rows:
 		t.tween_callback(_sound.bind(&"ui_click")).set_delay(at)
-		for label: Label in row:
-			t.tween_property(label, "modulate:a", 1.0, 0.18).set_delay(at)
+		for part: Control in row:
+			t.tween_property(part, "modulate:a", 1.0, 0.18).set_delay(at)
 		at += STAT_GAP
 	# 3. MVP
 	at += MVP_GAP
@@ -364,24 +336,107 @@ func _headline_color(summary: RefCounted) -> Color:
 	return COLOR_DRAW
 
 
+## 戦績の板: 上の縁に、その陣営の軍の帯と薄い大きな紋（軍選択の札・話のカードと同じ飾り。勝ちは金、負けは冷たい色）。
+## 見出し（「<陣営>の戦績」）の左右に軍の紋、その下にマップの名前、下に札（経過ターン・敵軍撃破・中立撃破・聖遺物）を横に並べる。
+## 板の大きさは決まっている（STATS_HEIGHT）。
 func _build_stats() -> void:
 	_stats_panel = _panel(Palette.BORDER)
 	_stats_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_stats_panel.custom_minimum_size = Vector2(460.0, 0.0)
+	_stats_panel.custom_minimum_size = Vector2(460.0, STATS_HEIGHT)
 	Steady.mark(_stats_panel, "result.stats")
 	_body.add_child(_stats_panel)
+	_stats_decor = NationDecor.new(UnitKind.Army.NONE, 120.0, 60.0)
+	_stats_panel.add_child(_stats_decor)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stats_panel.add_child(column)
+	var head := HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override("separation", 8)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(head)
 	_stats_title = _label(17)
 	_stats_title.theme_type_variation = UiTheme.LABEL_SECTION
-	column.add_child(_flanked(_stats_title, Palette.BORDER_BRIGHT))
-	_stats_grid = GridContainer.new()
-	_stats_grid.columns = 2
-	_stats_grid.add_theme_constant_override("h_separation", 18)
-	_stats_grid.add_theme_constant_override("v_separation", 0)
-	_stats_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(_stats_grid)
+	_stats_crests.clear()
+	for at in 2:
+		var crest := Crest.new(UnitKind.Army.NONE, 20.0)
+		crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_stats_crests.append(crest)
+	head.add_child(UiTaper.new(false, Palette.BORDER_BRIGHT))
+	head.add_child(_stats_crests[0])
+	head.add_child(_stats_title)
+	head.add_child(_stats_crests[1])
+	head.add_child(UiTaper.new(true, Palette.BORDER_BRIGHT))
+	_stats_map = _label(16)
+	_stats_map.add_theme_color_override("font_color", COLOR_DIM)
+	_stats_map.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_stats_map)
+	_stats_tiles = HBoxContainer.new()
+	_stats_tiles.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stats_tiles.add_theme_constant_override("separation", TILE_GAP)
+	_stats_tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stats_tiles.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_stats_tiles)
+
+
+## 戦績の板の中身を summary に替える。段階の出し方（_stat_rows）は、マップの名前、札の順。
+func _fill_stats(summary: RefCounted) -> void:
+	_stat_rows.clear()
+	for tile in _stats_tiles.get_children():
+		tile.queue_free()
+	var side: int = summary.focus_side
+	var army: int = armies[side] if side >= 0 and side < armies.size() else UnitKind.Army.NONE
+	var tint := _side_color(side)
+	_stats_decor.army = army
+	_stats_decor.band_color = _band_color(summary, tint)
+	for crest: Crest in _stats_crests:
+		crest.army = army
+		crest.tint = Crest.color_of(army).lightened(0.25)
+		crest.visible = army != UnitKind.Army.NONE  # 軍なし（将だけの対戦など）は紋を出さない
+		crest.queue_redraw()
+	_stats_title.text = Text.t("result.stats_title", {"side": summary.focus_name})
+	_stats_map.text = summary.map if summary.map != "" else " "
+	_stat_rows.append([_stats_map])
+	_add_tile(Text.t("result.line.turns"), summary.turns, "result.line.turns.value")
+	_add_tile(Text.t("result.line.kills"), summary.kills, "result.line.units")
+	if summary.neutral_kills > 0:
+		_add_tile(Text.t("result.line.neutral_kills"), summary.neutral_kills, "result.line.units")
+	if not summary.relics.is_empty():
+		var tile := StatTile.new(Text.t("result.line.relics"))
+		tile.show_relics(summary.relics)
+		_stats_tiles.add_child(tile)
+		_stat_rows.append([tile])
+
+
+## 数の札: 単位は、行の文（「{count} ターン」）から数を抜いたもの。
+func _add_tile(caption: String, count: int, unit_key: String) -> void:
+	var tile := StatTile.new(caption)
+	tile.show_number(count, Text.t(unit_key, {"count": count}).replace(str(count), "").strip_edges())
+	_stats_tiles.add_child(tile)
+	_stat_rows.append([tile])
+
+
+## 戦績の板の上の縁の帯の色: 勝ちは金、負けは冷たい色、人どうしは勝った側の色、引き分けは枠の真鍮。
+func _band_color(summary: RefCounted, tint: Color) -> Color:
+	match summary.tone:
+		ResultSummary.Tone.VICTORY:
+			return Palette.ACCENT
+		ResultSummary.Tone.DEFEAT:
+			return COLOR_DEFEAT.darkened(0.2)
+		ResultSummary.Tone.SIDE:
+			return tint
+	return Palette.BORDER_BRIGHT
+
+
+## 戦績の板の大きさ（検査用）。
+func stats_board_size() -> Vector2:
+	return _stats_panel.size
+
+
+## 戦績の札（検査用）。
+func stat_tiles() -> Array[Node]:
+	return _stats_tiles.get_children().filter(func(tile: Node) -> bool: return not tile.is_queued_for_deletion())
 
 
 func _build_mvp() -> void:

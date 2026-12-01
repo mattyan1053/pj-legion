@@ -5,6 +5,7 @@ extends Node
 ## - 物語（軍 1 つと話の列。Story.campaigns()）をカードで並べる。カードには物語の名前、軍、クリアした話の数。
 ## - 話の無い物語は「準備中」の札で、押せない。遊べる物語が 1 つでも、選ぶ場面は飛ばさない（物語が増えていくことを見せる）。
 ## - カードのクリックで、その物語を選んで &"open"（その物語の話の一覧へ）。キーボードでは、左右の矢印で選んで Enter（card_keys.gd。1〜9 のキーでも）。
+## - カードの下の縁につながった「部隊編成」の帯で、その物語のストーリー用の部隊を組む（寄り道）。
 ## - 「タイトルへ戻る」（右クリック・Esc でも）で &"back"。
 
 const SceneFlow := preload("res://game/scene_flow.gd")
@@ -31,6 +32,9 @@ const CARD_SIZE := Vector2(320.0, 316.0)
 const CARD_PAD_SIDE := 14.0
 const CARD_PAD_TOP := 20.0
 const CARD_PAD_BOTTOM := 14.0
+## カードの下の縁につなげる「部隊編成」の帯の高さ（px）と、帯の中の紋の大きさ。
+const TAB_HEIGHT := 40.0
+const TAB_CREST := 18.0
 ## 紹介の 1 行の文字の大きさ（px）と、折り返す幅（カードの幅から、左右の余白を引いたもの）。
 ## 行の数が少ない物語でも INTRO_MAX_LINES 行ぶんの高さを取る（カードの中の並びが、物語でそろう）。
 const INTRO_FONT := 15
@@ -58,6 +62,8 @@ var _key_index := -1
 ## キーとマウスの受け方（card_picker.gd）。
 var _keys: CardPicker
 var _backdrop: TitleBackdrop
+## 物語 -> カードの下の「部隊編成」の帯（Button）。
+var _tabs := {}
 
 
 func _ready() -> void:
@@ -98,23 +104,19 @@ func _ready() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(row)
 	for campaign in Story.campaigns():
-		# カードの下に、その物語のストーリー用の部隊を組む「部隊編成」（準備中の物語には出さない）。
+		# カードの下の縁に、その物語のストーリー用の部隊を組む「部隊編成」の帯をつなげる（カードの一部に見える。準備中の物語には出さない）。
 		var column := VBoxContainer.new()
-		column.add_theme_constant_override("separation", 8)
+		column.add_theme_constant_override("separation", 0)
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(column)
 		var card := _build_card(campaign)
 		column.add_child(card)
 		_cards[campaign] = card
-		var decks := Button.new()
-		decks.text = Text.t("setup.edit_deck")
-		decks.focus_mode = Control.FOCUS_NONE
-		decks.add_theme_font_size_override("font_size", 16)
-		decks.custom_minimum_size = Vector2(0.0, 40.0)
-		decks.pressed.connect(press_edit_decks.bind(campaign))
-		decks.modulate = Color.WHITE if Story.is_ready(campaign) else Color.TRANSPARENT  # 場所は取っておき、カードの高さをそろえる
-		decks.disabled = not Story.is_ready(campaign)
+		var decks := _deck_tab(campaign)
 		column.add_child(decks)
+		_tabs[campaign] = decks
+		if Story.is_ready(campaign):
+			_join(card, decks)
 	var spacer_below := Control.new()
 	spacer_below.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spacer_below.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -284,6 +286,54 @@ func _build_card(campaign: Campaign) -> Button:
 	status.add_theme_color_override("font_color", COLOR_CLEARED if all_cleared else (COLOR_NEW if ready else COLOR_LOCKED))
 	column.add_child(status)
 	return card
+
+
+## カードの下の縁の「部隊編成」の帯: カードと同じ板（BUTTON_CARD）で、上の角を落とさず、カードの下にすき間なくつなげる。
+## 中身は国の紋と「部隊編成」。準備中の物語では場所だけ取り、見せない（カードの高さをそろえる）。
+func _deck_tab(campaign: Campaign) -> Button:
+	var ready := Story.is_ready(campaign)
+	var tab := Button.new()
+	tab.focus_mode = Control.FOCUS_NONE
+	tab.theme_type_variation = UiTheme.BUTTON_CARD
+	tab.custom_minimum_size = Vector2(CARD_SIZE.x, TAB_HEIGHT)
+	tab.pressed.connect(press_edit_decks.bind(campaign))
+	tab.disabled = not ready
+	tab.modulate = Color.WHITE if ready else Color.TRANSPARENT
+	Steady.mark(tab, "campaigns.deck_tab")
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.add_child(row)
+	var crest := Crest.new(campaign.army, TAB_CREST, Crest.color_of(campaign.army).lightened(0.25))
+	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(crest)
+	var label := _label(Text.t("setup.edit_deck"), 16)
+	label.add_theme_color_override("font_color", Palette.TEXT)
+	row.add_child(label)
+	return tab
+
+
+## カード card と下の帯 tab を 1 枚の札に見せる: カードの下の角と、帯の上の角を四角にし、帯の上の縁の線を細い区切りにする。
+static func _join(card: Button, tab: Button) -> void:
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var top := (card.get_theme_stylebox(state, UiTheme.BUTTON_CARD) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		top.corner_radius_bottom_left = 0
+		top.corner_radius_bottom_right = 0
+		top.shadow_size = 0
+		card.add_theme_stylebox_override(state, top)
+		var bottom := (tab.get_theme_stylebox(state, UiTheme.BUTTON_CARD) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		bottom.corner_radius_top_left = 0
+		bottom.corner_radius_top_right = 0
+		bottom.bg_color = bottom.bg_color.darkened(0.25)
+		bottom.shadow_size = 0
+		tab.add_theme_stylebox_override(state, bottom)
+
+
+## カードの下の「部隊編成」の帯（検査用）。
+func deck_tab_of(campaign: Campaign) -> Button:
+	return _tabs[campaign]
 
 
 ## カードの顔: その物語で人が使う軍の、将と最初から雇える駒（人の軍の青）。文字だけの札にしない。

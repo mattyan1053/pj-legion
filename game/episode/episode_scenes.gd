@@ -137,8 +137,10 @@ func _read_talk_scene(file: RefCounted, section: String, before_battle: bool) ->
 		# night は、place のマップの見た目のまま、光だけ夜（stage_look.gd の night_of）。
 		var entry: Dictionary = settings["look"]
 		var value := StringName(entry["value"])
-		if value != StageLook.NIGHT and not StageLook.THEMES.has(value):
-			file.problem(entry["line"], "知らない見た目「%s」（書けるのは %s、%s）" % [value, StageLook.NIGHT, ", ".join(StageLook.THEMES.keys())])
+		if value != StageLook.NIGHT and not StageLook.THEMES.has(value) and not RoomLooks.has(value):
+			file.problem(entry["line"], "知らない見た目「%s」（書けるのは %s、%s、家の中の %s）" % [value, StageLook.NIGHT, ", ".join(StageLook.THEMES.keys()), ", ".join(RoomLooks.ROOMS.keys())])
+		elif on_board and RoomLooks.has(value):
+			file.problem(entry["line"], "家の中の背景「%s」は、盤のカットシーンには使えない（兵の動く盤が要る）" % value)
 		elif scene.place == null:
 			file.problem(entry["line"], "look は place と組で書く（place が無ければ、背景は話の盤）")
 		elif value == StageLook.NIGHT:

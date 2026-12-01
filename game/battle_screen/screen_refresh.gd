@@ -159,6 +159,8 @@ func _refresh() -> void:
 			_view(shown.id).set_status_mark(not Statuses.types_of(shown).is_empty())
 			_view(shown.id).set_snare_mark(Statuses.has(shown, Status.Type.SNARE))  # 動けない（絡み）は、縫い目でも見せる
 			_view(shown.id).set_shift_sign(Shift.is_due(shown))  # 次の番の始めに変身する（docs/shifters.md）
+			# 巻かれて撃てる歯車砲（docs/machines.md）。巻かれていない砲には出さない
+			_view(shown.id).set_wound_mark(shown.has_trait(Evolution.Trait.WOUND_TO_FIRE) and not Monsters.is_unwound(battle, shown))
 	_refresh_wreck_signs(battle)
 	_refresh_traits()
 	_refresh_status(battle.turn, battle.phase)
