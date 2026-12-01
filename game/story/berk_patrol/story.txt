@@ -44,3 +44,5 @@ patrol_shells
 patrol_night
 # 7 話目も試し（同じ案の段 0。機械の兵。docs/machines.md）。人間が案の問いに答えたら作り直す。
 patrol_clockwork
+# 9 話目も試し（同じ案の段 1。歯車砲。docs/machines.md）。人間が案の問いに答えたら作り直す。
+patrol_cannons
