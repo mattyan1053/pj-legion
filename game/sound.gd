@@ -327,6 +327,9 @@ func _load(path: String) -> AudioStream:
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		var button := node as BaseButton
+		if button.has_meta(&"sound_hooked"):  # 親を替えたボタンが、木に入り直したとき
+			return
+		button.set_meta(&"sound_hooked", true)
 		button.pressed.connect(_on_button_pressed.bind(button))
 		button.gui_input.connect(_on_button_input.bind(button))
 	elif node is Slider:
