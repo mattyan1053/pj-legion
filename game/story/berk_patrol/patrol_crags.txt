@@ -16,6 +16,8 @@
 title = 岩山の蝙蝠
 map = crystal_gorge
 wins = routed
+music = battle_beasts
+climax_music = battle_beasts
 
 [cast]
 ハーデン = ally
@@ -59,7 +61,7 @@ music = talk_berk_bright
 
 [talk 岩山のふもと]
 place = crystal_gorge
-music = talk_berk_bright
+music = battle_beasts
 > 墓守を退けた偵察隊は、本隊へ戻る前に、縫い代をひと回り見回っていた。
 ピップ: しょ〜い〜、見回りって、どこまで行くんすか。おれの地図、岩山の少し先までしか描いてないっす。
 ハーデン: この岩山と、古戦場の外れ、その先までだ。地図に名前の無い所を、歩いて確かめる。
@@ -78,7 +80,7 @@ music = talk_berk_bright
 [sortie]
 
 [talk 岩山の前]
-music = battle_ruins
+music = battle_beasts
 ピップ: しょ〜い〜、岩山の上、黒いのが飛んでるっす。1、2……6 はいるっす。
 ノエ: 蝙蝠です。……大きいです。光る石の割れ目に、群れています。
 ドーソン: 飛ぶ相手に、盾の壁は効きませんよ。{hero}少尉、後ろの二人はどうします。
