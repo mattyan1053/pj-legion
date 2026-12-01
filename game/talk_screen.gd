@@ -218,6 +218,8 @@ func _ready() -> void:
 	_log.setup(context.overlays)
 	_log.opened.connect(func() -> void: context.play_sound(&"menu_open"))
 	_log.closed.connect(func() -> void: context.play_sound(&"menu_close"))
+	# ログを開いたら、キーでのボタンの選び（「ログ」）をやめる: 開いている間に金の枠を幕の上に出さず、閉じたあとの Enter で開き直さない（文を送る）。
+	_log.opened.connect(_clear_keys)
 	# 解放の窓（知らせの行のところで開く。unlock_window.gd）。
 	_unlock = UnlockWindow.new()
 	add_child(_unlock)
@@ -414,6 +416,12 @@ func _key_buttons(event: InputEvent) -> bool:
 	return false
 
 
+## キーでのボタンの選びをやめる（まだ道具を作っていなければ何もしない）。
+func _clear_keys() -> void:
+	if _keys != null:
+		_keys.clear()
+
+
 ## キーボードで選ぶ道具（検査用）。
 func keys() -> RefCounted:
 	if _keys == null:
@@ -602,7 +610,7 @@ func _options_input(event: InputEvent) -> void:
 			_mark_option(0 if _option_at < 0 or _option_at >= count - 1 else _option_at + 1)
 			context.play_sound(&"ui_click")
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-			if _option_at >= 0:
+			if _option_at >= 0 and not _option_guarded():
 				context.play_sound(&"ui_confirm")
 				press_option(_option_at)
 		KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3:

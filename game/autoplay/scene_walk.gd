@@ -167,7 +167,9 @@ func _finish_episode(app: Node, talk: Node, choose: Callable) -> bool:
 			talk = app.current_scene()  # 知らせだけの会話の場面
 		if app.current_id() != SceneFlow.TALK or talk.is_choosing():
 			break
-		if not app.get(&"_changing") and not talk.is_beat_playing():
+		if not app.get(&"_changing") and talk.unlock_window().is_open():
+			await _close_unlock_by_keys(app, talk)
+		elif not app.get(&"_changing") and not talk.is_beat_playing():
 			talk.press_next()
 		await app.get_tree().process_frame
 	if app.current_id() == SceneFlow.TALK and talk.is_choosing():
@@ -177,3 +179,13 @@ func _finish_episode(app: Node, talk: Node, choose: Callable) -> bool:
 			talk.press_to_episodes()
 	await _leave(app, talk)
 	return app.current_scene() != talk
+
+
+## 解放の窓を、キーボードだけで送って閉じる（docs/keyboard.md の「解放の窓」）: Enter で組を送り、最後の組で閉じる。
+func _close_unlock_by_keys(app: Node, talk: Node) -> void:
+	var window: CanvasLayer = talk.unlock_window()
+	for i: int in window.page_count():
+		_expect(window.is_open() and window.page() == i, "解放の窓を Enter で送れない（%d 組目のはずが %d 組目）" % [i + 1, window.page() + 1])
+		_push_key(app, KEY_ENTER)
+		await app.get_tree().process_frame
+	_expect(not window.is_open(), "解放の窓が、最後の組の Enter で閉じない")
