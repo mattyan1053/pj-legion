@@ -75,16 +75,11 @@ func _fill_faces(faces: Container, deck: Deck, side: Unit.Side, levels: Array) -
 func _add_join_faces(faces: Container, side: Unit.Side, army: UnitKind.Army) -> void:
 	if episode == null:
 		return
-	for join: Dictionary in episode.joins:
-		if join["side"] != side or join["hidden"]:
+	for join: Episode.JoinGroup in episode.joins:
+		if join.side != side or join.hidden:
 			continue
-		for i: int in join["rows"].size():
-			var row: Array = join["rows"][i]
-			var items: Array[Equipment.Id] = []
-			items.assign(row[1])
-			var size: int = join["sizes"][i] if i < join["sizes"].size() else 1
-			var shift: Array = join["shifts"][i] if i < join.get("shifts", []).size() else [-1, 1]
-			var face := _face(row[0], items, side, army, join["growth"][i][0], &"", size, shift)
+		for member: Episode.JoinGroup.Member in join.members:
+			var face := _face(member.kind, member.items, side, army, member.level, &"", member.size, member.shift())
 			face.modulate = Color(1.0, 1.0, 1.0, JOIN_FACE_ALPHA)
 			face.tooltip_text = join_when_text(join) + "\n" + face.tooltip_text
 			var tag := _text(12, COLOR_ACCENT)
@@ -98,13 +93,13 @@ func _add_join_faces(faces: Container, side: Unit.Side, army: UnitKind.Army) -> 
 
 
 ## 増援の組がいつ加わるか（「ターン 9 に加わる」「味方が倒れると加わる」など）。
-static func join_when_text(join: Dictionary) -> String:
-	match join["trigger"]:
+static func join_when_text(join: Episode.JoinGroup) -> String:
+	match join.trigger:
 		Moment.Kind.TURN:
-			return Text.t("sortie.join.turn", {"turn": join["value"]})
+			return Text.t("sortie.join.turn", {"turn": join.value})
 		Moment.Kind.FALLEN:
-			return Text.t("sortie.join.fallen_ally" if join["value"] == 0 else "sortie.join.fallen_enemy")
-	return Text.t("sortie.join.king_ally" if join["value"] == 0 else "sortie.join.king_enemy")
+			return Text.t("sortie.join.fallen_ally" if join.value == 0 else "sortie.join.fallen_enemy")
+	return Text.t("sortie.join.king_ally" if join.value == 0 else "sortie.join.king_enemy")
 
 
 ## size は占めるマスの大きさ（大きい魔物。docs/big-monsters.md）。2 以上なら、額の左下に「2×2」、乗せると出る文に「2×2 マス」。

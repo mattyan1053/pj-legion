@@ -26,14 +26,20 @@ func test_a_join_reads_and_reaches_the_battle() -> void:
 	var episode: Episode = Episode.parse(_probe())
 	assert_eq(episode.problems, PackedStringArray())
 	assert_eq(episode.joins.size(), 1)
-	var join: Dictionary = episode.joins[0]
-	assert_eq(join["name"], "先駆け")
-	assert_eq(join["side"], 0)
-	assert_eq(join["trigger"], Moment.Kind.TURN)
-	assert_eq(join["value"], 3)
-	assert_eq(join["cells"], [Vector2i(1, 21), Vector2i(2, 20)] as Array[Vector2i])
-	assert_false(join["acted"])
-	assert_eq(join["says"].size(), 1)
+	var join: Episode.JoinGroup = episode.joins[0]
+	assert_eq(join.name, "先駆け")
+	assert_eq(join.side, 0)
+	assert_eq(join.trigger, Moment.Kind.TURN)
+	assert_eq(join.value, 3)
+	assert_eq(join.cells, [Vector2i(1, 21), Vector2i(2, 20)] as Array[Vector2i])
+	assert_false(join.acted)
+	assert_eq(join.says.size(), 1)
+	assert_eq(join.members.size(), 2)
+	assert_eq(join.members[0].kind, UnitKind.Id.SHIELD_TROOPER)
+	assert_eq(join.members[0].items, [Equipment.Id.IRON_SHIELD] as Array[Equipment.Id])
+	assert_eq(join.members[1].level, 2)
+	assert_eq(join.members[1].size, 1)
+	assert_eq(join.members[1].shift(), [-1, 1])
 	var groups := StoryBattle.scenario_of(episode).reinforcements
 	assert_eq(groups.size(), 1)
 	assert_eq(groups[0].side, Unit.Side.PLAYER1)
@@ -49,15 +55,15 @@ func test_other_triggers_and_flags_read() -> void:
 		.replace("unit = shield_trooper + iron_shield", "unit = paladin").replace("unit = sniper, level 2", "unit = priest"))
 	var episode: Episode = Episode.parse(text)
 	assert_eq(episode.problems, PackedStringArray())
-	var join: Dictionary = episode.joins[0]
-	assert_eq(join["side"], 1)
-	assert_eq(join["trigger"], Moment.Kind.FALLEN)
-	assert_eq(join["value"], 0)
-	assert_true(join["acted"])
-	assert_true(join["hidden"])
+	var join: Episode.JoinGroup = episode.joins[0]
+	assert_eq(join.side, 1)
+	assert_eq(join.trigger, Moment.Kind.FALLEN)
+	assert_eq(join.value, 0)
+	assert_true(join.acted)
+	assert_true(join.hidden)
 	var king: Episode = Episode.parse(_probe(JOIN.replace("when = turn 3", "when = king_half enemy")))
-	assert_eq(king.joins[0]["trigger"], Moment.Kind.KING_HALF)
-	assert_eq(king.joins[0]["value"], 1)
+	assert_eq(king.joins[0].trigger, Moment.Kind.KING_HALF)
+	assert_eq(king.joins[0].value, 1)
 
 
 func test_join_lines_become_cues_after_the_written_ones() -> void:
@@ -115,7 +121,7 @@ func test_broken_joins_are_caught_on_their_line() -> void:
 ## 加わったときの台詞も、話の全部の行に入る（主人公の名前が入る）。
 func test_join_lines_are_among_all_lines() -> void:
 	var episode: Episode = Episode.parse(_probe())
-	var say: RefCounted = episode.joins[0]["says"][0]
+	var say: RefCounted = episode.joins[0].says[0]
 	assert_true(episode.all_lines().has(say))
 	episode.set_hero("レオ")
 	assert_eq(say.hero, "レオ")
@@ -133,6 +139,7 @@ func test_the_big_crab_joins_whole_in_the_vale() -> void:
 	var groups := battle.reinforcements.filter(func(group: Reinforcement) -> bool: return group.side == Unit.Side.PLAYER2)
 	assert_eq(groups.size(), 1)
 	assert_eq(groups[0].units[0]["size"], 2)
+	assert_eq(episode.joins[0].members[0].size, 2, "出撃準備と道具が読む欄にも大きさが入る")
 	battle.turn = groups[0].value
 	var events := Reinforcement.start_phase(battle, Unit.Side.PLAYER2)
 	var joined := events.filter(func(event: BattleEvent) -> bool: return event is UnitJoinedEvent)

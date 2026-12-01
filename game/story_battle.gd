@@ -175,7 +175,7 @@ func cast_looks() -> Array:
 func talk_cues() -> RefCounted:
 	var cues: Array[TalkCue] = episode.cues.duplicate()
 	for group in episode.joins.size():
-		for say: TalkLine in episode.joins[group]["says"]:
+		for say: TalkLine in episode.joins[group].says:
 			cues.append(TalkCue.new(BattleCues.JOINED, group, say))
 	if cues.is_empty():
 		return BattleCues.new()
