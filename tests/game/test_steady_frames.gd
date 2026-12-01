@@ -655,3 +655,28 @@ func test_pile_window_fits_every_card() -> void:
 		window.hover(id)
 		assert_true(window.note_fits(id), "説明の枠に、札の文が収まらない: %s" % Names.card_summary(id))
 	window.free()
+
+
+## 部隊編成の軍を選ぶカード: どの軍も、将・兵・軍略・軍の札・必殺技がカードからはみ出さない。
+func test_army_cards_hold_the_army_face() -> void:
+	var context: RefCounted = preload("res://game/app_context.gd").new()
+	context.decks.load_data({"decks": []})
+	var screen: Node = load("res://game/deck_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	screen.press_new()
+	await _frames(2)
+	for army: UnitKind.Army in Armies.all():
+		var card: Control = screen.army_card(army)
+		assert_eq(SteadyProbe.spill_of(card), "", "%s の軍のカードの中身がはみ出す" % army)
+		assert_eq(_count(card, "res://game/trait_icon.gd"), Traits.of_army(army).size(), "軍略の印の数")
+		assert_eq(_count(card, "res://game/card_face.gd"), Armies.cards(army).size(), "軍の札の顔の数")
+	screen.free()
+
+
+func _count(node: Node, script_path: String) -> int:
+	var count := 0
+	for child in node.find_children("*", "", true, false):
+		if child.get_script() != null and (child.get_script() as Script).resource_path == script_path:
+			count += 1
+	return count

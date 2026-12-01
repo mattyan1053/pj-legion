@@ -65,6 +65,12 @@ const POP_SCALE := 1.06
 const POP_TIME := 0.32
 ## 新しい部隊の軍を選ぶ場面の、軍のカードの幅（2 枚のとき。軍が増えたら、2 枚ぶんの幅を等分する）。
 const ARMY_CARD_WIDTH := 400.0
+## 軍を選ぶカードの高さと、中の将の額・兵の額・軍略の 1 つの幅・札の顔の大きさ。
+const ARMY_CARD_HEIGHT := 480.0
+const ARMY_KING_FACE := 120.0
+const ARMY_TROOP_FACE := 56.0
+const ARMY_TRAIT_WIDTH := 112.0
+const ARMY_CARD_FACE := Vector2(42.0, 58.0)
 ## 雇える兵の札の高さ（下に必殺技と軍略の欄を収めるため、720 の高さで 4 枚がこれ）。
 const ROSTER_CARD_HEIGHT := 63.0
 ## 雇う欄の数の下限と、札の間（px。雇う欄の列の separation）。欄が多ければ、4 枚ぶんの高さを等分する（roster_card_height）。

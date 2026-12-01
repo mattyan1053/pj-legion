@@ -29,6 +29,11 @@ func press_new() -> void:
 	_army_view.visible = true
 
 
+## 軍を選ぶカード（検査用）。
+func army_card(army: UnitKind.Army) -> Button:
+	return _army_cards.get(army)
+
+
 ## 新しい部隊の軍を選ぶ画面を出しているか。
 func is_choosing_army() -> bool:
 	return _army_view.visible
@@ -217,11 +222,14 @@ func _build_army_picker() -> Control:
 	# 軍のカードは、2 枚の並びの幅（400 × 2 と間）に収める。軍が 3 つ以上なら、その幅を等分して細くする（docs/deck-screen.md）。
 	var armies := Armies.all()
 	var card_width := (ARMY_CARD_WIDTH * 2.0 + 24.0 - 24.0 * (armies.size() - 1)) / maxi(2, armies.size())
+	# 軍が 3 つ以上でカードが細くなったら、中の額・札の顔も同じ割合で小さくする。
+	var shrink := minf(1.0, card_width / ARMY_CARD_WIDTH)
 	for army in armies:
 		var card := _card_button("", 18)
-		card.custom_minimum_size = Vector2(card_width, 380.0)
+		card.custom_minimum_size = Vector2(card_width, ARMY_CARD_HEIGHT)
 		card.set_meta(&"sound", &"ui_confirm")  # 軍を決めた
 		card.pressed.connect(func() -> void: choose_new_army(army))
+		Steady.mark(card, "deck.army_card")
 		# その国の色の帯と、薄く大きな紋（物語のカードと同じ向き）。
 		var decor := NationDecor.new(army, 230.0, 120.0)
 		decor.crest_alpha = 0.13
@@ -250,30 +258,59 @@ func _build_army_picker() -> Control:
 		budget.text = Text.t("deck.army.budget", {"budget": Deck.budget_of(army)})
 		budget_row.add_child(budget)
 		budget_row.add_child(CostGems.new(Deck.budget_of(army), Deck.budget_of(army), 6.0, 176.0))
+		# 軍の顔: 大きな将の額（縁は国の色）と、雇える兵の額（役割の印）。兵の名前は額に乗せると出る。
 		var faces := HBoxContainer.new()
-		faces.add_theme_constant_override("separation", 6)
+		faces.add_theme_constant_override("separation", 14)
 		inside.add_child(faces)
-		faces.add_child(UnitFrame.new(UnitKind.Id.KING, 0, 60.0))
+		var king := UnitFrame.new(UnitKind.Id.KING, 0, ARMY_KING_FACE * shrink, false)
+		king.edge = Crest.color_of(army)
+		king.tooltip_text = Names.kind(UnitKind.Id.KING)
+		king.set_meta(&"tip", true)
+		faces.add_child(king)
+		var troops := GridContainer.new()
+		troops.columns = 2
+		troops.add_theme_constant_override("h_separation", 8)
+		troops.add_theme_constant_override("v_separation", 8)
+		troops.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		faces.add_child(troops)
 		for kind in Deck.roster(army):
-			faces.add_child(UnitFrame.new(kind, 0, 60.0))
-		# 雇える駒は、役割の印と名前で 1 行ずつ。
-		var roster := VBoxContainer.new()
-		roster.add_theme_constant_override("separation", 2)
-		inside.add_child(roster)
-		for kind in Deck.roster(army):
-			var line := HBoxContainer.new()
-			line.add_theme_constant_override("separation", 8)
-			roster.add_child(line)
-			line.add_child(RoleMark.new(UnitKind.role(kind), 20.0))
-			var unit_name := _text(17, COLOR_TEXT)
-			unit_name.text = Text.t("deck.army.unit", {"unit": Names.kind(kind), "role": DeckText.role_name(kind)})
-			line.add_child(unit_name)
+			var frame := UnitFrame.new(kind, 0, ARMY_TROOP_FACE * shrink)
+			frame.tooltip_text = Text.t("deck.army.unit", {"unit": Names.kind(kind), "role": DeckText.role_name(kind)})
+			frame.set_meta(&"tip", true)
+			troops.add_child(frame)
+		# 軍略 3 つ: 印と名前。乗せると文。
+		inside.add_child(UiTheme.section_head(Text.t("deck.army.traits"), 14))
+		var traits := HFlowContainer.new()
+		traits.add_theme_constant_override("h_separation", 10)
+		inside.add_child(traits)
+		for id: int in Traits.of_army(army):
+			var item := HBoxContainer.new()
+			item.add_theme_constant_override("separation", 5)
+			item.custom_minimum_size.x = ARMY_TRAIT_WIDTH * shrink
+			item.tooltip_text = Names.troop_trait_text(id)
+			item.set_meta(&"tip", true)
+			traits.add_child(item)
+			item.add_child(TraitIcon.new(id, 30.0))
+			var trait_name := _text(15, COLOR_TEXT)
+			trait_name.text = Names.troop_trait(id)
+			item.add_child(trait_name)
+		# 手札の軍の札 7 種の顔。乗せると名前と効果。
+		inside.add_child(UiTheme.section_head(Text.t("deck.army.cards"), 14))
+		var cards := HFlowContainer.new()
+		cards.add_theme_constant_override("h_separation", 6)
+		inside.add_child(cards)
+		for id: int in Armies.cards(army):
+			var face := CardFace.new(ARMY_CARD_FACE * shrink)
+			face.show_card(id)
+			face.tooltip_text = "%s\n%s" % [Names.card(id), Names.card_summary(id)]
+			face.set_meta(&"tip", true)
+			cards.add_child(face)
 		var ult := Ults.of_army(army)
 		if ult != null:
-			inside.add_child(HSeparator.new())
 			inside.add_child(_ult_lines(Text.t("deck.ult", {"name": Names.ult(ult), "summary": Names.ult_summary(ult)}), 356.0, 15))
+		# 中の部品はクリックをカードへ通す（乗せると名前の出るものは、通しながら乗せたことを受ける）。
 		for label in inside.find_children("*", "Control", true, false):
-			(label as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			(label as Control).mouse_filter = Control.MOUSE_FILTER_PASS if label.has_meta(&"tip") else Control.MOUSE_FILTER_IGNORE
 		row.add_child(card)
 		_army_cards[army] = card
 	var footer := HBoxContainer.new()

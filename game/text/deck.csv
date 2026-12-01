@@ -15,6 +15,8 @@ deck.list.detail,{army}　{count} 体　コスト {cost} / {budget}
 deck.army.title,軍選択
 deck.army.budget,コスト上限 {budget}
 deck.army.unit,{unit}（{role}）
+deck.army.traits,軍略
+deck.army.cards,軍の札
 deck.ult,"必殺技: {name}
 {summary}"
 deck.leave.confirm,変更を破棄しますか？
