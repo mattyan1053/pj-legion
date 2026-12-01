@@ -14,7 +14,8 @@
 [episode]
 title = 結晶の番人
 map = shrine_hollow
-music = battle_boss
+music = battle_warden
+climax_music = battle_warden
 lesson = 結晶泉から湧く中立の群れは、どちらの軍も襲う。祠の番人を倒すと聖遺物が手に入る。
 # 勝ち方は中ボスの撃破だけ（将を倒しても終わらない）。教えたいこと（中ボスを狩る）をやらずに終われないように。
 wins = boss_slain
@@ -83,7 +84,7 @@ music = talk_mystic
 [sortie]
 
 [talk 祠の前]
-music = battle_boss
+music = battle_warden
 ドーソン: ノエ、きょろきょろするな。練兵場の外は初めてか。ここは丸ごと縫い目の土地だぞ。
 ノエ: 天裂のとき、騎士領とつながった土地……。あの光る泉、何か湧いています。
 マルタ: 結晶泉よ。湧いてるのはエナジー・コア。連邦も騎士領もお構いなし、近づけば誰でも襲うわ。

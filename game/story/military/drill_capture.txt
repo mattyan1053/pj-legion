@@ -14,7 +14,8 @@
 [episode]
 title = 本陣を取れ
 map = drill_field
-music = battle_knight
+music = battle_drill
+climax_music = battle_drill
 lesson = 敵の本陣に 3 ターン乗り続ければ勝ち。同じ兵種を隣に並べると、受ける傷が減る。
 wins = hq_captured
 
@@ -62,7 +63,7 @@ music = talk_garrison
 [sortie]
 
 [talk 仕上げ]
-music = battle_knight
+music = battle_drill
 ドーソン: 演習も今日で仕上げです、少尉。最後は、敵の本陣を取ってもらいます。
 ノエ: 本陣……あの旗の所ですか。将が真上に立っています。
 ドーソン: そうだ。あそこへ踏み込んで居座る。旗を引き倒すまで、どかされるなよ。

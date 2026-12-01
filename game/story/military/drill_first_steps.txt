@@ -14,6 +14,8 @@
 [episode]
 title = はじめの一歩
 map = drill_field
+music = battle_drill
+climax_music = battle_drill
 lesson = 味方を動かして、隣の敵を攻撃する。敵の将を倒せば勝ち。
 
 [cast]
@@ -91,7 +93,7 @@ music = talk_garrison
 [sortie]
 
 [talk 練兵場]
-music = battle_knight
+music = battle_drill
 教導隊員: 相手は私たち教導隊です。騎士領の戦い方をまねた、連邦の稽古相手ですよ。手加減はしません、新任どの。
 ドーソン: 向こうの将を倒せば終わりです。細かい話は、動きながらやりましょう。
 

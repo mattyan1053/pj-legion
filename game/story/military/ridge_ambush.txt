@@ -15,7 +15,8 @@
 [episode]
 title = 尾根の待ち伏せ
 map = ridge_path
-music = battle
+music = battle_yelda
+climax_music = battle_yelda
 
 [cast]
 ハーデン = ally
@@ -85,7 +86,7 @@ music = talk_tense
 # 盤のカットシーン（docs/story.md の「盤のカットシーン」）: 偵察に出たピップが、尾根の中ほどの敵を見つけて戻る。
 # 盤は対戦の始めの配置とはつながらない（見せるための別の盤）。
 [board 尾根の中ほど]
-music = battle
+music = battle_yelda
 unit ハーデン ally king 8,19
 unit ドーソン ally shield_trooper 7,19
 unit ノエ ally sniper 10,19
@@ -111,7 +112,7 @@ face イェルダ 8,19
 イェルダ: 待っていたぞ、連邦の将。今度は、こちらから迎え撃つ。
 
 [talk 迎え撃つ]
-music = battle
+music = battle_yelda
 ノエ: 距離が近いです。左右どちらの道にも、すぐ出てこられます。
 ハーデン: 全員で前に出れば、本陣が空く。
 ドーソン: 少尉、旗の番を決めときましょう。脇を抜かれたら、それで終わりです。
