@@ -136,7 +136,7 @@ const SCENES := {
 	"result_defeat": "CPU に負けたときのリザルト（DEFEAT）",
 	"result_victory_burst": "CPU に勝ったときのリザルトの見せ場（VICTORY が止まり、光の輪が広がって、字の上を光が横切る途中）",
 	"result_defeat_burst": "CPU に負けたときのリザルトの見せ場（DEFEAT が上から落ちて止まり、冷たい輪が広がる途中）",
-	"replay": "リザルトの「もう一度見る」で、終えた 1 局をターン 4 の頭まで飛ばして止め、相手の兵にマウスを乗せ、脅威範囲を出したところ",
+	"replay": "リザルトの「リプレイ」で、終えた 1 局をターン 4 の頭まで飛ばして止め、相手の兵にマウスを乗せ、脅威範囲を出したところ",
 	"auto_confirm": "自分の番の「おまかせ」を 1 回押して、確かめている（もう一度押すと、残りの駒を CPU が動かしてターンを終える）",
 	"cpu_watch": "相手（CPU）の番の途中。下の帯に「早送り」「スキップ」が出ている（必殺技のボタンの代わり）",
 	"log_closed": "相手（CPU）の番のあと、ログを閉じている（上の帯の「ログ」のボタン）",
@@ -231,7 +231,7 @@ const SCENES := {
 	"story_fantasy_list": "ストーリー: FANTASY の物語を選んだあとの話の一覧（頭の演習。最初の話だけ選べる）",
 	"story_fantasy_sortie": "ストーリー: FANTASY の物語の演習（第 2 話「火球」）の出撃準備（この話で覚えること、決まっている部隊、軍なしの敵）",
 	"story_fantasy_evolve_sortie": "ストーリー: FANTASY の物語の演習「分かれ道」の出撃準備（レベル 2 から始まるパラディンとソーサラーに、レベルが出る）",
-	"story_boss_mvp": "ストーリー: FANTASY の物語の「峠の番人」（勝ち方は中ボスの撃破だけ）に、敵の駒にダメージを与えずに勝ったリザルト（MVP は中ボスへのダメージで決まる）",
+	"story_boss_mvp": "ストーリー: FANTASY の物語の「峠の番人」（勝ち方は中ボスの撃破だけ）に、中ボスを倒して勝ったリザルト",
 	"story_fantasy_evolve": "ストーリー: FANTASY の物語の演習「分かれ道」で、あと 1 撃で進化するパラディンが盾役を攻撃し、進化先を選ぶところ",
 	"story_fantasy_main_list": "ストーリー: FANTASY の物語の演習を終え、本編の 1 話目をクリアしたあとの話の一覧（本編のカード、増えた持ち物とコスト上限）",
 	"story_split_sortie": "ストーリー: FANTASY の物語「岩山の合流」の出撃準備（味方が岩山の南と北に分かれて始まる。置けるマスが 2 か所に出る）",
@@ -264,7 +264,7 @@ const SCENES := {
 	"story_talk_squad": "ストーリー: 部隊の中の人が話している対戦の前の会話（岩山の掃討。左の所の姿が、話した人に入れ替わる。右は敵の話し手）",
 	"story_rivals_ridge": "ストーリー: MILITARY の物語「尾根の小道」の前の会話（左にハーデン、右にイェルダ。見分けが付くか）",
 	"story_rivals_forest": "ストーリー: FANTASY の物語「森の守り」の前の会話（左にイェルダ、右にハーデン。どちらも将。見分けが付くか）",
-	"story_talk_narration": "ストーリー: 会話の頭の地の文（「尾根の小道」の前。名前の札なし、文を真ん中に明朝で。左右の姿は暗い）",
+	"story_talk_narration": "ストーリー: 会話の頭の地の文（「尾根の小道」の頭の会話。名前の札なし、文を真ん中に明朝で。左右の姿は暗い）",
 	"story_talk_allies": "ストーリー: 敵の軍が出てこない会話（演習「手当て」の前。最初に話した人が左、ほかの人が右に立って向き合う）",
 	"story_start": "ストーリー: 話の対戦の始め（手で作ったマップ「尾根の小道」、決め打ちの敵）",
 	"story_wide": "ストーリー: 話の対戦を、いちばん引いて見ている（引きの上限は盤の大きさに合わせる）",
@@ -406,11 +406,11 @@ func _run() -> void:
 			failed.append(name)
 			continue
 		if _dry_run:
-			print("screenshots: 場面 %s を作れた" % name)
 			if _mid_animation and _app.current_id() == SceneFlow.BATTLE:  # 対戦の外の演出なら、対戦の場面はもう木に無い
 				_scene.set_time_scale_base(1.0)
 			while _app.current_id() == SceneFlow.BATTLE and _scene.is_busy() and not _scene.is_replaying() and not _scene.setup_panel().visible and not _app.system_menu().is_open() and not _app.quit_window.is_open() and not _scene.log_panel().is_open() and not _scene.is_talk_holding() and not _scene.unit_detail().visible and not _scene.discard_window().visible and not _scene.pile_window().visible:
 				await get_tree().process_frame
+			print("screenshots: 場面 %s を作れた" % name)  # 演出の待ちが済んでから（待ちで止まったら、この場面が止まったと分かる。tools/shots_dry_all.sh）
 			continue
 		if _mid_animation:
 			if not await _capture(name):
