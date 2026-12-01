@@ -30,13 +30,13 @@ lesson = 衛生兵と回復の泉で HP が戻る。衛生兵の隣で番を迎�
 
 [cut 三日目の朝]
 place = boulder_pass
-music = talk_calm
+music = talk_garrison
 3 日目の朝。曹長は、夜明け前にふもとへ下りていった。
 峠の駐屯地には、少尉と新兵と、手当ての包みが 1 つ残った。
 
 [talk 包帯の稽古]
 place = boulder_pass
-music = talk_calm
+music = talk_garrison
 > 少尉は、手当ての包みを開いて、中身を 1 つずつ並べていた。
 ノエ: 少尉。……何を、数えているんですか。
 ハーデン: 包帯が 4 巻き、縫い針が 2 本、糸がひと巻き。この隊の手当ては、これで全部だ。
@@ -52,7 +52,7 @@ music = talk_calm
 
 [talk 手当ての天幕]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 同じころ。ふもとの本隊の、手当ての天幕。曹長は、古なじみを見つけた。
 マルタ: はいはい、次の人。……あら。怪我もしてないのに来るなんて、珍しいじゃない、ドーソン。
 ドーソン: 人を借りに来た。偵察隊に、縫う手が要る。
@@ -68,7 +68,7 @@ music = talk_calm
 
 [talk 峠への坂]
 place = ridge_path
-music = talk_calm
+music = talk_road
 > 峠への坂。衛生兵は、重い鞄を曹長に持たせた。
 マルタ: 新兵もいるんでしょ。どんな子。
 ドーソン: ノエだ。目がいい。歩いてくる相手を撃てなかったが、昨日、撃った。
@@ -116,7 +116,7 @@ music = talk_bright
 
 [talk 巻き直し]
 place = drill_field
-music = talk_calm
+music = talk_garrison
 > 演習のあと。衛生兵は、柵の外で新兵の腕をつかまえた。
 マルタ: ちょっと。この包帯、だれが巻いたの。指の色が変わってるじゃない。
 ハーデン: 俺だ。教本の図のとおりに巻いた。締めすぎたのは、分かっている。
@@ -132,7 +132,7 @@ music = talk_calm
 [talk 同じ釜]
 place = boulder_pass
 look = mess_yard
-music = talk_calm
+music = talk_garrison
 > 夕方。峠の駐屯地の炊事場に、今日は椀が 4 つ並んだ。
 ノエ: マルタさんと曹長は、20 年のお知り合いなんですよね。入隊が、同じ年だったんですか。
 マルタ: 同じ年の、同じ月よ。同じ釜の、同じ薄い煮込み。この人、そのころから盾の持ち方だけは一人前でね。
@@ -153,7 +153,7 @@ music = talk_calm
 [talk 三日目の夜]
 place = boulder_pass
 look = garrison_night
-music = talk_calm
+music = talk_night
 > 夜。少尉が報告を書いていると、衛生兵が包帯の束を持ってきた。
 マルタ: はい、約束の巻き方。……その前に。少尉さん、昼に言ったこと、本気なの。
 (if military_marta_ask = all) ハーデン: 全員を連れて帰る。本気だ。簡単でないのは分かっている。だから、頼んだ。

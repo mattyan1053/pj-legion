@@ -32,7 +32,7 @@ wins = routed
 # → 盤の前の会話 → 岩山の北の端 → 遠眼鏡の顔 → 岩山の夜 → 締めのカットシーン。
 [talk 砦の朝]
 place = ridge_path
-music = talk_calm
+music = talk_garrison
 > 10 日目の朝。尾根の石壁には、一晩で連邦の旗が 5 本立っていた。
 ドーソン: 少尉、少佐どのの命令書です。読みます。岩山へ退いた騎士の隊を、1 人も逃さないこと。
 ハーデン: 1 人も、か。
@@ -48,14 +48,14 @@ music = talk_calm
 
 [cut 岩山へ]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 偵察隊は、本隊の旗を背にして、尾根を下りた。
 下りきった所で、行く手を岩山がふさいでいた。
 山肌の石は、どれも内側から光っていた。
 
 [talk 岩山のふもと]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 ノエ: これ、全部……石ですか。
 ドーソン: 全部だ。天裂のとき降った、燃料の石の山だ。
 ノエ: 弟たちの冬が、何十年ぶんも……。わたし、数えきれません。
@@ -141,7 +141,7 @@ music = talk_calm
 [talk 岩山の夜]
 place = crystal_gorge
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜。岩山のふもとで、隊は火を小さくして休んだ。
 ハーデン: 曹長。今日の報告だ。岩山にて、影刃セリスの隊を倒す。残らず。
 ハーデン: 騎士の言葉、2 つ目。谷の古戦場に、厄介なのが寝ている。
@@ -159,7 +159,7 @@ music = talk_calm
 [talk 火の番]
 place = crystal_gorge
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜更け。火の番は曹長だった。衛生兵が、包帯を巻き直しに来た。
 マルタ: 腕、出しなさい。尾根で巻いたのが、もうほどけてる。
 ドーソン: 盾を振れば、ほどける。
@@ -178,7 +178,7 @@ music = talk_calm
 
 [cut 十日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 報告は、隊の若い者に持たせて、夜のうちに尾根の砦へ上げた。
 少尉は、名簿の裏の騎士長の言葉の下に、もう 1 行書き足した。
 谷の古戦場に、厄介なのが寝ている。
