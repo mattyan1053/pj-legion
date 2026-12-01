@@ -32,7 +32,7 @@ lesson = 味方を動かして、敵を攻撃する。ソーサラーは 2 マ�
 
 [cut 森の道]
 place = mist_forest
-music = talk_calm
+music = talk_forest
 大地は、別々の世界から来た土地の継ぎはぎ。300 年前に着いた森の辺境が、リュエル騎士領。
 王都も王も、来なかった。城の王座は、300 年、空けてある。
 預かり 304 年の春。城で誓いを立てたばかりの騎士が 1 人、森の道を西へ歩いていた。
@@ -42,7 +42,7 @@ music = talk_calm
 [talk 修練場の門]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 西の縫い目の縁に建つ修練場。この春に騎士長となった弟子が、師を訪ねた。
 ウル: おお、来たか。木剣を振り回しとったお転婆が、騎士長とはのう。どれ、騎士長らしく名乗ってみい。
 (name)
@@ -60,7 +60,7 @@ music = talk_calm
 [talk 背丈の柱]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 修練場の庭。石の柱には、見習いたちの背丈が、年ごとに刻んである。
 ティオ: {hero}騎士長！ ソーサラーのティオです！ 今日から隊に入ります！ ぼくの炎、見てください！
 イェルダ: ……導師。この子が、私の最初の部下でありますか。
@@ -79,7 +79,7 @@ music = talk_calm
 [talk 糸の幻]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_mystic
 > 導師が杖で石畳を突くと、足もとから光る糸が立ちのぼり、人の形に編み上がった。
 イェルダ: 導師。この子の腕を、この目で確かめたくあります。
 ウル: うむ。相手は、わしが糸で編んだ幻じゃ。縫い目の向こうの国、ベルク連邦の兵を写してある。
@@ -109,7 +109,7 @@ music = battle_knight
 
 # 戦闘のあとの場面: 盤の前の会話 → 糸を返す → 夕餉 → 一日目の夜 → 締めのカットシーン。
 [talk 稽古のあと]
-music = talk_calm
+music = talk_court
 ティオ: 見ましたか、騎士長！ ぼくの炎！
 イェルダ: 見た。いい炎だ。だが前へ出すぎるな、ティオ。お前が欠ければ、隊は半分になる。
 ティオ: は、はい！ 気をつけます！
@@ -120,7 +120,7 @@ music = talk_calm
 [talk 糸を返す]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 稽古のあと。幻のほどけた庭に、糸の光が薄く残っていた。
 ウル: ティオ。引いた糸を返してこい。礼も忘れるな。
 ティオ: はい！ ……ありがとうございました！ また貸してください！
@@ -137,7 +137,7 @@ music = talk_calm
 [talk 夕餉]
 place = drill_field
 look = trial_court
-music = talk_calm
+music = talk_court
 > 夕べ。庭に出した卓の上座には、だれも座らない席が 1 つある。
 ティオ: 騎士長、薄焼きです！ 木の実の粉の。蜂蜜、かけますか？
 イェルダ: もらう。……ティオ、そこは上座だ。皿を置くな。
@@ -156,7 +156,7 @@ music = talk_calm
 [talk 一日目の夜]
 place = drill_field
 look = court_night
-music = talk_calm
+music = talk_night
 > 夜。裏の縫い代で、糸がかすかに光っていた。
 ウル: 眠れぬか。見習いのころも、初めての晩は庭に出ておったのう。
 イェルダ: 導師。私は 4 つのとき、西の空が裂けるのを見ました。城下の屋根の上からであります。
@@ -173,7 +173,7 @@ music = talk_calm
 
 [cut 一日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 その晩、騎士長は剣を研がなかった。隣の部屋の寝息が、砥石の音で途切れそうだったからだ。
 裏の縫い代の光は、夜半を過ぎても消えなかった。
 

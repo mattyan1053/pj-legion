@@ -39,13 +39,13 @@ wins = king_defeated
 # カットシーン: 尾根から、縫い目の谷へ。
 [cut 谷の口]
 place = seam_vale
-music = talk_dark
+music = talk_mystic
 尾根を下り、連邦の採掘場の脇を抜けた先に、縫い目の谷が口を開けていた。
 光る輪が、谷のあちこちで、開いたり閉じたりしている。
 
 [talk 谷への下り]
 place = seam_vale
-music = talk_dark
+music = talk_mystic
 > 谷への下り道。影刃は、光る輪のひとつの前で足を止めた。
 セリス: ……ひどいね。どこもかしこも、ほころびだらけだ。
 ティオ: ねえさん、跳ぶの？ 尾根では、跳びたくないって言ってた。
@@ -59,7 +59,7 @@ music = talk_dark
 
 [talk 最後の荷]
 place = seam_vale
-music = talk_dark
+music = talk_tense
 > 谷の底の手前。隊は荷を下ろして、息を整えた。
 ティオ: 騎士長。椀、ぜんぶあります。上座のと、ぼくらの 4 つ。
 イェルダ: よい。掟の書も、小刀も、ここにある。
@@ -165,7 +165,7 @@ music = talk_calm
 # 対戦のあとの、別の場面。物語の締め（森で選んだ答えと、修練場で選んだ答えを拾う）。
 [talk 谷の番]
 place = seam_vale
-music = talk_calm
+music = talk_finale
 イェルダ: ハーデン。尾根で貴公は、退く私を追わなかった。あれが、最初の一針だった。
 ハーデン: ……なら、続きを縫おう。騎士長。
 (if fantasy_hand_map = debt) ハーデン: 借りは、もう無しだ。ここからは、貸し借りでなく並ぶ。
@@ -178,7 +178,7 @@ music = talk_calm
 [talk 余白の名前]
 place = seam_vale
 look = night
-music = talk_calm
+music = talk_finale
 > 夜。連邦の隊の火が、少し離れた所で揺れていた。騎士長は、掟の書の余白に筆を入れていた。
 ウル: 何を書いておる。
 イェルダ: 隊の者の名であります。修練場を出る前の晩に、書きかけて、やめました。
@@ -203,7 +203,7 @@ music = talk_calm
 # 物語の締めのカットシーン（話の最後の場面）。
 [cut 静けさ]
 place = seam_vale
-music = talk_calm
+music = talk_finale
 縫い目の谷に、20 年ぶりの静けさが戻った。
 国と国は、まだ何も決めていない。
 
