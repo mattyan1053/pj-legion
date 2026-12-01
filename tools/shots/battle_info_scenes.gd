@@ -280,6 +280,28 @@ func _scene_wreck_sign() -> bool:
 	return true
 
 
+## 歯車砲（docs/machines.md の「歯車砲」）: 巻き手の隣の砲と、巻き手のいない砲。巻き手のいない砲に乗せて、駒の情報を出す。
+func _scene_gear_gun() -> bool:
+	var board := Board.new(Vector2i(9, 6))
+	board.hq_cells = [Vector2i(0, 5), Vector2i(8, 0)]
+	_battle = Battle.new(board)
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(8, 0))
+	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
+	_battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(5, 5))
+	_battle.add_unit(UnitKind.Id.GEAR_GUN, Unit.Side.PLAYER2, Vector2i(2, 1))
+	_battle.add_unit(UnitKind.Id.WINDER, Unit.Side.PLAYER2, Vector2i(2, 0))
+	var lonely := _battle.add_unit(UnitKind.Id.GEAR_GUN, Unit.Side.PLAYER2, Vector2i(6, 1))
+	_battle.add_unit(UnitKind.Id.COG, Unit.Side.PLAYER2, Vector2i(4, 2))
+	_stats = BattleStats.new(_battle)
+	_show()
+	_scene.hide_notice()
+	await _idle()
+	await _settle_camera(Vector2i(4, 2))
+	_scene.hover(lonely.cell)
+	return true
+
+
 func _scene_wreck_repair_mid() -> bool:
 	var pair := _machine_board()
 	var cell := pair[1].cell
