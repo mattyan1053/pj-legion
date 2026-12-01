@@ -237,13 +237,13 @@ func _queue_result_scene() -> void:
 	_scripted.append(wait_full.bind(wait_full))
 
 
-## リザルトの「もう一度見る」: game の 1 局を頭から見せ直す。帯が出て遊ぶボタンが隠れる、止める・速さ・ターンの頭へ飛ぶ、
+## リザルトの「リプレイ」: game の 1 局を頭から見せ直す。帯が出て遊ぶボタンが隠れる、止める・速さ・ターンの頭へ飛ぶ、
 ## 見ている間は行動できない、終わりまで見せるとリザルトへ戻り、盤が決着したときと同じ（ほかの場面の前に回す。リザルトが出ている間だけ押せる）。
 func _queue_replay_scene() -> void:
 	var ended := []
 	_scripted.append(func() -> void:
 		var screen: Node = _scene.result_screen()
-		_expect(screen.can_replay(), "対戦モードのリザルトに「もう一度見る」が無い")
+		_expect(screen.can_replay(), "対戦モードのリザルトに「リプレイ」が無い")
 		ended.append_array([_scene.battle, _scene.view_cells(), _scene.view_hps(), _scene.battle_log.entries.size(), screen.enabled_buttons()])
 		var record: RefCounted = _scene.battle_record()
 		var replayed: Battle = record.battle_at(record.size())
@@ -251,7 +251,7 @@ func _queue_replay_scene() -> void:
 		screen.press_replay()
 		await _scene.get_tree().process_frame
 		var controls: Array = _scene.replay_controls()
-		_expect(_scene.is_replaying() and controls[0], "「もう一度見る」でリプレイの帯が出ない")
+		_expect(_scene.is_replaying() and controls[0], "「リプレイ」でリプレイの帯が出ない")
 		_expect(not controls[5], "リプレイの間も、ターン終了のボタンが出ている")
 		_expect(not _scene.hand_rect().has_area(), "リプレイの間も、手札の帯が出ている（リプレイの帯に重なる）")
 		_expect(_scene.result_title() == "", "リプレイの間も、リザルトが出ている")
@@ -311,11 +311,11 @@ func _queue_replay_scene() -> void:
 		_expect([&"victory", &"defeat"].has(_scene.context.sound.current_track()), "リプレイからリザルトへ戻っても、決着の曲が鳴らない（%s）" % _scene.context.sound.current_track())
 		_expect(_scene.replay_controls()[5], "リプレイのあと、ターン終了のボタンが隠れたまま")
 		_expect(not _scene.playback_spectating(), "リプレイのあとも、人の駒をカメラが追う")
-		# もう一度見て、すぐ「リザルトへ」。
+		# リプレイして、すぐ「リザルトへ」。
 		_scene.result_screen().press_replay()
 		_scene.stop_replay()
 		_expect(not _scene.is_replaying() and _scene.battle == ended[0] and _scene.result_title() != "", "「リザルトへ」で、リザルトへ戻らない")
-		# もう一度見て、行動を見せている途中に「リザルトへ」（見せ終えてから戻る。戻るまで、次の手は待つ）。
+		# リプレイして、行動を見せている途中に「リザルトへ」（見せ終えてから戻る。戻るまで、次の手は待つ）。
 		_scene.result_screen().press_replay()
 		while not _scene.replay_showing_action():
 			await _scene.get_tree().process_frame

@@ -147,22 +147,22 @@ func press_again() -> void:
 	restart_pressed.emit(&"", false)
 
 
-## 「もう一度見る」を出すか（対戦の画面が、記録を取っているか（対戦モード）で決める。決着の画面を出すたびに決める）。
+## 「リプレイ」を出すか（対戦の画面が、記録を取っているか（対戦モード）で決める。決着の画面を出すたびに決める）。
 func set_replay(shown: bool) -> void:
 	_replay_button.visible = shown
 
 
-## 「もう一度見る」を出しているか。検査用。
+## 「リプレイ」を出しているか。検査用。
 func can_replay() -> bool:
 	return _replay_button.visible
 
 
-## 「もう一度見る」のボタンが画面に占める四角。検査用。
+## 「リプレイ」のボタンが画面に占める四角。検査用。
 func replay_button_rect() -> Rect2:
 	return _replay_button.get_global_rect()
 
 
-## 「もう一度見る」を押す（出していなければ何もしない）。
+## 「リプレイ」を押す（出していなければ何もしない）。
 func press_replay() -> void:
 	if _replay_button.visible:
 		replay_pressed.emit()
