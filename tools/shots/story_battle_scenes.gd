@@ -681,7 +681,7 @@ func _scene_story_join_talk() -> bool:
 			break
 		await get_tree().process_frame
 	var episode: RefCounted = Story.military().episodes[_join_episode()]
-	var say: RefCounted = episode.joins[0]["says"][0]
+	var say: RefCounted = episode.joins[0].says[0]
 	_scene.say_for_check([BattleCues.line_of(say, episode.speakers, episode.figures)] as Array[BattleCues.Line])
 	await get_tree().create_timer(0.6).timeout
 	return _scene.talk_line() != null
