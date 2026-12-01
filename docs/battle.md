@@ -57,6 +57,9 @@
    - 中立の再生の場面分け: `game/neutral_playback.gd`（主役になる出来事か）
    - 再生の盤: `game/replay_board.gd`（盤の見え方（駒の位置・HP・状態など）を変える出来事か。`docs/battle-view.md` の「再生の盤」）
 5. 予測のパネル・ログ・戦績で数字や文を出すなら、文の表（`game/text/`。`docs/text.md`）に足す。
+6. 出来事を**選んで読む所**（決まった種類だけを拾う。予測の文 `game/forecast_text.gd`、台詞のきっかけ `game/battle_cues.gd`、番の寄せ `game/phase_focus.gd` など）は、
+   読み落としても落ちない。`tests/game/test_event_readers.gd` の `PICKERS` に、ファイルごとに何を拾うかの一覧があるので、新しい出来事を拾うべき所が無いかを見る。
+   出来事を `is` / `as` で読むファイルを新しく作ったら、`READERS` か `PICKERS` に足す（どちらにも無いと落ちる）。
 
 ### 回復を 1 つ足すとき
 
