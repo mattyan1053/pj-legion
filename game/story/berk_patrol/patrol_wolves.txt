@@ -34,7 +34,7 @@ victory_mood = quiet
 [cut 帳面の返事]
 place = old_battlefield
 look = night
-music = talk_mystic
+music = talk_warden
 帳面の 6 頁目は、本隊へ送られた。
 返ってきた命令は、短かった。東の縁へ戻り、にじみの広さを測れ。
 偵察隊は、ひと月ぶりに東へ歩いた。
@@ -42,7 +42,7 @@ music = talk_mystic
 [talk 森の外]
 place = old_battlefield
 look = night
-music = talk_eerie
+music = talk_dead
 > 森の手前の野。日は高いのに、草の上の空だけが、夜の色をしていた。
 ピップ: しょ〜い〜、前はここ、ふつうの野っ原だったっす。月が出てるっす。昼なのに。
 ノエ: 星も見えます。……森の上の星と、同じ並びです。
@@ -56,7 +56,7 @@ music = talk_eerie
 [talk 野を渡るもの]
 place = old_battlefield
 look = night
-music = talk_eerie
+music = talk_dead
 > 杭を 3 本打ったところで、野の向こうに灯りが並んだ。青い灯りが、列になって動いていた。
 ノエ: 黒い外套です。森で会った一隊と、同じ灯りです。
 ドーソン: 角の長は、いますか。
@@ -101,7 +101,7 @@ say = ピップ: 野の端から、狼が回ってくるっす！ 外套を着�
 [talk 抜かれた杭]
 place = old_battlefield
 look = night
-music = talk_mystic
+music = talk_warden
 > 黒外套の一隊は、野の向こうへ退いた。狼の毛と、裂けた外套が草に残っていた。
 ピップ: ……しょ〜い。外套の人が、狼になったっす。長だけじゃなかったっす。
 ノエ: 騎士のほうは、角のある、丸い獣に。翼もありました。
@@ -118,7 +118,7 @@ music = talk_mystic
 [talk 野の縁の野営]
 place = old_battlefield
 look = night
-music = talk_night
+music = talk_berk_night
 > 夜の縁の外。焚き火の明かりの届く所までが、昼の野だった。
 ピップ: 杭、ほんとに 3 本とも抜かれてたっす。……打ち直すっすか。
 ハーデン: いや。抜かれた所を、帳面に書く。それで、縁の場所は分かる。
@@ -133,7 +133,7 @@ music = talk_night
 [cut 帳面の 8 頁目]
 place = old_battlefield
 look = night
-music = talk_night
+music = talk_berk_night
 {hero}少尉の帳面の 8 頁目には、杭の図が付いた。打った所が 3 つ、抜かれた所が 3 つ。
 月の出ている昼の野。人のままの、杖の女。
 終わりの 2 行は、6 頁目と同じ書き方だった。人が、狼になった。夜は、森の外まで来ている。

@@ -425,7 +425,15 @@ func _queue_keys_scene() -> void:
 		_press_key(KEY_ESCAPE)
 		_expect(_scene.key_cell() == NO_CELL and not _app_menu_open(), "戻すものが無いときの Esc で、枠が消えない（メニューを開いた）")
 		_press_key(KEY_ENTER)
-		_expect(battle.phase != Unit.Side.PLAYER1 or _scene.is_confirming_end(), "枠が無いときの Enter で、ターン終了にならない"))
+		_expect(battle.phase != Unit.Side.PLAYER1 or _scene.is_confirming_end(), "枠が無いときの Enter で、ターン終了にならない")
+		# 枠を出したまま新しい対戦（マップの替え・同じマップで再戦と同じ入口）を始めると、前の盤の枠のマスを持ち越さない。
+		_press_key(KEY_LEFT)
+		_expect(_scene.key_cell() != NO_CELL, "Enter のあとの矢印で、枠が出ない")
+		var fresh := Battle.new(_small_board(Vector2i(4, 3)))
+		fresh.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 2))
+		fresh.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(3, 0))
+		_scene.start_with(fresh, StageLook.GRASSLAND, 2)
+		_expect(_scene.key_cell() == NO_CELL, "新しい対戦を始めても、前の対戦の枠のマス %s が残る（次の Enter が見えないマスを押す）" % [_scene.key_cell()]))
 
 
 ## キー code を、画面の入力として押す（押して離す）。

@@ -1,0 +1,9 @@
+The file moonlight1-let.ly is from the Mutopia Project ("Sonata No. 14 'Moonlight' (1st Movement: Adagio sostenuto)", Op. 27 No. 2,
+by Ludwig van Beethoven, Mutopia-2007/02/11-276, typeset by Stewart Holmes; source: Berners, 1908 (edited by A. Winterberger)), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O27/moonlight/moonlight-lys
+It is licensed under the Creative Commons Attribution-ShareAlike 2.5 License (header: "Copyright © 2007 ... Licensed under the
+Creative Commons Attribution-ShareAlike 2.5 License"): https://creativecommons.org/licenses/by-sa/2.5/legalcode
+The composition is in the public domain.
+moonlight-midi.ly (written for this repository) includes it and is under the same licence. The music made from it
+(assets/audio/classical/talk_moonlight.ogg) is an adaptation released under CC BY-SA 3.0, a later version of the licence
+with the same licence elements, as section 4(b) of CC BY-SA 2.5 allows.

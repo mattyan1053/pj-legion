@@ -35,7 +35,7 @@ victory_mood = quiet
 [cut 二度目の北]
 place = ridge_path
 look = night
-music = talk_mystic
+music = talk_warden
 帳面の 7 頁目は、本隊へ送られた。
 返ってきた命令は、短かった。北の縁へ戻り、人形の数を数えよ。
 偵察隊は、ふたたび北の尾根に登った。
@@ -43,7 +43,7 @@ music = talk_mystic
 [talk 尾根の下]
 place = ridge_path
 look = night
-music = talk_mystic
+music = talk_warden
 > 尾根の上。前に人形が並んでいた縁には、ばらばらの真鍮も残っていなかった。
 ピップ: しょ〜い〜、片付いてるっす。ネジ 1 本、落ちてないっす。
 ドーソン: 拾っていったんでしょうな。壊れた仲間を、ひとつ残らず。
@@ -54,7 +54,7 @@ music = talk_mystic
 
 [talk 谷の底]
 place = seam_vale
-music = talk_tense
+music = talk_warden
 > 谷の底に、筒の長い物が 2 つ据えてあった。歯車の台の上で、筒の口がゆっくり回っていた。
 ノエ: 大砲です。……連邦の大砲とは、形が違います。煙の出る口がありません。
 ドーソン: 歯車の台に載ってますな。脇に小さいのが張り付いて、鍵を巻いてる。
@@ -95,7 +95,7 @@ say = 巻き手: ……組み、終わり。……刻み、合わせ。
 
 [talk 止まった大砲]
 place = seam_vale
-music = talk_mystic
+music = talk_warden
 > 最後の巻き手が、大砲の台にもたれて座り込んだ。背の鍵は、ほとんど回っていなかった。
 巻き手: ……巻き、終わり。……作り手は、まだか。
 ハーデン: ここには、だれも来ていない。
@@ -111,7 +111,7 @@ music = talk_mystic
 [talk 谷の縁の野営]
 place = ridge_path
 look = night
-music = talk_night
+music = talk_berk_night
 > 尾根に戻ると、北の空に二重の星が出ていた。前に見たときより、少しだけ近かった。
 ピップ: 星、くっつきかけてるっす。前は指 2 本ぶん離れてたっす。
 ノエ: 1 本ぶんです。……測りました。ひと月で、半分です。
@@ -126,7 +126,7 @@ music = talk_night
 [cut 帳面の 9 頁目]
 place = ridge_path
 look = night
-music = talk_night
+music = talk_berk_night
 帳面の 9 頁目の頭には、命令のとおり、数が並んだ。大砲 2、人形 7、大きい人形 1。
 その下に、筒の向きと、指 1 本ぶんの星。
 終わりの行は、数ではなかった。来ないものも、待つ。
