@@ -20,6 +20,8 @@ const LOOK_HEIGHT := 0.84
 ## 少し斜めを向かせる角度（ラジアン）。
 const TURN := 0.38
 
+## 額を描くか。偽なら、地も縁も描かず、駒の姿だけ（必殺の見せ場の帯の上の切り抜き。finisher_cut_in.gd）。
+var framed := true
 var _holder: SubViewportContainer
 var _crest: Crest
 var _side := 0
@@ -95,6 +97,8 @@ func shown() -> Array:
 
 
 func _draw() -> void:
+	if not framed:
+		return
 	var team := TEAM_COLORS[_side]
 	var plate := UiTheme.box(Color(Palette.INK, 0.9), Color(team.lightened(0.15), 0.9), 2, 8, 0.0)
 	draw_style_box(plate, Rect2(Vector2.ZERO, size))

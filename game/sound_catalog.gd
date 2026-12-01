@@ -137,7 +137,9 @@ const EFFECTS := {
 	&"skill_holy": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_11.ogg", "volume_db": -19.0, "gap": 0.3},
 	&"skill_wind": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -17.0, "gap": 0.3},
 	&"skill_focus": {"path": "res://assets/audio/untamedpixels/ice_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.3},
-	## 必殺技を使った（画面が光る瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
+	## 必殺の見せ場の帯が走り込む（風を切る音。docs/battle-view.md の「必殺の見せ場」）。
+	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5},
+	## 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
 	&"ult": {"path": "res://assets/audio/untamedpixels/lightning_spell_impact_3.ogg", "volume_db": -11.0, "gap": 0.5},
 	## 必殺技のゲージがいっぱいになった。
 	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5},

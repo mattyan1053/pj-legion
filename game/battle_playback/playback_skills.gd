@@ -1,5 +1,5 @@
 extends "res://game/battle_playback/playback_board.gd"
-## スキルと必殺技、軍略、状態のイベントの再生。
+## スキル、必殺技のゲージ、軍略、状態のイベントの再生（必殺技を使ったときの見せ場は playback_finisher.gd）。
 
 const ArmyLook := preload("res://game/army_look.gd")
 
@@ -24,32 +24,6 @@ func _play_skill_used(event: SkillUsedEvent) -> void:
 func _play_skill_ready(event: SkillReadyEvent) -> void:
 	if _in_ult_effects and _views.has(event.unit_id):
 		_pop_number(_view(event.unit_id).position, Text.t("battle.pop.skill_ready"), BattleEffects.SKILL_COLORS[event.skill].lightened(0.45))
-
-
-## 必殺技を使った。画面が必殺技の色に一瞬光り、必殺技の名前を大きく出す。
-## 効果（駒ごとの状態など）は、続くイベントを _play_all がまとめて同時に見せる（_play_ult_effects）。
-func _play_ult_used(event: UltUsedEvent) -> void:
-	refresh_status.call(replay.turn, replay.phase)
-	var color: Color = BattleHud.ULT_COLORS[event.ult]
-	_hud.flash_screen(color)
-	_sound(&"ult")  # 音の山が、続く光の柱（_play_ult_effects）に重なる
-	_hud.show_banner(Text.t("battle.banner.ult", {"side": side_name.call(event.side), "ult": Names.ult(Ults.by_id(event.ult))}), color, true)
-	await after(0.5)
-
-
-## 必殺技の効果（必殺技のすぐあとに続く、状態が付いた・スキルが使えるようになった）を、駒ごとに順にではなく、全員に同時に見せる。
-## 効果の掛かった駒に陣営の色の光の柱が立ち、それぞれの知らせが一度に出る。待つのは 1 回だけ。
-func _play_ult_effects(side: Unit.Side, effects: Array[BattleEvent]) -> void:
-	var points: Array[Vector3] = []
-	_in_ult_effects = true
-	for event in effects:
-		var unit_id: int = event.get(&"unit_id")
-		if _views.has(unit_id):
-			points.append(_view(unit_id).position)
-		_play(event)  # 待たずに始めて、同時に流す
-	_in_ult_effects = false
-	_effects.ult_burst(points, team_colors[side])
-	await after(ULT_EFFECTS_TIME)
 
 
 ## 必殺技のゲージがいっぱいになった。上の帯のゲージを「READY」にする（ボタンは、自分の番に押せるようになる）。
