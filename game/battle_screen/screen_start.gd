@@ -160,6 +160,7 @@ func start_with(new_battle: Battle, battle_look: StringName, battle_seed: int, b
 	_hud.hide_sign_note()
 	_hud.hide_trait_note()
 	_hud.hide_banner()  # 前の対戦の番の知らせを、「対戦ルール」に重ねない
+	_hud.finisher_stop()
 	# 対戦の始め（ターン 1）に 1 回だけ、「対戦ルール」（勝利条件と縫い目の様子）を出す。どのモードも（ストーリーは前の会話のあと）。
 	# 人が動かす側から見る（人どうしは先手から。対戦モードは両方とも同じ勝ち方）。途中から見せる対戦では出さない。
 	var notice: Array[Array] = []

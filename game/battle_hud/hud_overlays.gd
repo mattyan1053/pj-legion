@@ -1,27 +1,8 @@
 extends "res://game/battle_hud/hud_bottom_bar.gd"
-## 対戦の画面に重ねて出すもの: 画面の光、中央の知らせの帯、始めの知らせ、決着の画面、進化先の選択、ミニマップ。
+## 対戦の画面に重ねて出すもの: 中央の知らせの帯、必殺の見せ場の帯、始めの知らせ、決着の画面、進化先の選択、ミニマップ。
 
 
-## 画面の全体を、color で一瞬だけ光らせる（必殺技）。強すぎないよう、薄く出してすぐ消す。
-func flash_screen(color: Color) -> void:
-	if _flash_tween != null:
-		_flash_tween.kill()
-	_flash.color = Color(color.lightened(0.2), FLASH_ALPHA)
-	_flash.visible = true
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_flash, "color:a", 0.0, FLASH_TIME).set_ease(Tween.EASE_IN)
-	_flash_tween.tween_callback(_flash.hide)
-
-
-func _build_flash() -> void:
-	_flash = ColorRect.new()
-	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flash.visible = false
-	add_child(_flash)
-
-
-## 画面の中央に、しばらくだけ大きな文字を、color の帯（banner_band.gd）で出す。strong は強い知らせ（必殺技）。
+## 画面の中央に、しばらくだけ大きな文字を、color の帯（banner_band.gd）で出す。strong は強い知らせ（拠点の占拠が近い）。
 func show_banner(text: String, color: Color, strong := false) -> void:
 	_banner.play(text, color, strong)
 
@@ -369,6 +350,38 @@ func notice_cut_texts() -> Array[String]:
 ## 対戦の始めの知らせの枠の四角（出ていなければ大きさ 0。検査用）。
 func notice_rect() -> Rect2:
 	return _notice.get_global_rect() if _notice.visible else Rect2()
+
+
+## 必殺の見せ場の帯（finisher_cut_in.gd）。知らせの帯の上、メニューと窓の下。
+var _finisher: FinisherCutIn
+
+
+func _build_finisher() -> void:
+	_finisher = FinisherCutIn.new()
+	_finisher.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_finisher)
+
+
+## 必殺の見せ場の帯を出す（finisher_cut_in.gd の open）。帯が退き終わったら出る signal を返す（上下の黒い帯は finisher_close まで残る）。
+func finisher_open(title: String, caption: String, color: Color, army: UnitKind.Army, figure: Array, card := -1) -> Signal:
+	hide_banner()
+	_finisher.open(title, caption, color, army, figure, card)
+	return _finisher.band_left
+
+
+## 必殺の見せ場を終える（上下の黒い帯を上げる）。
+func finisher_close() -> void:
+	_finisher.close()
+
+
+## 必殺の見せ場をすぐに消す（スキップ）。
+func finisher_stop() -> void:
+	_finisher.stop()
+
+
+## 必殺の見せ場の帯（検査用）。
+func finisher() -> FinisherCutIn:
+	return _finisher
 
 
 func _build_banner() -> void:

@@ -54,6 +54,7 @@ const SCENES := {
 	"deck_army": "部隊編成: 「新しい部隊」で、まず軍を選ぶ",
 	"deck_empty": "部隊編成: 軍を選んで組み始めた、空の部隊",
 	"deck_built": "部隊編成: 組んだ部隊（雇える駒にマウスを乗せて、中身を読んでいる）",
+	"deck_hire_pop": "部隊編成: 兵を雇った直後（入った行が真鍮に光って小さく弾んでいる途中）",
 	"deck_trait": "部隊編成: 騎士領の部隊で軍略の「誓い」を選び、2 人を結んだところ（守護の札に乗せて、文を読んでいる）",
 	"deck_equip": "部隊編成: 部隊の駒を選んで、装備を持たせている",
 	"deck_over": "部隊編成: 予算を超えて、取っておけない",
@@ -129,6 +130,8 @@ const SCENES := {
 	"result_detail": "リザルトで「詳しい戦績（両軍）」を開いたところ",
 	"result_victory": "CPU に勝ったときのリザルト（VICTORY）",
 	"result_defeat": "CPU に負けたときのリザルト（DEFEAT）",
+	"result_victory_burst": "CPU に勝ったときのリザルトの見せ場（VICTORY が止まり、光の輪が広がって、字の上を光が横切る途中）",
+	"result_defeat_burst": "CPU に負けたときのリザルトの見せ場（DEFEAT が上から落ちて止まり、冷たい輪が広がる途中）",
 	"replay": "リザルトの「もう一度見る」で、終えた 1 局をターン 4 の頭まで飛ばして止め、相手の兵にマウスを乗せ、脅威範囲を出したところ",
 	"auto_confirm": "自分の番の「おまかせ」を 1 回押して、確かめている（もう一度押すと、残りの駒を CPU が動かしてターンを終える）",
 	"cpu_watch": "相手（CPU）の番の途中。下の帯に「早送り」「スキップ」が出ている（必殺技のボタンの代わり）",
@@ -153,8 +156,8 @@ const SCENES := {
 	"skill_aim": "精密照準（相手に縮む赤い照準）",
 	"skill_shadow": "シャドウステップ（紫の煙と、消える駒）",
 	"skill_adrenaline": "アドレナリン注射（立ち昇る黄緑の光）",
-	"ult_assault": "総員突撃の発動の瞬間（画面のフラッシュと、必殺技の名前）",
-	"ult_eruption": "魔力解放の効果（全員に同時に立つ光の柱と知らせ）",
+	"ult_assault": "総員突撃の必殺の見せ場の帯（黒い帯、将の姿、技の名前）",
+	"ult_eruption": "魔力解放の技の動き（盤を走り抜ける光の壁）",
 	"spring": "寄って見た回復の泉（水面に広がる波紋。迷宮回廊）",
 	"portal": "寄って見たポータル（渦を巻いて昇る光の粒と、脈打つ面。双子結晶）",
 	"battery_cell": "砲台（マップの物）のマスをクリックして、説明が出ている（砲台のある、並びの先頭のマップ）",
@@ -357,6 +360,10 @@ func _ready() -> void:
 			if not _card_shot_known(name):
 				_quit("screenshots: 知らない札の場面: %s（%s）" % [name, CARD_SHOT_USAGE], 1)
 				return
+		elif name.begins_with(ULT_SHOT):
+			if not _ult_shot_known(name):
+				_quit("screenshots: 知らない必殺技の場面: %s（%s）" % [name, ULT_SHOT_USAGE], 1)
+				return
 		elif not SCENES.has(name):
 			_quit("screenshots: 知らない場面: %s（場面: %s）" % [name, ", ".join(SCENES.keys())], 1)
 			return
@@ -380,6 +387,8 @@ func _run() -> void:
 				ok = await _after_shot(name)
 			elif name.begins_with(CARD_SHOT):
 				ok = await _card_shot(name)
+			elif name.begins_with(ULT_SHOT):
+				ok = await _ult_shot(name)
 			else:
 				ok = await call("_scene_" + name)
 			if ok:

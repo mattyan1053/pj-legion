@@ -71,7 +71,6 @@ map_select.tag.generated,ランダム
 map_select.tag.hand,固定
 map_select.heading,マップ選択
 map_select.resume,マップ選択へ戻る
-map_select.choose,マップ選択
 field.plain.tags,広場 ・ 起爆樽 ・ 砲台
 field.plain.note,開けた平地。中央は遮るもののない広場で、まわりに岩と森が散らばる。\n中央の左右に起爆樽。正面からぶつかり合う、基本の戦場。
 field.labyrinth.tags,迷路 ・ 回復の泉 ・ 砲台
