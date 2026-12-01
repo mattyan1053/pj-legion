@@ -132,7 +132,7 @@ CPU どうしの対戦（`docs/cpu-ai.md` の「集計の道具」）で見る�
 | 予算・軍略（札の並び。先頭が既定）・CPU が軍略を選ぶ順 | `rules/armies.gd` の表に 1 行（`budget`、`traits`、`cpu_traits`） |
 | 雇える兵 | 兵の側が軍を名乗る（`rules/unit_kind.gd` の `_TABLE`。下の「兵を足すとき」）。ロスターは役割の順（同じ役割なら `Id` の順）に並ぶ |
 | 必殺技 | 必殺技の側が軍を名乗る（`Ult.army`。`docs/tactical-ult.md` の「必殺技を足すとき」） |
-| 色・紋の形・物語の景色の空の色と構え | `game/army_look.gd` の表に 1 行（`color`、`crest`、`sky`、`view`）。新しい紋の形なら `game/crest.gd` に描く関数、新しい構えなら `game/title_backdrop.gd` の `VIEWS` に 1 つ |
+| 色・紋の形・物語の景色の空の色と構え | `game/army_look.gd` の表に 1 行（`color`、`crest`、`sky`、`view`。対戦モードの曲は `battles`・`climax`・`after_result`。`docs/sound.md` の「対戦モードの曲」。無ければ盤の見た目の曲）。新しい紋の形なら `game/crest.gd` に描く関数、新しい構えなら `game/title_backdrop.gd` の `VIEWS` に 1 つ |
 | 名前・短い名前・ストーリーでの呼び名 | `game/text/names.csv` の `army.<鍵>`、`side.story.army.<鍵>`、`side.story.army.<鍵>.short` |
 | 軍略の中身 | `docs/troop-traits.md` の「軍略を足すとき」 |
 | 物語 | `docs/story.md` の「物語を 1 つ足す」 |

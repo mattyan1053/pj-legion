@@ -16,6 +16,7 @@ const MatchChoice := preload("res://game/match_choice.gd")
 const StoryBattle := preload("res://game/story_battle.gd")
 const Story := preload("res://game/story.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
+const ArmyLook := preload("res://game/army_look.gd")
 
 
 ## 木に入れずに使う（テストはフレームを進めないので、鳴らすところまでは行かず、選んだ曲と音を見る）。
@@ -91,18 +92,49 @@ func test_story_climax_music() -> void:
 	for episode: RefCounted in Story.all_episodes():
 		var track: StringName = StoryBattle.new(episode, null).climax_music()
 		assert_true(Catalog.has_music(track) and Catalog.MUSIC[track]["loop"], "%s の終盤の曲 %s" % [episode.id, track])
-	assert_eq(MatchChoice.new().climax_music(), Catalog.CLIMAX_MUSIC, "対戦モードは、いつもの終盤の曲")
+	var versus := MatchChoice.new()
+	assert_eq(versus.climax_music(), ArmyLook.climax(versus.music_army()), "対戦モードは、軍ごとの終盤の曲")
 	var last: RefCounted = Story.campaigns()[0].episodes[-1]
 	assert_ne(StoryBattle.new(last, null).climax_music(), Catalog.CLIMAX_MUSIC, "物語の最後の話は、別の終盤の曲")
 
 
-func test_versus_battle_plays_the_music_of_its_look() -> void:
-	for field: StringName in VersusFields.all_ids():
-		var choice := MatchChoice.new()
-		choice.field = field
-		var expected := Catalog.battle_music(VersusFields.look_of(field))
-		assert_eq(choice.music(), expected, "%s の対戦の曲" % field)
-		assert_eq(SceneFlow.music_for(SceneFlow.BATTLE, choice), expected, "対戦の場面へ入るときから、その曲")
+## 対戦モードの曲（docs/sound.md の「対戦モードの曲」）: 人の軍の物語の主題から、マップの並びで回す。終盤と決着のあとも軍ごと。
+func test_versus_battle_plays_the_music_of_the_army() -> void:
+	for army: UnitKind.Army in Armies.all():
+		var pool: Array = ArmyLook.battles(army)
+		assert_true(pool.size() >= 2, "%s: 対戦モードの曲の組（2 曲以上）" % army)
+		var previous := &""
+		for field: StringName in VersusFields.ids():
+			var choice := MatchChoice.new()
+			choice.field = field
+			choice.armies[choice.human_row()] = army
+			var track := choice.music()
+			assert_true(pool.has(track), "%s: %s の対戦の曲 %s が、軍の組 %s に無い" % [army, field, track, pool])
+			assert_true(Catalog.THEMES.has(track) and Catalog.MUSIC[track]["loop"], "%s: 物語の主題の曲（%s）" % [field, track])
+			assert_ne(track, previous, "%s: 並びで隣り合うマップは違う曲（%s）" % [army, field])
+			previous = track
+			assert_eq(SceneFlow.music_for(SceneFlow.BATTLE, choice), track, "対戦の場面へ入るときから、その曲")
+			assert_false(pool.has(choice.climax_music()), "終盤は組に無い曲へ替わる（%s）" % choice.climax_music())
+			assert_false(Catalog.FINALS.has(choice.climax_music()), "最終章だけの曲は、対戦モードで鳴らさない")
+			assert_true(Catalog.has_music(choice.after_result_music()), "決着のあとの曲が表にある")
+	# 手番がランダムで、人が後手（プレイヤー 2）を引いても、人の設定の行の軍。
+	var drawn := MatchChoice.new()
+	drawn.random_side = true
+	drawn.drawn_side = Unit.Side.PLAYER2
+	drawn.armies = [Armies.all()[1], Armies.all()[0]] as Array[UnitKind.Army]
+	drawn.armies[drawn.human_row()] = Armies.all()[1]
+	drawn.armies[drawn.cpu_row()] = Armies.all()[0]
+	assert_true(ArmyLook.battles(Armies.all()[1]).has(drawn.music()), "後手を引いても、人の選んだ軍の曲")
+	assert_eq(drawn.climax_music(), ArmyLook.climax(Armies.all()[1]))
+	# 人どうしは、プレイヤー 1 の軍。
+	var both := MatchChoice.new()
+	both.cpu_opponent = false
+	both.armies = [Armies.all()[1], Armies.all()[0]] as Array[UnitKind.Army]
+	assert_true(ArmyLook.battles(Armies.all()[1]).has(both.music()), "人どうしはプレイヤー 1 の軍の曲")
+	# 表に無い軍は、盤の見た目の曲。
+	var none := MatchChoice.new()
+	none.armies[none.human_row()] = UnitKind.Army.NONE
+	assert_eq(none.music(), Catalog.battle_music(none.look()), "表に無い軍は、盤の見た目の曲")
 
 
 func test_story_music_comes_from_the_episode() -> void:
@@ -243,7 +275,8 @@ func test_story_victory_mood_comes_from_the_episode() -> void:
 			quiet += 1
 	assert_true(quiet > 0, "静かに勝つ話がある")
 	assert_eq(MatchChoice.new().victory_mood(), Catalog.MOOD_BRIGHT, "対戦モードは明るい")
-	assert_eq(MatchChoice.new().after_result_music(), Catalog.AFTER_RESULT_MUSIC)
+	var versus := MatchChoice.new()
+	assert_eq(versus.after_result_music(), ArmyLook.after_result(versus.music_army()), "対戦モードの決着のあとは、軍の物語の日常の会話の曲")
 
 
 func test_same_music_is_not_restarted() -> void:
