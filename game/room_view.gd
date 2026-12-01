@@ -132,7 +132,7 @@ func _wall(path: String, at: Vector3, yaw: float, tint: Color, light: Dictionary
 	var outward := Vector3.FORWARD if yaw == 0.0 else Vector3(signf(at.x), 0.0, 0.0)  # 部屋の外の向き
 	var glow := MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(RoomLooks.TILE, RoomLooks.HEIGHT)
+	quad.size = Vector2(RoomLooks.TILE, RoomLooks.HEIGHT) * 0.7  # 窓の穴より少し大きく（部屋の外へはみ出して見えない）
 	glow.mesh = quad
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -140,7 +140,7 @@ func _wall(path: String, at: Vector3, yaw: float, tint: Color, light: Dictionary
 	glow.material_override = material
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(glow)
-	glow.position = at + outward * 1.2 + Vector3.UP * RoomLooks.HEIGHT / 2.0
+	glow.position = at + outward * 0.8 + Vector3.UP * RoomLooks.HEIGHT / 2.0
 	glow.look_at(glow.position + outward, Vector3.UP)  # 板の表（+Z）を部屋のほうへ
 	if float(light[RoomLooks.WINDOW_ENERGY]) <= 0.0:
 		return

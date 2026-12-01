@@ -112,7 +112,7 @@ const LAYOUTS := {
 	},
 	# 天幕（手当て）: 布の天幕の中に、寝台が 2 つ。小さな机に瓶、桶、木箱と袋。
 	&"aid_tent": {
-		FLOOR: FLOOR_WOOD, TENT: Color("e8e0cc"), WALL_TINT: Color("d8d0bc"),
+		FLOOR: FLOOR_WOOD, TENT: Color("c8bca0"), WALL_TINT: Color("d8d0bc"),
 		PROPS: [
 			[BED, Vector3(-3.4, 0, -5.2), 0.0], [BED, Vector3(3.4, 0, -5.2), 0.0],
 			[TABLE_SMALL, Vector3(0, 0, -6.2), 0.0], [BOTTLE, Vector3(-0.2, 1.0, -6.2), 0.0, 0.5],
@@ -168,7 +168,7 @@ const LAYOUTS := {
 	},
 	# 騎士領の広間: 暗い板の床に長い卓と椅子、上座の椅子。奥の壁に緑の旗、松明と燭台。
 	&"knight_hall": {
-		FLOOR: FLOOR_WOOD_DARK, BACK: [WALL, WALL, WALL], LEFT: [WALL, WINDOW], RIGHT: [WALL_SHELVES, WALL],
+		FLOOR: FLOOR_WOOD_DARK, BACK: [WALL, WALL, WALL], LEFT: [WINDOW, WALL], RIGHT: [WALL_SHELVES, WALL],
 		WALL_TINT: Color("d0ccc0"),
 		PROPS: [
 			[TABLE_LONG_SET, Vector3(0, 0, -4.6), 90.0], [CHAIR, Vector3(0, 0, -6.4), 0.0],
@@ -197,7 +197,7 @@ const LIGHTS := {
 	},
 	# 昼: 窓と布を通した、やわらかな白い光。灯りは点けない。
 	&"day": {
-		AMBIENT: Color("d8d4c8"), AMBIENT_ENERGY: 0.75, BACKGROUND: Color("3a3630"),
+		AMBIENT: Color("d8d4c8"), AMBIENT_ENERGY: 0.6, BACKGROUND: Color("3a3630"),
 		LAMP: Color("fff0d8"), LAMP_ENERGY: 0.0, WINDOW_LIGHT: Color("fff4dc"), WINDOW_ENERGY: 2.4, FLAMES: false,
 	},
 }
