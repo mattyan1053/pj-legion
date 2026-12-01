@@ -20,6 +20,7 @@ map = mist_forest
 wins = routed
 lesson = 長は傷が半分を超えると、次の番に竜に変わる
 music = battle_boss
+victory_mood = quiet
 
 [cast]
 ハーデン = ally

@@ -98,6 +98,54 @@
 話は、景色の曲（上の表）と特別な話の曲（この表）から選び、**物語の並びで隣り合う話が同じ対戦の曲にならないようにする**（テストが確かめる）。
 同じマップを使い回す話（演習場、尾根の小道）は、話のファイルの `music` で曲を替える。
 
+**話ごとの曲のつながり**（12/1。人間の感想「ちょいちょい直前までの会話の雰囲気と戦闘の雰囲気ずれてるのあるような気がする」。Issue #46）:
+話の流れは「出撃準備の前の会話（その曲が出撃準備まで続く）→ 盤の前の会話（対戦の曲を小さく）→ 対戦 → 決着（ファンファーレか静か）→ あとの会話」。
+対戦の曲は、直前の会話の空気から急に跳ばないものを選ぶ（しんみりした会話のあとに勇ましい曲、亡者を悼む会話のあとに時間に追われる曲、などを避ける）。
+勝っても重い・分からないまま終わる話は、勝ったときを静か（`victory_mood = quiet`）にする。表の「空気」は、出撃準備の前の場面を読んで付けた（耳では確かめていない）。
+曲の名前は話のファイルが正。この表は 12/1 の当て直しの記録。
+
+| 話 | 出撃準備の前の会話の曲（空気） | 対戦の曲 | 勝ったとき | あとの会話の曲 | 当て直し |
+| --- | --- | --- | --- | --- | --- |
+| 連邦 1「はじめの一歩」 | `talk_garrison`（練兵場の日常） | `battle_knight` | ファンファーレ | `talk_garrison` |  |
+| 連邦 2「撃ち合い」 | `talk_garrison`（新兵を励ます） | `battle_fields` | ファンファーレ | `talk_bright` |  |
+| 連邦 3「手当て」 | `talk_road`（坂道。少ししんみり） | `battle_knight` | ファンファーレ | `talk_bright` |  |
+| 連邦 4「スキルと必殺技」 | `talk_mystic`（東の柵。磁針が回る） | `battle` | ファンファーレ | `talk_bright` |  |
+| 連邦 5「結晶の番人」 | `talk_mystic`（祠の手前。番人を狩る） | `battle_boss` | ファンファーレ | `talk_mystic` |  |
+| 連邦 6「本陣を取れ」 | `talk_garrison`（演習の最後の日。名残） | `battle_knight` | ファンファーレ | `talk_bright` | `battle_ruins` → `battle_knight`（重く暗い迷宮の曲が、名残の演習に合わない） |
+| 連邦 7「尾根の小道」 | `talk_tense`（石壁の陰。張りつめる） | `battle_march` | ファンファーレ | `talk_bright` |  |
+| 連邦 8「尾根の待ち伏せ」 | `talk_tense`（朝の石壁。張りつめる） | `battle` | ファンファーレ | `talk_mystic` |  |
+| 連邦 9「尾根の籠城」 | `talk_tense`（囲まれた朝） | `battle_tense` | ファンファーレ | `talk_bright` |  |
+| 連邦 10「岩山の掃討」 | `talk_road`（岩山へ歩く） | `battle_rout` | ファンファーレ | `talk_dark` |  |
+| 連邦 11「古戦場の亡者」 | `talk_eerie`（古戦場の縁。亡者の気配） | `battle_undead` | 静か | `talk_dark` |  |
+| 連邦 12「墓守」 | `talk_eerie`（奥への道。亡者の気配） | `battle_lament` | 静か | `talk_aftermath` |  |
+| 連邦 13「もう一人の番人」 | `talk_dark`（峠の下。不穏） | `battle_boss` | 静か | `talk_mystic` |  |
+| 連邦 14「最後の演習」 | `talk_tense`（砦を出て急ぐ。かつての仲間） | `battle_tense` | ファンファーレ | `talk_calm` | 盤の見た目の `battle_crystal` → `battle_tense`（急いで少佐を止めに行く。異国風の打楽器が合わない） |
+| 連邦 15「縫い目の発破」 | `talk_tense`（樽の並ぶ山。張りつめる） | `battle_eve` | ファンファーレ | `talk_calm` |  |
+| 騎士領 1「少数精鋭」 | `talk_mystic`（糸の幻。神秘） | `battle_knight` | ファンファーレ | `talk_court` |  |
+| 騎士領 2「火球」 | `battle_undead`（修練場の裏に亡者） | `battle_undead` | ファンファーレ | `talk_court` |  |
+| 騎士領 3「盾と祈り」 | `talk_court`（修練場の日常） | `battle_tense` | ファンファーレ | `talk_bright` |  |
+| 騎士領 4「影渡り」 | `talk_court`（掟の書。修練場） | `battle_knight` | ファンファーレ | `talk_bright` |  |
+| 騎士領 5「魔力解放」 | `talk_mystic`（急ぐな、と諭す） | `battle_fields` | ファンファーレ | `talk_bright` |  |
+| 騎士領 6「分かれ道」 | `talk_court`（背丈の柱。修練の最後の日、温かい） | `battle_knight` | ファンファーレ | `talk_court` | `battle_ruins` → `battle_knight`（温かい最後の朝のあとに重く暗い曲） |
+| 騎士領 7「岩山越え」 | `talk_tense`（岩山のふもと。張りつめる） | `battle_crystal` | ファンファーレ | `talk_bright` |  |
+| 騎士領 8「岩山の合流」 | `talk_calm`（負けて分かれた夜明け。しんみり） | `battle_tense` | ファンファーレ | `talk_bright` | `battle` → `battle_tense`（しんみりした会話のあと、勇ましい曲が頭から鳴っていた。北の仲間を救う急ぎ） |
+| 騎士領 9「尾根の砦」 | `talk_tense`（登る前。張りつめる） | `battle_march` | ファンファーレ | `talk_calm` |  |
+| 騎士領 10「古戦場の祈り」 | `talk_eerie`（名の無い石。亡者を悼む） | `battle_lament` | 静か | `talk_sad` | `battle_tense` → `battle_lament`（亡者を悼む話。戦の嘆きの曲に） |
+| 騎士領 11「亡者の太鼓」 | `talk_eerie`（亡者を送る言葉と太鼓） | `battle_undead` | 静か | `talk_sad` |  |
+| 騎士領 12「峠の番人」 | `talk_tense`（大岩の陰。張りつめる） | `battle_boss` | 静か | `talk_dark` |  |
+| 騎士領 13「森の守り」 | `talk_tense`（森の掟。張りつめる） | `battle_knight` | ファンファーレ | `talk_calm` |  |
+| 騎士領 14「尾根の亡者」 | `talk_tense`（知らせ。地が揺れる） | `battle_undead` | 静か | `talk_aftermath` |  |
+| 騎士領 15「墓守の眠り」 | `talk_tense`（最後の荷。帰る約束） | `battle_last` | 静か | `talk_calm` |  |
+| 番外 1「岩山の蝙蝠」 | `talk_road`（岩山への道） | `battle_ruins` | ファンファーレ | `talk_calm` |  |
+| 番外 2「ほつれた野」 | `talk_eerie`（古戦場の縁） | `battle_undead` | 静か | `talk_dark` |  |
+| 番外 3「針の峠」 | `talk_road`（三度目の坂。軽口） | `battle_boss` | ファンファーレ | `talk_calm` |  |
+| 番外 4「石喰いの採掘場」 | `talk_road`（帰り道。ノエの父の話） | `battle_march` | ファンファーレ | `talk_calm` |  |
+| 番外 5「迎えを待つ谷」 | `talk_calm`（迎えを待つ。くつろぎから一転） | `battle_tense` | ファンファーレ | `talk_bright` |  |
+| 番外 6「夜のにじむ森」 | `talk_eerie`（夜の森の縁。不気味） | `battle_boss` | 静か | `talk_mystic` | 勝ったときを静かに（勝っても「分からない」で終わる見回り。ファンファーレのあとに神秘の曲） |
+| 番外 7「白い縁の人形」 | `talk_mystic`（夜の白地の縁。動かない人形） | `battle_crystal` | 静か | `talk_mystic` | `battle_tense` → `battle_crystal`（動かない人形が巻かれて動き出す。打楽器の刻み）。勝ったときを静かに |
+| 番外 8「月の無い野」 | `talk_eerie`（月の無い野。魔女と狼） | `battle_ruins` | 静か | `talk_mystic` | `battle_boss` → `battle_ruins`（夜の野の魔女と狼。巨大な魔物に挑む曲が合わない） |
+| 番外 9「巻かれた砲」 | `talk_tense`（谷の底の砲。張りつめる） | `battle_tense` | 静か | `talk_mystic` |  |
+
 **決着のあと**: ファンファーレのあとは、ループの静かな曲を続ける（ファンファーレのあとの無音で決着の画面を待たせない）。
 ストーリーの話は、その話のあとの会話の曲（`after_music`。「次へ」で、そのまま会話へつながる）。対戦モードは `talk_calm`（`AFTER_RESULT_MUSIC`）。
 「同じマップで再戦」「新しいマップ」では、対戦の曲へ戻る。
