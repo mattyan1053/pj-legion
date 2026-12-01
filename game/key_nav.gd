@@ -39,6 +39,10 @@ var on_press: Callable
 var changed: Callable
 
 var _current: Control
+## 選んでいたものの場所（画面の座標）。並びを作り直して選んでいたものが消えたら、ここにいちばん近いものを選び直す。
+var _current_rect := Rect2()
+## 何かを選んでいるか（選んでいたものが消えても、選び直すまで真）。
+var _chosen := false
 var _ring: KeyRing
 
 
@@ -57,8 +61,7 @@ func input(event: InputEvent) -> bool:
 	if root == null or not root.is_inside_tree() or _typing():
 		return false
 	var key := event as InputEventKey
-	if _current != null and not is_choosable(_current):
-		clear()
+	var reselected := _reselect()
 	match key.physical_keycode:
 		KEY_UP:
 			return _step(Vector2.UP)
@@ -71,18 +74,36 @@ func input(event: InputEvent) -> bool:
 		KEY_TAB:
 			return _cycle(-1 if key.shift_pressed else 1)
 		KEY_ENTER, KEY_KP_ENTER:
-			if key.echo or _current == null:
+			if key.echo or current() == null:
 				return false
-			press(_current)
+			if reselected:
+				return true  # 選び直したものは、まず見せる（見えていないものを押さない）
+			press(current())
 			return true
 	return false
 
 
-## いま選んでいるもの（無ければ null）。
+## いま選んでいるもの（無ければ null。消えたものも null）。
 func current() -> Control:
-	if _current != null and not is_instance_valid(_current):
-		_current = null
-	return _current
+	return _current if is_instance_valid(_current) else null
+
+
+## 選んでいたものが消えた・押せなくなった（押したあとに並びを作り直した、など）なら、その場所にいちばん近いものを選び直す（選び直したら真）。
+func _reselect() -> bool:
+	if not _chosen:
+		return false
+	if is_instance_valid(_current) and is_choosable(_current):
+		_current_rect = _current.get_global_rect()
+		return false
+	var lost := _current_rect.get_center()
+	var best: Control = null
+	for control in choosable():
+		if best == null or control.get_global_rect().get_center().distance_to(lost) < best.get_global_rect().get_center().distance_to(lost):
+			best = control
+	if not is_instance_valid(_current):
+		_current = null  # 消えたものの見た目は戻さない
+	select(best)
+	return true
 
 
 ## control を選ぶ（null で選ぶのをやめる）。
@@ -94,10 +115,12 @@ func select(control: Control) -> void:
 		if _current.is_inside_tree():
 			_current.mouse_exited.emit()
 	_current = control
+	_chosen = control != null
 	if control == null:
 		if _ring != null and is_instance_valid(_ring):
 			_ring.target = null
 	else:
+		_current_rect = control.get_global_rect()
 		_light(control, true)
 		_show_in_scroll(control)
 		if _ring == null or not is_instance_valid(_ring):
