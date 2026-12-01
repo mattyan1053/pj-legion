@@ -30,7 +30,7 @@ wins = routed
 # 読み物の書き足し（Issue #49 の 11/29）で足した場面と、5 話を通す線は docs/story-outline.md の「番外の読み物の書き足し」。
 [cut 見回りへ]
 place = old_battlefield
-music = talk_calm
+music = talk_road
 古戦場は、静かになっていた。
 骸骨は土へ戻り、割れた盾だけが、草の間に残っていた。
 偵察隊の荷には、白い帳面が 1 冊、増えていた。
@@ -38,7 +38,7 @@ music = talk_calm
 [talk 岩山への道]
 place = drill_field
 look = highway
-music = talk_calm
+music = talk_road
 > 朝。偵察隊は、岩山へ向かう道を歩いていた。
 ドーソン: {hero}少尉、その帳面は。報告の紙とは、別のようですが。
 ハーデン: 見回りの帳面だ、ドーソン曹長。見たものを、毎晩ここに書く。
@@ -59,7 +59,7 @@ music = talk_calm
 
 [talk 岩山のふもと]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 > 墓守を退けた偵察隊は、本隊へ戻る前に、縫い代をひと回り見回っていた。
 ピップ: しょ〜い〜、見回りって、どこまで行くんすか。おれ、もう帰る気でいたっす。
 ハーデン: この岩山と、古戦場の外れ、その先までだ。地図に名前の無い所を、歩いて確かめる。
@@ -122,7 +122,7 @@ music = talk_calm
 [talk 岩山の野営]
 place = crystal_gorge
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜。岩山の陰に、小さな焚き火が 1 つ。少尉は、帳面の 1 頁目を開いた。
 ハーデン: 大蝙蝠 6、骸骨の射手 3。光る石の割れ目に群れる。盾の脇を越えて、後ろへ降りる。
 ドーソン: 数と場所。少佐どのの好きな形ですな。
@@ -142,7 +142,7 @@ music = talk_calm
 [talk 焚き火のそば]
 place = crystal_gorge
 look = camp_night
-music = talk_calm
+music = talk_night
 > ピップは、もう寝息を立てていた。少尉は、ピップの地図を帳面に写していた。
 ノエ: 少尉。帳面には、わたしの撃った数も書きますか。
 ハーデン: 書かない。隊で倒した数だけだ。どうした。
@@ -158,7 +158,7 @@ music = talk_calm
 [talk 見張りの交代]
 place = crystal_gorge
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜更け。焚き火のそばで、曹長は盾の縁を布で拭いていた。
 マルタ: まだ拭いてるの。もう光ってるわよ、それ。
 ドーソン: 古戦場の泥が落ちん。……寝てろ、マルタ。
@@ -172,7 +172,7 @@ music = talk_calm
 
 [cut 一日目の終わり]
 color = night
-music = talk_calm
+music = talk_night
 帳面の 1 頁目は、4 行で終わった。
 2 番目の見張りに起こされたとき、焚き火の脇の白湯は、空になっていた。
 
