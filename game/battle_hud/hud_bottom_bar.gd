@@ -181,7 +181,7 @@ func set_opponent(text: String) -> void:
 
 
 ## リプレイの帯（replay_bar.gd）を出すか。出している間は、遊ぶためのボタン（必殺技・おまかせ・ターン終了・相手）を隠す。
-## 脅威範囲のスイッチは残す（リプレイでも、どちらの側の脅威範囲も見られる）。手札の帯も隠す（hud_hand.gd）。
+## 脅威範囲のスイッチは残す（リプレイでも、どちらの側の脅威範囲も見られる）。手札の帯と必殺の札の欄は、いつもの所に出す（hud_hand.gd）。
 func show_replay_bar(shown: bool) -> void:
 	_replay_bar.visible = shown
 	_ult_button.visible = not shown and not _watch_box.visible
@@ -333,12 +333,9 @@ func _build_bottom() -> void:
 	_ult_summary = _label(15)
 	_ult_panel.add_child(_ult_summary)
 
-	# リプレイの帯: 下の帯のすぐ上の右（左下の駒の情報の枠に重ねない。右下の必殺技とターン終了は、リプレイの間は隠れている）。
+	# リプレイの帯: 下の帯の右、リプレイの間は隠れている必殺技・おまかせ・ターン終了の所（下の帯の上に立つ手札の帯と必殺の札の欄に被らない。
+	# 人間の 12/1「リプレイで手札が見えなくなった」）。
 	_replay_bar = ReplayBar.new()
-	_replay_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_replay_bar.offset_left = -REPLAY_BAR_GAP - 10.0 - ReplayBar.SIZE.x
-	_replay_bar.offset_right = -REPLAY_BAR_GAP - 10.0
-	_replay_bar.offset_top = -BOTTOM_BAR_HEIGHT - REPLAY_BAR_GAP - ReplayBar.SIZE.y
-	_replay_bar.offset_bottom = -BOTTOM_BAR_HEIGHT - REPLAY_BAR_GAP
+	_replay_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_replay_bar.visible = false
-	add_child(_replay_bar)
+	row.add_child(_replay_bar)
