@@ -50,6 +50,7 @@ func hire(kind: UnitKind.Id) -> void:
 	_selected = _deck.entries.size() - 1
 	_dirty = true
 	_refresh_editor()
+	_pop_row(_selected, true)
 
 
 ## 部隊の i 番目の駒を選ぶ（-1 でやめる）。選んでいる駒をもう一度押すと、やめる。
@@ -141,6 +142,9 @@ func equip(item: Equipment.Id) -> void:
 		return
 	_dirty = true
 	_refresh_editor()
+	_pop_row(_selected, false)
+	if _equip_rows.has(item):
+		_flash(_equip_rows[item][5])
 
 
 func unequip(item: Equipment.Id) -> void:
@@ -271,6 +275,7 @@ func _build_editor() -> Control:
 		var button := _card_button("", 15)
 		button.custom_minimum_size = Vector2(ROSTER_WIDTH, roster_card_height(slots))
 		_fill_roster_button(button)
+		button.set_meta(&"sound", &"deck_hire")  # 兵が加わる（鎧の当たる音）
 		button.pressed.connect(func() -> void: _on_roster(i, &"press"))
 		button.mouse_entered.connect(func() -> void: _on_roster(i, &"enter"))
 		button.mouse_exited.connect(func() -> void: _on_roster(i, &"exit"))
@@ -380,6 +385,7 @@ func _build_editor() -> Control:
 		var minus := _button("−", 18)
 		minus.custom_minimum_size = Vector2(36.0, 34.0)
 		minus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		minus.set_meta(&"sound", &"ui_back")
 		minus.pressed.connect(func() -> void: unequip(item))
 		row.add_child(minus)
 		var count := _text(18, COLOR_TEXT)
@@ -391,6 +397,7 @@ func _build_editor() -> Control:
 		var plus := _button(Text.t("deck.edit.plus"), 18)
 		plus.custom_minimum_size = Vector2(36.0, 34.0)
 		plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		plus.set_meta(&"sound", &"deck_equip")  # 持たせる（刃を収める音）
 		plus.pressed.connect(func() -> void: equip(item))
 		row.add_child(plus)
 		_equip_rows[item] = [minus, count, plus, item_name, effect, row]
@@ -513,6 +520,26 @@ func _refresh_editor() -> void:
 	_save_button.disabled = not can_save()
 
 
+## 部隊の index 番目の行を、光らせて小さく弾ませる（雇った・持たせた手応え）。strong は雇ったとき（大きく弾む）。
+## 行は作り直したばかりで大きさが決まっていないので、1 コマ待ってから。枠の大きさは変えない（拡大と色だけ）。
+func _pop_row(index: int, strong: bool) -> void:
+	await get_tree().process_frame
+	if index < 0 or index >= _troop_rows.get_child_count():
+		return
+	var row := _troop_rows.get_child(index) as Control
+	row.pivot_offset = Vector2(row.size.x * 0.4, row.size.y / 2.0)
+	var tween := row.create_tween().set_parallel(true)
+	tween.tween_property(row, "modulate", Color.WHITE, POP_TIME).from(POP_GLOW)
+	tween.tween_property(row, "scale", Vector2.ONE, POP_TIME).from(Vector2.ONE * (POP_SCALE if strong else 1.0 + (POP_SCALE - 1.0) * 0.4)) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## node を一瞬明るくして戻す（持たせた持ち物の行）。
+func _flash(node: Control) -> void:
+	var tween := node.create_tween()
+	tween.tween_property(node, "modulate", Color.WHITE, POP_TIME).from(POP_GLOW)
+
+
 func _king_row() -> Control:
 	var row := _card()
 	var line := HBoxContainer.new()
@@ -610,6 +637,7 @@ func _troop_row(index: int) -> Control:
 	remove.custom_minimum_size = Vector2(52.0, 50.0)
 	remove.theme_type_variation = UiTheme.BUTTON_ROW  # 札より軽く見せる（枠の無い行のボタン。乗ると薄く塗る）
 	remove.add_theme_color_override("font_color", COLOR_DIM)
+	remove.set_meta(&"sound", &"ui_back")
 	remove.pressed.connect(func() -> void: remove_entry(index))
 	row.add_child(remove)
 	return row

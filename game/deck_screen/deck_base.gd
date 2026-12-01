@@ -59,6 +59,10 @@ const DETAIL_MIN_HEIGHT := 200.0
 const RIGHT_GAP := 10
 const EQUIP_MIN_HEIGHT := 80.0
 const ROSTER_WIDTH := 320.0
+## 雇った・持たせたときの行の手応え: 光る色（白より明るい真鍮）、弾む大きさ、戻るまでの秒。
+const POP_GLOW := Color(1.55, 1.4, 1.05)
+const POP_SCALE := 1.06
+const POP_TIME := 0.32
 ## 新しい部隊の軍を選ぶ場面の、軍のカードの幅（2 枚のとき。軍が増えたら、2 枚ぶんの幅を等分する）。
 const ARMY_CARD_WIDTH := 400.0
 ## 雇える兵の札の高さ（下に必殺技と軍略の欄を収めるため、720 の高さで 4 枚がこれ）。
