@@ -1,0 +1,307 @@
+extends "res://tests/base_test.gd"
+## キーボードだけで選んで押す（game/key_nav.gd。docs/keyboard.md）と、それを使う画面・窓。
+
+const KeyNav := preload("res://game/key_nav.gd")
+const KeyRing := preload("res://game/key_ring.gd")
+const AppContext := preload("res://game/app_context.gd")
+const SystemMenu := preload("res://game/system_menu.gd")
+const Settings := preload("res://game/settings.gd")
+const OverlayStack := preload("res://game/overlay_stack.gd")
+const ConfirmWindow := preload("res://game/confirm_window.gd")
+const CreditsPanel := preload("res://game/credits_panel.gd")
+const Story := preload("res://game/story.gd")
+const Text := preload("res://game/text.gd")
+
+
+func _key(code: Key, shift := false) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.pressed = true
+	key.shift_pressed = shift
+	return key
+
+
+func _move() -> InputEventMouseMotion:
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(3.0, 0.0)
+	return motion
+
+
+## 縦に 3 つ、その下に横に 2 つ並べたボタン。
+func _grid() -> Array:
+	var root := Control.new()
+	root.size = Vector2(800.0, 600.0)
+	var buttons: Array[Button] = []
+	var places := [Vector2(100, 0), Vector2(100, 60), Vector2(100, 120), Vector2(0, 200), Vector2(300, 200)]
+	for at: Vector2 in places:
+		var button := Button.new()
+		button.position = at
+		button.size = Vector2(200.0, 40.0)
+		root.add_child(button)
+		buttons.append(button)
+	return [root, buttons]
+
+
+func test_nearest_goes_the_way_and_prefers_straight_ahead() -> void:
+	var rects: Array[Rect2] = [Rect2(100, 0, 200, 40), Rect2(100, 60, 200, 40), Rect2(0, 200, 200, 40), Rect2(300, 200, 200, 40), Rect2(500, 60, 100, 40)]
+	assert_eq(KeyNav.nearest(rects, 0, Vector2.DOWN), 1, "下はすぐ下")
+	assert_eq(KeyNav.nearest(rects, 1, Vector2.UP), 0)
+	assert_eq(KeyNav.nearest(rects, 0, Vector2.UP), -1, "端では止まる")
+	assert_eq(KeyNav.nearest(rects, 2, Vector2.RIGHT), 3, "横の行の隣")
+	assert_eq(KeyNav.nearest(rects, 1, Vector2.RIGHT), 4, "同じ高さの右")
+	assert_eq(KeyNav.nearest(rects, -1, Vector2.RIGHT), -1)
+
+
+func test_arrows_choose_and_enter_presses() -> void:
+	var made := _grid()
+	var root: Control = made[0]
+	var buttons: Array[Button] = made[1]
+	await settle(root)
+	var pressed: Array[int] = []
+	for i in buttons.size():
+		buttons[i].pressed.connect(func() -> void: pressed.append(i))
+	var keys := KeyNav.new(root)
+	assert_false(keys.input(_key(KEY_ENTER)), "何も選んでいないときの Enter は受けない")
+	assert_true(keys.input(_key(KEY_DOWN)))
+	assert_eq(buttons.find(keys.current()), 0, "最初の矢印で、読む順の最初")
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	assert_true(buttons.find(keys.current()) in [3, 4], "いちばん下の行へ")
+	keys.select(buttons[3])
+	keys.input(_key(KEY_RIGHT))
+	assert_eq(buttons.find(keys.current()), 4, "同じ行の右（斜め上のものより先）")
+	assert_true(keys.input(_key(KEY_ENTER)))
+	assert_eq(pressed, [4] as Array[int], "Enter で、選んでいるものを押す")
+	keys.input(_key(KEY_TAB))
+	assert_eq(buttons.find(keys.current()), 0, "Tab は読む順で、端で回る")
+	keys.input(_key(KEY_TAB, true))
+	assert_eq(buttons.find(keys.current()), 4)
+	root.free()
+
+
+func test_disabled_hidden_and_skipped_are_not_chosen() -> void:
+	var made := _grid()
+	var root: Control = made[0]
+	var buttons: Array[Button] = made[1]
+	buttons[0].disabled = true
+	buttons[1].visible = false
+	buttons[2].set_meta(KeyNav.SKIP, true)
+	buttons[3].mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await settle(root)
+	var keys := KeyNav.new(root)
+	assert_eq(keys.choosable(), [buttons[4]] as Array[Control])
+	root.free()
+
+
+func test_the_chosen_one_is_lit_and_ringed_until_the_mouse_moves() -> void:
+	var made := _grid()
+	var root: Control = made[0]
+	var buttons: Array[Button] = made[1]
+	await settle(root)
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	await settle(root)
+	assert_eq(buttons[0].get_theme_stylebox(&"normal"), buttons[0].get_theme_stylebox(&"hover"), "選んだボタンは、乗せたときの見た目")
+	var ring: Control = root.find_children("*", "Control", false, false).filter(func(c: Node) -> bool: return c is KeyRing).front()
+	assert_true(ring.visible and ring.get_global_rect().encloses(buttons[0].get_global_rect()), "選んだものを枠で囲む")
+	keys.input(_move())
+	await settle(root)
+	assert_eq(keys.current(), null, "マウスを動かしたら、キーでの選びをやめる")
+	assert_false(ring.visible)
+	assert_false(buttons[0].has_theme_stylebox_override(&"normal"), "見た目を戻す")
+	root.free()
+
+
+func test_a_toggle_and_a_slider() -> void:
+	var root := VBoxContainer.new()
+	root.size = Vector2(400.0, 200.0)
+	var toggle := Button.new()
+	toggle.toggle_mode = true
+	toggle.custom_minimum_size = Vector2(100, 40)
+	root.add_child(toggle)
+	var slider := HSlider.new()
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = 0.5
+	slider.custom_minimum_size = Vector2(200, 30)
+	root.add_child(slider)
+	await settle(root)
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_ENTER))
+	assert_true(toggle.button_pressed, "トグルは Enter で入・切")
+	keys.input(_key(KEY_DOWN))
+	assert_eq(keys.current(), slider)
+	keys.input(_key(KEY_RIGHT))
+	assert_true(slider.value > 0.5, "スライダーは左右で値を動かす")
+	root.free()
+
+
+func test_the_title_menu_by_keys() -> void:
+	var context := AppContext.new()
+	var screen: Node = preload("res://game/title_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	var outcomes: Array[StringName] = []
+	screen.finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
+	for button: Node in screen.find_children("*", "Button", true, false):
+		(button as Control).modulate.a = 1.0  # 入ったときの動きを待たない
+	var keys: KeyNav = screen.keys()
+	keys.input(_key(KEY_DOWN))
+	assert_eq((keys.current() as Button).text, screen.button_texts()[0], "最初の矢印で「ストーリー」")
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_ENTER))
+	assert_eq(outcomes, [&"start"] as Array[StringName], "下へ 1 つで「対戦」")
+	screen.free()
+
+
+func test_the_system_menu_and_its_settings_by_keys() -> void:
+	var menu := SystemMenu.new()
+	var settings := Settings.new()
+	menu.setup(settings, OverlayStack.new())
+	await settle(menu)
+	menu.open([[SystemMenu.ITEM_RESUME, "戻る", ""], [SystemMenu.ITEM_SETTINGS, "設定", ""], [&"title", "タイトルへ", "終えますか？"]])
+	await settle(menu)
+	var keys: KeyNav = menu.keys()
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_ENTER))
+	assert_eq(menu.confirming(), &"title", "3 つ目の項目で確かめが出る")
+	await settle(menu)
+	keys.input(_key(KEY_RIGHT))
+	keys.input(_key(KEY_RIGHT))
+	keys.input(_key(KEY_ENTER))
+	assert_false(menu.is_open(), "確かめの右（行き先）で閉じる")
+	menu.open([[SystemMenu.ITEM_RESUME, "戻る", ""], [SystemMenu.ITEM_SETTINGS, "設定", ""]])
+	await settle(menu)
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_ENTER))
+	assert_true(menu.is_settings_open(), "「設定」でオプションの画面")
+	await settle(menu)
+	var listed := keys.choosable()
+	assert_true(listed.size() > 4, "オプションの画面の部品を選べる")
+	assert_true(listed.any(func(c: Control) -> bool: return c is HSlider), "音量のスライダーも選べる")
+	menu.free()
+
+
+func test_windows_take_keys_when_on_top() -> void:
+	var overlays := OverlayStack.new()
+	var window := ConfirmWindow.new()
+	await settle(window)
+	var answers: Array = []
+	window.ask("消しますか？", "", "消す", func() -> void: answers.append(true))
+	await settle(window)
+	window.keys().input(_key(KEY_DOWN))
+	window.keys().input(_key(KEY_RIGHT))
+	window.keys().input(_key(KEY_ENTER))
+	assert_eq(answers, [true], "窓のボタンを選んで押せる")
+	var credits := CreditsPanel.new()
+	credits.setup(overlays)
+	await settle(credits)
+	credits.open_credits()
+	await settle(credits)
+	assert_true(credits.keys().choosable().size() > 0, "クレジットの窓の「閉じる」を選べる")
+	window.free()
+	credits.free()
+
+
+## 捨てる札の窓: 札はボタンでマウスを受けないが、キーでは選んで Enter で捨てる札にでき、そろったら「決定」まで行ける。
+func test_the_discard_window_by_keys() -> void:
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 5:
+		cards.append(Card.all()[i % Card.all().size()])
+	var decided: Array = []
+	window.decided.connect(func(chosen: Array[int]) -> void: decided.append(chosen))
+	window.open_with(cards, 2, 3)
+	await settle(window)
+	var keys: KeyNav = window.keys()
+	keys.input(_key(KEY_TAB))
+	keys.input(_key(KEY_ENTER))
+	keys.input(_key(KEY_RIGHT))
+	keys.input(_key(KEY_ENTER))
+	assert_eq(window.picked_cards().size(), 2, "札を選んで Enter で、捨てる札にする")
+	for i in 12:
+		var chosen: Control = keys.current()
+		if chosen is Button and (chosen as Button).text == Text.t("battle.discard.ok"):
+			break
+		keys.input(_key(KEY_TAB))
+	keys.input(_key(KEY_ENTER))
+	assert_eq(decided.size(), 1, "「決定」まで行ける")
+	window.free()
+## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
+func _list_screen(path: String) -> Node:
+	var context := AppContext.new()
+	var screen: Node = load(path).new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	return screen
+
+
+func _texts(screen: Node, codes: Array) -> String:
+	var keys: KeyNav = screen.keys()
+	for code: Key in codes:
+		var key := _key(code)
+		screen._unhandled_input(key)
+	var chosen := keys.current()
+	return (chosen as Button).text if chosen is Button else ""
+
+
+func test_the_campaign_list_reaches_the_deck_tab() -> void:
+	var screen := await _list_screen("res://game/campaign_list_screen.gd")
+	_texts(screen, [KEY_RIGHT])
+	assert_eq(screen.key_choice(), Story.campaigns()[0], "最初の矢印で最初の物語のカード")
+	var tab: Node = screen.keys().current()
+	_texts(screen, [KEY_DOWN])
+	assert_ne(screen.keys().current(), tab)
+	assert_true(screen.keys().current().find_children("*", "Label", true, false).any(
+		func(l: Node) -> bool: return (l as Label).text == Text.t("setup.edit_deck")), "カードの下で「部隊編成」の帯")
+	assert_eq(screen.key_choice(), null, "カードの外を選んだら、カードの選びはやめる")
+	assert_eq(_texts(screen, [KEY_DOWN]), Text.t("menu.to_title"), "その下で「タイトルへ戻る」")
+	screen.free()
+
+
+func test_the_episode_list_reaches_its_buttons() -> void:
+	var screen := await _list_screen("res://game/episode_list_screen.gd")
+	var seen := {}
+	for i in 12:
+		seen[_texts(screen, [KEY_TAB])] = true
+	for label: String in [Text.t("setup.edit_deck"), Text.t("story.episodes.back")]:
+		assert_true(seen.has(label), "話の一覧で「%s」を選べる" % label)
+	screen.free()
+
+
+func test_the_slot_list_reaches_copy_and_back() -> void:
+	var screen := await _list_screen("res://game/slot_screen.gd")
+	var seen := {}
+	for i in 12:
+		seen[_texts(screen, [KEY_TAB])] = true
+	assert_true(seen.has(Text.t("menu.to_title")), "セーブデータ選択で「タイトルへ戻る」を選べる")
+	screen.free()
+
+
+func test_the_map_select_moves_between_rows_and_to_the_deck_button() -> void:
+	var screen := await _list_screen("res://game/map_select_screen.gd")
+	_texts(screen, [KEY_RIGHT])
+	var first: StringName = screen.hovered_field()
+	assert_ne(first, &"", "最初の矢印で最初のマップ")
+	_texts(screen, [KEY_DOWN])
+	assert_ne(screen.hovered_field(), first, "下で次の段のマップ")
+	var label := _texts(screen, [KEY_DOWN, KEY_DOWN, KEY_DOWN])
+	assert_true(label in [Text.t("setup.edit_deck"), Text.t("menu.to_title")], "いちばん下でボタン")
+	_texts(screen, [KEY_ENTER])
+	screen.free()
+
+
+## マップ選択でキーで選んだカードは、キーで選んだものとして覚える（送ってカードがマウスの下へ来ても、選びが替わらない）。
+func test_the_map_select_remembers_a_key_choice() -> void:
+	var screen := await _list_screen("res://game/map_select_screen.gd")
+	_texts(screen, [KEY_RIGHT])
+	assert_true(screen.is_choosing_by_key(), "キーで選んだマップを、キーで選んだと覚える")
+	screen.free()
