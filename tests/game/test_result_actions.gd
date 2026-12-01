@@ -132,3 +132,33 @@ func test_destinations_by_keys() -> void:
 	screen._unhandled_input(enter)
 	assert_true(screen.is_showing_maps(), "Enter で、選んだ「新しいマップ」を押す")
 	screen.free()
+
+
+## キーで選んだ行き先は、決着の画面を閉じたら忘れる（次の決着の画面で、前に選んだボタンが選ばれたまま出て、
+## 何も選んでいないつもりの Enter（決まった行き先: 次へ）が、前に選んだもの（同じマップで再戦など）を押してしまわないように）。
+func test_a_key_choice_does_not_outlive_the_result() -> void:
+	const ResultSummary := preload("res://game/result_summary.gd")
+	var Maps := preload("res://tests/support/maps.gd")
+	var screen := await _screen()
+	screen.armies = [UnitKind.Army.MILITARY, UnitKind.Army.FANTASY]
+	screen.set_destinations(BOARDS, true)
+	screen.set_leave(Text.t("result.to_map_select"))
+	screen.set_continue(false)
+	var battle := Maps.battle(["......"])
+	battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(0, 0))
+	var names: Array[String] = ["青", "赤"]
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	tab.pressed = true
+	screen.present(ResultSummary.of(BattleStats.new(battle), false, Unit.Side.PLAYER1, "", true, Unit.Side.PLAYER1, names, "中央平原"))
+	screen.skip()
+	await (Engine.get_main_loop() as SceneTree).create_timer(ResultScreen.SKIP_GUARD + 0.2, true, false, true).timeout
+	await settle(screen)
+	screen._unhandled_input(tab)
+	assert_true(screen.keys().current() != null, "Tab でボタンを選べない")
+	screen.hide_result()
+	screen.present(ResultSummary.of(BattleStats.new(battle), false, Unit.Side.PLAYER1, "", true, Unit.Side.PLAYER1, names, "中央平原"))
+	screen.skip()
+	await settle(screen)
+	assert_eq(screen.keys().current(), null, "前の決着の画面でキーで選んだボタンが、次の決着の画面でも選ばれたまま")
+	screen.free()
