@@ -42,7 +42,7 @@
 敵の駒の行に `, shift dragon 2`（`docs/story.md` の「変身する敵」）。読むのは `game/episode/episode_sides.gd` の `_shift_of`（増援は `episode_joins.gd`）。
 決め打ちの部隊の駒（`DeckEntry.shift_kind`・`shift_size`）と増援の兵が持ち、置くとき駒へ写す（`Shift.prepare`）。
 出撃準備の敵の額に乗せると「HP 半分で夜の竜（2×2）に変わる」（`game/sortie_screen/sortie_choice.gd`）。
-使っている話は、番外の 6 話目「夜のにじむ森」（試し。長が 2x2 の夜の竜に変わる）。
+使っている話は、番外の 6 話目「夜のにじむ森」（試し。長が 2x2 の夜の竜に変わる）と 8 話目「月の無い野」（試し。騎士が夜の小魔に、魔女が夜の狼に変わる。ターン 3 に夜の狼の増援）。
 
 ## 予測・脅威範囲・ログ・リプレイ
 
