@@ -546,11 +546,17 @@ func _military_index(id: StringName) -> int:
 	return -1
 
 
-## 地の文（話し手のいない行）。「尾根の小道」の前の会話は、地の文から始まる。
+## 地の文（話し手のいない行）。「尾根の小道」の頭の会話（峠の朝。出撃準備より前）は、地の文から始まる。
 func _scene_story_talk_narration() -> bool:
-	if not await _start_story(_military_index(&"ridge_path")) or not await _talk_from_sortie():
+	var number := _military_index(&"ridge_path")
+	_app.context.story.choose_campaign(Story.military())
+	for i in number:
+		_app.context.story.clear(Story.military().episodes[i].id)
+	if number < 0 or not await _scene_story_list():
 		return false
-	return _app.current_scene().is_narrating()
+	_app.current_scene().choose(Story.military().episodes[number])
+	await _app.scene_changed
+	return _app.current_id() == SceneFlow.TALK and _app.current_scene().is_narrating()
 
 
 ## ハーデンとイェルダが向き合う会話（MILITARY の物語）。ハーデンが話していて、右にイェルダ。
