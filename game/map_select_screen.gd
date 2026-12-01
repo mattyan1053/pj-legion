@@ -66,6 +66,8 @@ var _cards := {}
 var _note_title: Label
 var _note: Label
 var _hovered: StringName = &""
+## 下の欄に説明を出しているマップ（乗せていない間も、最後に乗せたマップの説明を残す。始めは一覧の最初のマップ）。
+var _noted: StringName = &""
 ## 背景（裂けた空の下の、マップの景色）と、いま背景に見せているマップ、次に見せるマップ（替える途中でなければ空）。
 var _backdrop: TitleBackdrop
 var _curtain: ColorRect
@@ -170,6 +172,8 @@ func _ready() -> void:
 		notes.append(_show_note.bind(field))
 	notes.append(_show_note.bind(&""))
 	SteadyBox.fit_largest(note_panel, notes)
+	_noted = &""
+	_show_note(&"")  # 測るために出した説明を、一覧の最初のマップに戻す
 	_keys = CardPicker.new(context.overlays, context.play_sound)
 	_keys.count = func() -> int: return VersusFields.ids().size()
 	_keys.current = func() -> int: return VersusFields.ids().find(_hovered)
@@ -339,11 +343,11 @@ func _field_at(at: Vector2) -> StringName:
 	return &""
 
 
+## field の説明を下の欄に出す。空なら、最後に出したマップ（無ければ一覧の最初のマップ）の説明のまま（空の欄を出さない）。
 func _show_note(field: StringName) -> void:
 	if field == &"":
-		_note_title.text = Text.t("map_select.choose")
-		_note.text = ""
-		return
+		field = _noted if _noted != &"" else VersusFields.ids()[0]
+	_noted = field
 	_note_title.text = Text.t("map_select.note_title", {
 		"number": VersusFields.number_of(field), "title": VersusFields.title_of(field), "tags": VersusFields.tags_of(field), "shape": _shape_tag(field),
 	})
