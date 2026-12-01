@@ -84,6 +84,28 @@ func _scene_title_menu() -> bool:
 	return _app.system_menu().is_open()
 
 
+## タイトルで、キーボードで「対戦」を選んだところ。
+func _scene_title_keys() -> bool:
+	if not await _scene_title():
+		return false
+	var title: Node = _app.current_scene()
+	for button: Node in title.find_children("*", "Button", true, false):
+		(button as Control).modulate.a = 1.0  # 入ったときの動きを待たない
+	await _press_keys(title.keys(), [KEY_DOWN, KEY_DOWN])
+	return title.keys().current() != null
+
+
+## key_nav.gd の道具 keys に、キー codes を順に押す。
+func _press_keys(keys: RefCounted, codes: Array) -> void:
+	for code: Key in codes:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.pressed = true
+		keys.input(key)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
 ## 部隊の一覧に、見本の部隊を入れる（検査とスクリーンショットでは、取っておく先が無いので、毎回ここで作る）。
 func _fill_decks() -> void:
 	var library: RefCounted = _app.context.decks
@@ -321,6 +343,21 @@ func _scene_settings() -> bool:
 	_app.system_menu().press(&"settings")
 	_scene.settings.set_value(&"mouse_sensitivity", 150)
 	return _app.system_menu().is_settings_open()
+
+
+## オプションの画面で、キーボードで 2 つ目のスライダーを選んだところ。
+func _scene_settings_keys() -> bool:
+	if not await _scene_settings():
+		return false
+	var keys: RefCounted = _app.system_menu().keys()
+	await get_tree().process_frame
+	var sliders: Array = keys.choosable().filter(func(c: Control) -> bool: return c is HSlider)
+	if sliders.size() < 2:
+		return false
+	keys.select(sliders[1])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return true
 
 
 ## オプションの音の区分で、BGM を消したところ（印が × で、スライダーと値が沈む）。
