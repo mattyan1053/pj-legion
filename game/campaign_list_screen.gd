@@ -87,9 +87,6 @@ func _ready() -> void:
 	ornament.color = Palette.ACCENT
 	ornament.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	root.add_child(ornament)
-	var sub := _label(Text.t("story.campaigns.sub"), 18)
-	sub.add_theme_color_override("font_color", COLOR_TEXT_DIM)
-	root.add_child(sub)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -261,9 +258,17 @@ func _build_card(campaign: Campaign) -> Button:
 	if not ready:
 		title.add_theme_color_override("font_color", COLOR_LOCKED)
 	column.add_child(title)
-	var army := _label(Text.t("story.campaigns.army", {"army": DeckText.army_name(campaign.army)}), 16)
-	army.add_theme_color_override("font_color", Crest.color_of(campaign.army).lightened(0.25) if ready else COLOR_LOCKED)
-	column.add_child(army)
+	# 軍: 国の紋と、軍の名前（その国の色）。「軍:」の札は付けない。
+	var army_row := HBoxContainer.new()
+	army_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	army_row.add_theme_constant_override("separation", 6)
+	army_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(army_row)
+	var army_color := Crest.color_of(campaign.army).lightened(0.25) if ready else COLOR_LOCKED
+	army_row.add_child(Crest.new(campaign.army, 20.0, army_color))
+	var army := _label(DeckText.army_name(campaign.army), 16)
+	army.add_theme_color_override("font_color", army_color)
+	army_row.add_child(army)
 	if campaign.intro != "":
 		# 紹介の 1 行: 遊ぶ人が誰として、何をする物語か（物語のファイルの intro）。カードの幅で、語の途中で切らずに折り返す。
 		var intro := _label("", INTRO_FONT)
