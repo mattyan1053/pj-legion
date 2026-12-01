@@ -27,6 +27,9 @@ const WALL := D + "wall.glb"
 const WINDOW := D + "wall_window_open.glb"
 const DOORWAY := D + "wall_doorway.glb"
 const WALL_SHELVES := D + "wall_shelves.glb"
+const WINDOW_ARCHED := D + "wall_archedwindow_open.glb"
+## 窓の壁（外に光る空の板を置き、光を差す。room_view.gd）。
+const WINDOWS := [WINDOW, WINDOW_ARCHED]
 ## 家具と小物。
 const TABLE_LONG := D + "table_long.glb"
 const TABLE_LONG_SET := D + "table_long_decorated_A.glb"
@@ -56,6 +59,13 @@ const PLATES := D + "plate_stack.glb"
 const BOTTLE := D + "bottle_A_brown.glb"
 const SWORD_SHIELD := D + "sword_shield.glb"
 const COLUMN := D + "column.glb"
+const PILLAR := D + "pillar_decorated.glb"
+const BANNER_THIN_GREEN := D + "banner_thin_green.glb"
+const BANNER_TRIPLE_GREEN := D + "banner_triple_green.glb"
+const TABLE_CLOTH := D + "table_long_tablecloth.glb"
+const CANDLE_MELTED := D + "candle_melted.glb"
+const PLATE := D + "plate.glb"
+const TRUNK_SMALL := D + "trunk_medium_A.glb"
 const SACK := H + "sack.gltf"
 const BUCKET := H + "bucket_water.gltf"
 const LUMBER := H + "resource_lumber.gltf"
@@ -181,6 +191,53 @@ const LAYOUTS := {
 		],
 		LAMPS: [[Vector3(-1.2, 2.6, -6.8), 0.8], [Vector3(1.2, 2.6, -6.8), 0.8], [Vector3(1.4, 1.9, -4.5), 0.8]],
 	},
+	# 修練場の広間: 板の床。真ん中に布を掛けた長い卓（薄焼きの皿と瓶）、奥の上座に椅子と空の椀、その後ろの壁に緑の三つ旗。
+	# 左の奥に炉と薪、右の奥に木剣の掛け台と樽、棚の壁。
+	&"court_hall": {
+		FLOOR: FLOOR_WOOD, BACK: [WINDOW, WALL, WALL_SHELVES], LEFT: [WALL, WALL], RIGHT: [WALL, DOORWAY],
+		WALL_TINT: Color("e0d8c8"),
+		PROPS: [
+			[TABLE_CLOTH, Vector3(0, 0, -4.4), 90.0], [CHAIR, Vector3(0, 0, -6.0), 0.0], [PLATE, Vector3(0, 1.0, -5.0), 0.0, 0.5],
+			[PLATE_FOOD, Vector3(-1.4, 1.0, -4.2), 0.0, 0.5], [PLATE_FOOD, Vector3(1.2, 1.0, -4.0), 50.0, 0.5],
+			[PLATES, Vector3(0.2, 1.0, -3.9), 0.0, 0.45], [BOTTLE, Vector3(-0.5, 1.0, -4.6), 0.0, 0.5], [CANDLE, Vector3(0.7, 1.0, -4.7), 0.0, 0.45],
+			[STOOL, Vector3(-1.4, 0, -2.8), 0.0], [STOOL, Vector3(1.4, 0, -2.8), 0.0],
+			[STOOL, Vector3(-2.6, 0, -4.4), 0.0], [STOOL, Vector3(2.6, 0, -4.4), 0.0],
+			[BANNER_TRIPLE_GREEN, Vector3(0, 0.1, -7.9), 0.0, 0.8],
+			[LUMBER, Vector3(-3.4, 0, -7.0), 0.0, 5.0], [COLUMN, Vector3(-4.2, 0, -7.0), 0.0, 0.8], [COLUMN, Vector3(-2.6, 0, -7.0), 0.0, 0.8],
+			[WEAPON_RACK, Vector3(3.2, 0, -7.2), 0.0, 3.6], [KEG, Vector3(4.6, 0, -6.0), -90.0, 0.7], [BARREL_SMALL, Vector3(4.9, 0, -3.8), 0.0],
+			[SACK, Vector3(-4.8, 0, -4.4), 20.0, 3.0], [TORCH, Vector3(-5.5, 1.7, -3.0), 90.0],
+		],
+		FIRES: [[Vector3(-3.4, 0.15, -6.8), 1.0]],
+		LAMPS: [[Vector3(-3.4, 1.2, -6.0), 1.2], [Vector3(0.7, 1.8, -4.7), 0.6], [Vector3(-5.0, 2.6, -3.0), 0.5]],
+	},
+	# 礼拝堂の中: 石の床。奥の祭壇（布を掛けた卓に燭台）と、両脇の細い緑の旗、飾りの柱。左右の弓形の窓から光が差す。手前に腰掛けの列。
+	&"chapel_room": {
+		FLOOR: FLOOR_STONE, BACK: [WALL, WINDOW_ARCHED, WALL], LEFT: [WINDOW_ARCHED, WALL], RIGHT: [WINDOW_ARCHED, DOORWAY],
+		WALL_TINT: Color("e8e4dc"),
+		PROPS: [
+			[TABLE_CLOTH, Vector3(0, 0, -6.4), 90.0], [CANDLES, Vector3(-1.0, 1.0, -6.4), 0.0, 0.7], [CANDLES, Vector3(1.0, 1.0, -6.4), 0.0, 0.7],
+			[CANDLE_THIN, Vector3(0, 1.0, -6.6), 0.0, 0.6],
+			[BANNER_THIN_GREEN, Vector3(-2.6, 0.1, -7.9), 0.0], [BANNER_THIN_GREEN, Vector3(2.6, 0.1, -7.9), 0.0],
+			[PILLAR, Vector3(-4.6, 0, -6.8), 0.0, 0.8], [PILLAR, Vector3(4.6, 0, -6.8), 0.0, 0.8],
+			[STOOL, Vector3(-2.0, 0, -3.8), 0.0], [STOOL, Vector3(-0.7, 0, -3.8), 0.0], [STOOL, Vector3(0.7, 0, -3.8), 0.0], [STOOL, Vector3(2.0, 0, -3.8), 0.0],
+			[STOOL, Vector3(-2.0, 0, -2.4), 0.0], [STOOL, Vector3(2.0, 0, -2.4), 0.0],
+			[BUCKET, Vector3(-4.8, 0, -3.0), 0.0, 4.0], [SHELF_CANDLES, Vector3(5.5, 1.8, -2.4), -90.0],
+		],
+		LAMPS: [[Vector3(0, 1.8, -6.2), 0.8]],
+	},
+	# 書斎: 暗い板の床。奥と左は書き物の棚の壁、奥の窓。真ん中に机（溶けた蝋燭と瓶）と椅子、左に立てた棚と旗。右に長持と、出立の荷（行李と袋）。
+	&"study": {
+		FLOOR: FLOOR_WOOD_DARK, BACK: [WALL_SHELVES, WINDOW, WALL_SHELVES], LEFT: [WALL_SHELVES, WALL], RIGHT: [WALL, DOORWAY],
+		WALL_TINT: Color("e0d8cc"),
+		PROPS: [
+			[TABLE, Vector3(0, 0, -4.8), 0.0], [CHAIR, Vector3(0, 0, -6.2), 0.0], [CHAIR, Vector3(-1.6, 0, -3.8), 140.0],
+			[CANDLE_MELTED, Vector3(0.5, 1.0, -4.5), 0.0, 0.6], [BOTTLE, Vector3(-0.4, 1.0, -4.9), 0.0, 0.45], [CANDLE_THIN, Vector3(-0.6, 1.0, -4.4), 0.0, 0.4],
+			[SHELVES, Vector3(-3.4, 0, -7.2), 0.0, 0.9], [CHEST, Vector3(3.4, 0, -6.8), -10.0, 0.9],
+			[TRUNK_SMALL, Vector3(2.8, 0, -4.4), -80.0], [TRUNK_SMALL, Vector3(2.6, 0.73, -4.4), -60.0, 0.7], [SACK, Vector3(3.6, 0, -3.4), 30.0, 3.0],
+			[BANNER_GREEN, Vector3(-5.9, 0.1, -4.0), 90.0, 0.8], [STOOL, Vector3(-4.4, 0, -2.8), 0.0],
+		],
+		LAMPS: [[Vector3(0.5, 1.9, -4.5), 1.0], [Vector3(-3.0, 3.0, -6.0), 0.4]],
+	},
 }
 
 ## 光。
@@ -212,6 +269,11 @@ const ROOMS := {
 	&"storehouse": [&"storehouse", &"day"],  ## 蔵の中（木箱と樽と長持。窓から朝の光）
 	&"fort_room": [&"fort_room", &"dusk"],  ## 砦の中（石の部屋。積んだ木箱、机と椀、松明。夕べ）
 	&"knight_hall_night": [&"knight_hall", &"night"],  ## 騎士領の広間の夜（長い卓と上座、緑の旗、松明と燭台）
+	&"court_hall": [&"court_hall", &"dusk"],  ## 修練場の広間（布を掛けた長い卓と、上座の空の椀。炉。夕べ）
+	&"court_hall_night": [&"court_hall", &"night"],  ## 修練場の広間の夜（炉と松明の灯り）
+	&"chapel_room": [&"chapel_room", &"day"],  ## 礼拝堂の中（祭壇の燭台、細い緑の旗、腰掛けの列。弓形の窓から昼の光）
+	&"study": [&"study", &"day"],  ## 書斎（書き物の棚、書き物机、出立の荷。窓から昼の光）
+	&"study_night": [&"study", &"night"],  ## 書斎の夜（机の蝋燭の灯りの下で、掟の書を読む）
 }
 
 
