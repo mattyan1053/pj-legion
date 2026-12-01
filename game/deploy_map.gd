@@ -102,6 +102,9 @@ func key_input(event: InputEvent) -> bool:
 			if not event.echo:
 				press_cell(_key_cell)
 			return true
+		KEY_TAB:
+			stop_keys()  # ほかのボタンへ移る（Tab は画面の側が受ける）
+			return false
 		_:
 			return false
 	var board: Vector2i = _battle.board.size

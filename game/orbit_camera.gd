@@ -37,7 +37,7 @@ var camera: Camera3D
 var drag_sensitivity := DEFAULT_DRAG_SENSITIVITY
 ## 縦のドラッグの向きを逆にするか（設定の「縦のドラッグを逆にする」）。真なら、上へ動かすと真上に近づく。
 var invert_vertical := false
-## キー（Q・E・R、WASD・矢印）とホイールを受け付けるか。システムメニューを開いている間は偽にする。
+## キー（Q・E・R、WASD）とホイールを受け付けるか。システムメニューを開いている間は偽にする。
 var controls_enabled := true
 
 var _pivot: Node3D
@@ -211,13 +211,14 @@ func _pan(delta: float) -> void:
 	if not controls_enabled:
 		return
 	var input := Vector3.ZERO
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	# 矢印は、盤のマスを選ぶ枠に使う（battle_screen/screen_keys.gd）。視点の平行移動は WASD だけ。
+	if Input.is_physical_key_pressed(KEY_W):
 		input.z -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if Input.is_physical_key_pressed(KEY_S):
 		input.z += 1.0
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if Input.is_physical_key_pressed(KEY_A):
 		input.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if Input.is_physical_key_pressed(KEY_D):
 		input.x += 1.0
 	if input == Vector3.ZERO:
 		return

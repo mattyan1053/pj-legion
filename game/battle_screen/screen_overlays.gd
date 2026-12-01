@@ -1,4 +1,4 @@
-extends "res://game/battle_screen/screen_input.gd"
+extends "res://game/battle_screen/screen_keys.gd"
 ## 対戦の場面に重なるもの: システムメニューと設定、ログ、駒の詳細、ミニマップ、時間の速さ、相手の番の早送りとスキップ。
 
 

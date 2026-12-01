@@ -173,6 +173,34 @@ func _scene_menu_moved() -> bool:
 	return _scene.menu_ids().has(&"attack") and _scene.menu_ids().has(&"undo")
 
 
+func _scene_keys_board() -> bool:
+	if not await _scene_move():
+		return false
+	var unit: Unit = _scene.selected_unit()
+	_scene.focus_camera(unit.cell)
+	for code: Key in [KEY_UP, KEY_UP, KEY_RIGHT]:
+		_feed_key(code)
+	await get_tree().process_frame
+	return _battle.board.in_bounds(_scene.key_cell())
+
+
+func _scene_keys_menu() -> bool:
+	if not await _scene_menu_moved():
+		return false
+	_feed_key(KEY_TAB)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return _scene.hud_keys().current() != null
+
+
+## 対戦の場面に、キー code を押したことにする（マウスやキーと同じ道）。
+func _feed_key(code: Key) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.pressed = true
+	_scene.feed_input(key)
+
+
 func _scene_menu_attack() -> bool:
 	if not await _scene_menu_moved():
 		return false
