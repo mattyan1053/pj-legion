@@ -91,7 +91,7 @@ static var _bolt_mesh: BoxMesh
 static var _column_mesh: CylinderMesh
 
 
-## 駒の種類ごとの当たり方。前衛と将は叩く、奇襲は斬る、射撃の後衛（スナイパー、骸骨射手、糸針）は撃つ、魔法の後衛・プリースト・中ボス・杖を持つ魔物（骸骨術師、骸骨鼓手）は魔法。
+## 駒の種類ごとの当たり方。前衛と将は叩く、奇襲は斬る、射撃の後衛（スナイパー、骸骨射手、糸針）は撃つ、魔法の後衛・プリースト・中ボス・杖を持つ魔物（骸骨術師、骸骨鼓手）と夜の小魔は魔法。
 ## 駒の種類ごとの、当たる瞬間の音。機械の兵（倒れると残骸を残す魔物。docs/machines.md）は金属を打つ音、ほかは空（当たり方の音）。
 static func hit_sound(kind: UnitKind.Id) -> StringName:
 	return &"hit_machine" if Monsters.kind_traits(kind).has(Evolution.Trait.WRECK_ON_FALL) else &""
@@ -101,7 +101,7 @@ static func hit_style(kind: UnitKind.Id) -> Style:
 	match kind:
 		UnitKind.Id.SNIPER, UnitKind.Id.SKELETON_ARCHER, UnitKind.Id.NEEDLE, UnitKind.Id.PILE:
 			return Style.SHOT
-		UnitKind.Id.SORCERER, UnitKind.Id.PRIEST, UnitKind.Id.ELITE_MINION, UnitKind.Id.SKELETON_CALLER, UnitKind.Id.SKELETON_DRUMMER:
+		UnitKind.Id.SORCERER, UnitKind.Id.PRIEST, UnitKind.Id.ELITE_MINION, UnitKind.Id.SKELETON_CALLER, UnitKind.Id.SKELETON_DRUMMER, UnitKind.Id.DEMON:
 			return Style.MAGIC
 	match UnitKind.role(kind):
 		UnitKind.Role.VANGUARD:

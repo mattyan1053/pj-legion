@@ -2,7 +2,7 @@ class_name Monsters
 extends RefCounted
 ## 魔物（UnitKind.is_monster）だけが持つ決まり: 種類そのものの特性と、倒れたときに起きること。docs/monsters.md。
 ##
-## - 種類の特性（kind_traits）: 大蝙蝠は支配領域で止まらず、森を平地と同じに飛ぶ。糸針は動けない。
+## - 種類の特性（kind_traits）: 大蝙蝠と夜の狼は支配領域で止まらず、森を平地と同じに飛ぶ（走る）。夜の小魔は支配領域で止まらない。糸針は動けない。
 ##   骸骨旗手とほつれは、倒れたときのことを特性として持つ（情報の札に、特性として出る）
 ## - 骸骨旗手（Trait.RALLY_ON_FALL）が倒れると、周り RALLY_RADIUS マスの味方に奮起（Status.Type.RESOLVE）が付く（on_defeated）
 ## - ほつれ（Trait.KNOT_ON_FALL）が倒れると、そのマスに結び目（FieldEffect.Type.KNOT）が残る（on_defeated）。
@@ -45,6 +45,8 @@ const _KIND_TRAITS := {
 	UnitKind.Id.CRAB: [Evolution.Trait.SHELLED],
 	UnitKind.Id.SHROOM: [Evolution.Trait.SPORES],
 	UnitKind.Id.DRAGON: [Evolution.Trait.FOREST_WALK],
+	UnitKind.Id.WOLF: [Evolution.Trait.IGNORES_ZOC, Evolution.Trait.FOREST_WALK],
+	UnitKind.Id.DEMON: [Evolution.Trait.IGNORES_ZOC],
 	UnitKind.Id.COG: [Evolution.Trait.WRECK_ON_FALL],
 	UnitKind.Id.PILE: [Evolution.Trait.WRECK_ON_FALL],
 	UnitKind.Id.WINDER: [Evolution.Trait.WRECK_ON_FALL, Evolution.Trait.REPAIRS],
