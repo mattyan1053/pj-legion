@@ -125,7 +125,8 @@ func test_story_music_comes_from_the_episode() -> void:
 				assert_false(Catalog.is_battle_music(played), "%s [%s]: 対戦のあとの会話に戦いの曲を鳴らさない" % [episode.id, scene.part])
 			elif Catalog.is_battle_music(played):
 				assert_eq(played, track, "%s [%s]: 対戦より前の会話の対戦の曲は、その話の対戦の曲（そのまま対戦へつながる）" % [episode.id, scene.part])
-	var hold: RefCounted = Story.military().find_episode(&"ridge_hold")
+	# 守り切る話は、相手の主題が無ければ緊迫した曲（主題のある話は、主題が先。docs/sound.md の「物語ごとの曲の設計」）。
+	var hold: RefCounted = Story.campaign_by_id(&"berk_patrol").find_episode(&"patrol_shells")
 	assert_eq(StoryBattle.new(hold, null).music(), &"battle_tense", "守り切る話は、緊迫した曲")
 
 
