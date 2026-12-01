@@ -186,6 +186,30 @@ func _shift_sign_on(kind := UnitKind.Id.PALADIN, look := &"", blocked := false) 
 	return true
 
 
+## 変身の先の姿を並べる（docs/shifters.md の「変わる先」）。似た魔物（大蝙蝠・糸喰い・殻蟹）と見分けが付くか。
+func _scene_shift_beasts() -> bool:
+	var board := Board.new(Vector2i(11, 6))
+	board.hq_cells = [Vector2i(0, 5), Vector2i(10, 0)]
+	_battle = Battle.new(board)
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 5))
+	_battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(10, 0))
+	_battle.add_unit(UnitKind.Id.SHIELD_TROOPER, Unit.Side.PLAYER1, Vector2i(3, 4))
+	_battle.add_unit(UnitKind.Id.SNIPER, Unit.Side.PLAYER1, Vector2i(5, 4))
+	_battle.add_unit(UnitKind.Id.WOLF, Unit.Side.PLAYER2, Vector2i(1, 2))
+	_battle.add_unit(UnitKind.Id.DEMON, Unit.Side.PLAYER2, Vector2i(3, 2))
+	_battle.add_unit(UnitKind.Id.DRAGON, Unit.Side.PLAYER2, Vector2i(4, 1), [], 2)
+	_battle.add_unit(UnitKind.Id.BAT, Unit.Side.PLAYER2, Vector2i(7, 2))
+	_battle.add_unit(UnitKind.Id.EATER, Unit.Side.PLAYER2, Vector2i(8, 2))
+	_battle.add_unit(UnitKind.Id.CRAB, Unit.Side.PLAYER2, Vector2i(9, 2))
+	_stats = BattleStats.new(_battle)
+	_scene.start_with(_battle, StageLook.night_of(&"deep_forest"), _seed, VersusFields.title_of(_field))
+	_scene.hide_notice()
+	await _idle()
+	await _settle_camera(Vector2i(5, 2))
+	_park_mouse()
+	return true
+
+
 ## 番の知らせの帯が引いてから撮るまでの秒数（時間は 0.25 倍）。
 const SHIFT_SHOT_AT := 2.1
 
