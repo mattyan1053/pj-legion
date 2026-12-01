@@ -832,6 +832,9 @@ func _specials_row() -> VBoxContainer:
 	var head := _text(14, COLOR_ACCENT)
 	head.add_theme_font_override("font", UiTheme.FONT_BOLD)
 	head.text = Text.t("deck.specials", {"count": _deck.specials.size(), "max": Card.SPECIAL_COUNT})
+	# 見出しは欄の幅に収める（長い見出しで左の列が広がると、右の持ち物の欄の名前が切れる。いまの文は 1 行に収まる）。
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.custom_minimum_size.x = ROSTER_WIDTH - 24.0
 	box.add_child(head)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
