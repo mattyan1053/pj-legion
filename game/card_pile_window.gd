@@ -134,18 +134,25 @@ func toggle(id: int) -> void:
 	var most := Card.SPECIAL_COUNT if Card.is_special(id) else Card.DECK_SIZE
 	if held.has(id):
 		held.erase(id)
-	elif held.size() < most:
+	elif held.size() < most and _deck.rules.allows_card(id):
 		held.append(id)
 	_refresh()
 	changed.emit(_deck.cards)
 
 
-## CPU の決め方の山 7 枚と必殺 3 枚にする。
+## CPU の決め方の山 7 枚と必殺 3 枚にする（ストーリーの決まりなら、解放した札から。足りなければ、その枚数）。
 func press_auto() -> void:
 	if _deck == null:
 		return
-	_deck.cards = CpuCards.choose_cards(_deck)
-	_deck.specials = CpuCards.choose_specials(_deck)
+	if _deck.rules.limits_cards():
+		var plain := _deck.copy()
+		plain.cards = []
+		plain.specials = []
+		_deck.cards = CpuCards.fill_within(plain, _deck.rules.card_pool(_deck.army))
+		_deck.specials = CpuCards.fill_specials_within(plain, _deck.rules.special_pool(_deck.army))
+	else:
+		_deck.cards = CpuCards.choose_cards(_deck)
+		_deck.specials = CpuCards.choose_specials(_deck)
 	_refresh()
 	changed.emit(_deck.cards)
 
@@ -169,8 +176,10 @@ func _refresh() -> void:
 		var button := _buttons[id]
 		var special := Card.is_special(id)
 		var held := (_deck.specials if special else _deck.cards).has(id)
+		var locked := not _deck.rules.allows_card(id)  # ストーリーで、まだ解放していない札（docs/story-hand.md）
 		button.set_pressed_no_signal(held)
-		button.disabled = (full_specials if special else full) and not held
+		button.disabled = ((full_specials if special else full) or locked) and not held
+		button.tooltip_text = Text.t("deck.pile.locked") if locked and not held else ""
 		_faces[id].show_card(id, true, id == _hover and not button.disabled, held)
 		_faces[id].modulate.a = 1.0 if held else (0.6 if not button.disabled else 0.3)  # 山に入れた札だけを明るく
 	_show_note()

@@ -38,6 +38,8 @@ var oaths: Array[Array] = []
 var cards: Array[int] = []
 ## 必殺の札（Card.Id の並び）。その軍の必殺の札（Card.specials_of）から Card.SPECIAL_COUNT 枚。足りなければ、対戦を作るときに CPU の決め方で足す（CpuCards.fill_specials）。
 var specials: Array[int] = []
+## 山と必殺の札を、書いたとおりに使うか（足りなくても足さない）。ストーリーの話の、決め打ちの敵の部隊（docs/story-hand.md）。
+var exact_cards := false
 
 
 ## deck_rules を渡さなければ、対戦の決まり（DeckRules.versus()）で組む。
@@ -184,6 +186,7 @@ func copy() -> Deck:
 	other.trait_id = trait_id
 	other.cards = cards.duplicate()
 	other.specials = specials.duplicate()
+	other.exact_cards = exact_cards
 	for entry in entries:
 		var twin := DeckEntry.new(entry.kind)
 		twin.equipment = entry.equipment.duplicate()

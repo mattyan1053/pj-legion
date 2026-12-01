@@ -22,6 +22,14 @@ const Steady := preload("res://game/steady.gd")
 const EffectParts := preload("res://game/effect_parts.gd")
 const TalkScene := preload("res://game/talk_scene.gd")
 const DeckText := preload("res://game/deck_text.gd")
+const CardFace := preload("res://game/card_face.gd")
+
+## 札の知らせの、表の要点（どの札か。効果は裏）。
+const CARD_POINTS := {
+	Card.Kind.COMMON: "story.unlock.card.common",
+	Card.Kind.ARMY: "story.unlock.card.army",
+	Card.Kind.SPECIAL: "story.unlock.card.special",
+}
 
 ## 見終えた（最後の組で次へ）。
 signal finished
@@ -388,6 +396,11 @@ static func card_parts(line: TalkScene.Line) -> Array:
 		var item := line.item as Equipment.Id
 		var traits := DeckText.equipment_traits_text(item)  # 特性の中身（森歩きなら、森をどう歩けるか）
 		return [Text.t("story.unlock.kind.item"), Names.item(item), DeckText.equipment_effect(item), traits]
+	if line.card >= 0:
+		# 札の効果は長いので裏に（表は、どの札か。docs/story-hand.md）。
+		var kind := Card.kind_of(line.card)
+		return [Text.t("story.unlock.kind.special" if kind == Card.Kind.SPECIAL else "story.unlock.kind.card"), Names.card(line.card),
+			Text.t(CARD_POINTS[kind]), Names.card_summary(line.card)]
 	if line.troop_trait >= 0:
 		return [Text.t("story.unlock.kind.trait"), Names.troop_trait(line.troop_trait), Names.troop_trait_text(line.troop_trait), ""]
 	if line.budget >= 0:
@@ -396,8 +409,16 @@ static func card_parts(line: TalkScene.Line) -> Array:
 	return [Text.t("story.unlock.kind.other"), "", line.text, ""]
 
 
-## 札の絵: 駒は額（役割の印つき）、持ち物・軍略は印、コスト上限は宝石。
+## 札の絵: 駒は額（役割の印つき）、持ち物・軍略は印、コスト上限は宝石、手札の札は札の顔（手札の帯と同じ）。
 func _picture(line: TalkScene.Line) -> Control:
+	if line.card >= 0:
+		var face := CardFace.new(Vector2(PICTURE * 0.72, PICTURE))
+		face.show_card(line.card)
+		var center := CenterContainer.new()
+		center.custom_minimum_size = Vector2(PICTURE, PICTURE)
+		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		center.add_child(face)
+		return center
 	if line.unit_kind >= 0:
 		var frame := UnitFrame.new(line.unit_kind as UnitKind.Id, 0, PICTURE)
 		frame.edge = Palette.BORDER_BRIGHT

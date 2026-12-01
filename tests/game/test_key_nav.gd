@@ -11,6 +11,7 @@ const ConfirmWindow := preload("res://game/confirm_window.gd")
 const CreditsPanel := preload("res://game/credits_panel.gd")
 const Story := preload("res://game/story.gd")
 const Text := preload("res://game/text.gd")
+const StorySteps := preload("res://tests/support/story_steps.gd")
 
 
 func _key(code: Key, shift := false) -> InputEventKey:
@@ -234,6 +235,8 @@ func test_the_discard_window_by_keys() -> void:
 	keys.input(_key(KEY_ENTER))
 	assert_eq(decided.size(), 1, "「決定」まで行ける")
 	window.free()
+
+
 ## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
 func _list_screen(path: String) -> Node:
 	var context := AppContext.new()
@@ -304,4 +307,138 @@ func test_the_map_select_remembers_a_key_choice() -> void:
 	var screen := await _list_screen("res://game/map_select_screen.gd")
 	_texts(screen, [KEY_RIGHT])
 	assert_true(screen.is_choosing_by_key(), "キーで選んだマップを、キーで選んだと覚える")
+	screen.free()
+
+
+## 部隊編成: 一覧の「新規編成」から軍を選び、組む画面で雇う札を Enter で押すと、兵が加わる（キーだけで）。
+func test_the_deck_screen_by_keys() -> void:
+	var context := AppContext.new()
+	context.decks.load_data({"decks": []})
+	var screen: Node = preload("res://game/deck_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	var found := false
+	for i in 20:
+		screen._unhandled_input(_key(KEY_TAB))
+		var chosen: Control = screen.keys().current()
+		if chosen is Button and (chosen as Button).text == Text.t("deck.list.new"):
+			found = true
+			break
+	assert_true(found, "一覧の「新規編成」を選べる")
+	screen._unhandled_input(_key(KEY_ENTER))
+	await settle(screen)
+	if screen.is_choosing_army():
+		screen._unhandled_input(_key(KEY_RIGHT))
+		screen._unhandled_input(_key(KEY_ENTER))
+		await settle(screen)
+	assert_true(screen.is_editing(), "軍を選んで、組む画面へ")
+	var before: int = screen.editing_deck().entries.size()
+	screen._unhandled_input(_key(KEY_DOWN))
+	var hired := false
+	for i in 30:
+		var chosen: Control = screen.keys().current()
+		if chosen != null and chosen.get_meta(&"sound", &"") == &"deck_hire":
+			screen._unhandled_input(_key(KEY_ENTER))
+			hired = true
+			break
+		screen._unhandled_input(_key(KEY_TAB))
+	assert_true(hired, "雇う札を選べる")
+	assert_eq(screen.editing_deck().entries.size(), before + 1, "Enter で雇う")
+	# 部隊の行を Enter で選ぶと、行が作り直される。選んでいたボタンが消えても、次のキーで同じ所のボタンを選び直す（止まらない）。
+	await settle(screen)
+	var troop: String = screen.troop_row_texts(0)[0]
+	var rows: Array = screen.keys().choosable().filter(func(c: Control) -> bool: return c.get_meta(&"row_text", "") == troop)
+	assert_eq(rows.size(), 1, "部隊の行を選べる")
+	var was: int = screen.selected_entry()
+	screen.keys().select(rows[0])
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_ne(screen.selected_entry(), was, "部隊の行を Enter で押す（選ぶ・やめる）")
+	await settle(screen)
+	screen._unhandled_input(_key(KEY_RIGHT))
+	assert_true(KeyNav.is_choosable(screen.keys().current()), "作り直したあとも、キーで選び続けられる")
+	screen.free()
+
+
+## 押したボタンが、押した結果で作り直されて消えても、次のキーで、いちばん近い所のボタンを選び直す。
+func test_a_rebuilt_button_is_chosen_again() -> void:
+	var root := VBoxContainer.new()
+	root.size = Vector2(300.0, 200.0)
+	var rebuild := func(self_ref: Array) -> void:
+		for child in root.get_children():
+			if child is Button:
+				root.remove_child(child)
+				child.queue_free()
+		for i in 2:
+			var button := Button.new()
+			button.custom_minimum_size = Vector2(200, 40)
+			button.pressed.connect(func() -> void: (self_ref[0] as Callable).call(self_ref))
+			root.add_child(button)
+	var holder: Array = [rebuild]
+	rebuild.call(holder)
+	await settle(root)
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	var second := keys.current()
+	keys.input(_key(KEY_ENTER))
+	await settle(root)
+	keys.input(_key(KEY_UP))
+	assert_true(keys.current() != null and keys.current() != second and keys.current().is_inside_tree(), "消えたボタンの代わりに、作り直した並びから選ぶ")
+	assert_eq(root.get_children().filter(func(c: Node) -> bool: return c is Button).find(keys.current()), 0, "同じ所（2 つ目）から上へ")
+	# 選んだものが消えたあとでマウスに持ち替えたら、次のキーで消えたものの所を選び直さない（最初から）。
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_ENTER))
+	await settle(root)
+	keys.clear()
+	keys.input(_key(KEY_DOWN))
+	assert_eq(root.get_children().filter(func(c: Node) -> bool: return c is Button).find(keys.current()), 0, "やめたあとは、最初のものから")
+	root.free()
+
+
+## 出撃準備: 初期位置の縮図を選んで Enter で、矢印でマスを動かして駒を置き換え、Esc でやめて「出撃」まで（キーだけで）。
+func test_the_sortie_screen_by_keys() -> void:
+	var episode: RefCounted = null
+	for found: RefCounted in Story.all_episodes():
+		if found.id == &"ridge_path":
+			episode = found
+	var context := AppContext.new()
+	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
+	context.scene = Story.SORTIE
+	var screen: Node = preload("res://game/sortie_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	var map: Control = screen.deploy_map()
+	var keys: KeyNav = screen.keys()
+	assert_true(keys.choosable().has(map), "初期位置の縮図を選べる")
+	keys.select(map)
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_true(map.is_keying(), "縮図で Enter で、マスを動かし始める")
+	var start: Vector2i = map.key_cell()
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_eq(map.selected(), 0, "駒のマスで Enter で、駒を選ぶ")
+	var moved := false
+	for way: Key in [KEY_UP, KEY_RIGHT, KEY_LEFT, KEY_DOWN]:
+		screen._unhandled_input(_key(way))
+		if map.zone().has(map.key_cell()) and not map.unit_cells().has(map.key_cell()):
+			moved = true
+			break
+		screen._unhandled_input(_key([KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP][[KEY_UP, KEY_RIGHT, KEY_LEFT, KEY_DOWN].find(way)]))
+	assert_true(moved, "隣の空いた置けるマスへ動かせる")
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_ne(map.unit_cells()[0], start, "Enter で、そこへ置く")
+	var escape := _key(KEY_ESCAPE)
+	screen._input(escape)
+	assert_false(map.is_keying(), "Esc で、縮図を動かすのをやめる（画面は戻らない）")
+	var outcomes: Array = []
+	screen.finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
+	for i in 40:
+		var chosen: Control = keys.current()
+		if chosen is Button and (chosen as Button).text == Text.t("sortie.go"):
+			screen._unhandled_input(_key(KEY_ENTER))
+			break
+		screen._unhandled_input(_key(KEY_TAB))
+	assert_eq(outcomes.size(), 1, "「出撃」まで行ける")
 	screen.free()

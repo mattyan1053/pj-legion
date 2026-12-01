@@ -21,6 +21,8 @@ class Unlocked:
 	var budget := 0
 	## 選べる軍略（Traits.Id。教わった軍略）。
 	var traits: Array[int] = []
+	## 山と必殺の札に選べる札（Card.Id。解放した札。docs/story-hand.md）。
+	var cards: Array[int] = []
 
 	func _init(of_campaign: Campaign) -> void:
 		campaign = of_campaign
@@ -40,6 +42,9 @@ class Unlocked:
 		for id: int in episode.unlock_traits:
 			if not traits.has(id):
 				traits.append(id)
+		for card: int in episode.unlock_cards:
+			if not cards.has(card):
+				cards.append(card)
 		budget += episode.budget_up
 
 	## 話 episode のクリアで、これより新しく増えるものの知らせの行（会話の、知らせの行。増えるものが無ければ空）。
@@ -58,6 +63,10 @@ class Unlocked:
 			if not traits.has(id):
 				lines.append(_notice(Text.t("story.news.trait", {"name": Names.troop_trait(id), "text": Names.troop_trait_text(id)})))
 				lines.back().troop_trait = id
+		for card: int in episode.unlock_cards:
+			if not cards.has(card):
+				lines.append(_notice(Text.t("story.news.card", {"name": Names.card(card), "text": Names.card_summary(card)})))
+				lines.back().card = card
 		var more := episode.budget_up
 		if more > 0:
 			lines.append(_notice(Text.t("story.news.budget", {"budget": budget + more})))
@@ -127,7 +136,7 @@ static func rules_of(given: Unlocked) -> DeckRules:
 	roster.sort_custom(func(a: UnitKind.Id, b: UnitKind.Id) -> bool:
 		return UnitKind.role(a) < UnitKind.role(b) or (UnitKind.role(a) == UnitKind.role(b) and a < b))
 	var army: UnitKind.Army = given.campaign.army
-	return DeckRules.new(given.campaign.rules_id, Deck.MAX_UNITS, {army: roster}, {army: given.budget}, given.items, offered_items(given.campaign), given.traits)
+	return DeckRules.new(given.campaign.rules_id, Deck.MAX_UNITS, {army: roster}, {army: given.budget}, given.items, offered_items(given.campaign), given.traits, given.cards)
 
 
 ## 物語 of_campaign で持たせられるようになる持ち物の全部（最初から持たせられるものと、どれかの話の解放で増えるもの）。

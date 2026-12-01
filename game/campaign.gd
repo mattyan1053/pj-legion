@@ -213,6 +213,7 @@ func _read_episodes(file: RefCounted) -> void:
 	var items: Array = starting_items.duplicate()
 	var asked := {}  # ここまでの話が選ばせた選択肢: 名前 -> 答えの鍵の列
 	var traits: Array = starting_traits.duplicate()
+	var cards: Array = []  # ここまでの話で解放した札（docs/story-hand.md）
 	for row: Dictionary in file.rows("episodes"):
 		var episode_id: String = row["text"]
 		var where := "%s:%d" % [path, row["line"]]
@@ -256,6 +257,16 @@ func _read_episodes(file: RefCounted) -> void:
 			elif traits.has(taught):
 				loaded.problems.append("%s: 軍略 %s は、この話の前から選べる" % [loaded.path, Traits.key(taught)])
 			traits.append(taught)
+		# 手札は、札を 1 枚でも解放した話の次の話から（docs/story-hand.md）。
+		loaded.hand = not cards.is_empty()
+		if not loaded.hand and (loaded.enemy_cards != null or loaded.enemy_specials != null):
+			loaded.problems.append("%s: 敵の札（cards・specials）は、手札ありの話（前の話までに札を解放した話）だけ" % loaded.path)
+		for card: int in loaded.unlock_cards:
+			if not (Card.pool(army) + Card.specials_of(army)).has(card):
+				loaded.problems.append("%s: 解放するのは、物語の軍（%s）の札: %s" % [loaded.path, UnitKind.Army.keys()[army].to_lower(), Card.key(card as Card.Id)])
+			elif cards.has(card):
+				loaded.problems.append("%s: 札 %s は、この話の前から選べる" % [loaded.path, Card.key(card as Card.Id)])
+			cards.append(card)
 		for squad_row: Array in loaded.squad:
 			if UnitKind.army(squad_row[0]) != army:
 				loaded.problems.append("%s: 決まっている部隊は、物語の軍（%s）の駒" % [loaded.path, UnitKind.Army.keys()[army].to_lower()])

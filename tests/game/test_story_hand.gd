@@ -1,0 +1,194 @@
+extends "res://tests/base_test.gd"
+## ストーリーの手札（docs/story-hand.md）: 札の解放、手札ありの話、人の山（解放した札だけ）、敵の山（話のファイルの cards・specials）、
+## 編成の決まりの札の絞り、取っておく部隊の山、解放の知らせ。
+
+const Story := preload("res://game/story.gd")
+const Episode := preload("res://game/episode.gd")
+const StoryBattle := preload("res://game/story_battle.gd")
+const DeckLibrary := preload("res://game/deck_library.gd")
+const SaveStore := preload("res://game/save_store.gd")
+const UnlockWindow := preload("res://game/unlock_window.gd")
+const RewardMarks := preload("res://game/reward_marks.gd")
+
+const ENEMY_PROBE := """[episode]
+title = 見本
+map = ridge_path
+
+[cast]
+ハーデン = ally
+セリス = enemy, spellblade
+
+[before]
+ハーデン: 行くぞ。
+
+[after]
+ハーデン: 済んだ。
+
+[enemy]
+army = fantasy
+unit = paladin
+unit = sorcerer
+"""
+
+
+func _episode(id: StringName) -> Episode:
+	for campaign: RefCounted in Story.campaigns():
+		var found: Episode = campaign.find_episode(id)
+		if found != null:
+			return found
+	return null
+
+
+## 札を解放した話より前は手札なし、次の話から手札あり（物語の並びで決まる）。
+func test_the_hand_starts_after_the_first_card_unlock() -> void:
+	for campaign: RefCounted in Story.campaigns():
+		var unlocked := false
+		for episode: Episode in campaign.episodes:
+			assert_eq(episode.hand, unlocked, "%s の手札" % episode.id)
+			if not episode.unlock_cards.is_empty():
+				unlocked = true
+
+
+## 手札ありの話の対戦は、選べる決まりの手札が入。人の山は解放した札だけ、必殺の札も解放したものだけ。
+func test_a_hand_episode_arms_the_hand_with_unlocked_cards() -> void:
+	var episode := _episode(&"ridge_ambush")
+	assert_true(episode.hand)
+	var given: RefCounted = Story.unlocked_before(episode)
+	var setup := Story.first_battle(episode).make_setup(3)
+	assert_true(setup.rules.has(OptionalRules.HAND))
+	var cards := setup.cards_of(Unit.Side.PLAYER1)
+	assert_eq(cards.size(), mini(Card.DECK_SIZE, given.cards.filter(func(card: int) -> bool: return not Card.is_special(card)).size()))
+	for card in cards + setup.specials_of(Unit.Side.PLAYER1):
+		assert_true(given.cards.has(card), "解放していない札: %s" % Card.key(card))
+	assert_eq(setup.specials_of(Unit.Side.PLAYER1), [Card.Id.ASSAULT], "必殺の札は解放した 1 枚だけ")
+	var battle := setup.create_battle()
+	assert_true(battle.hand_on)
+	battle.ult_gauge[Unit.Side.PLAYER1] = Ults.GAUGE_MAX
+	assert_false(Ults.can_use(battle), "手札ありの話は、必殺技が必殺の札に替わる")
+	# 手札なしの話（札を解放する前）は、いまのまま。
+	var plain := Story.first_battle(_episode(&"ridge_path")).make_setup(3)
+	assert_false(plain.rules.has(OptionalRules.HAND))
+	assert_false(plain.create_battle().hand_on)
+
+
+## 敵の山: 書いていなければ山は無し、必殺の札は軍のある敵だけ必殺技と同じ札 1 枚。軍の無い敵（魔物）は札なし。
+func test_enemy_piles_default_by_army() -> void:
+	var episode: Episode = Episode.parse(ENEMY_PROBE)
+	assert_eq(episode.problems, PackedStringArray())
+	var deck := episode.enemy_deck()
+	assert_true(deck.exact_cards)
+	assert_eq(deck.cards, [])
+	assert_eq(deck.specials, [Card.Id.ERUPTION])
+	var monsters: Episode = Episode.parse(ENEMY_PROBE.replace("army = fantasy", "army = none").replace("unit = paladin\nunit = sorcerer", "unit = skeleton_brute"))
+	assert_eq(monsters.problems, PackedStringArray())
+	assert_eq(monsters.enemy_deck().cards, [])
+	assert_eq(monsters.enemy_deck().specials, [])
+	# 魔物の話でも、手札ありなら対戦は進む（敵は札が無いので、引かずに番を始める）。
+	var story := StoryBattle.new(monsters, Story.default_deck(Story.starting()))
+	monsters.hand = true
+	var battle := story.make_setup(1).create_battle()
+	assert_true(battle.hand_on)
+	assert_eq(Hand.of(battle, Unit.Side.PLAYER2), [])
+	assert_eq(Hand.start_phase(battle, Unit.Side.PLAYER2), [] as Array[BattleEvent])
+
+
+## 敵の山を書いた話は、そのとおり（足さない）。none は札なし。書き間違いは弾く。
+func test_enemy_piles_read_as_written() -> void:
+	var episode: Episode = Episode.parse(ENEMY_PROBE.replace("unit = sorcerer\n", "unit = sorcerer\ncards = shove, ward, rift\nspecials = starfall, aegis\n"))
+	assert_eq(episode.problems, PackedStringArray())
+	episode.hand = true
+	var setup := StoryBattle.new(episode, Story.default_deck(Story.starting())).make_setup(1)
+	assert_eq(setup.cards_of(Unit.Side.PLAYER2), [Card.Id.SHOVE, Card.Id.WARD, Card.Id.RIFT])
+	assert_eq(setup.specials_of(Unit.Side.PLAYER2), [Card.Id.STARFALL, Card.Id.AEGIS])
+	var none: Episode = Episode.parse(ENEMY_PROBE.replace("unit = sorcerer\n", "unit = sorcerer\ncards = none\nspecials = none\n"))
+	assert_eq(none.enemy_deck().cards, [])
+	assert_eq(none.enemy_deck().specials, [])
+	for wrong: String in ["cards = barrage", "cards = shove, shove", "specials = assault", "cards = sparkle",
+			"cards = shove, pull, swap, retreat, snare, restock, disrupt, ward"]:
+		var bad: Episode = Episode.parse(ENEMY_PROBE.replace("unit = sorcerer\n", "unit = sorcerer\n%s\n" % wrong))
+		assert_eq(bad.problems.size(), 1, "%s: %s" % [wrong, bad.problems])
+	var monsters: Episode = Episode.parse(ENEMY_PROBE.replace("army = fantasy", "army = none").replace("unit = paladin\nunit = sorcerer", "unit = skeleton_brute\ncards = shove"))
+	assert_eq(monsters.problems.size(), 1, "軍の無い敵は札を書けない: %s" % monsters.problems)
+
+
+## 解放の行（[unlock] の card）。知らない札は弾く。
+func test_card_unlocks_read() -> void:
+	var episode: Episode = Episode.parse(ENEMY_PROBE + "\n[unlock]\ncard = shove\ncard = assault\n")
+	assert_eq(episode.problems, PackedStringArray())
+	assert_eq(episode.unlock_cards, [Card.Id.SHOVE, Card.Id.ASSAULT])
+	assert_eq(Episode.parse(ENEMY_PROBE + "\n[unlock]\ncard = sparkle\n").problems.size(), 1)
+
+
+## 物語の決まりは、解放した札だけを選ばせる。解放していない札を入れて取っておいた部隊も、対戦では解放した札だけになる。
+func test_story_rules_limit_the_cards() -> void:
+	var episode := _episode(&"ridge_ambush")
+	var given: RefCounted = Story.unlocked_before(episode)
+	var rules: DeckRules = Story.rules_of(given)
+	assert_true(rules.limits_cards())
+	assert_false(rules.allows_card(Card.Id.SNARE), "尾根の待ち伏せの前には、足止めはまだ")
+	assert_true(rules.allows_card(Card.Id.SHOVE))
+	assert_eq(rules.special_pool(UnitKind.Army.MILITARY), [Card.Id.ASSAULT])
+	var deck := Story.default_deck(given)
+	deck.cards = [Card.Id.SNARE, Card.Id.SHOVE]
+	var story := StoryBattle.new(episode, deck)
+	var cards := story.make_setup(1).cards_of(Unit.Side.PLAYER1)
+	assert_false(cards.has(Card.Id.SNARE))
+	assert_eq(cards[0], Card.Id.SHOVE, "選んだ札を先に残す")
+	assert_false(DeckRules.versus().limits_cards(), "対戦の決まりは絞らない")
+	# まだ札の無い物語の決まり（最初）は、山の欄を出さない（選べる札が無い）。
+	assert_eq(Story.rules_of(Story.starting()).card_pool(UnitKind.Army.MILITARY), [] as Array[int])
+
+
+## 物語の終わりには、その軍の札と必殺の札が全部そろう。
+func test_every_card_is_unlocked_by_the_end() -> void:
+	for campaign: RefCounted in Story.campaigns():
+		var given: RefCounted = Story.Unlocked.new(campaign)
+		for episode: Episode in campaign.episodes:
+			given.add(episode)
+		if given.cards.is_empty():
+			continue  # 札の無い物語（まだ）
+		var every: Array[int] = Card.pool(campaign.army) + Card.specials_of(campaign.army)
+		for card in every:
+			assert_true(given.cards.has(card), "%s: %s が解放されない" % [campaign.id, Card.key(card)])
+		# 最初の解放で山がそろう（山が 7 枚に足りないと、すぐ山が尽きて罰を受ける）。
+		for episode: Episode in campaign.episodes:
+			if not episode.unlock_cards.is_empty():
+				var plain := episode.unlock_cards.filter(func(card: int) -> bool: return not Card.is_special(card))
+				assert_true(plain.size() >= Card.DECK_SIZE, "%s: 最初の解放で山の 7 枚がそろう" % episode.id)
+				assert_true(episode.unlock_cards.has(Card.ult_card(campaign.army)), "%s: 最初の解放に必殺技と同じ札" % episode.id)
+				break
+
+
+## 解放の知らせ: 札ごとに 1 行。解放の窓の札は「新しい札」「新しい必殺の札」、話のカードの印は 1 つ。
+func test_card_news() -> void:
+	var episode := _episode(&"ridge_path")
+	var lines: Array = Story.unlocked_before(episode).news_of(episode)
+	var cards := lines.filter(func(line: RefCounted) -> bool: return line.card >= 0)
+	assert_eq(cards.size(), episode.unlock_cards.size())
+	var special: RefCounted = cards.filter(func(line: RefCounted) -> bool: return Card.is_special(line.card))[0]
+	assert_eq(UnlockWindow.card_parts(special)[0], "新しい必殺の札")
+	assert_eq(UnlockWindow.card_parts(cards[0])[0], "新しい札")
+	assert_eq(RewardMarks.count_of(episode), episode.unlock_kinds.size() + episode.unlock_items.size() + 1 + (1 if episode.budget_up > 0 else 0))
+
+
+## ストーリー用の部隊の山は、取っておく部隊に書き、読み戻せる（解放していない札も消さずに残す）。
+func test_story_piles_are_saved() -> void:
+	var dir := "user://test_story_hand_%d" % randi()
+	var library := DeckLibrary.new()
+	library.store = SaveStore.new(dir)
+	var rules: DeckRules = Story.rules_of(Story.unlocked_before(_episode(&"ridge_ambush")))
+	library.rules_lookup = func(id: StringName) -> DeckRules: return rules if id == rules.id else DeckRules.by_id(id)
+	var deck := Story.default_deck(Story.unlocked_before(_episode(&"ridge_ambush")))
+	deck.cards = [Card.Id.SHOVE, Card.Id.BARRAGE, Card.Id.SNARE]
+	deck.specials = [Card.Id.ASSAULT]
+	library.add("山の部隊", deck)
+	library.save()
+	var again := DeckLibrary.new()
+	again.store = library.store
+	again.rules_lookup = library.rules_lookup
+	again.load_saved()
+	var read: Deck = again.items()[0].deck
+	assert_eq(read.cards, [Card.Id.SHOVE, Card.Id.BARRAGE, Card.Id.SNARE])
+	assert_eq(read.specials, [Card.Id.ASSAULT])
+	library.store.remove(DeckLibrary.STORE_NAME)
+	DirAccess.remove_absolute(dir)

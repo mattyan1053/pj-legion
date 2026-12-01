@@ -582,6 +582,65 @@ func _scene_story_item_unlock() -> bool:
 	return episode != null and await _news_talk(episode)
 
 
+## 札を最初に解放する話（MILITARY の本編の 1 話目）の、解放の窓。札の知らせの組まで送る（docs/story-hand.md）。
+func _scene_story_card_unlock() -> bool:
+	var episode := _first_card_episode()
+	if episode == null or not await _news_talk(episode):
+		return false
+	var window: Node = (_app.current_scene() as Node).unlock_window()
+	for i in 4:
+		if window.card_texts().all(func(texts: Array) -> bool: return texts[0] == Text.t("story.unlock.kind.card")):
+			return true
+		window.press_next()
+	return false
+
+
+## 上の解放の窓で、札を裏返したところ（効果は裏）。
+func _scene_story_card_unlock_detail() -> bool:
+	if not await _scene_story_card_unlock():
+		return false
+	(_app.current_scene() as Node).unlock_window().flip_card(0)
+	return true
+
+
+## MILITARY の物語で、札を最初に解放する話。
+func _first_card_episode() -> RefCounted:
+	for each: RefCounted in Story.military().episodes:
+		if not each.unlock_cards.is_empty():
+			return each
+	return null
+
+
+## 札を解放したあとのストーリー用の部隊編成で、山の窓を開いたところ（まだ解放していない札は沈む。docs/story-hand.md）。
+func _scene_decks_story_pile() -> bool:
+	var campaign: RefCounted = Story.military()
+	_app.context.story.choose_campaign(campaign)
+	var last := _first_card_episode()
+	for each: RefCounted in campaign.episodes:
+		_app.context.story.clear(each.id)
+		if each == last:
+			break
+	await _app.go(SceneFlow.DECKS)
+	var screen: Node = _app.current_scene()
+	screen.set_mode(campaign.rules_id)
+	screen.press_new()
+	for kind: UnitKind.Id in [UnitKind.Id.SHIELD_TROOPER, UnitKind.Id.SNIPER, UnitKind.Id.COMMANDO, UnitKind.Id.MEDIC]:
+		screen.hire(kind)
+	screen.press_pile()
+	var pile: Control = screen.pile_window()
+	pile.press_auto()
+	pile.hover(Card.Id.SNARE)  # まだ解放していない札
+	return pile.visible and screen.pile_texts().size() == 2
+
+
+## 手札ありの最初の話（MILITARY の本編の 2 話目）の対戦の始め。手札の帯と必殺の札の欄が出る。
+func _scene_story_hand_battle() -> bool:
+	var number := Story.military().episodes.find(_first_card_episode()) + 1
+	if number <= 0 or not await _story_battle(number):
+		return false
+	return _scene.battle.hand_on
+
+
 ## 話 episode のあとの会話の、知らせの行（解放の窓）だけの会話の場面を、流れで始める。
 func _news_talk(episode: RefCounted) -> bool:
 	var talk := Story.talk_of(episode, [])

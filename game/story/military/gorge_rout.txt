@@ -203,3 +203,5 @@ unit = priest
 [unlock]
 item = power_gauntlet
 budget = 2
+card = spotter
+card = bombard

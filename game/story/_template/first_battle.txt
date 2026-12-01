@@ -133,6 +133,10 @@ unit = priest
 # none と書くと、将のいない群れ（本陣は空）。そのときは [episode] の wins を routed, boss_slain, turns_held から書き、
 # [cast] の敵の話し手には将でない姿を書く（「亡者の術師 = enemy, skeleton_caller」）。
 # king = none
+# 手札ありの話（前の話までに札を解放した話。docs/story-hand.md）の、敵の山と必殺の札（敵の軍の札の鍵を「,」で区切る。none で無し）。
+# 書かなければ、山は無し、必殺の札は軍のある敵だけ、必殺技と同じ札 1 枚（手札なしの話と同じ強さ）。軍の無い敵（army = none）は札を持たない。
+# cards = shove, ward, rift
+# specials = eruption, starfall
 
 # 無くてよい節: 戦闘の途中から加わる兵（増援。docs/story.md の「増援」）。1 組が 1 節で、名前は話の中で重ならない。3 組まで。
 # 盤の外から歩いて入り、加わったところで say の台詞が出る。
@@ -162,5 +166,7 @@ say = 新兵: 本隊の先駆けです！ 間に合いました！
 unit = commando
 # 新しく持たせられる持ち物（何行でも）。
 # item = speed_boots
+# 新しく山と必殺の札に選べる札（物語の軍の札だけ。何行でも）。札を 1 枚でも解放したら、次の話から手札ありになる（docs/story-hand.md）。
+# card = shove
 # コスト上限の上がる量。
 budget = 2

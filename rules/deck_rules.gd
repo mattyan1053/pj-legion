@@ -26,6 +26,9 @@ var _shown_items: Array[Equipment.Id] = []
 ## 選べる軍略（Traits.Id。docs/troop-traits.md）。null なら、どの軍の軍略も選べる（対戦の決まり）。
 ## ストーリーの決まりは、教わった軍略だけ（docs/story.md の「解放」）。
 var _traits: Variant = null
+## 山と必殺の札に選べる札（Card.Id）。null なら、その軍の札を全部選べる（対戦の決まり）。
+## ストーリーの決まりは、解放した札だけ（docs/story-hand.md）。
+var _cards: Variant = null
 
 ## 対戦の決まりで持たせられる装備。ほかの装備はストーリー専用（docs/player-loadout.md の「装備」）。
 const VERSUS_ITEMS: Array[Equipment.Id] = [Equipment.Id.SPEED_BOOTS, Equipment.Id.IRON_SHIELD]
@@ -37,11 +40,17 @@ static var _versus: DeckRules
 ## listed_items: 編成の画面に並べる装備の種類（まだ持たせられない装備は「未解放」で並ぶ）。省けば、持たせられる装備だけ。
 ## 持たせられる装備は、渡さなくても並ぶ。
 ## allowed_traits: 選べる軍略（Traits.Id の列）。省けば（null）、どの軍略も選べる。
+## allowed_cards: 山と必殺の札に選べる札（Card.Id の列）。省けば（null）、その軍の札を全部選べる。
 func _init(
 	rules_id: StringName, unit_limit: int, rosters: Dictionary, budgets: Dictionary,
 	allowed_items: Variant = null, listed_items: Variant = null, allowed_traits: Variant = null,
+	allowed_cards: Variant = null,
 ) -> void:
 	id = rules_id
+	if allowed_cards != null:
+		var picked: Array[int] = []
+		picked.assign(allowed_cards)
+		_cards = picked
 	if allowed_traits != null:
 		var chosen: Array[int] = []
 		chosen.assign(allowed_traits)
@@ -150,3 +159,23 @@ func trait_for(deck: Deck) -> int:
 ## その軍で、その種類の駒を雇えるか。
 func allows(army: UnitKind.Army, kind: UnitKind.Id) -> bool:
 	return _rosters.has(army) and (_rosters[army] as Array).has(kind)
+
+
+## 選べる札を絞っている決まりか（ストーリーの決まり）。絞っていなければ、その軍の札を全部選べる。
+func limits_cards() -> bool:
+	return _cards != null
+
+
+## その札を山か必殺の札に選べるか（その軍の札かは見ない）。
+func allows_card(card: int) -> bool:
+	return _cards == null or (_cards as Array).has(card)
+
+
+## その軍で山に選べる札（並びは Card.pool の順）。
+func card_pool(army: UnitKind.Army) -> Array[int]:
+	return Card.pool(army).filter(allows_card)
+
+
+## その軍で選べる必殺の札（並びは Card.specials_of の順）。
+func special_pool(army: UnitKind.Army) -> Array[int]:
+	return Card.specials_of(army).filter(allows_card)

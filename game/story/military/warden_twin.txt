@@ -245,3 +245,5 @@ deploy = 8,15  6,16  6,13  12,15  9,18  5,12  13,12  3,11  14,10  5,9  4,14
 
 [unlock]
 item = trail_map
+card = suppress
+card = blockade
