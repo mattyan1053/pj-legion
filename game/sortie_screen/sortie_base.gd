@@ -5,6 +5,7 @@ extends Node
 
 const DeployMap := preload("res://game/deploy_map.gd")
 const CardKeys := preload("res://game/card_keys.gd")
+const KeyNav := preload("res://game/key_nav.gd")
 const DeployNote := preload("res://game/deploy_note.gd")
 const UnitDetail := preload("res://game/unit_detail.gd")
 const Steady := preload("res://game/steady.gd")

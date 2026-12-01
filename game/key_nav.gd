@@ -108,6 +108,8 @@ func _reselect() -> bool:
 
 ## control を選ぶ（null で選ぶのをやめる）。
 func select(control: Control) -> void:
+	if control == null:
+		_chosen = false  # 選んでいたものが消えていても、選び直しの待ちをやめる
 	if current() == control:
 		return
 	if current() != null:
