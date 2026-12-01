@@ -474,12 +474,14 @@ fate_peak.ogg is an arrangement of Ludwig van Beethoven, Symphony No. 5 in C min
 made from the string parts of the Mutopia Project engraving "Symphony No. 5 - Opus 67 (1st Movement)", reference Mutopia-2017/11/05-941,
 typeset by Stelios Samelis (adapted to LilyPond 2.16.2 by Johannes Heinecke), source: Breitkopf and Haertel (1862-1865).
   https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O67/Symphony5_1/Symphony5_1-lys
-  The typesetter placed the engraving in the public domain. The arrangement and audio (fate_peak.ogg) are also placed in the public domain (CC0 1.0).
+  The typesetter placed the engraving in the public domain. The arrangement (the notes) is placed in the public domain. The audio (fate_peak.ogg) uses the AVL Drumkits samples (CC BY-SA 3.0),
+  so fate_peak.ogg is released under CC BY-SA 3.0 (attribution: this repository; samples as listed above).
 
 kleine_peak.ogg is an arrangement of Wolfgang Amadeus Mozart, "Eine kleine Nachtmusik", K. 525, 1st movement (Allegro),
 made from the Mutopia Project engraving "Eine kleine Nachtmusik (1st movement)", reference Mutopia-2007/01/01-900, typeset by "Anonymous".
   https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1-lys
-  The typesetter placed the engraving in the public domain. The arrangement and audio (kleine_peak.ogg) are also placed in the public domain (CC0 1.0).
+  The typesetter placed the engraving in the public domain. The arrangement (the notes) is placed in the public domain. The audio (kleine_peak.ogg) uses the AVL Drumkits samples (CC BY-SA 3.0),
+  so kleine_peak.ogg is released under CC BY-SA 3.0 (attribution: this repository; samples as listed above).
 
 nobm_peak.ogg is an arrangement of Modest Mussorgsky, "Night on Bald Mountain" (piano arrangement by Konstantin Chernov),
 made from the Mutopia Project engraving "Night on Bald Mountain", reference Mutopia-2017/11/24-1892, typeset by Robert Clausecker,
@@ -487,8 +489,8 @@ source: IMSLP #19990.
   https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MussorgskyM/nobm
   Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
   The full legal code is in tools/classical_bgm/nobm/LICENSE.txt.
-  nobm_peak.ogg is released under CC BY 3.0 with the same attribution
-  (Mussorgsky, arr. Chernov; engraving by Robert Clausecker for the Mutopia Project; modified as below).
+  nobm_peak.ogg uses the AVL Drumkits samples (CC BY-SA 3.0), so the audio is released under CC BY-SA 3.0,
+  keeping the CC BY 3.0 attribution of the score (Mussorgsky, arr. Chernov; engraving by Robert Clausecker for the Mutopia Project; modified as below).
 
 Changes (all three): the same as for the arrangements above (bars selected, reordered and looped; re-orchestrated with the
 same instruments and samples; tempo changed; a closing bar of new chords added before the loop point; loudness normalised).
@@ -497,5 +499,6 @@ For nobm_peak.ogg, the piano's right hand is given to the solo violin and violin
 quartet_peak.ogg is an arrangement of Ludwig van Beethoven, String Quartet No. 4 in C minor, Op. 18 No. 4, 1st movement (Allegro ma non tanto),
 made from the Mutopia Project engraving, reference Mutopia-2006/07/30-790, typeset by Stelios Samelis, source: Breitkopf and Hartel (1862-1865).
   https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O18/QuartetOpus18_No4_1/QuartetOpus18_No4_1-lys
-  The typesetter placed the engraving in the public domain. The arrangement and audio (quartet_peak.ogg) are also placed in the public domain (CC0 1.0).
+  The typesetter placed the engraving in the public domain. The arrangement (the notes) is placed in the public domain. The audio (quartet_peak.ogg) uses the AVL Drumkits samples (CC BY-SA 3.0),
+  so quartet_peak.ogg is released under CC BY-SA 3.0 (attribution: this repository; samples as listed above).
   Changes: the same as for fate_peak.ogg and kleine_peak.ogg.
