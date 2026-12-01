@@ -14,7 +14,7 @@ func test_versus_ways_read_as_before() -> void:
 	var scenario := Scenario.versus(BoardGenerator.Stage.PLAIN)
 	assert_eq(
 		WinText.of_scenario(scenario, P1),
-		"敵の将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。\n味方の将が倒されるか、味方の本陣を占拠され続けると負け。"
+		"敵の大将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。\n味方の大将が倒されるか、味方の本陣を占拠され続けると負け。"
 	)
 
 
@@ -23,13 +23,13 @@ func test_holding_side_and_attacking_side_read_their_own_ways() -> void:
 	scenario.hold_for(P1, 9)
 	assert_eq(
 		WinText.of_scenario(scenario, P1),
-		"9 ターン目の終わりまで守り切るか、敵の将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。\n"
-		+ "味方の将が倒されるか、味方の本陣を占拠され続けると負け。"
+		"9 ターン目の終わりまで守り切るか、敵の大将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。\n"
+		+ "味方の大将が倒されるか、味方の本陣を占拠され続けると負け。"
 	)
 	assert_eq(
 		WinText.of_scenario(scenario, P2),
-		"敵の将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。\n"
-		+ "9 ターン目の終わりまで守り切られるか、味方の将が倒されるか、味方の本陣を占拠され続けると負け。"
+		"敵の大将を倒すか、敵の本陣を 3 ターン占拠し続ければ勝ち。\n"
+		+ "9 ターン目の終わりまで守り切られるか、味方の大将が倒されるか、味方の本陣を占拠され続けると負け。"
 	)
 
 
@@ -37,11 +37,11 @@ func test_rout_reads_as_rout() -> void:
 	var scenario := Scenario.versus(BoardGenerator.Stage.PLAIN)
 	var rout: Array[GameWonEvent.Reason] = [GameWonEvent.Reason.ROUTED]
 	scenario.set_win_conditions(P1, rout)
-	assert_eq(WinText.of_scenario(scenario, P1).get_slice("\n", 0), "敵を全滅させれば勝ち。敵の将を倒しても、ほかの兵が残っていれば終わらない。")
+	assert_eq(WinText.of_scenario(scenario, P1).get_slice("\n", 0), "敵を全滅させれば勝ち。敵の大将を倒しても、ほかの兵が残っていれば終わらない。")
 	assert_eq(WinText.of_scenario(scenario, P2).get_slice("\n", 1), "全滅すると負け。")
 
 
-## 将のいない群れ（docs/scenario.md）が相手なら、「将を倒しても終わらない」は言い添えない。
+## 将のいない群れ（docs/scenario.md）が相手なら、「大将を倒しても終わらない」は言い添えない。
 func test_no_king_note_against_a_kingless_horde() -> void:
 	var scenario := Scenario.versus(BoardGenerator.Stage.PLAIN)
 	scenario.remove_king(P2)
@@ -68,11 +68,11 @@ func test_the_goal_tag_names_the_usual_ways_too() -> void:
 	var battle := Maps.battle(["....."])
 	battle.win_conditions[P1] = [GameWonEvent.Reason.HQ_CAPTURED, GameWonEvent.Reason.KING_DEFEATED]
 	battle.win_conditions[P2] = [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.HQ_CAPTURED]
-	assert_eq(WinText.goal_tag(battle, 3, P1), ["勝利条件: 将の撃破・本陣の占拠", false])
-	assert_eq(WinText.goal_tag(battle, 3, P2), ["勝利条件: 将の撃破・本陣の占拠", false])
+	assert_eq(WinText.goal_tag(battle, 3, P1), ["勝利条件: 大将の撃破・本陣の占拠", false])
+	assert_eq(WinText.goal_tag(battle, 3, P2), ["勝利条件: 大将の撃破・本陣の占拠", false])
 	assert_eq(WinText.goal_tag_marks(battle, P1), [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.HQ_CAPTURED] as Array[int])
 	battle.win_conditions[P1] = [GameWonEvent.Reason.KING_DEFEATED]
-	assert_eq(WinText.goal_tag(battle, 3, P1), ["勝利条件: 将の撃破", false])
+	assert_eq(WinText.goal_tag(battle, 3, P1), ["勝利条件: 大将の撃破", false])
 	assert_eq(WinText.goal_tag_marks(battle, P1), [GameWonEvent.Reason.KING_DEFEATED] as Array[int])
 
 
@@ -94,7 +94,7 @@ func test_goal_tag_says_the_king_does_not_end_a_rout() -> void:
 	battle.win_conditions[P1] = [GameWonEvent.Reason.ROUTED]
 	assert_eq(WinText.goal_tag(battle, 1, P1), ["勝利条件: 敵の全滅のみ", false])
 	assert_eq(WinText.goal_tag(battle, 1, P2), ["全滅すると負け", false])
-	assert_true(WinText.goal_note(battle, P1).contains("敵の将を倒しても"))
+	assert_true(WinText.goal_note(battle, P1).contains("敵の大将を倒しても"))
 
 
 func test_boss_hunt_reads_as_a_boss_hunt() -> void:
@@ -102,7 +102,7 @@ func test_boss_hunt_reads_as_a_boss_hunt() -> void:
 	battle.add_unit(UnitKind.Id.KING, P2, Vector2i(4, 0))
 	battle.win_conditions[P1] = [GameWonEvent.Reason.BOSS_SLAIN]
 	assert_eq(WinText.goal_tag(battle, 1, P1), ["勝利条件: 番人の撃破のみ", false])
-	assert_eq(WinText.goal_note(battle, P1).get_slice("\n", 0), "番人を倒せば勝ち。敵の将を倒しても終わらない。")
+	assert_eq(WinText.goal_note(battle, P1).get_slice("\n", 0), "番人を倒せば勝ち。敵の大将を倒しても終わらない。")
 
 
 func test_every_win_condition_has_a_place_in_the_text() -> void:
@@ -119,7 +119,7 @@ func test_stronghold_has_its_own_chip_and_marks_the_last_one() -> void:
 	battle.board.stronghold_cell = Vector2i(2, 0)
 	for side: Unit.Side in [P1, P2]:
 		battle.win_conditions[side].append(GameWonEvent.Reason.STRONGHOLD_HELD)
-	assert_eq(WinText.goal_tag(battle, 1, P1), ["勝利条件: 将の撃破・本陣の占拠・拠点の確保", false], "勝ち方の札は名前だけ。確保の数は拠点の札に出す")
+	assert_eq(WinText.goal_tag(battle, 1, P1), ["勝利条件: 大将の撃破・本陣の占拠・拠点の確保", false], "勝ち方の札は名前だけ。確保の数は拠点の札に出す")
 	assert_eq(WinText.stronghold_goal(battle), Stronghold.HOLDS_TO_WIN)
 	assert_eq(WinText.stronghold_near(battle), -1)
 	battle.stronghold_holds[P2] = Stronghold.HOLDS_TO_WIN - 1
