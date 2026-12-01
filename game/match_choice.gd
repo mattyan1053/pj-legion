@@ -12,6 +12,7 @@ const Run := preload("res://game/run.gd")
 const SceneFlow := preload("res://game/scene_flow.gd")
 const DeckDetour := preload("res://game/deck_detour.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
+const ArmyLook := preload("res://game/army_look.gd")
 const RandomSquad := preload("res://game/random_squad.gd")
 
 ## 部隊の id の「ランダム編成」（取っておいた部隊の id と重ならない）。
@@ -62,6 +63,29 @@ static func draw_side(battle_seed: int) -> Unit.Side:
 
 func look() -> StringName:
 	return VersusFields.look_of(field)
+
+
+## 対戦の曲: 人の軍（人どうしならプレイヤー 1 の軍）の物語の主題から、マップの並びで回す（army_look.gd の battles。docs/sound.md の「対戦モードの曲」）。
+func music() -> StringName:
+	var track := SoundCatalog.army_battle_music(music_army(), VersusFields.all_ids().find(field))
+	return track if track != &"" else super()
+
+
+## 終盤の曲も、軍ごと（army_look.gd の climax）。
+func climax_music() -> StringName:
+	var track := ArmyLook.climax(music_army())
+	return track if track != &"" else super()
+
+
+## 決着の曲のあとも、軍の物語の日常の会話の曲（army_look.gd の after_result）。
+func after_result_music() -> StringName:
+	var track := ArmyLook.after_result(music_army())
+	return track if track != &"" else super()
+
+
+## 曲を選ぶ軍: CPU と対戦するなら人の軍、人どうしならプレイヤー 1 の軍。
+func music_army() -> UnitKind.Army:
+	return armies[human_side_now() if cpu_opponent else Unit.Side.PLAYER1]
 
 
 ## 中ボスの名前は、マップのファイルの boss（生成のマップは既定の「番人」）。
