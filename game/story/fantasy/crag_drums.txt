@@ -35,13 +35,13 @@ wins = routed
 # カットシーン: 古戦場から峠へ。もう一度、岩山を越える。
 [cut 峠への道]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 古戦場を発った隊は、峠へ向かって、もう一度、糸の岩山を越えた。
 来たときは、連邦の斥候を追い払った道。今度は、だれも追ってこない。
 
 [talk 軽い荷]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 > 岩山の南の道。少年は、背中の荷を何度も揺すり直していた。
 セリス: 坊や、さっきから荷ばっかり気にしてるね。
 ティオ: 軽いんだ。椀を 1 つ、谷に置いてきたから。
@@ -58,7 +58,7 @@ music = talk_calm
 
 [talk 送る言葉]
 place = crystal_gorge
-music = talk_calm
+music = talk_eerie
 > 昼。岩の陰で、隊は足を休めた。
 ティオ: 先生。先生の祈りは、亡者を送るためのものなの。
 ウル: いや。わしの祈りは、鎮めるだけじゃ。眠ってよい、と言うてやるだけよ。
@@ -121,7 +121,7 @@ music = talk_sad
 
 [talk 下り坂]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 > 岩山の下り坂。騎士長は、導師の半歩前を歩いた。
 ウル: これ、{hero}。また、わしの前に立っておるな。
 イェルダ: 下り坂であります。導師が転ばれたら、私の盾で受けます。
@@ -144,7 +144,7 @@ music = talk_calm
 
 [talk 抜けない拍子]
 place = crystal_gorge
-music = talk_calm
+music = talk_road
 > 夕べ。岩のくぼみで薄焼きを分けるあいだ、少年の指は、膝の上で同じ間を刻んでいた。
 セリス: 坊や。指。
 ティオ: あっ。……太鼓の間が、抜けないんだ。歩いてても、足が合っちゃって。
@@ -168,7 +168,7 @@ music = talk_calm
 [talk 岩山の夜]
 place = crystal_gorge
 look = crystal_night
-music = talk_calm
+music = talk_night
 > 夜。見張りに立った騎士長のそばへ、影刃が腰を下ろした。
 セリス: 眠れないのかい、騎士長どの。
 イェルダ: 番だ。眠れぬのではない。
@@ -189,7 +189,7 @@ music = talk_calm
 [cut 峠へ]
 place = crystal_gorge
 look = crystal_night
-music = talk_calm
+music = talk_night
 夜が明けると、隊は岩山を下りて、峠へ向かった。
 太鼓の音は、もう聞こえなかった。
 

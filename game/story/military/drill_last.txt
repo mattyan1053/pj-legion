@@ -33,7 +33,7 @@ map = shrine_hollow
 # → 盤の前の会話 → 祠の番人 → 手当て（主人公のいない場面）→ 宛先の無い報告 → 締めのカットシーン。
 [talk 砦の門]
 place = ridge_path
-music = talk_dark
+music = talk_tense
 > 明け方。尾根の砦の天幕は、出たときの半分に減っていた。
 先駆け: 曹長！ ……偵察隊の皆さんも。森へ回られたと聞いていました。
 ドーソン: 回ってきた。本隊は、どうした。
@@ -89,14 +89,14 @@ music = talk_dark
 
 [cut 祠で追い付かれる]
 place = shrine_hollow
-music = talk_dark
+music = talk_tense
 偵察隊は砦を出て、採掘場へ急いだ。
 教導隊が追い付いたのは、番人狩りを教わった、あの祠だった。
 
 [sortie]
 
 [talk 最後の演習]
-music = talk_dark
+music = talk_tense
 教導隊員: ……そういうわけです、新任どの。番人狩りを教えたこの祠で、最後の演習といきましょう。
 ドーソン: よりによってお前らか。手の内は全部知ってるぞ。
 教導隊員: お互いさまですよ、曹長。教えたのは私たちですから。
@@ -125,7 +125,7 @@ music = talk_calm
 
 [talk 祠の番人]
 place = shrine_hollow
-music = talk_calm
+music = talk_mystic
 > 祠の脇に、番人が立っていた。左右に、1 体ずつ。
 ノエ: 少尉。番人が、2 体とも立っています。
 ハーデン: 俺たちが倒した 1 体も、か。
@@ -146,7 +146,7 @@ music = talk_calm
 # 主人公のいない場面: 教導隊員の手当てをするマルタと、ドーソン。
 [talk 手当て]
 place = shrine_hollow
-music = talk_calm
+music = talk_mystic
 > 衛生兵は、敵だった者の腕にも、同じように包帯を巻いた。
 マルタ: 腕、出しなさい。教導隊でも、怪我人は怪我人よ。
 教導隊員: 助かります。……曹長、本気で来ましたね。
@@ -166,7 +166,7 @@ music = talk_calm
 [talk 宛先の無い報告]
 place = shrine_hollow
 look = camp_night
-music = talk_calm
+music = talk_night
 > 夜。偵察隊は、祠の木立で短く休んだ。少尉は、いつものように帳面を開いた。
 ハーデン: 曹長。報告を書く。
 ドーソン: 宛先は、少佐どのですか。
@@ -192,7 +192,7 @@ music = talk_calm
 
 [cut 祠の夜]
 color = night
-music = talk_calm
+music = talk_night
 少尉は、宛先の無い報告を書いた。
 最後の行は、明日の分だった。採掘場にて、ヴァルト少佐を止める。
 名簿の余白には、名前の無い 1 行が増えた。砦の門の、先駆けの兵。

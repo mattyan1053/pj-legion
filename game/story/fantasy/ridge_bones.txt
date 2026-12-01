@@ -38,7 +38,7 @@ wins = turns_held
 
 [talk 森を出る]
 place = mist_forest
-music = talk_calm
+music = talk_road
 > 森を出る道。少年は、指を折って何かを数えていた。
 セリス: 坊や、また数えてるのかい。今度は何さ。
 ティオ: 糸を引いた所。森で、3 か所。峠で、5 か所。岩山で、4 か所。
@@ -56,7 +56,7 @@ music = talk_calm
 # カットシーン: 森の守りのあと（連邦の物語の第 13〜15 話と同じ時）。少佐の発破へ。
 [cut 知らせ]
 color = night
-music = talk_dark
+music = talk_tense
 森を出た{hero}の隊に、ハーデンの知らせが届いた。もう 1 体の番人も、同じ日を見せたという。
 連邦の少佐は、谷の採掘場に樽を並べている。山ごと崩して、糸を一度に掘り出すつもりだ。
 {hero}の隊が尾根に着いたとき、谷の向こうで、地が揺れた。
@@ -137,7 +137,7 @@ music = talk_calm
 [talk 石壁の上]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 夜。騎士長は、旗のそばの石壁に立っていた。
 セリス: 今日は、一歩も旗から離れなかったね。
 イェルダ: 砦は、立てこもるものだ。この尾根で 2 度負けて、身に染みた。
@@ -157,7 +157,7 @@ music = talk_calm
 [talk 谷を見下ろす]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 > 石壁の端。導師は、杖にもたれて、谷のほうを見下ろしていた。
 イェルダ: 導師。お休みにならないのですか。
 ウル: 足もとが、静かでのう。かえって眠れん。
@@ -180,7 +180,7 @@ music = talk_calm
 [cut 谷へ]
 place = ridge_path
 look = night
-music = talk_calm
+music = talk_night
 夜明け、隊は尾根を下りて、縫い目の谷へ向かった。
 砦の旗は、連邦の怪我人が守っていた。
 
