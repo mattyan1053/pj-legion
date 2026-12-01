@@ -17,7 +17,7 @@ title = 盾と祈り
 map = drill_field
 look = trial_court
 music = battle_tense
-lesson = パラディンのバリアは 1 撃を防ぎ、隣の味方の傷を減らす。プリーストは 2 マス先を治す。
+lesson = パラディンのバリアは攻撃を 1 回防ぎ、隣の味方の傷を減らす。プリーストは 2 マス先を治す。
 hold_turns = 6
 wins = turns_held
 

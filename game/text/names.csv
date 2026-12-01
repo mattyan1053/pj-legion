@@ -57,7 +57,7 @@ field_effect.smoke,煙幕
 field_effect.sanctuary,聖域
 field_effect.knot,結び目
 field_effect.wreck,残骸
-unit.king,将
+unit.king,大将
 unit.shield_trooper,シールドトルーパー
 unit.sniper,スナイパー
 unit.commando,コマンドー
@@ -212,7 +212,7 @@ card.swap.summary,{range} マス以内の味方 2 体の場所を入れ替える
 card.retreat,退却
 card.retreat.summary,味方 1 体を本陣の隣へ戻す
 card.snare,足止め
-card.snare.summary,将のほかの敵 1 体は、相手の次の番に動けない（攻撃はできる）
+card.snare.summary,大将のほかの敵 1 体は、相手の次の番に動けない（攻撃はできる）
 card.restock,補充
 card.restock.summary,札を {count} 枚引く
 card.disrupt,撹乱
@@ -224,7 +224,7 @@ card.sandbag.summary,味方の隣の空いたマスに盾を置き、隣の味�
 card.blast,発破
 card.blast.summary,相手の盾・煙幕・聖域を 1 つ消して中の敵に {damage} ダメージか、起爆樽を 1 つ爆発させる
 card.orders,号令
-card.orders.summary,将から {range} マス以内の、行動を終えた兵 1 体がもう一度行動できる
+card.orders.summary,大将から {range} マス以内の、行動を終えた兵 1 体がもう一度行動できる
 card.fall_in,整列
 card.fall_in.summary,味方の兵 1 体を同じ兵種の味方の隣へ移し、隣り合う同じ兵種の味方と一緒に構える
 card.spotter,観測
@@ -234,7 +234,7 @@ card.supply.summary,捨て札を全部山に戻して混ぜ、{count} 枚引く
 card.interpose,駆け付け
 card.interpose.summary,味方の前衛 1 体を、{range} マス以内の、ほかの味方の隣へ移す
 card.ward,加護
-card.ward.summary,将のほかの味方 1 体にバリアを付ける
+card.ward.summary,大将のほかの味方 1 体にバリアを付ける
 card.rift,ほころび
 card.rift.summary,味方から {range} マス以内の敵の兵 1 体と、味方の兵 1 体の場所を入れ替える
 card.challenge,名乗り
@@ -250,7 +250,7 @@ card.assault.summary,このターンの間、味方全員の移動力 +{move}、
 card.reserves,予備隊
 card.reserves.summary,本陣の隣にシールドトルーパーが 1 体加わる（このターンは動けない）
 card.bombard,一斉砲撃
-card.bombard.summary,将のほかの敵全員に {damage} ダメージ
+card.bombard.summary,大将のほかの敵全員に {damage} ダメージ
 card.resupply,大補給
 card.resupply.summary,捨て札を全部山に戻して {count} 枚引き、味方全員が構える
 card.second_wave,再攻撃命令
@@ -268,8 +268,8 @@ card.recall.summary,最後に倒れた味方の兵が、本陣の隣に HP 1/3 �
 card.starfall,星落とし
 card.starfall.summary,敵 1 体と、その周りの敵に {damage} ダメージ
 card.great_stitch,大縫い留め
-card.great_stitch.summary,敵全員（将も）は、相手の次の番に動けない
+card.great_stitch.summary,敵全員（大将も）は、相手の次の番に動けない
 card.warcry,鬨の声
 card.warcry.summary,このターンの間、味方全員の攻撃力・回復量 +{power}
 card.sanctum,聖域の砦
-card.sanctum.summary,将のマスを中心に聖域を置く
+card.sanctum.summary,大将のマスを中心に聖域を置く
