@@ -295,8 +295,8 @@ func _scene_story_fantasy_evolve_sortie() -> bool:
 	return number >= 0 and await _start_fantasy(number) and _at_sortie()
 
 
-## FANTASY の物語の「峠の番人」を、CPU に人の側を持たせて、中ボスの撃破で勝つまで進める。
-## 人の側の駒が敵のプレイヤーの駒にダメージを与えていない種だけ（MVP が中ボスへのダメージで決まるところを撮る）。
+## FANTASY の物語の「峠の番人」を、CPU に人の側を持たせて、中ボスの撃破で勝つまで進める（決着の画面の見出しが中ボスの撃破）。
+## 前は「敵の駒にダメージを与えていない種だけ」だったが、敵の第 2 波が足されてから、どの種でも人の側が敵の駒を撃つので、その条件は外した。
 func _scene_story_boss_mvp() -> bool:
 	var number := -1
 	for i: int in _fantasy().episodes.size():
@@ -314,7 +314,7 @@ func _scene_story_boss_mvp() -> bool:
 	if _advance(func() -> bool: return false):
 		return false
 	var action := _cpu.next_action(_battle)
-	if _battle.phase != Unit.Side.PLAYER1 or _stats.sides[Unit.Side.PLAYER1].damage > 0:
+	if _battle.phase != Unit.Side.PLAYER1:
 		return false
 	_scene.start_with(_battle, _scene.source.look(), _seed, setup.scenario.title)
 	_scene.stats = _stats
@@ -546,11 +546,17 @@ func _military_index(id: StringName) -> int:
 	return -1
 
 
-## 地の文（話し手のいない行）。「尾根の小道」の前の会話は、地の文から始まる。
+## 地の文（話し手のいない行）。「尾根の小道」の頭の会話（峠の朝。出撃準備より前）は、地の文から始まる。
 func _scene_story_talk_narration() -> bool:
-	if not await _start_story(_military_index(&"ridge_path")) or not await _talk_from_sortie():
+	var number := _military_index(&"ridge_path")
+	_app.context.story.choose_campaign(Story.military())
+	for i in number:
+		_app.context.story.clear(Story.military().episodes[i].id)
+	if number < 0 or not await _scene_story_list():
 		return false
-	return _app.current_scene().is_narrating()
+	_app.current_scene().choose(Story.military().episodes[number])
+	await _app.scene_changed
+	return _app.current_id() == SceneFlow.TALK and _app.current_scene().is_narrating()
 
 
 ## ハーデンとイェルダが向き合う会話（MILITARY の物語）。ハーデンが話していて、右にイェルダ。
@@ -640,13 +646,18 @@ func _talk_from_sortie() -> bool:
 
 
 ## 出撃準備の「出撃」のあと、対戦の前の会話（いくつでも。盤のカットシーンも）を飛ばして、話の対戦の場面に入る（会話を通り過ぎていれば、そのまま対戦へ）。
+## 選ばせる行は、1 つ目の答えを選ぶ（選ばないと、スキップが答えの所で止まり、場面が替わらない）。
 func _sortie_to_battle() -> bool:
 	_app.current_scene().press_sortie()
 	await _app.scene_changed
 	for i in 12:
 		if _app.current_id() != SceneFlow.TALK:
 			break
-		_app.current_scene().press_skip()
+		var talk: Node = _app.current_scene()
+		talk.press_skip()
+		if talk.is_asking():
+			talk.press_option(0)
+			continue
 		await _app.scene_changed
 	return _app.current_id() == SceneFlow.BATTLE
 

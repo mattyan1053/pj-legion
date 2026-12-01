@@ -31,7 +31,7 @@ deck.edit.roster_unit,"{unit}　{role}　コスト {cost}
 {stats}"
 deck.edit.full,{max} 体まで
 deck.edit.no_units,兵なし
-deck.edit.king,将　{stats}
+deck.edit.king,大将　{stats}
 deck.detail.borrowed,{origin} の兵・{army} として出撃
 deck.edit.items,持ち物　{count} / {max}
 deck.edit.item,{name}　コスト {cost}
@@ -101,8 +101,8 @@ deck.trait.binding,誓い: {unit}の相手を選択
 deck.trait.oath_tag,誓い
 deck.trait.oath_tag_bound,誓い {number}
 deck.trait.partner,誓いの相手: {unit}
-deck.pile.title,山
-deck.pile.count,山 {count} / {max}　必殺 {specials} / {special_max}
+deck.pile.title,山札
+deck.pile.count,山札 {count} / {max}　必殺 {specials} / {special_max}
 deck.pile.edit,変更
 deck.pile.auto,おまかせ
 deck.pile.auto_note,未選択: 対戦では CPU と同じ選び方

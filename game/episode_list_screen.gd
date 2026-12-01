@@ -2,7 +2,7 @@ extends Node
 ## 話の一覧の場面（docs/story.md）。物語を選ぶ場面（campaign_list_screen.gd）のあと。いまの物語（story.gd の campaign）の話のカードを並べ、選んだ話の流れ（出撃準備 → 会話 → 対戦 → 会話）を始める。
 ## 背景はタイトルと同じ、裂けた空の下の結晶の森を、その物語の国の側の空へ向いて見たもの（title_backdrop.gd）。場面の決まりは scene_flow.gd。話の流れを終えたら、ここへ戻る（story.gd の run_of）。
 ##
-## - カードには、話の番号と名前、盤の縮図（map_card.gd。両軍の駒の初期位置に点）、クリアしたか、クリアで増えるもの（駒、持ち物、コストの上限）を載せる。
+## - カードには、話の番号と名前、盤の縮図（map_card.gd。両軍の駒の初期位置に点）、クリアしたか、クリアで増えるもの（兵・持ち物・軍略・コストの上限）の印（reward_marks.gd。乗せると名前）を載せる。
 ## - 話が多いと横に並びきらないので、横に送れる枠に入れる。チュートリアルの話（lesson のある話）の番号には「（演習）」を付ける。
 ##   同じマップを使い回す話でも、初期位置の違いが見える。
 ## - 話は一本道。前の話をクリアしていない話のカードは押せない（「第 N 話をクリアすると遊べる」）。クリアした話は遊び直せる。
@@ -34,6 +34,7 @@ const CardPicker := preload("res://game/card_picker.gd")
 const UnitFrame := preload("res://game/unit_frame.gd")
 const ItemIcon := preload("res://game/item_icon.gd")
 const CostGems := preload("res://game/cost_gems.gd")
+const RewardMarks := preload("res://game/reward_marks.gd")
 const App := preload("res://game/app.gd")
 const HeroNameWindow := preload("res://game/hero_name_window.gd")
 const ScreenSize := preload("res://game/screen_size.gd")
@@ -357,18 +358,6 @@ func roster_budget() -> int:
 	return int(_roster_budget.text)
 
 
-## 話 episode のクリアで増えるものの短い文（無ければ空）。カードに出す。
-static func rewards_text(episode: Episode) -> String:
-	var parts: Array[String] = []
-	for kind: UnitKind.Id in episode.unlock_kinds:
-		parts.append(Names.kind(kind))
-	for item: Equipment.Id in episode.unlock_items:
-		parts.append(Names.item(item))
-	if episode.budget_up > 0:
-		parts.append(Text.t("story.episodes.reward_budget", {"amount": episode.budget_up}))
-	return "" if parts.is_empty() else Text.t("story.episodes.rewards", {"rewards": Text.join_dot(parts)})
-
-
 ## 話 episode の状態の文。
 func status_text(episode: Episode) -> String:
 	if context.story.is_cleared(episode.id):
@@ -486,10 +475,10 @@ func _build_card(episode: Episode) -> Button:
 	var cleared: bool = context.story.is_cleared(episode.id)
 	status.add_theme_color_override("font_color", COLOR_CLEARED if cleared else (COLOR_NEW if available else COLOR_LOCKED))
 	column.add_child(status)
-	if rewards_text(episode) != "":
-		var unlocks := _label(rewards_text(episode), 15)
-		unlocks.add_theme_color_override("font_color", COLOR_TEXT_DIM if available else COLOR_LOCKED)
-		column.add_child(unlocks)
+	if RewardMarks.count_of(episode) > 0:
+		var rewards := RewardMarks.new(episode, not available)
+		rewards.name = &"Rewards"
+		column.add_child(rewards)
 	return card
 
 

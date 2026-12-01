@@ -219,7 +219,7 @@
 
 ### リプレイ
 
-対戦モードの決着の画面の「もう一度見る」で、いま終えた 1 局を頭から見せ直す（ストーリーには無い）。
+対戦モードの決着の画面の「リプレイ」で、いま終えた 1 局を頭から見せ直す（ストーリーには無い）。
 コード: 記録 `game/battle_record.gd`（ノードに依存しない）、見せる側 `game/battle_screen/screen_replay.gd`、帯 `game/replay_bar.gd`。
 テスト: `tests/game/test_battle_record.gd`（記録を当て直すと、終わりの盤・決着・出来事の数が元の対局と同じ。ターンの頭）、
 自動の対戦の場面 `replay`（`game/autoplay/board_checks.gd`。止める・速さ・飛ぶ・行動できない・終わってリザルトへ戻ると盤が決着したときと同じ）。

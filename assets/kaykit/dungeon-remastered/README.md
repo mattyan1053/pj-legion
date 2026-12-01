@@ -11,6 +11,9 @@
   - `wall_broken` / `wall_half` / `column` / `rubble_large` / `rubble_half` / `barrier_column`: 迷宮回廊の盤の外の、崩れた石組み
   - `sword_shield_broken`（折れた剣と盾）: 古戦場の盤の外に、土に刺さった形で置く（2026-11-21 に足した。コミットは同じ `b0ca9bd`）
   - `crates_stacked`（積んだ木箱）: 練兵場の障害物のマス（2026-11-21。コミットは同じ `b0ca9bd`）
+  - 家の中の背景（2026-12-01 に足した。コミットは同じ `b0ca9bd`、ライセンスも同じ CC0 1.0 を確かめた）: 部屋の床・壁・家具・小物。
+    `banner_patternA_green` / `banner_shield_blue` / `barrel_large` / `barrel_small` / `bed_frame` / `bottle_A_brown` / `box_large` / `box_stacked` / `candle_lit` / `candle_thin_lit` / `candle_triple` / `chair` / `chest` / `floor_tile_large` / `floor_wood_large` / `floor_wood_large_dark` / `keg` / `plate_food_A` / `plate_stack` / `shelf_small_candles` / `shelves` / `stool` / `sword_shield` / `table_long` / `table_long_decorated_A` / `table_medium` / `table_small` / `torch_mounted` / `trunk_large_A` / `wall_doorway` / `wall_shelves` / `wall_window_open`。
+    どの部屋にどう置くかは `game/stage_look/room_looks.gd`、組むのは `game/room_view.gd`（`docs/story.md` の「使える背景」）。
   - `*_dungeon_texture.png`: 各 `.glb` に埋め込まれたテクスチャを、Godot の取り込みが書き出したもの（中身はどれも同じ `dungeon_texture.png`）
 
 どこにどう置くかは `game/stage_look.gd`（マップの見た目）で決めている。

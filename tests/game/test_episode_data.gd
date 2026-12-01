@@ -14,6 +14,8 @@ const Text := preload("res://game/text.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
 const CampaignListScreen := preload("res://game/campaign_list_screen.gd")
 const EpisodeListScreen := preload("res://game/episode_list_screen.gd")
+const RewardMarks := preload("res://game/reward_marks.gd")
+const Names := preload("res://game/names.gd")
 ## 書き方の見本の物語（docs/story.md の「物語を 1 つ足す」。欄の説明つき）。物語の一覧には並ばないが、そのまま読めること。
 const TEMPLATE := "res://game/story/_template/story.txt"
 ## 物語のファイルの見本を読むときに渡すパス（話は、物語と同じフォルダから読む）。
@@ -209,6 +211,7 @@ func test_scene_sections_are_checked() -> void:
 		"盤のカットシーンの知らない兵": [text.replace("attack 新兵 骸骨", "attack 新兵 骸骨兵"), "知らない兵「骸骨兵」"],
 		"盤のカットシーンの知らない話し手": [text.replace("レオ: 撃て。", "隊長: 撃て。"), "知らない話し手「隊長」"],
 		"盤のカットシーンに選択肢": [text.replace("レオ: 撃て。", "レオ: 撃て。\n(choice shoot)"), "選択肢・条件は書けない"],
+		"盤のカットシーンに家の中": [text.replace("[board 尾根の朝]", "[board 尾根の朝]\nplace = ridge_path\nlook = office"), "盤のカットシーンには使えない"],
 		"盤のカットシーンに色": [text.replace("[board 尾根の朝]", "[board 尾根の朝]\ncolor = night"), "知らない設定「color」"],
 		"動きの無い盤のカットシーン": [text.replace("[sortie]", "[board 空]\nmusic = talk_calm\nレオ: 行くぞ。\n[sortie]"), "兵の動き"],
 	}
@@ -877,6 +880,29 @@ func test_the_roster_note_holds_everything_unlocked() -> void:
 		assert_true(note.get_combined_minimum_size().x <= EpisodeListScreen.NOTE_SIZE.x + 0.5 and note.get_combined_minimum_size().y <= EpisodeListScreen.NOTE_SIZE.y + 0.5,
 			"%s: 下の欄の中身が欄の大きさを超える: %s" % [campaign.title, note.get_combined_minimum_size()])
 		screen.free()
+
+
+## 話のカードの、クリアで増えるものの印（reward_marks.gd）: どの話も、増えるものを全部、印で並べ、カードの幅と印の高さに収まる。
+## 文の「クリア報酬:」は出さない。
+func test_episode_cards_show_rewards_as_marks() -> void:
+	preload("res://game/ui_theme.gd").install()
+	var most := 0
+	for episode: Episode in Story.all_episodes():
+		var count := RewardMarks.count_of(episode)
+		most = maxi(most, count)
+		assert_true(count <= RewardMarks.MAX_MARKS, "%s: 印が %d 個（%d 個まで）" % [episode.id, count, RewardMarks.MAX_MARKS])
+		if count == 0:
+			continue
+		var marks := RewardMarks.new(episode)
+		await settle(marks)
+		assert_eq(marks.names().size(), count, "%s: 印の数" % episode.id)
+		for kind: UnitKind.Id in episode.unlock_kinds:
+			assert_true(marks.names().has(Names.kind(kind)), "%s: 兵の印に名前" % episode.id)
+		var need := marks.get_combined_minimum_size()
+		assert_true(need.x <= EpisodeListScreen.CARD_WIDTH - 24.0 + 0.5, "%s: 印の並びがカードの幅を超える: %s" % [episode.id, need])
+		assert_eq(need.y, RewardMarks.TILE, "%s: 印の並びの高さ" % episode.id)
+		marks.free()
+	assert_true(most >= 2, "印が 2 つ以上の話がある")
 
 
 ## 景色はマップが決める。話が look を書けば、その話だけ替える（docs/story.md）。

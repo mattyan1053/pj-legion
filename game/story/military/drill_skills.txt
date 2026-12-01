@@ -125,7 +125,7 @@ music = talk_garrison
 
 [talk 四日目の夜]
 place = boulder_pass
-look = garrison_night
+look = office_night
 music = talk_night
 > 夜。少尉は、4 日目の報告の 3 行目で、筆を止めていた。
 ハーデン: 曹長。号令の効き目は、どう書けばいい。理由が分からない。

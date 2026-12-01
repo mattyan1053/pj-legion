@@ -34,8 +34,8 @@ sortie.size,{size}×{size}
 sortie.join.turn,ターン {turn} に加わる
 sortie.join.fallen_ally,味方が倒れると加わる
 sortie.join.fallen_enemy,敵が倒れると加わる
-sortie.join.king_ally,味方の将の HP が半分を切ると加わる
-sortie.join.king_enemy,敵の将の HP が半分を切ると加わる
+sortie.join.king_ally,味方の大将の HP が半分を切ると加わる
+sortie.join.king_enemy,敵の大将の HP が半分を切ると加わる
 sortie.option.fixed,この話の部隊
 sortie.option.fixed.note,固定
 sortie.option.default,既定の部隊
@@ -66,8 +66,6 @@ hero.rename,名前を変える
 story.episodes.roster_kinds,雇える兵
 story.episodes.roster_items,持ち物
 story.episodes.roster_budget,コスト上限
-story.episodes.rewards,"クリア報酬:
-{rewards}"
 story.episodes.number_drill,第 {number} 話（演習）
 story.episodes.number,第 {number} 話
 sortie.option.unplayable,出撃不可: {issue}

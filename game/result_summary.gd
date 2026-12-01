@@ -14,7 +14,7 @@ enum Tone { VICTORY, DEFEAT, SIDE, DRAW }
 ## 勝敗の見出し（VICTORY / DEFEAT / DRAW、人どうしは「<勝った側> の勝ち」「引き分け」）。
 var headline := ""
 var tone := Tone.DRAW
-## 見出しの下の 1 行（決着の理由。CPU 戦は、どちらが勝ったかも添える。ストーリーは遊ぶ人の側から「敗北　将が倒れた」）。
+## 見出しの下の 1 行（決着の理由。CPU 戦は、どちらが勝ったかも添える。ストーリーは遊ぶ人の側から「敗北　大将が倒れた」）。
 var reason := ""
 ## 勝った陣営（引き分けなら NEUTRAL）。見出しの色（Tone.SIDE）に使う。
 var winner := Unit.Side.NEUTRAL
@@ -25,6 +25,12 @@ var focus_name := ""
 var lines: Array = []
 ## 戦績の行の数の上限（マップ・経過ターン・敵軍撃破・中立撃破・聖遺物）。画面は、いつもこの数の行の高さを取る（枠を中身で変えない）。
 const MAX_LINES := 5
+## 戦績の中身（画面は、これを札の数と印で見せる。lines と同じもの）: マップの名前（無ければ空）、経過ターン、敵軍撃破、中立撃破、聖遺物（Relics.Id の列）。
+var map := ""
+var turns := 0
+var kills := 0
+var neutral_kills := 0
+var relics: Array = []
 ## MVP（いなければ mvp_name が空）。
 var mvp_name := ""
 var mvp_damage := 0
@@ -54,7 +60,7 @@ const LOSS_TEXTS := {
 }
 
 
-## ストーリーの決着の 1 行（遊ぶ人 human_side の側から）: 「勝利　敵の将を倒した」「敗北　将が倒れた」。
+## ストーリーの決着の 1 行（遊ぶ人 human_side の側から）: 「勝利　敵の大将を倒した」「敗北　大将が倒れた」。
 ## why は決着の理由（GameWonEvent.Reason）、win_text は勝った側から書いた理由の文。
 static func story_reason(won: bool, why: GameWonEvent.Reason, win_text: String) -> String:
 	if won:
@@ -92,6 +98,11 @@ static func of(stats: BattleStats, draw: bool, winner_side: Unit.Side, reason_te
 	summary.focus_name = side_names[summary.focus_side]
 
 	var record: BattleStats.SideRecord = stats.sides[summary.focus_side]
+	summary.map = map_name
+	summary.turns = stats.turns
+	summary.kills = record.kills
+	summary.neutral_kills = record.neutral_kills
+	summary.relics = record.relics.duplicate()
 	if map_name != "":
 		summary.lines.append([Text.t("result.line.map"), map_name])
 	summary.lines.append([Text.t("result.line.turns"), Text.t("result.line.turns.value", {"count": stats.turns})])

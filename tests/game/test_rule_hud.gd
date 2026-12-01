@@ -123,8 +123,8 @@ func test_rule_cards_list_the_live_win_conditions() -> void:
 	battle.win_conditions = [Scenario.STANDARD_WIN_CONDITIONS.duplicate(), Scenario.STANDARD_WIN_CONDITIONS.duplicate()]
 	var cards := BattleTexts.rule_cards(battle, Unit.Side.PLAYER1)
 	assert_eq(cards.map(func(card: Array) -> int: return card[1]), [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.HQ_CAPTURED])
-	assert_eq(cards[0][2], "将の撃破")
-	# 将の撃破の無い話（全滅だけ）でも成り立つ。相手が守り切る戦いは「時間の限り」が付く。
+	assert_eq(cards[0][2], "大将の撃破")
+	# 大将の撃破の無い話（全滅だけ）でも成り立つ。相手が守り切る戦いは「時間の限り」が付く。
 	battle.win_conditions = [[GameWonEvent.Reason.ROUTED], [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.TURNS_HELD]]
 	battle.hold_turns = 10
 	cards = BattleTexts.rule_cards(battle, Unit.Side.PLAYER1)
