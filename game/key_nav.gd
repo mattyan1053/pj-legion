@@ -29,6 +29,10 @@ const SIDE_WEIGHT := 3.0
 ## 横に重ならないもの（まっすぐ先にないもの）に足す距離（px）。まっすぐ先にあるものを、いつも先に選ぶ。
 const OFF_LINE := 100000.0
 
+## 選ぶものが替わった（何かを選んだ）ときに鳴らす音（() -> void）。アプリ（app.gd）が、キーで選ぶ先が動いた音（ui_move）を入れる。
+## どの画面・窓の KeyNav でも同じなので、ここに 1 つ持つ。無ければ鳴らさない（テスト）。
+static var moved_sound := Callable()
+
 ## 選べるものを探す根（Control か、帯や枠を直に並べた CanvasLayer）。
 var root: Node
 ## 何も選んでいないときに、最初に選ぶもの。() -> Control。無いか null を返せば、読む順の最初。
@@ -132,6 +136,8 @@ func select(control: Control) -> void:
 			_ring.reparent(root, false)
 		_ring.target = control
 		control.mouse_entered.emit()  # 乗せたときに出る説明（札の中身、項目の説明など）も出す
+		if moved_sound.is_valid():
+			moved_sound.call()
 	if changed.is_valid():
 		changed.call(control)
 

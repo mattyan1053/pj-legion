@@ -605,10 +605,10 @@ func _options_input(event: InputEvent) -> void:
 	match event.physical_keycode:
 		KEY_UP, KEY_W:
 			_mark_option(count - 1 if _option_at <= 0 else _option_at - 1)
-			context.play_sound(&"ui_click")
+			context.play_sound(&"ui_move")
 		KEY_DOWN, KEY_S:
 			_mark_option(0 if _option_at < 0 or _option_at >= count - 1 else _option_at + 1)
-			context.play_sound(&"ui_click")
+			context.play_sound(&"ui_move")
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if _option_at >= 0 and not _option_guarded():
 				context.play_sound(&"ui_confirm")

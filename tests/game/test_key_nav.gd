@@ -522,3 +522,24 @@ func test_the_deploy_map_lets_go_on_tab_and_mouse() -> void:
 	screen._input(_move())
 	assert_false(map.is_keying(), "マウスを動かしたら、縮図を動かすのをやめる")
 	screen.free()
+
+
+## 選ぶ先が動いたら、小さい音（moved_sound。アプリが ui_move を入れる）。端で止まって動かなければ鳴らさない。やめたときも鳴らさない。
+func test_moving_the_choice_plays_the_move_sound() -> void:
+	var made := _grid()
+	var root: Control = made[0]
+	await settle(root)
+	var moves := [0]
+	var before := KeyNav.moved_sound
+	KeyNav.moved_sound = func() -> void: moves[0] += 1
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	assert_eq(moves[0], 2, "選ぶ先が動くたびに鳴る")
+	keys.input(_key(KEY_UP))
+	keys.input(_key(KEY_UP))
+	assert_eq(moves[0], 3, "端で止まったら鳴らさない")
+	keys.clear()
+	assert_eq(moves[0], 3, "選ぶのをやめたときは鳴らさない")
+	KeyNav.moved_sound = before
+	root.free()

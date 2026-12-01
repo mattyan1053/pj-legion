@@ -21,6 +21,12 @@ const FADE_TIME := 0.8
 const SILENT_DB := -60.0
 ## 同時に鳴らせる効果音の数（対戦の中の音が重なっても、鳴っている音を途中で切らない程度）。
 const EFFECT_VOICES := 10
+## 同じ音を同時に鳴らす数の上限（表の limit が無いとき）。範囲の攻撃・続けて起きる被弾で、同じ音が何重にも重なって濁らないように。
+const SAME_LIMIT := 2
+## 同じフレームに違う音がいくつも鳴るときに、2 つ目からを少しずつ遅らせる秒数（頭の打音が 1 点に重なって割れないように）。
+const STAGGER := 0.03
+## ずらす数の上限（これより後の音は、いちばん遅い所にそろえる）。
+const STAGGER_MAX := 3
 ## 決着の曲を鳴らすときに、対戦の曲を消す速さ（秒）。ファンファーレは、頭から表の大きさで鳴らす（フェードで入れない）。
 const JINGLE_FADE_TIME := 0.4
 ## アプリを終える前に、止めた音を手放すのを待つ秒数。
@@ -48,6 +54,13 @@ var _next_voice := 0
 var _played_frame := {}
 ## 名前 -> 最後に鳴らした時刻（ミリ秒）。表の gap の間は、同じ音を鳴らし直さない。
 var _played_msec := {}
+## 名前 -> 鳴らした声（_voices の番号）の列。同じ音を同時に鳴らす数（limit）を数える。
+var _voices_of := {}
+## このフレームに鳴らし始めた音の数（2 つ目からを STAGGER ずつ遅らせる）と、そのフレーム。
+var _started_frame := -1
+var _started_count := 0
+## この時刻（ミリ秒）までは、表で hushable の音を小さくする（必殺の見せ場の音が鳴っている間。表の hush）。
+var _hush_until := 0
 ## 弱い音（ボタン）を、フレームの終わりに鳴らすかどうか決めるために待たせている。
 var _pending_weak: Array[StringName] = []
 ## 鳴らした効果音の名前（新しい順に少しだけ。検査用）。
@@ -262,6 +275,10 @@ func _fade(slot: int, to_db: float, then_stop: bool, seconds := FADE_TIME) -> vo
 
 ## 効果音 name を鳴らす。表に無い名前・素材の無い名前は、何もしない。同じフレームに同じ音は 1 回だけ。
 ## 表に gap（秒）がある音は、鳴らしてからその間、同じ音をもう鳴らさない（続けて起きる回復・被弾が連打に聞こえないように）。
+## 濁らないように（docs/sound.md の「重ならないように」）:
+## - 同じ音は、同時に limit（無ければ SAME_LIMIT）までしか鳴らさない（鳴っている数がいっぱいなら、間引く）。
+## - 同じフレームに違う音がいくつも鳴るときは、2 つ目から STAGGER 秒ずつ遅らせる。
+## - 表に hush（秒）のある音（必殺の見せ場）を鳴らしたら、その間は hushable の音（札・ゲージ・操作の小さい音）を HUSH_DB 下げる。
 func play(name: StringName) -> void:
 	if not Catalog.has_effect(name):
 		return
@@ -282,19 +299,68 @@ func _play_now(name: StringName) -> void:
 	var now := Time.get_ticks_msec()
 	if _played_msec.has(name) and now - int(_played_msec[name]) < int(entry.get("gap", 0.0) * 1000.0):
 		return
+	if playing_count(name) >= int(entry.get("limit", SAME_LIMIT)):
+		return
 	var stream := _load(entry["path"])
 	if stream == null:
 		return
 	_played_frame[name] = frame
 	_played_msec[name] = now
-	var voice := _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % _voices.size()
+	if _started_frame != frame:
+		_started_frame = frame
+		_started_count = 0
+	var delay := STAGGER * mini(_started_count, STAGGER_MAX)
+	_started_count += 1
+	if entry.has("hush"):
+		_hush_until = now + int(float(entry["hush"]) * 1000.0)
+	var at := _free_voice()
+	var voice := _voices[at]
+	voice.stop()
 	voice.stream = stream
-	voice.volume_db = entry.get("volume_db", 0.0)
+	voice.set_meta(&"started", now)
+	voice.volume_db = entry.get("volume_db", 0.0) + (Catalog.HUSH_DB if entry.get("hushable", false) and now < _hush_until else 0.0)
+	_voices_of[name] = (_voices_of.get(name, []) as Array).filter(func(other: int) -> bool: return other != at) + [at]
+	for other: StringName in _voices_of:
+		if other != name:
+			(_voices_of[other] as Array).erase(at)  # 声を譲った音の数から外す
 	if _audible():
-		voice.play()
+		if delay > 0.0 and is_inside_tree():
+			voice.set_meta(&"pending", true)
+			get_tree().create_timer(delay, true, false, true).timeout.connect(_start_voice.bind(voice, stream))
+		else:
+			voice.play()
 	recent.push_front(name)
 	recent.resize(mini(recent.size(), 8))
+
+
+## 遅らせた音を鳴らす（その間に声をほかの音に譲っていたら、鳴らさない）。
+func _start_voice(voice: AudioStreamPlayer, stream: AudioStream) -> void:
+	voice.remove_meta(&"pending")
+	if voice.stream == stream:
+		voice.play()
+
+
+## 空いている声の番号（鳴っていない声。無ければ、いちばん前に鳴らし始めた声）。
+func _free_voice() -> int:
+	for i in _voices.size():
+		var at := (_next_voice + i) % _voices.size()
+		if not _voices[at].playing and not _voices[at].has_meta(&"pending"):
+			_next_voice = (at + 1) % _voices.size()
+			return at
+	var oldest := _next_voice
+	_next_voice = (_next_voice + 1) % _voices.size()
+	return oldest
+
+
+## 効果音 name を、いま鳴らしている数。画面なし（鳴らさない）では、表の長さの間は鳴っているとみなす（検査で数えられるように）。
+func playing_count(name: StringName) -> int:
+	var count := 0
+	var now := Time.get_ticks_msec()
+	for at: int in _voices_of.get(name, []):
+		var voice := _voices[at]
+		if voice.playing or voice.has_meta(&"pending") or (not _audible() and voice.stream != null and now - int(voice.get_meta(&"started", 0)) < int(voice.stream.get_length() * 1000.0)):
+			count += 1
+	return count
 
 
 ## 待たせていた弱い音を、同じフレームにほかの音が鳴らなかったときだけ鳴らす。

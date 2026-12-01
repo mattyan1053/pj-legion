@@ -120,6 +120,8 @@ func unhandled_input(event: InputEvent, viewport: Viewport) -> void:
 		var from: int = start.call() if start.is_valid() else 0
 		var index := CardKeys.next(current.call(), step, total, _is_enabled, from)
 		if index >= 0:
+			if index != current.call():
+				_play_sound.call(&"ui_move")
 			selected.call(index)
 		return
 	var index_now: int = current.call()

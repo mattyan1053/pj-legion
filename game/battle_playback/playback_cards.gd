@@ -71,7 +71,7 @@ func _play_card_played(event: CardPlayedEvent) -> void:
 		_rig.focus_on(at)
 	var middle: Vector2 = _hud.screen_size() / 2.0
 	var target := func() -> Vector2: return _rig.camera.unproject_position(at) if at != Vector3.INF and _rig != null else middle
-	_sound(&"ui_confirm")
+	_sound(&"card_play")
 	if not mine or view == null:
 		_hud.show_banner(Text.t("battle.banner.card", {"side": side_name.call(event.side), "card": name}), COLOR_CARD)
 	await _hud.fly_card(event.card, _hud.card_origin(event.side), target)
@@ -236,6 +236,7 @@ func _play_skill_sealed(event: SkillSealedEvent) -> void:
 ## 札を引いた。山の札が手もとへ滑り込み（札の効果のときだけ。番の始めの 1 枚は滑らせない）、帯の枚数と扇が増える。
 func _play_card_drawn(event: CardDrawnEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
+	_sound(&"card_draw")
 	if _card_in_play >= 0:
 		await _hud.draw_card(event.side, event.card)
 	_hud.hand_counts(event.side, event.hand_size, event.pile_left)
@@ -246,6 +247,7 @@ func _play_card_drawn(event: CardDrawnEvent) -> void:
 ## 札を捨てた・捨てさせられた。捨てさせられた（撹乱・封鎖）なら、その札が手もとで砕ける。帯の枚数と扇が減る。
 func _play_card_discarded(event: CardDiscardedEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
+	_sound(&"card_discard")
 	if event.side == _hud.band_side():
 		_hud.fan_take(event.card)
 	if event.reason == CardDiscardedEvent.Reason.DISRUPTED:
@@ -258,6 +260,7 @@ func _play_card_discarded(event: CardDiscardedEvent) -> void:
 ## 山切れの再構築は、知らせの帯も出す。
 func _play_pile_shuffled(event: PileShuffledEvent) -> void:
 	refresh_status.call(replay.turn, replay.phase)
+	_sound(&"pile_shuffle")
 	if _card_in_play >= 0 or event.reason == PileShuffledEvent.Reason.REBUILD:
 		await _hud.recycle_cards(event.side)
 	_hud.hand_counts(event.side, -1, event.pile_size, 0)
