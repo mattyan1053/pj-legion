@@ -13,6 +13,7 @@ const MapCard := preload("res://game/map_card.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const Names := preload("res://game/names.gd")
+const KeyNav := preload("res://game/key_nav.gd")
 
 ## 置き方が変わった（offsets() で読む）。
 signal changed
@@ -46,6 +47,68 @@ var _hovered := -1
 var _team_colors: Array[Color] = []
 var _texture: Texture2D
 var _selected := -1
+## キーボードで動かしているマス（docs/keyboard.md）。NO_CELL なら、キーで動かしていない。
+var _key_cell := Deployment.NO_CELL
+
+
+func _init() -> void:
+	# 画面のキーで選んで Enter で、縮図の中をキーで動かし始める（矢印でマス、Enter で押す、Esc でやめる）。
+	set_meta(KeyNav.PRESS, start_keys)
+
+
+## キーボードで縮図を動かし始める。最初は、決める側の最初の駒のマス。見せるだけの縮図では何もしない。
+func start_keys() -> void:
+	if read_only or _battle == null:
+		return
+	_key_cell = _cells[0] if not _cells.is_empty() else Vector2i(_battle.board.size / 2)
+	hover_cell(_key_cell)
+	queue_redraw()
+
+
+## キーボードで縮図を動かしているか。
+func is_keying() -> bool:
+	return _key_cell != Deployment.NO_CELL
+
+
+## キーボードで動かしているマス（検査用）。
+func key_cell() -> Vector2i:
+	return _key_cell
+
+
+## キーボードで動かすのをやめる。
+func stop_keys() -> void:
+	if _key_cell == Deployment.NO_CELL:
+		return
+	_key_cell = Deployment.NO_CELL
+	hover_cell(Deployment.NO_CELL)
+	queue_redraw()
+
+
+## キーで動かしている間の矢印と Enter（受けたら真）。Esc は持ち主が受ける（駒を選んでいればやめ、なければ stop_keys）。
+func key_input(event: InputEvent) -> bool:
+	if _key_cell == Deployment.NO_CELL or not (event is InputEventKey and event.pressed):
+		return false
+	var step := Vector2i.ZERO
+	match (event as InputEventKey).physical_keycode:
+		KEY_UP:
+			step = Vector2i.UP
+		KEY_DOWN:
+			step = Vector2i.DOWN
+		KEY_LEFT:
+			step = Vector2i.LEFT
+		KEY_RIGHT:
+			step = Vector2i.RIGHT
+		KEY_ENTER, KEY_KP_ENTER:
+			if not event.echo:
+				press_cell(_key_cell)
+			return true
+		_:
+			return false
+	var board: Vector2i = _battle.board.size
+	_key_cell = (_key_cell + step).clamp(Vector2i.ZERO, board - Vector2i.ONE)
+	hover_cell(_key_cell)
+	queue_redraw()
+	return true
 
 
 ## battle: いまの置き方で作った、始まる前の対戦（MatchSetup.create_battle）。defaults: 人が決めない、いつもの置き方の駒のマス（部隊の並びの順）。
@@ -209,6 +272,8 @@ func _notification(what: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		if (event as InputEventMouseMotion).relative != Vector2.ZERO:
+			stop_keys()  # マウスに持ち替えた
 		# 押せるマス（決める側の駒、選んでいる駒の行き先）の上では、指の形のカーソル。
 		var at := cell_at(event.position)
 		hover_cell(at)
@@ -284,6 +349,11 @@ func _draw() -> void:
 		draw_texture_rect(UnitIcons.texture(_kinds[_selected], _side), box, false)
 		draw_rect(box.grow(3.0), Color(Palette.ACCENT, 0.35), false, 4.0)
 		draw_rect(box.grow(1.0), Palette.ACCENT, false, 2.0)
+	if _key_cell != Deployment.NO_CELL:
+		# キーで動かしているマス: 金の枠。
+		var key_box := Rect2(rect.position + Vector2(_key_cell) * cell_px, Vector2.ONE * cell_px).grow(1.0)
+		draw_rect(key_box.grow(1.5), Color(Palette.ACCENT, 0.35), false, 4.0)
+		draw_rect(key_box, Palette.ACCENT, false, 2.0)
 	_draw_frame(rect, cell_px)
 	# 名前の札: マウスを乗せた駒と、選んでいる駒。
 	if _hovered >= 0 and _hovered < _cells.size() and _hovered != _selected:
