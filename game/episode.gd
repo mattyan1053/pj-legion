@@ -140,7 +140,13 @@ func _read_episode(file: RefCounted) -> void:
 
 
 func _read_unlock(file: RefCounted) -> void:
-	var values: Dictionary = file.values("unlock", ["unit", "item", "budget", "trait"], ["unit", "item", "trait"])
+	var values: Dictionary = file.values("unlock", ["unit", "item", "budget", "trait", "card"], ["unit", "item", "trait", "card"])
+	for entry: Dictionary in values.get("card", []):
+		var card := Card.from_key(StringName(String(entry["value"]).strip_edges()))
+		if card < 0:
+			file.problem(entry["line"], "知らない札「%s」（書けるのは %s）" % [entry["value"], StoryFile.enum_words(Card.Id)])
+		elif not unlock_cards.has(card):
+			unlock_cards.append(card)
 	for entry: Dictionary in values.get("unit", []):
 		var kind := _kind(file, entry, entry["value"])
 		if kind >= 0 and not unlock_kinds.has(kind):

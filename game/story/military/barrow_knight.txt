@@ -219,3 +219,5 @@ deploy = 2,9  14,8  1,4  15,4
 [unlock]
 item = war_banner
 budget = 2
+card = blast
+card = second_wave

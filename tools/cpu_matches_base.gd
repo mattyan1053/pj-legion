@@ -409,7 +409,7 @@ static func _settings_line(args: Dictionary[String, String], games: int, first_s
 	var traits := args.get("traits", "") as String
 	var trait_text: String = traits if traits != "" else ("人の側は教わった軍略から CPU の選び方・敵は話のとおり" if args.has("episode") else "部隊が選ぶ（CPU の選び方）")
 	var rules := args.get("rules", "default") as String
-	var rule_text: String = rules if rules != "default" else ("切（話の様子だけ）" if args.has("episode") else "対戦の既定（%s）" % ", ".join(OptionalRules.DEFAULTS))
+	var rule_text: String = rules if rules != "default" else ("話のとおり（様子と手札。docs/story-hand.md）" if args.has("episode") else "対戦の既定（%s）" % ", ".join(OptionalRules.DEFAULTS))
 	var extra: Array[String] = []
 	for key: String in ["pairings", "pile", "rival", "budget", "without", "relic", "no-reward", "stronghold", "signs", "max-turns"]:
 		if args.has(key):

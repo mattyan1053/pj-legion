@@ -242,3 +242,5 @@ unit = skeleton
 [unlock]
 item = jet_pack
 budget = 2
+card = supply
+card = resupply

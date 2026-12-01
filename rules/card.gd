@@ -133,6 +133,12 @@ static func specials_of(army: UnitKind.Army) -> Array[int]:
 
 
 ## どの札も（共通・軍・必殺の順）。
+## 軍 army の必殺技と同じ効果の必殺の札（総員突撃・魔力解放。軍の必殺の札の並びの先頭）。軍の札が無ければ -1。
+static func ult_card(army: UnitKind.Army) -> int:
+	var own := specials_of(army)
+	return own[0] if not own.is_empty() else -1
+
+
 static func all() -> Array[int]:
 	var ids: Array[int] = []
 	ids.assign(Id.values())

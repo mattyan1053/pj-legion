@@ -80,6 +80,13 @@ var unlock_items: Array[Equipment.Id] = []
 ## クリアで選べるようになる軍略（Traits.Id。ストーリー用の部隊が出撃準備で持てる。docs/story.md の「解放」）。
 var unlock_traits: Array[int] = []
 var budget_up := 0
+## クリアで山と必殺の札に選べるようになる札（Card.Id。docs/story-hand.md）。[unlock] の card。
+var unlock_cards: Array[int] = []
+## この話が手札ありか（物語の読み込み campaign.gd が、並びでこの話より前に札を解放したかで決める。docs/story-hand.md）。
+var hand := false
+## 敵の山と必殺の札（[enemy] の cards・specials。Card.Id の列）。書いていなければ null（既定: 山は無し、必殺の札は軍のある敵だけ、必殺技と同じ札 1 枚）。
+var enemy_cards: Variant = null
+var enemy_specials: Variant = null
 ## 人（プレイヤー1）の勝ち方: 守り切るターン数（0 なら無し）と、勝ち方の列（空ならいつもの勝ち方）。
 var hold_turns := 0
 var wins: Array[GameWonEvent.Reason] = []
@@ -174,6 +181,15 @@ func enemy_deck() -> Deck:
 	for i in mini(deck.entries.size(), shifts.size()):
 		deck.entries[i].shift_kind = shifts[i][0]
 		deck.entries[i].shift_size = shifts[i][1]
+	# 手札ありの話の敵の山（docs/story-hand.md）。書いたとおりに使う（足りなくても足さない）。
+	deck.exact_cards = true
+	if enemy_army == UnitKind.Army.NONE:
+		deck.cards = []
+		deck.specials = []
+	else:
+		deck.cards.assign(enemy_cards if enemy_cards != null else [])
+		var ult := Card.ult_card(enemy_army)
+		deck.specials.assign(enemy_specials if enemy_specials != null else ([ult] if ult >= 0 else []))
 	return _bound(deck, 1)
 
 
