@@ -128,7 +128,7 @@ music = talk_court
 
 [talk 蔵の戸]
 place = drill_field
-look = trial_court
+look = storehouse
 music = talk_court
 > 蔵の戸が開くと、小さい見習いたちが、いっせいにティオを取り巻いた。
 ティオ: 見えた！？ 戸のすきまから！ 十字にね、ぼわって広がるんだよ！
