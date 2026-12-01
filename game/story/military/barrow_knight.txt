@@ -17,6 +17,8 @@
 [episode]
 title = 墓守
 map = old_battlefield
+music = battle_dead
+climax_music = battle_dead
 victory_mood = quiet
 
 [cast]
@@ -74,7 +76,7 @@ music = talk_eerie
 [sortie]
 
 [talk 墓守]
-music = battle_lament
+music = battle_dead
 墓守: これより先へは行かせぬ。ここで眠れ、鉄の子らよ。
 ピップ: ひぃ、しゃべったっす！ 亡者も、また起きてるっすよ！
 ハーデン: あれが墓守か。亡者は相手にするな。狙うのは墓守ひとりだ。

@@ -131,6 +131,15 @@ func _scene_story_choice_log(hero := "") -> bool:
 
 
 ## タイトルの「ストーリー」のあとの、物語を選ぶ場面（話の無い物語は準備中）。セーブデータ選択は、いまのスロットで通る。
+func _scene_story_campaigns_keys() -> bool:
+	if not await _scene_story_campaigns():
+		return false
+	var screen: Node = _app.current_scene()
+	await get_tree().process_frame
+	await _press_keys(screen.keys(), [KEY_RIGHT, KEY_DOWN])
+	return screen.keys().current() != null
+
+
 func _scene_story_campaigns() -> bool:
 	await _app.go(SceneFlow.TITLE)
 	_app.current_scene().press_story()
@@ -689,6 +698,22 @@ func _scene_story_sortie_squads() -> bool:
 
 
 ## 出撃準備（ストーリー用の部隊を 1 つ取っておいて、それを選んだところ）。
+func _scene_story_sortie_keys() -> bool:
+	if not await _scene_story_sortie():
+		return false
+	var screen: Node = _app.current_scene()
+	await get_tree().process_frame
+	screen.keys().select(screen.deploy_map())
+	await _press_keys(screen.keys(), [KEY_ENTER])
+	for code: Key in [KEY_ENTER, KEY_RIGHT]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.pressed = true
+		screen.deploy_map().key_input(key)
+	await get_tree().process_frame
+	return screen.deploy_map().is_keying()
+
+
 func _scene_story_sortie() -> bool:
 	_app.context.decks.load_data({"decks": []})
 	var deck := Deck.new(Story.military().army, _app.context.story.deck_rules())

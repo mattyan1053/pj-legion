@@ -45,15 +45,15 @@ const MUSIC := {
 	&"battle_boss": {"path": "res://assets/audio/oga-battle/the_fire_dragon_loop.ogg", "loop": true, "volume_db": -8.0},
 	## 敵を全滅させる戦い（攻め込む行進の曲。4 分あり、途中で形が変わる）。
 	&"battle_rout": {"path": "res://assets/audio/oga-battle/qazijamjam.ogg", "loop": true, "volume_db": -8.5},
-	## 物語の締めの戦い（A Legend Will Rise。人間の感想は「ストーリーが佳境に入ったラストダンジョンのような曲」）。話のファイルの music で選ぶ。
+	## （使っていない。消す候補。12/1 まで騎士領の物語の最後の話の曲。いまは battle_ruel_final）A Legend Will Rise。
 	&"battle_last": {"path": BGM_SETS_DIR + "a_legend_will_rise.ogg", "loop": true, "volume_db": -11.5},
 	## （使っていない。消す候補。12/1 まで連邦の物語の最後の話の曲。いまは battle_berk_final。docs/sound.md の「物語ごとの曲の設計」）Last Journey。
 	&"battle_eve": {"path": BGM_SETS_DIR + "last_journey.ogg", "loop": true, "volume_db": -8.5},
-	## 魔物（骸骨の軍）との戦い（不気味な行進の曲）。
+	## （使っていない。消す候補。12/1 まで亡者の話の曲。いまは亡者の主題 battle_dead）The March of Devils Dome。
 	&"battle_undead": {"path": "res://assets/audio/oga-battle/the_march_of_devils_dome.ogg", "loop": true, "volume_db": -10.0},
 	## 終盤（どちらかの将の HP が半分を切った）。対戦の途中で、この曲へフェードで替わる（CLIMAX_MUSIC）。
 	&"battle_climax": {"path": "res://assets/audio/oga-battle/epic_boss_battle_loop.ogg", "loop": true, "volume_db": -14.5},
-	## 終盤（物語の最後の話）。話のファイルの climax_music で選ぶ。弦と金管のドラマの曲。
+	## （使っていない。消す候補。12/1 まで騎士領の最後の話の終盤。いまは battle_ruel_final のまま替えない）The Final Battle。
 	&"battle_final": {"path": "res://assets/audio/oga-battle/the_final_battle.ogg", "loop": true, "volume_db": -7.5},
 	## ---- 物語ごとの曲（docs/sound.md の「物語ごとの曲の設計」。Issue #46 の 12/1）----
 	## 連邦（ベルク）の物語は、ヴィヴァルディ「四季」（バロック）から、「冬」「夏」と同じ編曲（tools/classical_bgm/）で作る。
@@ -66,6 +66,13 @@ const MUSIC := {
 	&"battle_warden": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
 	## 連邦の物語の最終章だけの曲。「冬」第 1 楽章（山4。2 回目のサビで調が上がる）。終盤でも替えない（話のファイルの climax_music も、この曲）。
 	&"battle_berk_final": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
+	## 騎士領（リュエル）の物語は、古典派（モーツァルト・ベートーヴェン）から。段 2。
+	## 修練の幻の隊の主題。モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章。騎士領の修練場の話。
+	&"battle_trial": {"path": CLASSICAL_DIR + "kleine_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 騎士領の物語の最終章だけの曲。ベートーヴェン「運命」第 1 楽章。終盤でも替えない。
+	&"battle_ruel_final": {"path": CLASSICAL_DIR + "fate_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 亡者の主題（どの物語でも）。ムソルグスキー「禿山の一夜」。
+	&"battle_dead": {"path": CLASSICAL_DIR + "nobm_peak.ogg", "loop": true, "volume_db": -5.5},
 	## ストーリーの会話（話のファイルの before_music・after_music で選ぶ。docs/sound.md）。前の会話は、ふつうは対戦の曲を小さく（TALK_BATTLE_DB）。
 	## 軽い会話（酒場の曲。演習の始まりなど）。
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
@@ -108,7 +115,11 @@ const THEMES := {
 	&"battle_drill": &"drill_corps",  # 教導隊
 	&"battle_yelda": &"yelda",  # 騎士長イェルダ
 	&"battle_warden": &"warden",  # 番人
+	&"battle_trial": &"trial_phantoms",  # 修練の幻の隊
+	&"battle_dead": &"the_dead",  # 亡者
 }
+## 物語ごとの最終章だけの曲（その物語の最後の話のほかでは鳴らさない。テストが確かめる）。
+const FINALS := [&"battle_berk_final", &"battle_ruel_final"]
 ## 終盤の曲。対戦の途中で、どちらかの将の HP が CLIMAX_KING_HP（最大 HP に対する割合）以下になったら（倒れたときも）、
 ## この曲へ替わる（battle_screen.gd）。ストーリーの話は、話のファイルの climax_music で選び直せる（battle_source.gd の climax_music）。戻らない。新しい対戦を始めると、その対戦の曲に戻る。
 const CLIMAX_MUSIC := &"battle_climax"

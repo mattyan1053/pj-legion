@@ -115,6 +115,7 @@ func _add_card(card: Control, index: int) -> void:
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.mouse_entered.connect(func() -> void: card.modulate = Color(1.15, 1.15, 1.15))
 	card.mouse_exited.connect(func() -> void: card.modulate = Color.WHITE)
+	card.set_meta(KeyNav.PRESS, press_card.bind(index))  # キーボードでも選んで Enter で開く（key_nav.gd）
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			press_card(index))

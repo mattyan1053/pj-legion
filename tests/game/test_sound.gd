@@ -74,15 +74,17 @@ func test_theme_episodes_keep_their_theme_through_the_climax() -> void:
 	var heard := {}
 	for episode: RefCounted in Story.all_episodes():
 		var battle := StoryBattle.new(episode, null)
-		if Catalog.THEMES.has(battle.music()) or battle.music() == &"battle_berk_final":
+		if Catalog.THEMES.has(battle.music()) or Catalog.FINALS.has(battle.music()):
 			heard[battle.music()] = true
 			assert_eq(battle.climax_music(), battle.music(), "%s: 主題の話は、終盤も同じ曲" % episode.id)
 	for track: StringName in Catalog.THEMES:
 		assert_true(Catalog.MUSIC.has(track) and Catalog.MUSIC[track]["loop"], "主題 %s は表にあるループの曲" % track)
 		assert_true(heard.has(track), "主題 %s が、どの話でも鳴らない" % track)
 	assert_eq(StoryBattle.new(Story.military().episodes[-1], null).music(), &"battle_berk_final", "連邦の物語の最終章は、最終章だけの曲")
-	var finals := Story.all_episodes().filter(func(episode: RefCounted) -> bool: return StoryBattle.new(episode, null).music() == &"battle_berk_final")
-	assert_eq(finals.size(), 1, "最終章だけの曲は、最終章の 1 話だけ")
+	assert_eq(StoryBattle.new(Story.campaign_by_id(&"fantasy").episodes[-1], null).music(), &"battle_ruel_final", "騎士領の物語の最終章は、最終章だけの曲")
+	for final: StringName in Catalog.FINALS:
+		var finals := Story.all_episodes().filter(func(episode: RefCounted) -> bool: return StoryBattle.new(episode, null).music() == final)
+		assert_eq(finals.size(), 1, "最終章だけの曲 %s は、最終章の 1 話だけ" % final)
 
 
 func test_story_climax_music() -> void:
@@ -440,9 +442,9 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 			assert_true(ResourceLoader.exists(of_set[track]["path"]), "組の曲の素材がある（%s）" % of_set[track]["path"])
 		assert_false(of_set.has(&"title"), "タイトルの曲は決まった（組で差し替えない）")
 	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.BGM_SETS_DIR + "the_last_horn.ogg", "タイトルは The Last Horn")
-	# 選ばれなかったタイトルの候補は、騎士領の物語の終わりの戦いに使う（連邦の最終章は「冬」。docs/sound.md の「物語ごとの曲の設計」）。
+	# 物語の最終章は、物語ごとの最終章だけの曲（連邦は「冬」、騎士領は「運命」。docs/sound.md の「物語ごとの曲の設計」）。
 	assert_eq(StoryBattle.new(Story.military().find_episode(&"quarry_blast"), null).music(), &"battle_berk_final")
-	assert_eq(StoryBattle.new(Story.campaign_by_id(&"fantasy").find_episode(&"vale_keeper"), null).music(), &"battle_last")
+	assert_eq(StoryBattle.new(Story.campaign_by_id(&"fantasy").find_episode(&"vale_keeper"), null).music(), &"battle_ruel_final")
 
 
 func test_music_set_changes_what_plays() -> void:

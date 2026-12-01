@@ -18,8 +18,8 @@
 [episode]
 title = 墓守の眠り
 map = seam_vale
-music = battle_last
-climax_music = battle_final
+music = battle_ruel_final
+climax_music = battle_ruel_final
 victory_mood = quiet
 wins = king_defeated
 
@@ -77,7 +77,7 @@ music = talk_tense
 
 # 盤のカットシーン: 縫い目の谷で、ハーデンの隊が並ぶ（見せるための別の盤。対戦の配置とはつながらない）。
 [board 並ぶ隊]
-music = battle_last
+music = battle_ruel_final
 unit イェルダ ally king 10,16
 unit ウル ally priest 9,17
 unit ティオ ally sorcerer 11,17
@@ -98,7 +98,7 @@ appear 亡者二 enemy skeleton 12,3
 墓守: 来たか、祈りの子ら。……鉄の子らが、祈りの子らと並ぶか。
 
 [talk 墓守の前]
-music = battle_last
+music = battle_ruel_final
 墓守: 鉄の子らにも一度倒された。だが糸のあるかぎり、我は結び直って立つ。
 イェルダ: 墓守どの。貴殿は亡者を起こす者ではない。出てきた者らを、谷に留めてきた番人だ。
 墓守: 留めきれなんだ。……この体は縫い目に従う。手加減は、できぬぞ。
