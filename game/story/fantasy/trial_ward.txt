@@ -60,7 +60,7 @@ music = talk_court
 
 [talk 祈りの手]
 place = drill_field
-look = trial_court
+look = chapel_room
 music = talk_court
 > 稽古の前。少年の右手には、昨日の朝の炎の火ぶくれが残っていた。
 ウル: ティオ、手を出せ。……ほれ、やはり焼いておる。借りを溜めて撃つから、こうなる。
