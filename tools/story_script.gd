@@ -143,10 +143,10 @@ static func _battle_lines(lines: PackedStringArray, episode: Episode) -> void:
 		lines.append("")
 		for cue: Episode.TalkCue in episode.cues:
 			lines.append("- （%s）**%s**　%s" % [_cue_word(cue), cue.line.speaker_in(episode.speakers), cue.line.shown_text()])
-		for join: Dictionary in episode.joins:
+		for join: Episode.JoinGroup in episode.joins:
 			var when := SortieChoice.join_when_text(join)
-			lines.append("- （%sの増援「%s」が%s）" % [SIDE_WORDS[join["side"]], join["name"], when])
-			for say: Episode.TalkLine in join["says"]:
+			lines.append("- （%sの増援「%s」が%s）" % [SIDE_WORDS[join.side], join.name, when])
+			for say: Episode.TalkLine in join.says:
 				lines.append("  - **%s**　%s" % [say.speaker_in(episode.speakers), say.shown_text()])
 		lines.append("")
 
