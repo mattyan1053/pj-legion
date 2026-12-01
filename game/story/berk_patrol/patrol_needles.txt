@@ -35,13 +35,13 @@ boss = 針の番人
 # 読み物の書き足し（Issue #49 の 11/29）で足した場面は docs/story-outline.md の「番外の読み物の書き足し」。
 [cut 三日目]
 place = boulder_pass
-music = talk_road
+music = talk_berk_bright
 見回りの 3 日目。偵察隊は、古戦場を背にして、北の岩場を登った。
 ピップの地図の、三度目の坂の先だった。
 
 [talk 三度目の坂]
 place = ridge_path
-music = talk_road
+music = talk_warden
 > 朝。急な坂の途中で、偵察隊はひと息入れていた。
 ピップ: しょ〜い〜、これが三度目の坂っす。1 度目と 2 度目は、さっき越えたっす。
 マルタ: 名前のとおりね。3 度目で、足が上がらなくなるわ。
@@ -104,7 +104,7 @@ music = battle_warden
 (fallen ally) ドーソン: 一人やられたか。止まるな、番人まで押すぞ！
 
 [talk 峠のあと]
-music = talk_calm
+music = talk_berk_day
 ノエ: 針は、番人のまわりにだけ生えていました。……番人を、守っているみたいです。
 ピップ: 石が番人を守るんすか？ 何のためっすかね。
 (if patrol_banner != ask) ドーソン: 分からんものは、分からんと書くんでしょう、少尉。旗のときと同じに。
@@ -114,7 +114,7 @@ music = talk_calm
 
 [talk 針のあいだ]
 place = boulder_pass
-music = talk_mystic
+music = talk_warden
 > 番人の崩れた峠。大岩のまわりには、光る針が、まだ何本も立っていた。
 ノエ: 少尉。針は、大岩の脇に 4 本ありました。番人の立っていた所から、どれも同じくらい離れています。
 ハーデン: 測ったのか。
@@ -130,7 +130,7 @@ music = talk_mystic
 [talk 峠の野営]
 place = boulder_pass
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > 夜。峠を越えた先の岩陰で、マルタはピップの腕の包帯を巻き直していた。
 マルタ: はい、動かさない。……日が岩の上に来る前に戻れって、言われてたでしょ。
 ピップ: 戻ったっす。撃たれて、すぐ戻ったっす。
@@ -150,7 +150,7 @@ music = talk_night
 [talk 包帯の数]
 place = boulder_pass
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > 火のそば。マルタは、包帯の残りを巻き取って、膝の上に並べていた。
 マルタ: 少尉さん。帳面に、包帯の数も書いとく？
 ハーデン: 書いたほうがいいか。
@@ -169,7 +169,7 @@ music = talk_night
 [talk 帳面の三頁目]
 place = boulder_pass
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > ピップが眠ったあと。ノエは、少尉の帳面の横に、峠の小さな図を描いていた。
 ノエ: 少尉。針の場所を描きました。大岩がここで、番人がここで……針が、4 本です。
 ハーデン: 助かる。そのまま写す。
@@ -186,7 +186,7 @@ music = talk_night
 
 [cut 三日目の終わり]
 color = night
-music = talk_night
+music = talk_berk_night
 帳面の 3 頁目には、峠の図と、4 本の針と、分からない、のひとことが書いてあった。
 その下に、ノエの字で、短い一覧が足してあった。蝙蝠、塊、針。
 

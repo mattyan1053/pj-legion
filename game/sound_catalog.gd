@@ -80,35 +80,36 @@ const MUSIC := {
 	## ストーリーの会話（話のファイルの before_music・after_music で選ぶ。docs/sound.md）。前の会話は、ふつうは対戦の曲を小さく（TALK_BATTLE_DB）。
 	## 軽い会話（酒場の曲。演習の始まりなど）。
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
-	## 勝って明るい会話（祝いの曲）。
-	&"talk_bright": {"path": "res://assets/audio/randommind/medieval_rejoicing_loop.ogg", "loop": true, "volume_db": -8.5},
-	## 落ち着いた会話（ピアノと弦。戦いのあとの一息、和解）。あとの会話の既定。場面に合う曲（下の場面の会話の曲）が無い所。
+	## 落ち着いた会話（ピアノと弦。Waiting II）。対戦モードの決着のあと（AFTER_RESULT_MUSIC）と、話のファイルが曲を書かないときの既定。
 	&"talk_calm": {"path": "res://assets/audio/oga-talk/waiting_ii.ogg", "loop": true, "volume_db": -1.0},
-	## 悲しい会話（弔い）。
-	&"talk_sad": {"path": "res://assets/audio/randommind/fantasy_lament_for_a_warriors_soul.ogg", "loop": true, "volume_db": -3.5},
-	## 不穏な会話（対決、明かされる真実）。
-	&"talk_dark": {"path": "res://assets/audio/oga-talk/the_confrontation.ogg", "loop": true, "volume_db": -2.0},
-	## 戦いのあとの重い会話（倒れた兵を思う）。
-	&"talk_aftermath": {"path": "res://assets/audio/oga-talk/aftermath.ogg", "loop": true, "volume_db": -3.5},
-	## ---- 場面の会話の曲（場所と空気ごと。assets/audio/oga-talk/。Issue #46 の 11/30「ストーリーの雰囲気にあった BGM」）----
-	## 連邦の駐屯地・砦・練兵場の日常（オーケストラの町の曲。Waiting III のループ版）。
-	&"talk_garrison": {"path": "res://assets/audio/oga-talk/waiting_iii_loop.ogg", "loop": true, "volume_db": -1.5},
-	## 騎士領の修練場の日常（竪琴の独奏。A New Town）。
-	&"talk_court": {"path": "res://assets/audio/oga-talk/a_new_town.ogg", "loop": true, "volume_db": -4.5},
-	## 夜の詰所・野営・焚き火（アコースティックの静かな曲。Wooden Inn）。
-	&"talk_night": {"path": "res://assets/audio/oga-talk/wooden_inn.ogg", "loop": true, "volume_db": 3.5},
-	## 道を行く（弦とホルンの、穏やかな野の曲。GrassLands Theme）。
-	&"talk_road": {"path": "res://assets/audio/oga-talk/grasslands.ogg", "loop": true, "volume_db": -7.0},
-	## 縫い目・糸・祈り・番人の見せたもの（風の夜の、神秘の曲。Fantasy: Rising Moon）。
-	&"talk_mystic": {"path": "res://assets/audio/oga-talk/rising_moon.ogg", "loop": true, "volume_db": -6.5},
-	## 森（森の探索の曲。Forest Exploration のループ版）。
-	&"talk_forest": {"path": "res://assets/audio/oga-talk/forest_exploration_loop.ogg", "loop": true, "volume_db": -4.5},
-	## 亡者の気配・古戦場（亡霊の曲。A Cold Wind）。
-	&"talk_eerie": {"path": "res://assets/audio/oga-talk/a_cold_wind.ogg", "loop": true, "volume_db": 2.0},
-	## 出撃の前の緊迫（Prepare your swords）。
-	&"talk_tense": {"path": "res://assets/audio/oga-talk/prepare_your_swords.ogg", "loop": true, "volume_db": -5.5},
-	## 物語の締め（オーケストラの終わりの曲。Ending Scene のオーケストラ版）。
-	&"talk_finale": {"path": "res://assets/audio/oga-talk/ending_scene.ogg", "loop": true, "volume_db": -1.0},
+	## ---- 物語ごとの会話の曲（docs/sound.md の「会話の曲」。Issue #46 の 12/1）----
+	## 戦いの曲と同じ楽譜の読み方・同じ楽器の組で、静かに編曲した（tools/classical_bgm/quiet.py）。層を少なく・遅く・打楽器なし。
+	## 大きさは、書き出しで -16 LUFS にそろえてあるので、会話のねらい -20 LUFS との差 -4.0。
+	## 連邦（ベルク）と番外（連邦の見回り）: ヴィヴァルディ。
+	## 日常（駐屯地・練兵場・砦の日中、一息、和解）。「冬」第 2 楽章（暖炉のそば）。
+	&"talk_berk_day": {"path": CLASSICAL_DIR + "talk_winter2.ogg", "loop": true, "volume_db": -4.0},
+	## 夜（詰所・野営・焚き火・夜の見張り）。「秋」第 2 楽章（眠る酔った人）。
+	&"talk_berk_night": {"path": CLASSICAL_DIR + "talk_autumn2.ogg", "loop": true, "volume_db": -4.0},
+	## 勝って明るい・道を行く・物語の締め。「春」第 3 楽章（田園の踊り）。
+	&"talk_berk_bright": {"path": CLASSICAL_DIR + "talk_spring3.ogg", "loop": true, "volume_db": -4.0},
+	## 悲しみ・戦いのあとの重さ。作品 3 第 6 番の Largo。
+	&"talk_berk_sad": {"path": CLASSICAL_DIR + "talk_op3.ogg", "loop": true, "volume_db": -4.0},
+	## 番人の主題（「夏」第 3 楽章）の静かな形。「夏」第 2 楽章。縫い目・糸・番人の見せたもの（どの物語でも）、番人の戦いの前、
+	## 連邦の物語の緊迫・不穏（張りつめた会話、対決、明かされる真実）。
+	&"talk_warden": {"path": CLASSICAL_DIR + "talk_summer2.ogg", "loop": true, "volume_db": -4.0},
+	## 騎士領（リュエル）: 古典派（モーツァルト・ベートーヴェン）。
+	## 日常（修練場の日中、一息、和解、物語の締め）。「アイネ・クライネ」第 2 楽章 Romanze（修練の幻の主題と同じ曲）。
+	&"talk_ruel_day": {"path": CLASSICAL_DIR + "talk_romanze.ogg", "loop": true, "volume_db": -4.0},
+	## 夜・神秘（糸の幻）。「月光」第 1 楽章。
+	&"talk_ruel_night": {"path": CLASSICAL_DIR + "talk_moonlight.ogg", "loop": true, "volume_db": -4.0},
+	## 勝って明るい・道を行く。「アイネ・クライネ」第 3 楽章 Menuetto。
+	&"talk_ruel_bright": {"path": CLASSICAL_DIR + "talk_menuetto.ogg", "loop": true, "volume_db": -4.0},
+	## 緊迫・不穏。弦楽四重奏曲 K.421 第 1 楽章（ニ短調）。
+	&"talk_ruel_tense": {"path": CLASSICAL_DIR + "talk_k421.ogg", "loop": true, "volume_db": -4.0},
+	## 悲しみ・戦いのあとの重さ。「悲愴」第 2 楽章。
+	&"talk_ruel_sad": {"path": CLASSICAL_DIR + "talk_pathetique.ogg", "loop": true, "volume_db": -4.0},
+	## 亡者の主題（「禿山の一夜」）の静かな形（どの物語でも）。同じ曲の終わりの夜明け。亡者の気配・古戦場、亡者の戦いの前。
+	&"talk_dead": {"path": CLASSICAL_DIR + "talk_dawn.ogg", "loop": true, "volume_db": -4.0},
 	&"victory": {"path": "res://assets/audio/randommind/medieval_victory_theme.ogg", "loop": false, "volume_db": -9.0},
 	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -10.5},
 }
@@ -124,6 +125,17 @@ const THEMES := {
 	&"battle_celis": &"celis",  # セリス（連邦の物語で）
 	&"battle_scouts": &"harden_scouts",  # ハーデンの偵察隊（騎士領の物語で）
 }
+## 物語ごとの会話の曲（物語の id（game/story/ のディレクトリの名前）-> 会話の曲）。話のファイルは、その物語の組と THEME_TALKS から選ぶ（テストが確かめる）。
+## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領は古典派。docs/sound.md の「会話の曲」。
+const BERK_TALKS: Array[StringName] = [&"talk_berk_day", &"talk_berk_night", &"talk_berk_bright", &"talk_berk_sad", &"talk_warden"]
+const STORY_TALKS := {
+	&"military": BERK_TALKS,
+	&"berk_patrol": BERK_TALKS,
+	&"fantasy": [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"],
+}
+## 相手の主題の静かな形（会話の曲 -> その主題の対戦の曲）。どの物語でも使う。主題の相手と戦う話は、出撃準備の前の会話をこの曲にして、
+## 会話 → 出撃準備 → 対戦を同じ曲（同じ作曲家）でつなぐ（テストが確かめる）。
+const THEME_TALKS := {&"talk_warden": &"battle_warden", &"talk_dead": &"battle_dead"}
 ## 物語ごとの最終章だけの曲（その物語の最後の話のほかでは鳴らさない。テストが確かめる）。
 const FINALS := [&"battle_berk_final", &"battle_ruel_final"]
 ## 終盤の曲。対戦の途中で、どちらかの将の HP が CLIMAX_KING_HP（最大 HP に対する割合）以下になったら（倒れたときも）、

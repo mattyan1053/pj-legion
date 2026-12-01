@@ -32,7 +32,7 @@ climax_music = battle_yelda
 [talk 峠の朝]
 place = boulder_pass
 look = mess_yard
-music = talk_garrison
+music = talk_berk_day
 > 7 日目の朝。峠の駐屯地の門の前に、偵察隊の荷がそろった。
 ドーソン: 少尉、荷は全部です。尾根で番を決めるまで、旗は私が持ちます。
 ハーデン: 頼む。報告は、駐屯地の伝令に預けた。次からは、尾根から送る。
@@ -47,14 +47,14 @@ music = talk_garrison
 # 頭のカットシーン: 駐屯地を発って、尾根に着くまで（章の変わり目。演習の話から、尾根の話へ）。
 [cut 尾根へ]
 place = ridge_path
-music = talk_road
+music = talk_berk_bright
 > 演習を終えた偵察隊は、峠の駐屯地を発った。
 > 峠道を上るにつれ、磁針はまた回り始めた。隊は、曹長の担ぐ旗を前に歩いた。
 > 昼すぎ。隊は、縫い目の土地の尾根に着いた。20 年前、戦の場だった所だ。
 
 [talk 石壁の手前]
 place = ridge_path
-music = talk_tense
+music = talk_warden
 > 尾根の上は、風が強かった。道の真ん中を、古い石壁がふさいでいる。
 ノエ: 峠道から見えていた壁、これですね。……下から見るより、ずっと高いです。
 ハーデン: 曹長。地図では、道は壁の左右に 2 本だった。
@@ -96,7 +96,7 @@ music = battle_yelda
 (king_half enemy) イェルダ: まだだ。この程度で道は譲らぬ。
 
 [talk 尾根のあと]
-music = talk_bright
+music = talk_berk_bright
 イェルダ: ……見事だ。今日のところは、道を空けよう。
 ドーソン: 退きますよ。追いますか、少尉。
 ハーデン: 追わない。退く者は追うな、と士官学校で教わった。
@@ -107,7 +107,7 @@ music = talk_bright
 
 [talk 石壁の陰]
 place = ridge_path
-music = talk_calm
+music = talk_berk_day
 > 日が傾くころ。騎士の旗は、尾根の奥へ下がっていった。
 ハーデン: ピップ。名簿では、ずっと名前だけだった。やっと会えたな。
 ピップ: 名前だけでも覚えててもらえりゃ、上出来っす。よろしくっすよ、しょ〜い〜。
@@ -126,7 +126,7 @@ music = talk_calm
 [talk 尾根の日暮れ]
 place = ridge_path
 look = night
-music = talk_night
+music = talk_berk_night
 > 日が落ちた。尾根の上では、炉の代わりに、石を 1 つずつ焚いた。
 ハーデン: 曹長。騎士長は、剣を抜く前に名乗った。軍曹の言ったとおりだった。
 ドーソン: 名乗られると、斬りにくいでしょう。
@@ -152,7 +152,7 @@ music = talk_night
 [talk 見張りの番]
 place = ridge_path
 look = night
-music = talk_night
+music = talk_berk_night
 > 見張りの 1 番目は、曹長だった。曹長は、石壁の端に立っていた。
 マルタ: やっぱり、そこに立つのね。
 ドーソン: 風がよく通るんだ。見張りには、いい場所だ。
@@ -167,7 +167,7 @@ music = talk_night
 
 [cut 七日目の終わり]
 color = night
-music = talk_night
+music = talk_berk_night
 尾根で書いた最初の報告は、3 行だった。
 騎士長イェルダの隊と交戦し、退かせた。追わず。斥候 1 名、合流。
 名簿の余白の名前は、これで全部、顔とつながった。

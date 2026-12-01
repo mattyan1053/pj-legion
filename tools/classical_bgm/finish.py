@@ -10,6 +10,7 @@
   ゲームの側の大きさ（game/sound_catalog.gd の volume_db）は、出てきた「ねらいとの差」から決める。
 - 測るもの: 長さ、積分ラウドネス、ピーク、つなぎ目の段差（README.md の「測り」）、4 小節ごとの大きさ、スペクトルの重心。
 """
+import os
 import subprocess
 import sys
 
@@ -134,7 +135,7 @@ def main():
     wav = out.rsplit(".", 1)[0] + ".loop.wav"
     soundfile.write(wav, loop, rate, subtype="PCM_16")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-map_metadata", "-1",
-                    "-c:a", "libvorbis", "-q:a", "4", out], check=True)
+                    "-c:a", "libvorbis", "-q:a", os.environ.get("OGG_QUALITY", "4"), out], check=True)
 
     # 測り（ogg にする前の音で）。
     mono = loop.mean(axis=1)

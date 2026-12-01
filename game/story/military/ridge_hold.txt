@@ -36,7 +36,7 @@ hold_turns = 10
 [talk 九日目の夜明け]
 place = ridge_path
 look = night
-music = talk_tense
+music = talk_warden
 > 9 日目の夜明け前。見張りに立っていた新兵が、少尉を揺り起こした。
 ノエ: 少尉、起きてください。尾根の奥に、灯りが動いています。
 ハーデン: 数は。
@@ -56,7 +56,7 @@ music = talk_tense
 # 主人公のいない場面: 石壁の内側で、守りの支度をする。
 [talk 石壁の内側]
 place = ridge_path
-music = talk_tense
+music = talk_warden
 > 夜が明けた。石壁の内側に、衛生兵が包帯と水を並べた。
 マルタ: ノエちゃん、手が震えてるわよ。
 ノエ: ……止まりません。昨日の騎士は、数えられました。今日は、灯りだけで、その倍より多いです。
@@ -96,7 +96,7 @@ music = battle_celis
 # 盤のカットシーン（docs/story.md の「盤のカットシーン」）: 少佐の本隊が、尾根の下（画面の外）から歩いて上がってくる。影刃の隊は、尾根の上（画面の外）へ退く。
 # 盤は対戦の終わりの配置とはつながらない（見せるための別の盤）。
 [board 本隊が着く]
-music = talk_bright
+music = talk_berk_bright
 unit ハーデン ally king 8,17
 unit ドーソン ally shield_trooper 7,16
 unit ノエ ally sniper 9,18
@@ -123,7 +123,7 @@ face ハーデン ヴァルト
 
 [talk 石壁の砦]
 place = ridge_path
-music = talk_garrison
+music = talk_berk_day
 マルタ: ……ドーソン。荷車も、炉も、まだ上がってくるわよ。
 ドーソン: 見えてる。……相変わらずだな、少佐どのは。
 マルタ: この尾根に、こんな人数。……あの日以来よ。
@@ -137,7 +137,7 @@ music = talk_garrison
 # 主人公のいない場面: 本隊の先駆けと、ドーソン。
 [talk 先駆けの兵]
 place = ridge_path
-music = talk_garrison
+music = talk_berk_day
 > 本隊の先駆けは、峠道を休まず駆け上がってきたと言った。
 先駆け: 曹長、お久しぶりです。練兵場で、教官の曹長に絞られた者です。
 ドーソン: 覚えてる。盾を落とした奴だな。
@@ -153,7 +153,7 @@ music = talk_garrison
 [talk 本隊の天幕]
 place = ridge_path
 look = command_tent
-music = talk_garrison
+music = talk_berk_day
 > 夕方。少佐の天幕の机には、偵察隊の報告が、日付の順に重ねてあった。
 ヴァルト: 報告は読んだわ、少尉。騎士の隊と 2 度。2 度とも、追わず、と書いてあったわね。
 ハーデン: はい、少佐。退く者は追いませんでした。自分で決めました。
@@ -174,7 +174,7 @@ music = talk_garrison
 [talk 炉の数]
 place = ridge_path
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > 日が落ちた。本隊の炉が、尾根のあちこちで燃えていた。
 マルタ: 炉の数、数えた？
 ドーソン: 数えないのが、お前の役目だろう。
@@ -189,7 +189,7 @@ music = talk_night
 [talk 遠眼鏡]
 place = ridge_path
 look = camp_night
-music = talk_night
+music = talk_berk_night
 > 本隊の荷から出た遠眼鏡は、新兵の手には少し重かった。
 ノエ: 少尉。岩山が、すぐそこに見えます。……光っています。山じゅう、石です。
 ハーデン: 騎士は見えるか。
@@ -206,7 +206,7 @@ music = talk_night
 
 [cut 九日目の終わり]
 color = night
-music = talk_night
+music = talk_berk_night
 その夜から、報告は伝令に持たせず、本隊の天幕へ手で渡すことになった。
 少尉は、最後の行に書いた。明朝、岩山へ。退いた騎士を追う。
 追う、と書くのは、初めてだった。

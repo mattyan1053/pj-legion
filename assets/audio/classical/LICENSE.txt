@@ -1,5 +1,7 @@
 Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg,
-fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg, hunt_peak.ogg, quartet_peak.ogg)
+fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg, hunt_peak.ogg, quartet_peak.ogg,
+talk_winter2.ogg, talk_autumn2.ogg, talk_summer2.ogg, talk_spring3.ogg, talk_op3.ogg, talk_romanze.ogg, talk_menuetto.ogg,
+talk_k421.ogg, talk_moonlight.ogg, talk_pathetique.ogg, talk_dawn.ogg - the talk_* files are described at the end of this file)
 
 fate_peak.ogg, kleine_peak.ogg and nobm_peak.ogg are described at the end of this file (different score sources and licences).
 
@@ -502,3 +504,43 @@ made from the Mutopia Project engraving, reference Mutopia-2006/07/30-790, types
   The typesetter placed the engraving in the public domain. The arrangement (the notes) is placed in the public domain. The audio (quartet_peak.ogg) uses the AVL Drumkits samples (CC BY-SA 3.0),
   so quartet_peak.ogg is released under CC BY-SA 3.0 (attribution: this repository; samples as listed above).
   Changes: the same as for fate_peak.ogg and kleine_peak.ogg.
+
+------------------------------------------------------------------------------
+Quiet arrangements for the story dialogue (talk_*.ogg; tools/classical_bgm/quiet.py). All of them are released under
+CC BY-SA 3.0 (attribution: this repository; instrument samples as listed above - MuseScore_General (MIT) and VSCO 2 CE (CC0);
+no drum samples). Changes (all): bars selected and looped; re-orchestrated for solo violin, strings, cello, double bass, horns,
+choir and pads; tempo changed; loudness normalised. For piano scores, the melody, the inner voice and the left hand are given
+to different instrument layers.
+
+talk_winter2.ogg, talk_autumn2.ogg, talk_summer2.ogg and talk_spring3.ogg are arrangements of Antonio Vivaldi, "The Four Seasons",
+Op. 8: "L'Inverno" (Winter) 2nd movement (Largo), "L'Autunno" (Autumn) 2nd movement (Adagio molto), "L'Estate" (Summer)
+2nd movement (Adagio - Presto) and "La Primavera" (Spring) 3rd movement (Danza pastorale), made from the same Mutopia Project
+engravings as above (Mutopia-2010/02/08-351, -350, -336, -301; typeset by "Anonymous"; CC BY-SA 3.0).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8
+
+talk_op3.ogg is an arrangement of Antonio Vivaldi, "L'estro armonico", Op. 3 No. 6 (RV 356), 2nd movement (Largo),
+made from the Mutopia Project engraving, reference Mutopia-2016/06/27-2048, typeset by Felix Janda (public domain).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O3/vivaldi-o3/vivaldi-o3-lys
+
+talk_romanze.ogg and talk_menuetto.ogg are arrangements of Wolfgang Amadeus Mozart, "Eine kleine Nachtmusik", K. 525,
+2nd movement (Romanze) and 3rd movement (Menuetto), made from the Mutopia Project engraving, reference Mutopia-2018/08/04-2230,
+typeset by Mike Blackstock (public domain).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MozartWA/KV525/MozartWA-KV525/MozartWA-KV525-lys
+
+talk_k421.ogg is an arrangement of Wolfgang Amadeus Mozart, String Quartet in D minor, K. 421, 1st movement (Allegro moderato),
+made from the Mutopia Project engraving, reference Mutopia-2013/07/07-273, typeset by Maurizio Tomasi (public domain).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MozartWA/KV421/k421/k421-lys
+
+talk_moonlight.ogg is an arrangement of Ludwig van Beethoven, Piano Sonata No. 14 "Moonlight", Op. 27 No. 2, 1st movement
+(Adagio sostenuto), made from the Mutopia Project engraving, reference Mutopia-2007/02/11-276, typeset by Stewart Holmes,
+licensed under Creative Commons Attribution-ShareAlike 2.5 (https://creativecommons.org/licenses/by-sa/2.5/legalcode).
+The adaptation is released under CC BY-SA 3.0, a later version with the same licence elements (CC BY-SA 2.5, section 4(b)).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O27/moonlight/moonlight-lys
+
+talk_pathetique.ogg is an arrangement of Ludwig van Beethoven, Piano Sonata No. 8 "Pathetique", Op. 13, 2nd movement
+(Adagio cantabile), made from the Mutopia Project engraving, reference Mutopia-2011/10/25-295, typeset by Chris Sawer (public domain).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O13/pathetique-2
+
+talk_dawn.ogg is an arrangement of the closing section (the dawn) of Modest Mussorgsky, "Night on Bald Mountain"
+(piano arrangement by Konstantin Chernov), made from the same Mutopia Project engraving as nobm_peak.ogg
+(Mutopia-2017/11/24-1892, typeset by Robert Clausecker, CC BY 3.0; attribution as for nobm_peak.ogg).
