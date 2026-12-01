@@ -112,6 +112,7 @@ music = talk_garrison
 
 [talk 教官室]
 place = drill_field
+look = office
 music = talk_garrison
 > 夕方。練兵場の教官室で、曹長は机の引き出しを空にしていた。
 マルタ: あら、もう片付けてるの。言ってから、半日も経ってないのに。
@@ -153,7 +154,7 @@ music = talk_night
 
 [talk 最後の報告]
 place = drill_field
-look = garrison_night
+look = office_night
 music = talk_night
 > 夜更け。教官室の灯りの下で、少尉は 6 日目の報告を書いた。
 ドーソン: まだ書いてましたか。最後の報告ですな。

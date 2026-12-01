@@ -52,6 +52,7 @@ music = talk_garrison
 
 [talk 手当ての天幕]
 place = drill_field
+look = aid_tent
 music = talk_garrison
 > 同じころ。ふもとの本隊の、手当ての天幕。曹長は、古なじみを見つけた。
 マルタ: はいはい、次の人。……あら。怪我もしてないのに来るなんて、珍しいじゃない、ドーソン。
@@ -131,7 +132,7 @@ music = talk_garrison
 
 [talk 同じ釜]
 place = boulder_pass
-look = mess_yard
+look = mess_hall
 music = talk_garrison
 > 夕方。峠の駐屯地の炊事場に、今日は椀が 4 つ並んだ。
 ノエ: マルタさんと曹長は、20 年のお知り合いなんですよね。入隊が、同じ年だったんですか。
@@ -152,7 +153,7 @@ music = talk_garrison
 
 [talk 三日目の夜]
 place = boulder_pass
-look = garrison_night
+look = office_night
 music = talk_night
 > 夜。少尉が報告を書いていると、衛生兵が包帯の束を持ってきた。
 マルタ: はい、約束の巻き方。……その前に。少尉さん、昼に言ったこと、本気なの。

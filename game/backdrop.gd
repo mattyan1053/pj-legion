@@ -9,6 +9,8 @@ const BattleScreen := preload("res://game/battle_screen.gd")
 const BoardView := preload("res://game/board_view.gd")
 const OrbitCamera := preload("res://game/orbit_camera.gd")
 const StageLook := preload("res://game/stage_look.gd")
+const RoomLooks := preload("res://game/stage_look/room_looks.gd")
+const RoomView := preload("res://game/room_view.gd")
 
 ## 回る速さ（ラジアン / 秒）。
 const TURN_SPEED := 0.05
@@ -34,6 +36,8 @@ var unit_sides: Array[int] = []
 ## （別の場所の会話とカットシーンの背景。盤ではなく、その場所として見せる）。
 var scenery_only := false
 var _view: BoardView
+## 家の中の背景（look が部屋の名前のとき。盤の代わりに置く。room_view.gd）。
+var _room: RoomView
 
 
 ## shown: 駒を立たせる対戦（盤は shown の盤を使う）。king_looks: 陣営ごとの将の姿（battle_source.gd の king_looks）。
@@ -47,6 +51,10 @@ func _init(board: Board = null, look := StageLook.DEFAULT, shown: Battle = null,
 
 
 func _ready() -> void:
+	if RoomLooks.has(_look):
+		_room = RoomView.new(_look)
+		add_child(_room)
+		return
 	StageLook.build_environment(self)
 	var board := _board if _board != null else BoardGenerator.generate(BoardGenerator.Stage.PLAIN, LOOK_SEED)
 	var view := BoardView.new()
@@ -86,9 +94,16 @@ func _add_unit(unit: Unit) -> void:
 
 
 func _process(delta: float) -> void:
+	if _rig == null:
+		return
 	_rig._target_yaw += TURN_SPEED * delta
 
 
-## 背景の盤の見た目（検査用）。
+## 背景の盤の見た目（検査用）。家の中の背景なら null。
 func board_view() -> BoardView:
 	return _view
+
+
+## 家の中の背景（検査用）。盤の背景なら null。
+func room_view() -> RoomView:
+	return _room
