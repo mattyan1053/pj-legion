@@ -201,7 +201,7 @@ func _queue_result_scene() -> void:
 		# 戦績の行がいちばん多い（5 行）ときも、行き先のボタンが下の帯にかからない。
 		var full := ResultSummary.new()
 		full.headline = "VICTORY"
-		full.reason = "プレイヤー1（青） の勝ち　敵の将を倒した"
+		full.reason = "プレイヤー1（青） の勝ち　敵の大将を倒した"
 		full.focus_name = "プレイヤー1（青）"
 		full.lines = [["マップ", "結晶の岩山"], ["経過ターン", "23 ターン"], ["敵軍撃破", "5 体"], ["中立撃破", "3 体"], ["聖遺物", "英知の聖遺物・勇気の聖遺物"]]
 		full.mvp_name = "シールドトルーパー Lv3"
@@ -874,7 +874,7 @@ func _queue_repair_scene() -> void:
 		var wreck := Monsters.wreck_at(battle, cell)
 		_expect(wreck != null, "残骸が残らなかった")
 		_expect(wreck != null and _scene.wreck_signed_ids() == [wreck.id], "直る兆しが出ていない: %s" % [_scene.wreck_signed_ids()])
-		_expect(_scene.wound_marked_ids() == [wound_gun.id], "巻かれた砲にだけ歯の輪が出ていない: %s" % [_scene.wound_marked_ids()])
+		_expect(_scene.wound_marked_ids() == [wound_gun.id], "巻かれた歯車砲にだけ歯の輪が出ていない: %s" % [_scene.wound_marked_ids()])
 		_end_turn())
 	_scripted.append(func() -> void:
 		var risen := battle.unit_at(cell)
