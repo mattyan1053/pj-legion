@@ -18,8 +18,8 @@
 [episode]
 title = 縫い目の発破
 map = crystal_quarry
-music = battle_eve
-climax_music = battle_final
+music = battle_berk_final
+climax_music = battle_berk_final
 
 [cast]
 ハーデン = ally
@@ -81,7 +81,7 @@ music = talk_tense
 [sortie]
 
 [talk 少佐の前]
-music = battle_eve
+music = battle_berk_final
 ピップ: 着いたっす。山の腹が、樽でびっしりっす。あれ全部、発破用っす。
 ノエ: 試しの 1 発は、もう撃たれたそうです……。残りが全部はじけたら、谷じゅうの亡者が出てきます。
 ヴァルト: {hero}少尉。教導隊は何をしているの。……まあいいわ。上官に刃向かう覚悟は、あるんでしょうね。

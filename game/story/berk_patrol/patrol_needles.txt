@@ -17,7 +17,8 @@
 [episode]
 title = 針の峠
 map = boulder_pass
-music = battle_boss
+music = battle_warden
+climax_music = battle_warden
 wins = boss_slain
 boss = 針の番人
 
@@ -66,7 +67,7 @@ music = talk_road
 
 # 盤のカットシーンの盤は、対戦の配置とは別（針の場所は、対戦でいちばん手前の右の 1 本と、その奥の 1 本に合わせた）。
 [board 峠の手前]
-music = battle_boss
+music = battle_warden
 unit ハーデン ally king 9,22
 unit ドーソン ally shield_trooper 8,21
 unit ノエ ally sniper 10,21
@@ -89,7 +90,7 @@ face マルタ ピップ
 マルタ: また一人で先に行ったのね。腕を出しなさい。……かすり傷よ。
 
 [talk 峠の前]
-music = battle_boss
+music = battle_warden
 ノエ: 針は動きません。大岩の脇の番人を、囲むように生えています。
 亡者の大男: 峠を……守れ……。通すな……。
 ドーソン: 回り込むか、盾で寄って叩くか。どっちでも付き合いますよ、少尉。

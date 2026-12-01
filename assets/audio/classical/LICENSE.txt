@@ -1,9 +1,12 @@
-Music in this directory (winter_peak3.ogg, winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg)
+Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg)
 
-winter_peak3.ogg and winter_peak4.ogg are arrangements of
+winter_peak4.ogg is an arrangement of
 Antonio Vivaldi, "L'Inverno" (Winter), Concerto Op. 8 No. 4, RV 297, 1st movement (Allegro non molto).
 summer_peak.ogg and summer_storm.ogg are arrangements of Antonio Vivaldi, "L'Estate" (Summer), Concerto Op. 8 No. 2, RV 315,
-3rd movement (Presto). The compositions are in the public domain.
+3rd movement (Presto).
+spring_peak.ogg is an arrangement of Antonio Vivaldi, "La Primavera" (Spring), Concerto Op. 8 No. 1, RV 269, 1st movement (Allegro).
+autumn_peak.ogg is an arrangement of Antonio Vivaldi, "L'Autunno" (Autumn), Concerto Op. 8 No. 3, RV 293, 1st movement (Allegro).
+The compositions are in the public domain.
 
 They were made by a script in this repository (tools/classical_bgm/) from the engraving data
 (LilyPond source) published by the Mutopia Project:
@@ -20,12 +23,24 @@ They were made by a script in this repository (tools/classical_bgm/) from the en
   Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
   https://creativecommons.org/licenses/by-sa/3.0/
 
+  "La Primavera / Spring", Op. 8, No. 1 -- Mutopia Project, reference Mutopia-2010/02/08-301
+  Typeset by "Anonymous" (maintainer as given in the source)
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8/spring/spring-lys
+  Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+  "L'Autunno / Autumn", Op. 8, No. 3 -- Mutopia Project, reference Mutopia-2010/02/08-350
+  Typeset by "Anonymous" (maintainer as given in the source)
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8/autumn/autumn-lys
+  Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+  https://creativecommons.org/licenses/by-sa/3.0/
+
 Changes: bars selected, reordered and looped; re-orchestrated (instruments added and reassigned:
 strings re-articulated, synth and electric bass, distorted guitar, timpani, percussion and drum kit, brass stabs,
 pads, melody doubled by a synth lead, added dissonant clusters and rhythm-section hits, dynamics changed);
 tempo changed; key raised by a semitone in the second climax of winter_peak4.ogg;
-a closing bar of new chords added before the loop point (winter_peak3.ogg, winter_peak4.ogg, summer_peak.ogg);
-rendered to audio with FluidSynth and the FluidR3_GM SoundFont (winter_peak3.ogg, winter_peak4.ogg and summer_peak.ogg:
+a closing bar of new chords added before the loop point (winter_peak4.ogg, summer_peak.ogg, spring_peak.ogg, autumn_peak.ogg);
+rendered to audio with FluidSynth and the FluidR3_GM SoundFont (winter_peak4.ogg, summer_peak.ogg, spring_peak.ogg and autumn_peak.ogg:
 with the sample libraries listed below, a script-made synth, filtering, saturation and reverb);
 loudness normalised.
 
@@ -37,7 +52,7 @@ and this game), indicate your changes, and release your version under the same l
 The instrument samples come from the FluidR3_GM SoundFont by Frank Wen (Copyright (c) 2000-2002, 2008 Frank Wen),
 released under the MIT License (notice below). The SoundFont itself is not included here.
 
-winter_peak3.ogg, winter_peak4.ogg and summer_peak.ogg additionally use samples from:
+winter_peak4.ogg, summer_peak.ogg, spring_peak.ogg and autumn_peak.ogg additionally use samples from:
 
   AVL Drumkits (Red Zeppelin kit, Red_Zeppelin_4_LV2.sf2) by Glen MacArthur, Copyright 2015 Glen MacArthur
   https://github.com/x42/avldrums.lv2 (as packaged in Debian/Ubuntu "avldrums.lv2-soundfont" 0.7.2)

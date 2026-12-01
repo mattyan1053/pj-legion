@@ -23,9 +23,10 @@
 
 ## 手順（build.sh の中身）
 
-1. `winter/`（「冬」第 1 楽章）と `summer/`（「夏」第 3 楽章）の楽譜（Mutopia の LilyPond 2.12 の原稿。手を入れずに置いてある）を作業用の場所へ写し、
+1. `winter/`（「冬」第 1 楽章）・`summer/`（「夏」第 3 楽章）・`spring/`（「春」第 1 楽章）・`autumn/`（「秋」第 1 楽章）の楽譜（Mutopia の LilyPond 2.12 の原稿。手を入れずに置いてある。`*-midi.ly` だけはこちらで書いた）を作業用の場所へ写し、
    `convert-ly` で 2.24 の書き方に直す（「夏」の頭の `old-relative` は 2.24 に無いので消す。和音は `\relative` の外にだけあるので、音の高さは変わらない）。
 2. `*-midi.ly` で、パートごと（独奏・第 1・第 2 ヴァイオリン・ヴィオラ・チェロ）の MIDI にする。`articulate.ly` がトリルを音に書き下す。
+   弱起のある楽譜（「春」）は、`arrange.py` が音を後ろへずらして、小節 1 を最初の小節にする（`PIECES` の `pickup`、`shift_pickup`）。
 3. `arrange.py` が版ごとに編曲する（`VERSIONS`）。作りは 4 つある:
    - **山と谷のある版**（`"peak_arrangement": True`。中身は `peak.py`。山1〜山4 と、「夏」の `summer_peak`）: 新重（暗く重い版を音色の組で鳴らしたもの）を土台に、
      1 周をゲーム音楽の型に並べ直す（区切りの役 intro / solo / build / pre / peak / break / rise / peak2 / end。中身は `peak.py` の頭）。
