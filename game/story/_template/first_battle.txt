@@ -134,7 +134,7 @@ unit = priest
 # [cast] の敵の話し手には将でない姿を書く（「亡者の術師 = enemy, skeleton_caller」）。
 # king = none
 # 手札ありの話（前の話までに札を解放した話。docs/story-hand.md）の、敵の山と必殺の札（敵の軍の札の鍵を「,」で区切る。none で無し）。
-# 書かなければ、軍のある敵は CPU の決め方の 7 枚と、必殺技と同じ札 1 枚。軍の無い敵（army = none）は札を持たない。
+# 書かなければ、山は無し、必殺の札は軍のある敵だけ、必殺技と同じ札 1 枚（手札なしの話と同じ強さ）。軍の無い敵（army = none）は札を持たない。
 # cards = shove, ward, rift
 # specials = eruption, starfall
 

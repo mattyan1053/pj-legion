@@ -84,7 +84,7 @@ var budget_up := 0
 var unlock_cards: Array[int] = []
 ## この話が手札ありか（物語の読み込み campaign.gd が、並びでこの話より前に札を解放したかで決める。docs/story-hand.md）。
 var hand := false
-## 敵の山と必殺の札（[enemy] の cards・specials。Card.Id の列）。書いていなければ null（既定: 軍のある敵は CPU の決め方の山と、必殺技と同じ札 1 枚）。
+## 敵の山と必殺の札（[enemy] の cards・specials。Card.Id の列）。書いていなければ null（既定: 山は無し、必殺の札は軍のある敵だけ、必殺技と同じ札 1 枚）。
 var enemy_cards: Variant = null
 var enemy_specials: Variant = null
 ## 人（プレイヤー1）の勝ち方: 守り切るターン数（0 なら無し）と、勝ち方の列（空ならいつもの勝ち方）。
@@ -187,7 +187,7 @@ func enemy_deck() -> Deck:
 		deck.cards = []
 		deck.specials = []
 	else:
-		deck.cards.assign(enemy_cards if enemy_cards != null else CpuCards.fill(deck))
+		deck.cards.assign(enemy_cards if enemy_cards != null else [])
 		var ult := Card.ult_card(enemy_army)
 		deck.specials.assign(enemy_specials if enemy_specials != null else ([ult] if ult >= 0 else []))
 	return _bound(deck, 1)

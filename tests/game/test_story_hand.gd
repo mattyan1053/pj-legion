@@ -71,14 +71,13 @@ func test_a_hand_episode_arms_the_hand_with_unlocked_cards() -> void:
 	assert_false(plain.create_battle().hand_on)
 
 
-## 敵の山: 書いていなければ、軍のある敵は CPU の決め方の 7 枚と必殺技と同じ札 1 枚、軍の無い敵（魔物）は札なし。
+## 敵の山: 書いていなければ山は無し、必殺の札は軍のある敵だけ必殺技と同じ札 1 枚。軍の無い敵（魔物）は札なし。
 func test_enemy_piles_default_by_army() -> void:
 	var episode: Episode = Episode.parse(ENEMY_PROBE)
 	assert_eq(episode.problems, PackedStringArray())
 	var deck := episode.enemy_deck()
 	assert_true(deck.exact_cards)
-	assert_eq(deck.cards.size(), Card.DECK_SIZE)
-	assert_true(Card.is_deck(deck.cards, UnitKind.Army.FANTASY))
+	assert_eq(deck.cards, [])
 	assert_eq(deck.specials, [Card.Id.ERUPTION])
 	var monsters: Episode = Episode.parse(ENEMY_PROBE.replace("army = fantasy", "army = none").replace("unit = paladin\nunit = sorcerer", "unit = skeleton_brute"))
 	assert_eq(monsters.problems, PackedStringArray())
