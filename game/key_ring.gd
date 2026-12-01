@@ -4,6 +4,11 @@ extends Control
 
 const Palette := preload("res://game/ui_palette.gd")
 
+## 開いている間、ほかの所で選んでいるものの枠を隠す（窓の土台 window_base.gd が入る）。
+## 枠はいちばん上に描くので、同じ層に置いた窓（タイトルのクレジットなど）の上にも、後ろの画面の枠が重なって見えてしまうため。
+## 隠すだけで、選びはそのまま（窓を閉じれば枠が戻る）。窓の中で選んでいるものの枠は隠さない。
+const COVER := &"key_ring_cover"
+
 ## 枠を、囲むものの外へ出す幅（px）と、線の太さ、角の丸み。
 const PAD := 4.0
 const WIDTH := 3
@@ -42,7 +47,7 @@ func _draw() -> void:
 
 
 func _follow() -> void:
-	var shown := target != null and is_instance_valid(target) and target.is_visible_in_tree()
+	var shown := target != null and is_instance_valid(target) and target.is_visible_in_tree() and not _covered()
 	visible = shown
 	if not shown:
 		return
@@ -51,3 +56,13 @@ func _follow() -> void:
 		global_position = rect.position
 		size = rect.size
 		queue_redraw()
+
+
+## target の外の窓（COVER）が開いているか。
+func _covered() -> bool:
+	if not is_inside_tree():
+		return false
+	for node: Node in get_tree().get_nodes_in_group(COVER):
+		if node is CanvasItem and (node as CanvasItem).is_visible_in_tree() and not node.is_ancestor_of(target):
+			return true
+	return false
