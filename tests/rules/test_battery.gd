@@ -90,6 +90,18 @@ func test_a_versus_battery_is_there_only_in_versus() -> void:
 	assert_eq(Scenario.on_map(map, "").make_board(1).battery_cells.size(), 0, "話の定義は置かない")
 
 
+## P は対戦モードだけの通り道: 対戦モードの戦いの定義では平地、話（for_versus が偽）では障害物。
+func test_a_versus_pass_opens_only_in_versus() -> void:
+	assert_eq(HandMap.new(["..2..", "##P##", "..1.."] as Array[String]).problems(), [HandMap.Problem.HQ_NOT_CONNECTED] as Array[HandMap.Problem],
+			"話の形（通り道が障害物）でも本陣どうしが通じること")
+	var map := HandMap.new(["..2..", "##P..", ".....", "..1.."] as Array[String])
+	assert_true(map.is_valid())
+	assert_true(map.has_versus_objects())
+	assert_eq(map.make_board().terrain_at(Vector2i(2, 1)), Terrain.Type.OBSTACLE)
+	assert_eq(map.make_board(true).terrain_at(Vector2i(2, 1)), Terrain.Type.NORMAL)
+	assert_eq(Scenario.on_map(map, "", true).make_board(1).terrain_at(Vector2i(2, 1)), Terrain.Type.NORMAL)
+
+
 func test_batteries_sit_outside_the_reach_of_mid_bosses() -> void:
 	var reach := Neutral.TERRITORY_RADIUS + UnitKind.attack_range(UnitKind.Id.ELITE_MINION)
 	for stage in STAGES:
