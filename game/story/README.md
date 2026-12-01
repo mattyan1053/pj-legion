@@ -64,3 +64,4 @@
 5. [迎えを待つ谷](berk_patrol/patrol_shells.txt)
 6. （演習）[夜のにじむ森](berk_patrol/patrol_night.txt)
 7. （演習）[白い縁の人形](berk_patrol/patrol_clockwork.txt)
+8. （演習）[月の無い野](berk_patrol/patrol_wolves.txt)
