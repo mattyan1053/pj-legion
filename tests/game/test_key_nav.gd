@@ -453,3 +453,31 @@ func test_board_arrows_follow_the_camera() -> void:
 	assert_eq(Keys.board_step(Vector2.UP, PI / 2.0), Vector2i(-1, 0), "横から見れば、上は盤の横")
 	var up := Keys.board_step(Vector2.UP, PI / 4.0 - 0.01) as Vector2i
 	assert_true(absi(up.x) + absi(up.y) == 1, "斜めから見ても、1 マスずつ")
+
+
+## 初期位置の縮図をキーで動かしている間に、Tab でほかのボタンへ移る・マウスを動かすと、縮図を動かすのをやめる。
+func test_the_deploy_map_lets_go_on_tab_and_mouse() -> void:
+	var episode: RefCounted = null
+	for found: RefCounted in Story.all_episodes():
+		if found.id == &"ridge_path":
+			episode = found
+	var context := AppContext.new()
+	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
+	context.scene = Story.SORTIE
+	var screen: Node = preload("res://game/sortie_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	var map: Control = screen.deploy_map()
+	screen.keys().select(map)
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_true(map.is_keying())
+	screen._unhandled_input(_key(KEY_TAB))
+	assert_false(map.is_keying(), "Tab でほかのボタンへ移ったら、縮図を動かすのをやめる")
+	assert_ne(screen.keys().current(), map)
+	screen.keys().select(map)
+	screen._unhandled_input(_key(KEY_ENTER))
+	screen._input(_move())
+	assert_false(map.is_keying(), "マウスを動かしたら、縮図を動かすのをやめる")
+	screen.free()
