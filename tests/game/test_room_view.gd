@@ -7,6 +7,22 @@ const Backdrop := preload("res://game/backdrop.gd")
 const StageLook := preload("res://game/stage_look.gd")
 const STORY_DIR := "res://game/story"
 
+## 騎士領の話で、屋内で話す場面と、その部屋（#771。外の景色で代用していた場面を部屋にしたもの）: [話のファイル, 場面の見出し, 部屋]。
+const INDOOR_SCENES := [
+	["fantasy/trial_fireball.txt", "[talk 蔵の戸]", &"storehouse"],
+	["fantasy/trial_ward.txt", "[talk 祈りの手]", &"chapel_room"],
+	["fantasy/trial_eruption.txt", "[talk 蔵の盾]", &"storehouse"],
+	["fantasy/trial_eruption.txt", "[talk 四人の卓]", &"court_hall"],
+	["fantasy/trial_eruption.txt", "[talk 五日目の夜]", &"court_hall_night"],
+	["fantasy/trial_evolution.txt", "[talk 出立の前]", &"study"],
+	["fantasy/trial_evolution.txt", "[talk 最後の夕餉]", &"court_hall"],
+	["fantasy/trial_evolution.txt", "[talk 六日目の夜]", &"study_night"],
+	["fantasy/mist_forest.txt", "[talk 森の砦の夜]", &"knight_hall_night"],
+	["fantasy/ridge_siege.txt", "[talk 砦の中]", &"fort_room"],
+	["fantasy/ridge_bones.txt", "[talk 返す護符]", &"fort_room"],
+	["fantasy/ridge_bones.txt", "[talk 砦の卓]", &"fort_room"],
+]
+
 
 ## どの部屋も、形と光が表にあり、置く素材が読める。
 func test_every_room_has_a_layout_and_a_light() -> void:
@@ -33,7 +49,7 @@ func test_every_room_has_a_layout_and_a_light() -> void:
 ## 部屋の背景は、盤を置かずに部屋を組み、カメラを持つ。灯りは光の表のとおり（夜は点き、昼は点かない）。
 func test_a_room_backdrop_builds_the_room_instead_of_the_board() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	for room: StringName in [&"office_night", &"aid_tent"]:
+	for room: StringName in RoomLooks.ROOMS:
 		var backdrop := Backdrop.new(null, room)
 		backdrop.scenery_only = true
 		tree.root.add_child(backdrop)
@@ -45,6 +61,16 @@ func test_a_room_backdrop_builds_the_room_instead_of_the_board() -> void:
 		var lit: bool = RoomLooks.light_of(room)[RoomLooks.LAMP_ENERGY] > 0.0
 		assert_eq(lamps > 0, lit, "%s の灯り %d" % [room, lamps])
 		assert_true(view.find_children("*", "Camera3D", false, false).size() == 1, "%s のカメラ" % room)
+		var layout := RoomLooks.layout_of(room)
+		var windows := 0
+		if not layout.has(RoomLooks.TENT):
+			for key: StringName in [RoomLooks.BACK, RoomLooks.LEFT, RoomLooks.RIGHT]:
+				for path: String in layout[key]:
+					windows += 1 if RoomLooks.WINDOWS.has(path) else 0
+		var glows := 0
+		for found in view.find_children("*", "MeshInstance3D", false, false):
+			glows += 1 if (found as MeshInstance3D).mesh is QuadMesh else 0
+		assert_eq(glows, windows, "%s の窓（弓形の窓も）の外に、光る空の板" % room)
 		backdrop.free()
 
 
@@ -61,6 +87,22 @@ func test_every_room_is_used_by_a_story() -> void:
 					used[StringName(line.trim_prefix("look = "))] = true
 	for room: StringName in RoomLooks.ROOMS:
 		assert_true(used.has(room), "部屋 %s を使う会話がある" % room)
+
+
+## 騎士領の話の屋内の場面は、外の景色でなく部屋で映す（INDOOR_SCENES。場面の見出しの下の look の行）。
+func test_knight_indoor_scenes_use_rooms() -> void:
+	for entry: Array in INDOOR_SCENES:
+		var lines := FileAccess.get_file_as_string(STORY_DIR.path_join(entry[0])).split("\n")
+		var at := lines.find(entry[1])
+		assert_true(at >= 0, "%s に場面 %s" % [entry[0], entry[1]])
+		var look := ""
+		for i in range(at + 1, lines.size()):
+			if not (lines[i].begins_with("place = ") or lines[i].begins_with("look = ") or lines[i].begins_with("music = ") or lines[i].begins_with("color = ")):
+				break
+			if lines[i].begins_with("look = "):
+				look = lines[i].trim_prefix("look = ")
+		assert_eq(StringName(look), entry[2], "%s の %s の背景" % [entry[0], entry[1]])
+		assert_true(RoomLooks.has(entry[2]), "%s は部屋" % entry[2])
 
 
 ## 文書の「使える背景」の家の中の表に、どの部屋も載る。

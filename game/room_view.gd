@@ -127,7 +127,7 @@ func _build_walls(layout: Dictionary, tint: Color, light: Dictionary) -> void:
 ## 壁 1 枚。窓なら、外に光る空の板と、部屋へ差す光を置く。
 func _wall(path: String, at: Vector3, yaw: float, tint: Color, light: Dictionary) -> void:
 	_place(path, at, yaw, 1.0, tint)
-	if path != RoomLooks.WINDOW:
+	if not RoomLooks.WINDOWS.has(path):
 		return
 	var outward := Vector3.FORWARD if yaw == 0.0 else Vector3(signf(at.x), 0.0, 0.0)  # 部屋の外の向き
 	var glow := MeshInstance3D.new()

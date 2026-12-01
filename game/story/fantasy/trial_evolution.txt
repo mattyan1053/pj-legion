@@ -127,7 +127,7 @@ music = talk_court
 # 対戦のあとの、別の場所の会話。修練の終わりと、出立の前。
 [talk 出立の前]
 place = drill_field
-look = trial_court
+look = study
 music = talk_tense
 > 修練を終えた修練場に、森の砦から知らせが届いた。
 イェルダ: 導師。岩山の向こうに、連邦の斥候が出ました。隊を出します。初めての、外の戦であります。
@@ -163,7 +163,7 @@ music = talk_tense
 
 [talk 最後の夕餉]
 place = drill_field
-look = trial_court
+look = court_hall
 music = talk_court
 > 夕べ。修練場での、最後の夕餉。上座には、今夜も椀が 1 つ置いてある。
 ティオ: 騎士長。外へ出たら、王さまの椀はどうするんですか。
@@ -181,7 +181,7 @@ music = talk_court
 
 [talk 六日目の夜]
 place = drill_field
-look = knight_hall_night
+look = study_night
 music = talk_night
 > 夜。騎士長は、掟の書を荷の上に置いて、しばらく眺めていた。
 ウル: 持って出るのか、それを。

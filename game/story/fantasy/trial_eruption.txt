@@ -131,7 +131,7 @@ music = talk_court
 
 [talk 四人の卓]
 place = drill_field
-look = trial_court
+look = court_hall
 music = talk_court
 > 夕べ。卓の 4 つの辺が、初めて埋まった。上座だけが、空いている。
 ティオ: 見て、騎士長！ 卓がぜんぶ埋まった！ ぼく、もう半分じゃない。4 分の 1 だ！
@@ -148,7 +148,7 @@ music = talk_court
 
 [talk 五日目の夜]
 place = drill_field
-look = court_night
+look = court_hall_night
 music = talk_night
 > 夜。騎士長が剣を研いでいると、影刃が砥石の向かいに座った。
 セリス: 3 代ものだってね、その剣。研ぎすぎて、そのうち針になるよ。

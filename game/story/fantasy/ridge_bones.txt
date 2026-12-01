@@ -95,6 +95,7 @@ music = talk_aftermath
 
 [talk 返す護符]
 place = ridge_path
+look = fort_room
 music = talk_aftermath
 > 石壁の内側。連邦の怪我人が、壁にもたれて並んでいた。
 イェルダ: これを。
