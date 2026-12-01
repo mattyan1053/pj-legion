@@ -346,6 +346,7 @@ func _queue_replay_scene() -> void:
 		_expect(not _scene.playback_spectating(), "リプレイのあとも、人の駒をカメラが追う")
 		# リプレイして、すぐ「リザルトへ」。
 		_scene.result_screen().press_replay()
+		_expect(_scene.replay_keys().current() == null, "前のリプレイでキーで選んだ帯のボタンが、次のリプレイでも選ばれたまま（Enter で押してしまう）")
 		_scene.stop_replay()
 		_expect(not _scene.is_replaying() and _scene.battle == ended[0] and _scene.result_title() != "", "「リザルトへ」で、リザルトへ戻らない")
 		# リプレイして、行動を見せている途中に「リザルトへ」（見せ終えてから戻る。戻るまで、次の手は待つ）。
