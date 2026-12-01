@@ -165,7 +165,7 @@ func _seek(count: int) -> void:
 	_refresh()
 	_rig.focus_on(_camera_point(battle.phase))
 	_sync_replay_climax(climax)
-	_hud.show_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase])
+	_hud.show_phase_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase], battle.phase)
 	_update_time_scale()
 	_show_replay_state()
 

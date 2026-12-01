@@ -7,6 +7,12 @@ func show_banner(text: String, color: Color, strong := false) -> void:
 	_banner.play(text, color, strong)
 
 
+## 番の知らせ。side の軍の紋（side_armies）を文字の左右に立てる（軍が分からなければ、紋なしのふつうの帯）。
+func show_phase_banner(text: String, color: Color, side: int) -> void:
+	var army: UnitKind.Army = side_armies[side] if side >= 0 and side < side_armies.size() else UnitKind.Army.NONE
+	_banner.play(text, color, false, army)
+
+
 ## 画面の中央の大きな文字が出ているか（スクリーンショットの道具が、消えるのを待つ）。
 func is_banner_shown() -> bool:
 	return _banner.visible

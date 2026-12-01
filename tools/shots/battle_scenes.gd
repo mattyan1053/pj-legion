@@ -2,6 +2,8 @@ extends "res://tools/shots/setup_scenes.gd"
 ## スクリーンショットの場面: 対戦の操作（選ぶ、メニュー、脅威範囲、カメラ、ミニマップ）と、手で作ったマップの対戦の始め。
 ## 見込みと情報・決着・ログは、次の battle_info_scenes.gd。
 
+const BannerBand := preload("res://game/banner_band.gd")
+
 
 ## 一覧の最初の手で作ったマップ（画面に出していないものも）。無ければ空。
 func _first_hand_field() -> StringName:
@@ -80,6 +82,25 @@ func _scene_phase_camera() -> bool:
 		return false
 	_scene.mark_cell(focus.cell)  # 寄った駒を示す（撮るためだけ）
 	print("screenshots: フェーズの始めに寄った駒 %s %s" % [Names.kind(focus.kind), focus.cell])
+	return true
+
+
+## 番の知らせの帯の途中（相手の番に替わった直後。帯の左右に軍の紋が立ち、光が帯を横切っている）。
+func _scene_phase_banner() -> bool:
+	if not _advance(func() -> bool: return _battle.turn >= 2 and _battle.phase == Unit.Side.PLAYER1 and _cpu.next_action(_battle) is EndPhaseAction):
+		return false
+	_show()
+	_scene.act(EndPhaseAction.new())
+	var waited := 0.0
+	while not (_battle.phase == Unit.Side.PLAYER2 and _scene.is_banner_shown()) and waited < 5.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if not _scene.is_banner_shown():
+		return false
+	# 紋が開き終え（BannerBand.CREST_TIME）、光が帯の半ばを横切るころまで、ゲームの時間で待つ（遅くした時間で、撮るコマのずれを小さくする）。
+	_scene.set_time_scale_base(SLOW_MOTION)
+	await get_tree().create_timer(BannerBand.CREST_TIME + BannerBand.SWEEP_TIME * 0.3).timeout
+	_mid_animation = true
 	return true
 
 
