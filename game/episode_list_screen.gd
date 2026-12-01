@@ -36,6 +36,7 @@ const ItemIcon := preload("res://game/item_icon.gd")
 const CostGems := preload("res://game/cost_gems.gd")
 const App := preload("res://game/app.gd")
 const HeroNameWindow := preload("res://game/hero_name_window.gd")
+const ScreenSize := preload("res://game/screen_size.gd")
 
 signal finished(outcome: StringName)
 
@@ -48,6 +49,9 @@ const ROSTER_ITEM := 28.0
 ## 縮図の 1 マスの大きさ（px）と、縮図を置く枠の高さ。
 const MAP_CELL := 8
 const MAP_HEIGHT := 180.0
+## 縦長の窓（論理の高さが 720 より高い。4:3 なら 960）で、増えた高さのうち、縮図を高くするのに使う割合と上限（px）。残りは下の欄の上の空き。
+const TALL_MAP_SHARE := 0.6
+const TALL_MAP_MAX := 150.0
 ## 縮図の右下に重ねる、その話の顔（敵の話し手の姿のアイコン）の大きさ（px）。
 const FACE_SIZE := 72.0
 ## 主な人物の欄（物語のファイルの [cast]）: 姿の額の大きさと、人と人の間（px）。
@@ -65,6 +69,8 @@ const COLOR_LOCKED := Palette.TEXT_OFF
 var context: AppContext
 ## 話（episode.gd）-> カード（Button）。
 var _cards := {}
+## 縮図の高さ（縦長の窓では高くする。_ready で決める）。
+var _map_height := MAP_HEIGHT
 ## 下の欄の、兵の額と持ち物の印の並び（検査用）。
 var _roster_kinds: HBoxContainer
 var _roster_items: HBoxContainer
@@ -94,6 +100,9 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(UiTheme.vista_shade())
+	# 縦長の窓では、増えた高さで縮図を大きくし（その話のマップの絵）、下の欄とボタンは画面の下へ寄せる。
+	var tall := maxf(0.0, get_viewport().get_visible_rect().size.y - ScreenSize.base_size().y) if is_inside_tree() else 0.0
+	_map_height = MAP_HEIGHT + minf(tall * TALL_MAP_SHARE, TALL_MAP_MAX)
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.offset_top = 36.0
@@ -133,7 +142,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	_scroll = scroll
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0.0, MAP_HEIGHT + 172.0)
+	scroll.custom_minimum_size = Vector2(0.0, _map_height + 172.0)
 	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(scroll)
 	# 左右に余白を置き、送り切ったときもカードが画面の端に付かないようにする（マップ選択とそろえる）。
@@ -155,6 +164,11 @@ func _ready() -> void:
 		_cards[episode] = card
 	scroll.ensure_control_visible.call_deferred(_cards[context.story.next_episode()])
 
+	if tall > 0.0:
+		var gap := Control.new()
+		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(gap)
 	root.add_child(roster_note(army))
 
 	var footer := HBoxContainer.new()
@@ -407,7 +421,7 @@ func _build_card(episode: Episode) -> Button:
 	var available: bool = context.story.is_available(episode)
 	var card := Button.new()
 	card.focus_mode = Control.FOCUS_NONE
-	card.custom_minimum_size = Vector2(CARD_WIDTH, MAP_HEIGHT + 170.0)
+	card.custom_minimum_size = Vector2(CARD_WIDTH, _map_height + 170.0)
 	Steady.mark(card, "episodes.card")
 	card.disabled = not available
 	card.set_meta(&"sound", &"ui_confirm")  # 決める音（sound.gd）
@@ -448,7 +462,7 @@ func _build_card(episode: Episode) -> Button:
 	map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	map.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	map.custom_minimum_size = Vector2(0.0, MAP_HEIGHT)
+	map.custom_minimum_size = Vector2(0.0, _map_height)
 	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not available:
 		map.modulate = Color(0.45, 0.45, 0.45)
