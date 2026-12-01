@@ -36,6 +36,9 @@ func make_setup(battle_seed: int) -> MatchSetup:
 	# 敵の部隊は戦いの定義が決め打ちにしているので、CPU の編成は作られない（MatchSetup.on_scenario）。
 	var setup := MatchSetup.on_scenario(scenario(), battle_seed, Unit.Side.PLAYER1, human_deck)
 	setup.placements[Unit.Side.PLAYER1] = placement.duplicate()
+	# 手札ありの話（前の話までに札を解放した話。docs/story-hand.md）。必殺技は必殺の札に替わる。
+	if episode.hand:
+		setup.rules.append(OptionalRules.HAND)
 	return setup
 
 

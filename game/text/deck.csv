@@ -106,6 +106,7 @@ deck.pile.count,山札 {count} / {max}　必殺 {specials} / {special_max}
 deck.pile.edit,変更
 deck.pile.auto,おまかせ
 deck.pile.auto_note,未選択: 対戦では CPU と同じ選び方
+deck.pile.locked,未解放
 deck.pile.kind.common,共通
 deck.pile.kind.army,軍
 deck.pile.kind.special,必殺

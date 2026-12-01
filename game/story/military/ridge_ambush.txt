@@ -208,3 +208,6 @@ deploy = 8,7
 [unlock]
 item = speed_boots
 budget = 2
+card = snare
+card = orders
+card = reserves

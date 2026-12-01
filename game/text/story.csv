@@ -11,6 +11,7 @@ story.episodes.sub,話の選択
 story.episodes.back,物語選択へ戻る
 story.episodes.resume,話の一覧へ戻る
 story.episodes.reward_budget,コスト +{amount}
+story.episodes.reward_cards,札 {names}
 story.episodes.cleared,クリア済み
 story.episodes.locked,第 {number} 話クリアで解放
 story.episodes.not_cleared,未クリア
@@ -73,11 +74,17 @@ story.news.speaker,解放
 story.news.unit,新しい兵「{unit}」が加わった
 story.news.item,持ち物「{item}」を手に入れた。効果: {effect}
 story.news.trait,軍略「{name}」を得た。効果: {text}
+story.news.card,札「{name}」を手に入れた。効果: {text}
 story.news.budget,コスト上限が {budget} に上がった
 story.unlock.title,解放
 story.unlock.kind.unit,新しい兵
 story.unlock.kind.item,新しい持ち物
 story.unlock.kind.trait,新しい軍略
+story.unlock.kind.card,新しい札
+story.unlock.kind.special,新しい必殺の札
+story.unlock.card.common,どの軍も使える札
+story.unlock.card.army,この軍だけの札
+story.unlock.card.special,対戦で 1 回だけ使える札
 story.unlock.kind.budget,コスト上限
 story.unlock.kind.other,解放
 story.unlock.unit_text,{skill}: {summary}

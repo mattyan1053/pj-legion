@@ -10,7 +10,7 @@ func _read_side(file: RefCounted, section: String, side: int) -> void:
 			file.problem(1, "[enemy] の節が無い（敵の軍 army と、部隊 unit を書く）")
 		return
 	var keys := ["unit", "deploy", "trait", "oath", "name", "short"]
-	keys.append_array(["start_gauge"] if side == 0 else ["army", "king_figure", "king", "spare_boss"])
+	keys.append_array(["start_gauge"] if side == 0 else ["army", "king_figure", "king", "spare_boss", "cards", "specials"])
 	var values: Dictionary = file.values(section, keys, ["unit", "deploy", "oath"])
 	_read_trait(file, values, side)
 	if values.has("name"):
@@ -101,6 +101,33 @@ func _read_side(file: RefCounted, section: String, side: int) -> void:
 					var kind := StoryFile.enum_value(UnitKind.Id, (unit_entry["value"] as String).split(",")[0].split("+")[0])
 					if kind >= 0 and UnitKind.army(kind as UnitKind.Id) != UnitKind.Army.NONE:
 						file.problem(unit_entry["line"], "軍の無い敵（army = none）に、軍の駒は置けない: %s" % UnitKind.Id.keys()[kind].to_lower())
+	if values.has("cards"):
+		enemy_cards = _card_list(file, values["cards"][0], Card.pool(enemy_army), Card.DECK_SIZE, "cards")
+	if values.has("specials"):
+		enemy_specials = _card_list(file, values["specials"][0], Card.specials_of(enemy_army), Card.SPECIAL_COUNT, "specials")
+
+
+## 敵の山か必殺の札の行（「,」で区切った札の鍵。none なら無し）を読む。pool はその軍の札、most は枚数の上限。
+func _card_list(file: RefCounted, entry: Dictionary, pool: Array[int], most: int, key: String) -> Array[int]:
+	var cards: Array[int] = []
+	var text := String(entry["value"]).strip_edges()
+	if text == "none":
+		return cards
+	if enemy_army == UnitKind.Army.NONE:
+		file.problem(entry["line"], "軍の無い敵（army = none）は札を持たない（%s は書けない）" % key)
+		return cards
+	for word in text.split(",", false):
+		var card := Card.from_key(StringName(word.strip_edges()))
+		if card < 0 or not pool.has(card):
+			file.problem(entry["line"], "%s に書けるのは、敵の軍の札: %s" % [key, word.strip_edges()])
+		elif cards.has(card):
+			file.problem(entry["line"], "%s に同じ札が 2 度ある: %s" % [key, word.strip_edges()])
+		else:
+			cards.append(card)
+	if cards.size() > most:
+		file.problem(entry["line"], "%s は %d 枚まで（いま %d 枚）" % [key, most, cards.size()])
+		cards.resize(most)
+	return cards
 
 
 ## 陣営の軍略（trait）と誓いの組（oath。trait = oath のときだけ。「1, 2」の形で、unit の行を 1 から数えた番号）。

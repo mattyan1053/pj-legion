@@ -252,3 +252,5 @@ say = セリス: 崖の脇からも回り込みな。尾根ごと落とすよ！
 [unlock]
 item = long_scope
 budget = 2
+card = disrupt
+card = fall_in

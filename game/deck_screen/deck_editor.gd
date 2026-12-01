@@ -784,7 +784,7 @@ func _on_roster(index: int, what: StringName) -> void:
 			_set_hover(-1)
 
 
-# ---- 手札の山（対戦用の部隊だけ。docs/hand-cards.md） ----
+# ---- 手札の山（対戦用の部隊と、札を解放した物語の部隊。docs/hand-cards.md・docs/story-hand.md） ----
 
 
 ## 部隊の並びの下の、手札の山の欄: 見出し「山」、選んだ枚数、札の名前の並び、窓を開くボタン。大きさは決まっている。
@@ -820,6 +820,8 @@ func _build_pile_box() -> Control:
 
 ## 必殺技の欄の代わりに、選んだ必殺の札を出すか（対戦用の部隊で、対戦設定の手札が「あり」のとき。手札ありの対戦では、必殺技は必殺の札に替わる）。
 func shows_specials() -> bool:
+	if shows_pile() and _deck.rules.limits_cards():
+		return true  # ストーリー用の部隊は、札を解放した物語だけ山の欄が出る（その物語の手札ありの話は、必殺技が必殺の札に替わる）
 	return shows_pile() and context != null and context.match_choice != null and context.match_choice.has_rule(OptionalRules.HAND)
 
 
@@ -858,9 +860,13 @@ func _specials_row() -> VBoxContainer:
 	return box
 
 
-## 手札の山の欄を出すか（対戦用の部隊だけ。ストーリーには手札が無い）。
+## 手札の山の欄を出すか（対戦用の部隊と、札を 1 枚でも解放した物語のストーリー用の部隊。docs/story-hand.md）。
 func shows_pile() -> bool:
-	return _deck != null and _deck.rules.id == DeckRules.versus().id and _deck.army != UnitKind.Army.NONE
+	if _deck == null or _deck.army == UnitKind.Army.NONE:
+		return false
+	if _deck.rules.limits_cards():
+		return not _deck.rules.card_pool(_deck.army).is_empty()
+	return _deck.rules.id == DeckRules.versus().id
 
 
 func _refresh_pile() -> void:

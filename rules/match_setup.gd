@@ -121,10 +121,16 @@ func deck_of(side: Unit.Side) -> Deck:
 
 
 ## side の手札の山（Card.Id の並び。docs/hand-cards.md）。部隊の山が 7 枚に足りなければ、CPU の決め方で足す（CpuCards.fill）。
+## 部隊の決まりが札を絞っていれば（ストーリー）、選べる札だけを残し、選べる札から足す（選べる札が 7 枚より少なければ、その枚数。docs/story-hand.md）。
+## 書いたとおりに使う部隊（Deck.exact_cards。話の敵）は、そのまま。
 func cards_of(side: Unit.Side) -> Array[int]:
 	var deck := deck_of(side)
 	if deck == null:
 		return []
+	if deck.exact_cards:
+		return deck.cards.duplicate()
+	if deck.rules != null and deck.rules.limits_cards():
+		return CpuCards.fill_within(deck, deck.rules.card_pool(deck.army))
 	return deck.cards.duplicate() if Card.is_deck(deck.cards, deck.army) else CpuCards.fill(deck)
 
 
@@ -133,6 +139,10 @@ func specials_of(side: Unit.Side) -> Array[int]:
 	var deck := deck_of(side)
 	if deck == null:
 		return []
+	if deck.exact_cards:
+		return deck.specials.duplicate()
+	if deck.rules != null and deck.rules.limits_cards():
+		return CpuCards.fill_specials_within(deck, deck.rules.special_pool(deck.army))
 	return deck.specials.duplicate() if Card.is_specials(deck.specials, deck.army) else CpuCards.fill_specials(deck)
 
 

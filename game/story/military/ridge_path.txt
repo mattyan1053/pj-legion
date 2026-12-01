@@ -186,3 +186,11 @@ unit = sorcerer
 
 [unlock]
 unit = commando
+card = shove
+card = pull
+card = swap
+card = retreat
+card = restock
+card = barrage
+card = sandbag
+card = assault

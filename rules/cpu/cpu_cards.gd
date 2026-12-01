@@ -528,6 +528,25 @@ static func fill_specials(deck: Deck) -> Array[int]:
 	return _filled(deck.specials, Card.specials_of(deck.army), choose_specials(deck), Card.SPECIAL_COUNT)
 
 
+## 部隊 deck の山を、選べる札 pool（ストーリーの決まりで解放した札）だけで、Card.DECK_SIZE 枚（pool が少なければ、その枚数）にそろえる。
+## 部隊が選んだ札のうち pool にあるものを残し、足りないぶんを CPU の決め方の順（choose_cards の順のうち pool にあるもの）で足す。
+static func fill_within(deck: Deck, pool: Array[int]) -> Array[int]:
+	var order: Array[int] = []
+	for card: Card.Id in RANK:
+		if pool.has(card) and _fits(card, deck):
+			order.append(card)
+	return _filled(deck.cards, pool, order, Card.DECK_SIZE)
+
+
+## 部隊 deck の必殺の札を、選べる札 pool だけで、Card.SPECIAL_COUNT 枚（pool が少なければ、その枚数）にそろえる（fill_within と同じ決め方）。
+static func fill_specials_within(deck: Deck, pool: Array[int]) -> Array[int]:
+	var order: Array[int] = []
+	for card: Card.Id in SPECIAL_RANK:
+		if pool.has(card):
+			order.append(card)
+	return _filled(deck.specials, pool, order, Card.SPECIAL_COUNT)
+
+
 static func _filled(chosen: Array[int], pool: Array[int], order: Array[int], count: int) -> Array[int]:
 	var cards: Array[int] = []
 	for card: int in chosen:

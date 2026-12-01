@@ -94,6 +94,8 @@ class Line:
 	var unit_kind := -1
 	var item := -1
 	var troop_trait := -1
+	## 札の知らせの行の札（Card.Id。docs/story-hand.md）。無ければ -1。
+	var card := -1
 	## コスト上限の知らせの行の、上がったあとの上限と、上がった量（ほかの行は -1 と 0）。
 	var budget := -1
 	var budget_up := 0
