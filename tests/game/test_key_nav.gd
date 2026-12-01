@@ -9,6 +9,7 @@ const Settings := preload("res://game/settings.gd")
 const OverlayStack := preload("res://game/overlay_stack.gd")
 const ConfirmWindow := preload("res://game/confirm_window.gd")
 const CreditsPanel := preload("res://game/credits_panel.gd")
+const Text := preload("res://game/text.gd")
 
 
 func _key(code: Key, shift := false) -> InputEventKey:
@@ -204,3 +205,31 @@ func test_windows_take_keys_when_on_top() -> void:
 	assert_true(credits.keys().choosable().size() > 0, "クレジットの窓の「閉じる」を選べる")
 	window.free()
 	credits.free()
+
+
+## 捨てる札の窓: 札はボタンでマウスを受けないが、キーでは選んで Enter で捨てる札にでき、そろったら「決定」まで行ける。
+func test_the_discard_window_by_keys() -> void:
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 5:
+		cards.append(Card.all()[i % Card.all().size()])
+	var decided: Array = []
+	window.decided.connect(func(chosen: Array[int]) -> void: decided.append(chosen))
+	window.open_with(cards, 2, 3)
+	await settle(window)
+	var keys: KeyNav = window.keys()
+	keys.input(_key(KEY_TAB))
+	keys.input(_key(KEY_ENTER))
+	keys.input(_key(KEY_RIGHT))
+	keys.input(_key(KEY_ENTER))
+	assert_eq(window.picked_cards().size(), 2, "札を選んで Enter で、捨てる札にする")
+	for i in 12:
+		var chosen: Control = keys.current()
+		if chosen is Button and (chosen as Button).text == Text.t("battle.discard.ok"):
+			break
+		keys.input(_key(KEY_TAB))
+	keys.input(_key(KEY_ENTER))
+	assert_eq(decided.size(), 1, "「決定」まで行ける")
+	window.free()

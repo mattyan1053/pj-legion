@@ -7,8 +7,9 @@ extends RefCounted
 ## - Enter: 選んでいるものを押す（クリックと同じ道。音も鳴る）。スライダーは左右の矢印で値を動かす。
 ## - マウスを本当に動かしたら、キーでの選びをやめる（card_keys.gd と同じ）。
 ## 選んでいるものは、マウスを乗せたときの見た目にし、金の枠（key_ring.gd）で囲む。
+## 選んだ・やめたときに、そのボタンの mouse_entered・mouse_exited を出す（乗せたときに出る説明を、キーで選んでも出す）。
 ##
-## 選べるもの: root の下の、見えていて押せる BaseButton と Slider（mouse_filter が IGNORE のもの、
+## 選べるもの: root の下の、見えていて押せる BaseButton と Slider と、メタ PRESS を持つ Control（mouse_filter が IGNORE のもの、
 ## メタ SKIP を持つもの、その下にあるもの、ほとんど透明なものは除く）。
 ##
 ##   _keys = KeyNav.new(root)
@@ -19,6 +20,8 @@ const KeyRing := preload("res://game/key_ring.gd")
 
 ## このメタを持つ Control（と、その下）は選ばない。
 const SKIP := &"key_skip"
+## ボタンでないのにクリックで何かする Control（札の絵など）は、このメタに押したときの Callable（() -> void）を持たせると、選んで Enter で押せる。
+const PRESS := &"key_press"
 ## 左右の矢印でスライダーを動かす幅（全体に対する割合。スライダーの刻みより細かくはしない）。
 const SLIDER_STEP := 0.05
 ## 横にずれている所へ進むときの重み（向きに沿った距離に足す、横のすき間の倍率）。大きいほど、まっすぐ先を選ぶ。
@@ -32,6 +35,8 @@ var root: Control
 var start: Callable
 ## 押した（Enter）ときに、押す前に呼ぶ（無くてよい）。(Control) -> void。
 var on_press: Callable
+## 選んだものが替わった（無くてよい）。(Control) -> void。選ぶのをやめたら null。
+var changed: Callable
 
 var _current: Control
 var _ring: KeyRing
@@ -86,17 +91,31 @@ func select(control: Control) -> void:
 		return
 	if current() != null:
 		_light(_current, false)
+		if _current.is_inside_tree():
+			_current.mouse_exited.emit()
 	_current = control
 	if control == null:
 		if _ring != null and is_instance_valid(_ring):
 			_ring.target = null
-		return
-	_light(control, true)
-	_show_in_scroll(control)
-	if _ring == null or not is_instance_valid(_ring):
-		_ring = KeyRing.new()
-		root.add_child(_ring)
-	_ring.target = control
+	else:
+		_light(control, true)
+		_show_in_scroll(control)
+		if _ring == null or not is_instance_valid(_ring):
+			_ring = KeyRing.new()
+			root.add_child(_ring)
+		elif _ring.get_parent() != root:
+			_ring.reparent(root, false)
+		_ring.target = control
+		control.mouse_entered.emit()  # 乗せたときに出る説明（札の中身、項目の説明など）も出す
+	if changed.is_valid():
+		changed.call(control)
+
+
+## 選べるものを探す根を替える（画面の中で、見せる板を切り替える場面）。替わったら、選ぶのをやめる。
+func set_root(target: Control) -> void:
+	if target != root:
+		clear()
+		root = target
 
 
 ## 選ぶのをやめる（窓を閉じたとき、マウスに持ち替えたとき）。
@@ -117,11 +136,11 @@ func choosable() -> Array[Control]:
 static func is_choosable(control: Control) -> bool:
 	if control == null or not is_instance_valid(control) or not control.is_visible_in_tree():
 		return false
-	if not (control is BaseButton or control is Slider):
+	if not (control is BaseButton or control is Slider or control.has_meta(PRESS)):
 		return false
 	if control is BaseButton and (control as BaseButton).disabled:
 		return false
-	if control.mouse_filter == Control.MOUSE_FILTER_IGNORE or control.has_meta(SKIP):
+	if (control.mouse_filter == Control.MOUSE_FILTER_IGNORE and not control.has_meta(PRESS)) or control.has_meta(SKIP):
 		return false
 	var node: Node = control
 	while node is CanvasItem:
@@ -136,6 +155,9 @@ static func is_choosable(control: Control) -> bool:
 func press(control: Control) -> void:
 	if on_press.is_valid():
 		on_press.call(control)
+	if control.has_meta(PRESS):
+		(control.get_meta(PRESS) as Callable).call()
+		return
 	if control is OptionButton:
 		(control as OptionButton).show_popup()
 		return
