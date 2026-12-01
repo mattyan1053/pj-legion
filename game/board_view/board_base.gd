@@ -122,6 +122,10 @@ var _team_colors: Array[Color] = []
 var _occluders := {}  # Vector2i -> Array[GeometryInstance3D]（岩山と木立。手前にあると駒を隠す）
 var _cursor: MeshInstance3D
 var _marked: MeshInstance3D
+## キーボードで動かしているマスの金の枠（set_key_frame）。
+var _key_frame: MeshInstance3D
+## その色（濃い金。明るい金は、色の調子で白っぽく飛んで、範囲の色に埋もれる）。
+const KEY_FRAME_COLOR := Color("f0a000")
 var _highlight: MultiMesh
 var _danger_stripes: MultiMesh
 var _danger_edges: MultiMesh

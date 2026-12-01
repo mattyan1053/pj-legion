@@ -11,7 +11,7 @@ extends "res://game/battle_screen/screen_replay.gd"
 ##
 ## ここは、組み立て（_ready）と、毎フレームのこと（_process）だけ。役割ごとのファイル（game/battle_screen/screen_*.gd）:
 ## 選べる決まりの見え方（screen_rules_view）、表示の作り直し（screen_refresh）、途中の会話（screen_talk）、
-## 誰が動かすかと行動の再生（screen_sides）、対戦の始まり（screen_start）、操作（screen_input）、重なる画面（screen_overlays）、
+## 誰が動かすかと行動の再生（screen_sides）、対戦の始まり（screen_start）、操作（screen_input）、キーボードだけの操作（screen_keys）、重なる画面（screen_overlays）、
 ## 終えた対戦のリプレイ（screen_replay）。
 ## 読み込み・調整値・状態の変数と小さな道具は screen_base。ファイルは screen_base.gd からこの順に継いで積み重なり、
 ## このファイルが最後（前のファイルは、後のファイルの関数を呼べない。呼ばれる側を前に置く）。

@@ -14,7 +14,8 @@
 [episode]
 title = 岩山越え
 map = crystal_gorge
-music = battle_crystal
+music = battle_scouts
+climax_music = battle_scouts
 
 [cast]
 イェルダ = ally, paladin evolved crown yelda
@@ -83,7 +84,7 @@ music = talk_tense
 [sortie]
 
 [talk 岩山の前]
-music = battle_crystal
+music = battle_scouts
 イェルダ: 初めての外の戦だ。連邦の斥候は、この岩山の向こうにいる。
 ウル: 糸の岩山か。よう太っておる。……わしも年じゃ。この足では登れんのう。
 セリス: 東と西の端は切れてる。回れば抜けられるよ。遠いけど。

@@ -121,6 +121,8 @@ func _on_back() -> void:
 
 ## キーで縮図を動かしている間は、矢印と Enter を縮図に渡す（docs/keyboard.md）。
 func _on_window_input(event: InputEvent) -> void:
+	if CardKeys.is_pointer_move(event):
+		_map.stop_keys()  # 縮図の外でマウスを動かしても、キーで縮図を動かすのをやめる
 	if _map.key_input(event):
 		get_viewport().set_input_as_handled()
 		return
