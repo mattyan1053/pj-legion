@@ -1,7 +1,7 @@
 # 機械の兵（残骸と修理）
 
 コード: `rules/monsters.gd`（残骸を残す・潰れる・直る。`_leave_wreck`・`_tend_wrecks`・`repairer_of`）、`rules/mend.gd`（`Mend.raise`。0 から戻して立たせる）、
-`rules/field_effect.gd`（`FieldEffect.Type.WRECK`）、`rules/events/wreck_placed_event.gd`、種類は `rules/unit_kind.gd` の歯車兵・杭打ち・巻き手。
+`rules/field_effect.gd`（`FieldEffect.Type.WRECK`）、`rules/events/wreck_placed_event.gd`、種類は `rules/unit_kind.gd` の歯車兵・杭打ち・巻き手・歯車砲（撃てるかは `Monsters.is_unwound`）。
 テスト: `tests/rules/test_machines.gd`。自動の対戦の場面 `monster_falls`（`game/autoplay/board_checks.gd`）で残骸を再生する。
 
 人間の言葉「機械人間の国とかね」（Issue #49 の 11/29）から。構想の案（`docs/concept-shifters-machines.md`）の「機械のルール」のおすすめ（残骸と修理）を、試しとして入れた。
@@ -9,10 +9,11 @@
 
 ## いまの仕様
 
-- 機械の兵は 3 種（`docs/unit-roster.md`）。どれも**倒れると残骸が残る**（`Evolution.Trait.WRECK_ON_FALL`）。巻き手だけが**残骸を直す**（`Trait.REPAIRS`）。
+- 機械の兵は 4 種（`docs/unit-roster.md`）。どれも**倒れると残骸が残る**（`Evolution.Trait.WRECK_ON_FALL`）。巻き手だけが**残骸を直す**（`Trait.REPAIRS`）。
   - 歯車兵: 前衛。重く遅い（移動力 2）。
   - 杭打ち: 後衛。射程 2（連邦の狙撃より短い）、1 発が重い。
   - 巻き手: 回復役。隣（射程 1）の味方を巻き直す（ふつうの回復）。攻撃は弱い（回復役の攻撃。`UnitKind.WINDER_STRIKE`）。
+  - 歯車砲: 据え付けの砲（後衛）。動けない。射程 3、1 発が重い。下の「歯車砲」。
 - **残骸**（`FieldEffect.Type.WRECK`。盤の上の効果の 1 つ。`docs/field-effects.md`）: 倒れたマスに残る。1 マス。入れる。射線を遮らない。**期間は無い**（ひとりでには消えない）。
   倒れた駒の種類とレベルを覚える。持ち主は倒れた駒の陣営。そのマスに結び目か残骸がもうあれば、残さない。大きい駒（2x2 より上）は残さない。
 - 持ち主のフェーズの始めに（結び目のあと。`FieldEffects.start_phase` が `Monsters.start_phase` を呼ぶ）、残骸ごとに（番号の順に）:
@@ -26,7 +27,15 @@
 - 直って立った兵は新しい駒（番号が変わる）。倒すたびに経験値と必殺技のゲージは、ふつうに入る（倒した側に）。
   直すと巻き手の手番が 1 つ減るので、稼ぎにはならない。
 
-### 出来事
+### 歯車砲
+
+段 1 の試しとして足した（構想の案の「据え付けの砲」。巻き手を狙う理由を、直すことのほかにもう 1 つ増やす）。
+
+- **隣（上下左右）に味方の巻き手がいる間だけ、攻撃できる**（`Trait.WOUND_TO_FIRE`）。駒・樽・盾のどれへの攻撃も同じ。巻き手は行動済みでもよく、巻いても巻き手の手番は減らない。
+  斜めの巻き手は巻かない（残骸を直すのと同じ測り方）。巻き手がその番に隣へ歩いてくれば、そのあと撃てる。巻き手が倒れるか離れれば、黙る。
+- 動けない（`Trait.ROOTED`。糸針と同じ）。倒れると残骸が残り、巻き手が直すと砲として立つ。
+- だから、砲の届く所では**巻き手を先に倒す**（砲が黙り、倒れた兵も立たなくなる）。
+
 
 - 倒れた `UnitDefeatedEvent` のあとに、`WreckPlacedEvent`（`FieldEffectPlacedEvent` の子。立つ種類とレベル）。
 - 持ち主のフェーズの始めに、`FieldEffectRemovedEvent`（`CRUSHED`）か、`FieldEffectRemovedEvent`（`REPAIRED`）・`UnitSpawnedEvent`（立った兵。HP は直ったあと）・
@@ -36,8 +45,10 @@
 
 - **予測**（`docs/battle-forecast.md`）: 機械の兵を倒す手の予測に、残る残骸（`Forecast.placed`）が入る。
 - **脅威範囲**（`docs/threat-range.md`）: 敵の全員の脅威範囲は、次の番の始めに直って立つ兵が、そこから動いて届くマスも含む（結び目と同じ。巻き手がいなければ立たないので含まない）。
+  歯車砲は、もう隣に巻き手がいるか、味方の巻き手が次の番に動いて隣に止まれるなら、撃てるとして数える（`Monsters.can_be_wound`。広めに数える）。
 - **CPU**: 相手に巻き手がいるとき、相手の機械の兵を倒して残骸が残る価値から 25（`CpuPlayer.WRECK_PENALTY`）を引き、
   相手の残骸の上で行動を終える価値に 40（`CpuPlayer.WRECK_STEP_VALUE`）を足す（踏みに行く）。巻き手は、自分の残骸の隣で行動を終える価値に 35（`CpuPlayer.WRECK_TEND_VALUE`）を足す（直しに寄る）。
+  巻き手は、ほかの巻き手に巻かれていない自分の歯車砲の隣で行動を終える価値に 30（`CpuPlayer.GUN_TEND_VALUE`）を足す（巻きに寄る）。
   先読み・危険の読みは、複製の上で同じ処理を走らせるので、直って立つ兵を知っている。
 - **ログ**: 「〜に〜の残骸が残った」「残骸が踏まれて、潰れた」「残骸が直り、〜が立った」の行と、巻き手の回復の行。
 - **再生の盤・リプレイ**: 残骸は盤の上の効果として描く。リプレイは行動を当て直すので、同じ所で残り、直る。対戦の途中は保存しない（`docs/save-slots.md`）。
@@ -71,3 +82,4 @@
 | 残骸を残す減点（CPU） | 25 | `CpuPlayer.WRECK_PENALTY` |
 | 相手の残骸に立つ価値（CPU） | 40 | `CpuPlayer.WRECK_STEP_VALUE` |
 | 巻き手が自分の残骸の隣にいる価値（CPU） | 35 | `CpuPlayer.WRECK_TEND_VALUE` |
+| 巻き手が巻かれていない歯車砲の隣にいる価値（CPU） | 30 | `CpuPlayer.GUN_TEND_VALUE` |

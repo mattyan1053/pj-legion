@@ -17,6 +17,8 @@ extends RefCounted
 ## - 機械の兵（Trait.WRECK_ON_FALL）が倒れると、そのマスに残骸（FieldEffect.Type.WRECK）が残る（on_defeated。docs/machines.md）。
 ##   持ち主のフェーズの始めに（start_phase）、ほかの陣営の駒が乗っていれば潰れる。空いていて、隣（上下左右）に持ち主の巻き手（Trait.REPAIRS）が
 ##   いれば直り、倒れた駒が巻き手の回復量の HP で立つ（Mend。HealerHealedEvent）。直した巻き手は、そのフェーズは行動済み。期間は無い
+## - 歯車砲（Trait.WOUND_TO_FIRE）は、隣（上下左右）に味方の巻き手（Trait.REPAIRS）がいる間だけ攻撃できる（is_unwound。Combat.can_attack・
+##   樽と盾への攻撃が読む）。巻き手は行動済みでもよく、巻いても手番を使わない。脅威範囲は、次の番に巻き手が隣へ来られるなら撃てるとして数える（can_be_wound）
 ##
 ## どれも Battle.remove_unit と EndPhaseAction の中で起きるので、予測（Forecast）・CPU の先読み・脅威範囲（Threat）は、
 ## 複製の上で同じ処理を走らせて知る。
@@ -50,6 +52,7 @@ const _KIND_TRAITS := {
 	UnitKind.Id.COG: [Evolution.Trait.WRECK_ON_FALL],
 	UnitKind.Id.PILE: [Evolution.Trait.WRECK_ON_FALL],
 	UnitKind.Id.WINDER: [Evolution.Trait.WRECK_ON_FALL, Evolution.Trait.REPAIRS],
+	UnitKind.Id.GEAR_GUN: [Evolution.Trait.ROOTED, Evolution.Trait.WRECK_ON_FALL, Evolution.Trait.WOUND_TO_FIRE],
 }
 const _NONE: Array = []
 
@@ -226,6 +229,35 @@ static func repairer_of(battle: Battle, wreck: FieldEffect, any_state := false) 
 		if unit.side == wreck.side and (any_state or not unit.acted) and unit.has_trait(Evolution.Trait.REPAIRS) and Footprint.gap(unit.cell, unit.size, wreck.center, 1) == 1:
 			return unit
 	return null
+
+
+## attacker が巻かれていなくて撃てないか（歯車砲 = Trait.WOUND_TO_FIRE で、隣（上下左右）に味方の巻き手がいない）。ほかの駒はいつも偽。
+static func is_unwound(battle: Battle, attacker: Unit) -> bool:
+	if not attacker.has_trait(Evolution.Trait.WOUND_TO_FIRE):
+		return false
+	return winder_of(battle, attacker) == null
+
+
+## gun の隣（上下左右）にいる、味方の巻き手（行動済みでもよい）。番号の若いもの。いなければ null。画面の「巻かれている」の印も読む。
+static func winder_of(battle: Battle, gun: Unit) -> Unit:
+	for unit in battle.units:
+		if unit != gun and unit.side == gun.side and unit.has_trait(Evolution.Trait.REPAIRS) and Footprint.gap(unit.cell, unit.size, gun.cell, gun.size) == 1:
+			return unit
+	return null
+
+
+## 歯車砲 gun（sim は gun の番の始め）が、その番のうちに巻かれうるか: もう隣に巻き手がいるか、味方の巻き手が動いて隣に止まれる。
+## 脅威範囲（Threat）が読む。広めに数える（巻き手が先に動くとは限らないが、動けば撃てる）。
+static func can_be_wound(sim: Battle, gun: Unit) -> bool:
+	if not is_unwound(sim, gun):
+		return true
+	for unit in sim.units:
+		if unit == gun or unit.side != gun.side or not unit.has_trait(Evolution.Trait.REPAIRS):
+			continue
+		for cell: Vector2i in Movement.reachable(sim, unit):
+			if Footprint.gap(cell, unit.size, gun.cell, gun.size) == 1:
+				return true
+	return false
 
 
 ## side の盤に、残骸を直せる駒（Trait.REPAIRS）がいるか。CPU が、残骸を潰す・残す値を見るのに読む。

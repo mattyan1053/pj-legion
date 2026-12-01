@@ -37,6 +37,7 @@ trait.shelled,2 マス以上離れた所からは狙えない
 trait.spores,周り 8 マスの敵の攻撃 -{spores}
 trait.wreck_on_fall,倒れると残骸、巻き手が隣にいると立つ
 trait.repairs,隣の残骸を、番の始めに直して立たせる
+trait.wound_to_fire,隣に巻き手がいる間だけ撃てる
 trait.exerts_zoc.short,支配領域を作る
 trait.ignores_zoc.short,支配領域を抜ける
 trait.forest_walk.short,森歩き
@@ -50,6 +51,7 @@ trait.shelled.short,離れて狙えない
 trait.spores.short,周りの敵の攻撃を弱める
 trait.wreck_on_fall.short,倒れると残骸
 trait.repairs.short,残骸を直す
+trait.wound_to_fire.short,巻かれて撃つ
 field_effect.barricade,盾
 field_effect.smoke,煙幕
 field_effect.sanctuary,聖域
@@ -85,6 +87,7 @@ unit.pile,杭打ち
 unit.winder,巻き手
 unit.wolf,夜の狼
 unit.demon,夜の小魔
+unit.gear_gun,歯車砲
 evolution.bulwark,ブルワーク
 evolution.juggernaut,ジャガーノート
 evolution.marksman,マークスマン

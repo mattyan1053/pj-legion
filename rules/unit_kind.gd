@@ -39,6 +39,7 @@ enum Id {
 	WINDER,  ## 魔物・回復。時計仕掛けの巻き手。隣の味方を巻き直し、残骸を直して立たせる
 	WOLF,  ## 魔物・奇襲。夜の民の兵が変身した狼（Shift。docs/shifters.md）。速く、支配領域で止まらず、森を平地と同じに走る
 	DEMON,  ## 魔物・後衛。夜の民の兵が変身した小魔（Shift）。翼で支配領域を越え、離れて撃つ
+	GEAR_GUN,  ## 魔物・後衛。時計仕掛けの据え付けの砲。動かず、隣に巻き手がいる間だけ撃つ。倒れると残骸が残る（Monsters。docs/machines.md）
 }
 
 enum Role { NONE, VANGUARD, REARGUARD, RAIDER, HEALER }
@@ -77,6 +78,7 @@ const _TABLE := {
 	Id.WINDER: [Role.HEALER, Army.NONE, 3, 20, 10, 3, 1],
 	Id.WOLF: [Role.RAIDER, Army.NONE, 2, 24, 9, 6, 1],
 	Id.DEMON: [Role.REARGUARD, Army.NONE, 3, 24, 10, 4, 2],
+	Id.GEAR_GUN: [Role.REARGUARD, Army.NONE, 3, 28, 12, 0, 3],
 }
 
 

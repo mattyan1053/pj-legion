@@ -23,6 +23,7 @@
 | 夜の小魔 | 支配領域で止まらない（`IGNORES_ZOC`）。変身の先 |
 | 歯車兵・杭打ち | 倒れると、残骸が残る（`WRECK_ON_FALL`。`docs/machines.md`）。歯車兵は前衛なので支配領域を作る |
 | 巻き手 | 倒れると、残骸が残る。隣の味方の残骸を直す（`REPAIRS`。`docs/machines.md`）。回復役 |
+| 歯車砲 | 動けない（`ROOTED`）。倒れると、残骸が残る。隣（上下左右）に味方の巻き手がいる間だけ攻撃できる（`WOUND_TO_FIRE`。`docs/machines.md`） |
 
 ## いまの仕様
 

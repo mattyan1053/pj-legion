@@ -303,3 +303,91 @@ func _cpu_value(battle: Battle, action: BattleAction) -> float:
 	var result := sim.apply(action)
 	assert_true(result.accepted)
 	return cpu._outcome_value(sim, result.events)
+
+
+# ---- 歯車砲（据え付けの砲。隣に巻き手がいる間だけ撃つ） ----
+
+
+## P2 の歯車砲を (4, 1) に、P1 の盾兵を射程 3 の (4, 4) に置く。winder_at に P2 の巻き手（NO_CELL なら置かない）。[battle, 砲, 盾兵, 巻き手か null]
+func _gun_battle(winder_at := Vector2i(4, 0)) -> Array:
+	var battle := _battle()
+	var gun := battle.add_unit(UnitKind.Id.GEAR_GUN, P2, Vector2i(4, 1))
+	var target := battle.add_unit(UnitKind.Id.SHIELD_TROOPER, P1, Vector2i(4, 4))
+	var winder: Unit = null
+	if winder_at != Board.NO_CELL:
+		winder = battle.add_unit(UnitKind.Id.WINDER, P2, winder_at)
+	battle.add_unit(UnitKind.Id.KING, P2, Vector2i(9, 0))
+	battle.add_unit(UnitKind.Id.KING, P1, Vector2i(0, 5))
+	battle.apply(EndPhaseAction.new())  # P2 の番
+	return [battle, gun, target, winder]
+
+
+func test_the_gun_is_a_rooted_machine() -> void:
+	var made := _gun_battle()
+	var gun: Unit = made[1]
+	assert_true(UnitKind.is_monster(gun.kind))
+	assert_true(gun.is_rooted())
+	assert_true(gun.has_trait(Evolution.Trait.WRECK_ON_FALL))
+	assert_true(gun.has_trait(Evolution.Trait.WOUND_TO_FIRE))
+	assert_eq(Movement.reachable(made[0], gun).size(), 1, "動けない（いまのマスだけ）")
+
+
+## 隣（上下左右）に味方の巻き手がいれば撃てる。巻き手が行動済みでもよい。いなければ、斜めにいても撃てない。
+func test_the_gun_fires_only_while_wound() -> void:
+	var wound := _gun_battle()
+	var battle: Battle = wound[0]
+	(wound[3] as Unit).acted = true
+	assert_false(Monsters.is_unwound(battle, wound[1]))
+	assert_true(Combat.can_attack(battle, wound[1], wound[2]))
+	assert_true(battle.apply(AttackAction.new((wound[1] as Unit).id, (wound[2] as Unit).id)).accepted)
+	var lonely := _gun_battle(Board.NO_CELL)
+	assert_true(Monsters.is_unwound(lonely[0], lonely[1]))
+	assert_false(Combat.can_attack(lonely[0], lonely[1], lonely[2]))
+	assert_false((lonely[0] as Battle).apply(AttackAction.new((lonely[1] as Unit).id, (lonely[2] as Unit).id)).accepted)
+	var diagonal := _gun_battle(Vector2i(5, 0))
+	assert_false(Combat.can_attack(diagonal[0], diagonal[1], diagonal[2]), "斜めの巻き手は巻かない")
+
+
+## 巻き手がその番に隣へ歩いてくれば、砲はそのあと撃てる。巻き手が倒れれば、砲は黙る。
+func test_a_winder_can_walk_up_and_wind() -> void:
+	var made := _gun_battle(Vector2i(7, 1))
+	var battle: Battle = made[0]
+	var winder: Unit = made[3]
+	assert_false(Combat.can_attack(battle, made[1], made[2]))
+	assert_true(battle.apply(MoveAction.new(winder.id, Vector2i(5, 1))).accepted)
+	assert_true(Combat.can_attack(battle, made[1], made[2]))
+	battle.remove_unit(winder)
+	assert_false(Combat.can_attack(battle, made[1], made[2]), "巻き手がいなくなれば、撃てない")
+
+
+## 脅威範囲: 次の番に巻き手が隣に来られるなら撃てるとして数え、巻き手がいない・届かないなら数えない。
+func test_threat_counts_the_gun_only_if_it_can_be_wound() -> void:
+	for case: Array in [[Vector2i(4, 0), true], [Vector2i(7, 1), true], [Board.NO_CELL, false], [Vector2i(9, 5), false]]:
+		var made := _gun_battle(case[0])
+		var battle: Battle = made[0]
+		battle.apply(EndPhaseAction.new())  # P1 の番。P2 の次の番の脅威を見る
+		var map := Threat.of(battle, (made[1] as Unit).id)
+		assert_eq(map.has(Vector2i(4, 4)), case[1], "巻き手 %s" % [case[0]])
+
+
+## 倒れた歯車砲も残骸を残し、隣の巻き手が直すと、砲として立つ。
+func test_a_fallen_gun_is_repaired_into_a_gun() -> void:
+	var made := _gun_battle()
+	var battle: Battle = made[0]
+	var gun: Unit = made[1]
+	battle.apply(EndPhaseAction.new())  # P1 の番
+	gun.hp = 1
+	var sniper := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(1, 1))
+	assert_true(battle.apply(AttackAction.new(sniper.id, gun.id)).accepted)
+	assert_true(Monsters.wreck_at(battle, Vector2i(4, 1)) != null)
+	battle.apply(EndPhaseAction.new())
+	var risen := battle.unit_at(Vector2i(4, 1))
+	assert_true(risen != null and risen.kind == UnitKind.Id.GEAR_GUN)
+
+
+## CPU の巻き手は、巻かれていない自分の砲の隣へ寄る。
+func test_cpu_winder_walks_to_its_gun() -> void:
+	var made := _gun_battle(Vector2i(7, 1))
+	var battle: Battle = made[0]
+	_play_cpu_phase(battle, P2)
+	assert_eq(Footprint.gap((made[3] as Unit).cell, 1, Vector2i(4, 1), 1), 1, "砲の隣で番を終える")

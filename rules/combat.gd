@@ -95,6 +95,8 @@ static func can_attack(battle: Battle, attacker: Unit, target: Unit) -> bool:
 		return false
 	if battle.spares(attacker.side, target):
 		return false
+	if Monsters.is_unwound(battle, attacker):
+		return false
 	return reaches_from(battle, attacker.cell, attacker.size, target.cell, target.size, attacker.attack_range())
 
 
