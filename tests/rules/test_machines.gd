@@ -391,3 +391,11 @@ func test_cpu_winder_walks_to_its_gun() -> void:
 	var battle: Battle = made[0]
 	_play_cpu_phase(battle, P2)
 	assert_eq(Footprint.gap((made[3] as Unit).cell, 1, Vector2i(4, 1), 1), 1, "砲の隣で番を終える")
+
+
+## 巻き手が巡航でだけ砲の隣に届くときも、脅威範囲は砲を数える（巡航は攻撃しない移動だが、巻くのは攻撃ではない）。
+func test_threat_counts_a_winder_that_cruises_up() -> void:
+	var made := _gun_battle(Vector2i(9, 1))  # 隣の (5, 1) まで 4 歩。巻き手の移動 3 では届かず、巡航なら届く
+	var battle: Battle = made[0]
+	battle.apply(EndPhaseAction.new())
+	assert_true(Threat.of(battle, (made[1] as Unit).id).has(Vector2i(4, 4)))
