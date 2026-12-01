@@ -19,7 +19,7 @@ title = 月の無い野
 map = old_battlefield
 wins = routed
 lesson = 魔女は手負いで狼に、騎士は角の獣に変わる。狼は盾の脇を抜ける
-music = battle_boss
+music = battle_ruins
 victory_mood = quiet
 
 [cast]
@@ -70,7 +70,7 @@ music = talk_eerie
 [talk 外套の魔女]
 place = old_battlefield
 look = night
-music = battle_boss
+music = battle_ruins
 > 杖の女が列を止めた。外套の下で、銀の飾りが月の色に光った。
 外套の魔女: また昼の者か。森で、長に刃を向けた者たちだな。
 ハーデン: 連邦の偵察隊だ。にじみの縁を測っている。それだけだ。

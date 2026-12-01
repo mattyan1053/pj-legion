@@ -6,6 +6,8 @@ extends CanvasLayer
 ##   閉じるボタンは下の真ん中。
 ## - 開いている間は、画面の全体を覆って、クリック・ホイール・キーを後ろ（会話）へ通さない。
 ## - 開くと、いちばん下（いま出している文）を見せる。ホイールと上下の矢印・PageUp/PageDown・Home/End で遡る。
+##   人が送るまでは、並べ直しで高さが変わっても、いちばん下に留める。ホイールで開いたとき、開いた直後に続けて届くホイール
+##   （タッチパッドや、なめらかに回るホイールの 1 回の動き）は飲み込む（開いた途端に上まで遡らない。Issue #46 の 12/1）。
 ## - 右クリック・Esc・L・「閉じる」・板の外のクリックで閉じる。いちばん下でホイールを下へ回しても閉じる（会話へ戻る）。
 
 const Text := preload("res://game/text.gd")
@@ -38,6 +40,8 @@ const KEY_STEP := 60.0
 const CHUNK := 60
 ## 上の端からこの量（px）まで遡ったら、古い行を足す。
 const MORE_AT := 80.0
+## 開いてから、この間（ミリ秒）ホイールが途切れるまでは、ホイールを飲み込む（開いたホイールの動きの続き）。
+const WHEEL_GRACE_MS := 250
 ## 地の文の行の side（talk_scene.gd の NARRATION_SIDE）。札を出さず（場所は取る）、文を明朝で。
 const NARRATION_SIDE := TalkScene.NARRATION_SIDE
 
@@ -55,6 +59,10 @@ var _pending: Array = []
 ## 字 -> 幅（px。本文の字と、地の文の明朝の字）。
 var _widths_body := {}
 var _widths_heading := {}
+## 人が送るまで、いちばん下に留めるか（開くたびに立てる）。
+var _stick := false
+## この時刻（Time.get_ticks_msec）までに届いたホイールは飲み込む。ホイールが届くたびに延ばす。
+var _wheel_quiet_until := 0
 
 
 func setup(overlays: RefCounted) -> void:
@@ -100,6 +108,7 @@ func setup(overlays: RefCounted) -> void:
 	_rows_box.add_theme_constant_override("separation", 10)
 	_scroll.add_child(_rows_box)
 	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
+	_scroll.get_v_scroll_bar().changed.connect(_on_bar_changed)
 
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -122,11 +131,20 @@ func open(lines: Array) -> void:
 	_count = lines.filter(func(line: Variant) -> bool: return not line is String).size()
 	_pending = lines.duplicate()
 	_build_older(CHUNK)
+	_stick = true
+	_wheel_quiet_until = Time.get_ticks_msec() + WHEEL_GRACE_MS
 	_overlay.visible = true
 	_overlays.open(self)
 	opened.emit()
 	await get_tree().process_frame  # 並べた大きさが決まってから、いちばん下へ
 	scroll_to_end()
+	_wheel_quiet_until = Time.get_ticks_msec() + WHEEL_GRACE_MS  # 並べるのに時間が掛かっても、続きのホイールを飲み込む
+
+
+## 並べた高さが変わった: 人がまだ送っていなければ、いちばん下に留める。
+func _on_bar_changed() -> void:
+	if _stick and is_open():
+		_scroll.scroll_vertical = scroll_max()
 
 
 ## まだ作っていない古い行のうち、新しいほうから count 個を作って、上に足す。
@@ -143,7 +161,7 @@ func _build_older(count: int) -> void:
 
 ## 上の端の近くまで遡ったら、古い行を足す（見ていた行が動かないよう、足した高さのぶん送り直す）。
 func _on_scrolled(value: float) -> void:
-	if _pending.is_empty() or value > MORE_AT or not is_open():
+	if _stick or _pending.is_empty() or value > MORE_AT or not is_open():
 		return
 	var before := _rows_box.get_combined_minimum_size().y
 	_build_older(CHUNK)
@@ -219,6 +237,7 @@ func scroll_max() -> int:
 
 
 func scroll_to(value: int) -> void:
+	_stick = false
 	_scroll.scroll_vertical = value
 
 
@@ -288,7 +307,13 @@ func _on_overlay_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_open() or not _overlays.is_top(self):
 		return
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
+			and Time.get_ticks_msec() < _wheel_quiet_until:
+		_wheel_quiet_until = Time.get_ticks_msec() + WHEEL_GRACE_MS
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed:
+		_stick = false
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			get_viewport().set_input_as_handled()
 			close()
