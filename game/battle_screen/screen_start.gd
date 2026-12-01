@@ -148,6 +148,7 @@ func start_with(new_battle: Battle, battle_look: StringName, battle_seed: int, b
 	_hud.king_looks = source.king_looks()
 	_hud.unit_looks = _people
 	_hud.result_screen().king_looks = source.king_looks()
+	_hud.result_screen().armies = battle.armies.duplicate()
 	# 対戦の曲（盤の見た目か、話が決めた曲。battle_source.gd の music）。決着の曲のあとの「やり直す」でも、対戦の曲へ戻る。
 	# 新しい盤面で見た目が替われば、曲も替わる。同じ曲なら鳴らし直さない。
 	context.play_scene_music(source.music())

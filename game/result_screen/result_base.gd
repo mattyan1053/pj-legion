@@ -19,6 +19,9 @@ const UiTaper := preload("res://game/ui_taper.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
 const BattleCues := preload("res://game/battle_cues.gd")
+const NationDecor := preload("res://game/nation_decor.gd")
+const Crest := preload("res://game/crest.gd")
+const StatTile := preload("res://game/stat_tile.gd")
 
 
 ## 行き先のボタン。field はマップの鍵（versus_fields.gd）。new_board が偽なら、いまと同じマップで再戦（field は見ない）。
@@ -80,7 +83,9 @@ const HEADLINE_SHRUNK := 0.62
 ## 戦績の行は最大 5 行（マップ・経過ターン・敵軍撃破・中立撃破・聖遺物）。5 行のときも、入力の案内が画面の下の帯
 ## （対戦の画面の下の帯。BattleHud.BOTTOM_BAR_HEIGHT）にかからないよう、行と行の間を詰めてある。
 const BODY_TOP := 140.0
-const STAT_FONT := 22
+## 戦績の板の高さ（中身で変えない）と、札と札の間（px）。札は多くて 4 枚（経過ターン・敵軍撃破・中立撃破・聖遺物）。
+const STATS_HEIGHT := 156.0
+const TILE_GAP := 8
 ## 詳しい戦績の表: 駒の名前の列の幅、数の列の幅、行の高さ、送れる部分の高さ（px）。
 ## 名前の列は、いちばん長い進化先の名前（MVP の印と Lv 込み）が、数の列は見出しが切れずに収まる幅（tests/game/test_result_table.gd）。
 const TABLE_NAME_WIDTH := 316.0
@@ -118,6 +123,8 @@ var play_sound := Callable()
 var team_colors: Array[Color] = []
 ## 将の姿（陣営ごと。unit_looks.gd の KING_LOOKS の名前。空ならいつもの将）。MVP と表のアイコンに使う。
 var king_looks: Array[StringName] = [&"", &""]
+## 陣営ごとの軍（UnitKind.Army。添字がプレイヤー番号）。戦績の板の飾りと紋に使う。
+var armies: Array = [UnitKind.Army.NONE, UnitKind.Army.NONE]
 
 
 var _summary: RefCounted
@@ -131,10 +138,12 @@ var _reason: Label
 var _body: VBoxContainer
 var _stats_panel: PanelContainer
 var _stats_title: Label
-var _stats_grid: GridContainer
+## 戦績の板の飾り（上の縁の帯と、薄い大きな紋）、見出しの左右の紋、マップの名前、札の並び。
+var _stats_decor: NationDecor
+var _stats_crests: Array[Crest] = []
+var _stats_map: Label
+var _stats_tiles: HBoxContainer
 var _stat_rows: Array = []
-## 戦績の行の高さを上限の数ぶん取るための、空の行（段階の出し方には入れない）。
-var _stat_pads: Array[Label] = []
 var _mvp_panel: PanelContainer
 var _mvp_head: Label
 var _mvp_name: Label
