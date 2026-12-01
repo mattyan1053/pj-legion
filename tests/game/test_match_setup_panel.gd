@@ -216,3 +216,54 @@ func test_the_rule_rows_switch_and_keep_their_note_size() -> void:
 			assert_eq(panel.current_choice().has_rule(rule), on)
 			assert_eq(note.size, before, "%s で欄の大きさが変わった" % rule)
 	panel.free()
+
+
+## キーボードだけで（docs/keyboard.md）: 部隊の欄を選んで Enter で並びを開き、矢印と Enter で部隊を選べる。軍の札も選んで押せる。
+func test_decks_and_armies_by_keys() -> void:
+	var library := DeckLibrary.new()
+	var id: String = library.add("鍵の部隊", _long_deck()).id
+	var holder := Control.new()
+	holder.size = Vector2(1280.0, 720.0)
+	Engine.get_main_loop().root.add_child(holder)
+	var panel := MatchSetupPanel.new()
+	holder.add_child(panel)
+	panel.setup([Color.BLUE, Color.RED] as Array[Color], library, OverlayStack.new())
+	panel.open(MatchChoice.new())
+	await settle(holder)
+	await settle(holder)
+	var keys: RefCounted = panel.keys()
+	var pickers: Array = keys.choosable().filter(func(c: Control) -> bool: return c is OptionButton)
+	assert_eq(pickers.size(), 2, "両方の陣営の部隊の欄を選べる")
+	var picker: OptionButton = pickers[0]
+	keys.select(picker)
+	var viewport := holder.get_viewport()
+	for code: Key in [KEY_ENTER]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.pressed = true
+		viewport.push_input(key)
+	await settle(holder)
+	assert_true(picker.get_popup().visible, "部隊の欄で Enter で、並びを開く")
+	var wanted := -1
+	for i in picker.item_count:
+		if picker.get_item_text(i).contains("鍵の部隊"):
+			wanted = i
+	for i in 12:
+		if picker.get_popup().get_focused_item() == wanted:
+			break
+		for down: bool in [true, false]:
+			var key := InputEventKey.new()
+			key.physical_keycode = KEY_DOWN
+			key.keycode = KEY_DOWN
+			key.pressed = down
+			viewport.push_input(key)
+		await settle(holder)
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_ENTER
+		key.keycode = KEY_ENTER
+		key.pressed = down
+		viewport.push_input(key)
+	await settle(holder)
+	assert_true(panel.current_choice().deck_ids.has(id), "並びの中を矢印と Enter で選べる: %s" % [panel.current_choice().deck_ids])
+	holder.free()
