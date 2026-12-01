@@ -1,6 +1,6 @@
 # 決着の画面
 
-コード: `game/result_summary.gd`（何を出すか。ノードに依存しない）、`game/stats_text.gd`（陣営の 1 行と表の列）、`game/result_screen.gd`（段階的に出す。継ぐ順に `game/result_screen/result_base.gd`（調整値と部品）・`result_remark.gd`（負けたときの話し手のひとこと）・`result_table.gd`（詳しい戦績の表）・`result_actions.gd`（行き先のボタンと入力の案内））、`game/result_glow.gd`（幕と見出しの間の光と粒）、`game/ui_taper.gd`（板の見出しの左右の線）。
+コード: `game/result_summary.gd`（何を出すか。ノードに依存しない）、`game/stats_text.gd`（陣営の 1 行と表の列）、`game/result_screen.gd`（段階的に出す。継ぐ順に `game/result_screen/result_base.gd`（調整値と部品）・`result_remark.gd`（負けたときの話し手のひとこと）・`result_table.gd`（詳しい戦績の表）・`result_actions.gd`（行き先のボタンと入力の案内））、`game/result_glow.gd`（幕と見出しの間の光と粒）、`game/result_burst.gd`（見出しの後ろの光の筋と輪）、`game/ui_taper.gd`（板の見出しの左右の線）。
 テスト: `tests/game/test_result_summary.gd`、`tests/game/test_stats_text.gd`、`tests/game/test_result_table.gd`（詳しい戦績の表）、自動の対戦（`game/autoplay/board_checks.gd` の `_queue_result_scene`）。
 数えるのは `BattleStats`（`docs/battle-stats.md`）。
 
@@ -8,8 +8,9 @@
 
 決着すると、対戦の画面（盤面）の上に重ねて、次の順に出す。時刻は `game/result_screen/result_base.gd` の調整値にまとめてある。
 
-1. **勝敗の見出し**が画面の中央に大きく出る（少し大きいところから縮んで止まる）。下に決着の理由。
-   - CPU 戦: 人が勝てば金色の `VICTORY`、負ければ青白い `DEFEAT`、引き分けは `DRAW`。理由の行に、どちらが勝ったかも添える（「CPU（赤）の勝ち　敵の将を倒した」）。
+1. **勝敗の見出し**が画面の中央に大きく出る（少し大きいところから縮んで止まる。負けは上から重く落ちて止まり、小さく揺れる）。下に決着の理由。
+   見出しはしばらく真ん中に留まり（`HEADLINE_RISE_AT`）、そこが見せ場（下の「見出しの後ろの見せ場」）。
+   - CPU 戦: 人が勝てば金色の `VICTORY`（タイトルの題字と同じ金。`game/title_gold.gdshader`）、負ければ青白い `DEFEAT`、引き分けは `DRAW`。理由の行に、どちらが勝ったかも添える（「CPU（赤）の勝ち　敵の将を倒した」）。
    - ストーリー: 理由の行は遊ぶ人の側から書く（`ResultSummary.story_reason`）。勝ちは「勝利　敵の将を倒した」、負けは「敗北　将が倒れた」
      （負けの理由は `LOSS_TEXTS`: 将が倒れた・本陣を取られた・攻め切れなかった・全滅した・敵に中ボスを倒された・敵に拠点を確保された）。相手を「CPU（赤）」と呼ばない。
    - 人どうし: どちらにも肩入れせず、勝った側の名前（「プレイヤー2（赤） の勝ち」。陣営の色）、引き分けは「引き分け」。
@@ -64,3 +65,13 @@
 - **負け**（DEFEAT）: 画面を冷たい藍へ沈め、灰のような粒を、まばらに、ゆっくり降らせる。
 - **引き分け**: 何も出さない。
 - 入力は通す。決着の画面が見えていない間は、粒を出さない。
+
+## 見出しの後ろの見せ場
+
+`game/result_burst.gd`（光と粒の上、見出しの下に置く。絵は使わない）。時刻は `game/result_screen/result_base.gd` の調整値。
+
+- **勝ち**（VICTORY と、人どうしの「〜 の勝ち」）: 見出しが止まったところ（`RING_AT`）で、見出しの真ん中から光の輪が 2 重に広がって消え、白いひらめきが出る。
+  同時に、見出しの色の細い光の筋がゆっくり回りだす。見出しが上へ退くと、筋は薄く（`RAYS_AFTER`）なって、見出しの後ろに残る。
+  VICTORY は、字の上を斜めの光が 1 度だけ左から右へ横切る（`SWEEP_AT`）。
+- **負け**（DEFEAT）: 見出しが落ちて止まったところ（`DROP_TIME`）で、重い音（`hit_slam`）と小さな揺れ、冷たい色の輪が 1 つ広がる。光の筋とひらめきは出さない。
+- **引き分け**: 何も出さない。

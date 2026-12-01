@@ -12,6 +12,8 @@ const ResultSummary := preload("res://game/result_summary.gd")
 const OverlayStack := preload("res://game/overlay_stack.gd")
 const StatsText := preload("res://game/stats_text.gd")
 const ResultGlow := preload("res://game/result_glow.gd")
+const ResultBurst := preload("res://game/result_burst.gd")
+const TITLE_GOLD := preload("res://game/title_gold.gdshader")
 const UnitFrame := preload("res://game/unit_frame.gd")
 const UiTaper := preload("res://game/ui_taper.gd")
 const UnitIcons := preload("res://game/unit_icons.gd")
@@ -37,9 +39,21 @@ signal revealed
 const HEADLINE_IN := 0.45
 ## 後ろの光と粒が出きるまで。
 const GLOW_IN := 0.6
-const HEADLINE_RISE_AT := 0.9
+## 見出しが止まったところで、輪が広がり（RING_AT から RING_TIME）、勝ちは字の上を光が横切る（SWEEP_AT から SWEEP_TIME）。
+const RING_AT := 0.32
+const RING_TIME := 0.6
+const SWEEP_AT := 0.5
+const SWEEP_TIME := 0.5
+## 負けの見出しが、上から落ちてくる距離と時間。落ちたところで小さく揺れる。
+const DROP := 70.0
+const DROP_TIME := 0.34
+const SHAKE := 7.0
+## 見出しを真ん中に留めてから、上へ退く。
+const HEADLINE_RISE_AT := 1.25
 const RISE_TIME := 0.4
-const STATS_AT := 1.3
+## 退いたあとの光の筋の濃さ（真ん中に出ているときを 1）。
+const RAYS_AFTER := 0.5
+const STATS_AT := 1.65
 const STAT_GAP := 0.25
 const MVP_GAP := 0.2
 const MVP_IN := 0.45
@@ -103,6 +117,9 @@ var king_looks: Array[StringName] = [&"", &""]
 var _summary: RefCounted
 var _shade: ColorRect
 var _glow: ResultGlow
+var _burst: ResultBurst
+## 勝ちの見出しの金（title_gold.gdshader。題字と同じ金に、横切る光）。
+var _gold: ShaderMaterial
 var _headline: Label
 var _reason: Label
 var _body: VBoxContainer

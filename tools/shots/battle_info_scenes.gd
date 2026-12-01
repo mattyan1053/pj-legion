@@ -572,11 +572,11 @@ func _scene_result_headline() -> bool:
 
 
 func _scene_result_stats() -> bool:
-	return await _finish_battle(1.95)
+	return await _finish_battle(2.35)
 
 
 func _scene_result_mvp() -> bool:
-	return await _finish_battle(2.55)
+	return await _finish_battle(2.95)
 
 
 func _scene_result() -> bool:
@@ -591,7 +591,8 @@ func _scene_result_detail() -> bool:
 
 
 ## CPU 戦のリザルト。won なら人が勝った側（VICTORY）、そうでなければ負けた側（DEFEAT）を人として出し直す。
-func _cpu_result(won: bool) -> bool:
+## hold が 0 以上なら、出し直した決着の画面の演出をその秒で止める（負なら飛ばして全部を出す）。
+func _cpu_result(won: bool, hold := -1.0) -> bool:
 	if not await _finish_battle(-1.0):
 		return false
 	var screen: Control = _scene.result_screen()
@@ -602,7 +603,10 @@ func _cpu_result(won: bool) -> bool:
 	var reason: String = screen.shown_summary().reason  # 人どうしの理由（決着の理由だけ）
 	var summary: RefCounted = ResultSummary.of(_stats, false, _battle.winner, reason, true, human, names, VersusFields.title_of(_field))
 	screen.present(summary)
-	screen.skip()
+	if hold >= 0.0:
+		await screen.hold_at(hold)
+	else:
+		screen.skip()
 	return true
 
 
@@ -612,6 +616,14 @@ func _scene_result_victory() -> bool:
 
 func _scene_result_defeat() -> bool:
 	return await _cpu_result(false)
+
+
+func _scene_result_victory_burst() -> bool:
+	return await _cpu_result(true, 0.62)
+
+
+func _scene_result_defeat_burst() -> bool:
+	return await _cpu_result(false, 0.5)
 
 
 ## 終えた 1 局のリプレイ。CPU どうしで決着まで進めて（行動を控える）、決着の画面の「もう一度見る」から、ターン 4 の頭まで飛んで止める。

@@ -156,7 +156,7 @@
 
 | 名前 | 鳴るとき |
 | --- | --- |
-| `hit_slam` / `hit_slash` / `hit_shot` / `hit_magic` / `hit_plain` | 攻撃が当たった瞬間。当たり方（`battle_effects.gd` の `Style`）ごとに、叩く・斬る・撃つ・魔法・そのほか |
+| `hit_slam` / `hit_slash` / `hit_shot` / `hit_magic` / `hit_plain` | 攻撃が当たった瞬間。当たり方（`battle_effects.gd` の `Style`）ごとに、叩く・斬る・撃つ・魔法・そのほか。`hit_slam` は、決着の画面の DEFEAT が落ちて止まったときにも鳴る |
 | `critical` | クリティカル。当たった音に重ねる |
 | `blocked` | 状態（バリアなど）が攻撃を防いだ。当たった音に重ねる |
 | `defeated` | 駒が倒れた |
