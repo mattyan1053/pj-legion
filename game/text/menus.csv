@@ -35,11 +35,11 @@ settings.section.screen,画面
 settings.fullscreen,全画面
 settings.fullscreen.note,オフ: ウィンドウ表示　Alt+Enter: 切り替え
 settings.show_minimap,ミニマップ
-settings.show_minimap.note,対戦の右上に盤の縮図を表示
+settings.show_minimap.note,対戦の右上にマップの縮図を表示
 settings.screen_effects,画面の効果
 settings.screen_effects.note,光のにじみ・陰・色の調子。重いときはオフ
 settings.piece_outline,兵の縁取り
-settings.piece_outline.note,盤の兵と会話の姿に暗い縁。次の画面から反映
+settings.piece_outline.note,盤上の兵と会話の姿に暗い縁。次の画面から反映
 settings.on,オン
 settings.off,オフ
 settings.title,オプション
@@ -78,12 +78,12 @@ field.labyrinth.tags,迷路 ・ 回復の泉 ・ 砲台
 field.labyrinth.note,格子に並んだ壁が通路を作る迷路。射線が通りにくく、本陣へは回り道になる。\n左右に回復の泉。遠くから撃つより、角を曲がって近づく兵が強い。
 field.twin_springs.tags,2 本の道 ・ ポータル
 field.twin_springs.note,中央を大きな壁がふさぎ、戦場は左右 2 本の道に分かれる。本陣は対角。\nどちらの道にも、上下をつなぐポータル。どちらで攻め、どちらで守るか。
-field.ridge_path.tags,小さな盤 ・ 2 本の道
-field.ridge_path.note,細長い小さな盤。真ん中の岩が尾根を左右 2 本の道に分け、どちらの道にも結晶泉と番人。\n本陣どうしが近く、すぐにぶつかる。押し込むか、道をふさいで迎え撃つか。
+field.ridge_path.tags,小さなマップ ・ 2 本の道
+field.ridge_path.note,細長い小さなマップ。真ん中の岩が尾根を左右 2 本の道に分け、どちらの道にも結晶泉と番人。\n本陣どうしが近く、すぐにぶつかる。押し込むか、道をふさいで迎え撃つか。
 field.crystal_gorge.tags,岩山 ・ ポータル ・ 砲台
-field.crystal_gorge.note,盤の中ほどを結晶の岩山が横切る。越えられるのは東西の端の回り道と、真ん中のポータルだけ。本陣は対角。\n遠い回り道か、敵陣のただ中へ出る近道のポータルか。
+field.crystal_gorge.note,マップの中ほどを結晶の岩山が横切る。越えられるのは東西の端の回り道と、真ん中のポータルだけ。本陣は対角。\n遠い回り道か、敵陣のただ中へ出る近道のポータルか。
 field.boulder_pass.tags,大岩 ・ 広い 2 本の道
-field.boulder_pass.note,草原の真ん中を大岩がふさぎ、戦場は左右の広い道に分かれる。どちらの道にも番人。\n小さな盤でも、本陣どうしは遠い。どちらの道に厚く構えるか。
+field.boulder_pass.note,草原の真ん中を大岩がふさぎ、戦場は左右の広い道に分かれる。どちらの道にも番人。\n小さなマップでも、本陣どうしは遠い。どちらの道に厚く構えるか。
 setup.back,対戦設定へ戻る
 map_select.note_title,{number}  {title}　　{tags}　　（{shape}）
 setup.confirm.map,もう一度押して変更
@@ -95,7 +95,7 @@ setup.confirm_start,いまの対戦を終えて新しい対戦へ
 setup.title,対戦設定
 setup.caption.map,マップ
 setup.caption.opponent,相手
-setup.opponent.human,人
+setup.opponent.human,プレイヤー
 setup.caption.side,手番
 setup.side.first,先手（青）
 setup.side.second,後手（赤）
@@ -140,7 +140,7 @@ credits.title,クレジット
 credits.group_head,■ {group}
 credits.group.font,フォント
 credits.group.unit,兵と魔物
-credits.group.board,盤
+credits.group.board,マップ
 credits.group.sound,音
 credits.line,{name}　{author}　{license}
 credits.license_files,ライセンスの文（この文書の隣の licenses/ にある）
@@ -148,4 +148,4 @@ credits.license_text,{name} のライセンスの文
 credits.thanks,素材を作り、使えるように公開してくださった方々に感謝します。
 setup.caption.hand,手札
 setup.rule.hand.short,毎ターン 1 枚・手元に {keep} 枚まで
-setup.rule.hand.note,部隊の山 7 枚から毎ターン札を引く。ターンの終わりは 3 枚まで
+setup.rule.hand.note,部隊の山札 7 枚から毎ターン札を引く。ターンの終わりは 3 枚まで

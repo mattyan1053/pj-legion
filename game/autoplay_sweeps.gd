@@ -304,7 +304,7 @@ func _lose(app: Node, screen: Node, episode: RefCounted, again := false) -> void
 	result.skip()
 	# ストーリーの決着は、遊ぶ人の側から書く（「CPU（赤）の勝ち」と書かない）。
 	var reason: String = result.shown_summary().reason
-	_expect(reason == "敗北　将が倒れた", "話で負けた決着の文が、遊ぶ人の側から書かれていない: %s" % reason)
+	_expect(reason == "敗北　大将が倒れた", "話で負けた決着の文が、遊ぶ人の側から書かれていない: %s" % reason)
 	var lost: Array[String] = []
 	for row: RefCounted in episode.lost:
 		lost.append("%s: %s" % [row.speaker_in(episode.speakers), row.shown_text()])
