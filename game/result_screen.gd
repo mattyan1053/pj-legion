@@ -227,6 +227,8 @@ func hide_result() -> void:
 	_summary = null
 	_revealed = false
 	visible = false
+	if _keys != null:
+		_keys.clear()  # キーで選んだ行き先を、次の決着の画面へ持ち越さない（何も選ばずの Enter が、前に選んだものを押さないように）
 
 
 ## いま出ている見出し（出ていなければ空）。検査用。
