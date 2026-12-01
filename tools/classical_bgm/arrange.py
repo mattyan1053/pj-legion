@@ -52,6 +52,13 @@ PIECES = {
     "spring1": {"beats": 4, "pickup": 0.5},
     # ヴィヴァルディ「秋」第 1 楽章（ヘ長調、4/4。村人の踊りと歌）。
     "autumn1": {"beats": 4},
+    # ベートーヴェン「運命」第 1 楽章（ハ短調、2/4）。2/4 の 2 小節を 1 つの小節（4 拍）として扱う。
+    # 頭の「タタタター」が 2 小節目から始まる句にそろうよう、1 小節（2 拍）ずらす（pickup 2: 小節 k = 楽譜の 2k・2k+1 小節目）。
+    "fate1": {"beats": 4, "pickup": 2},
+    # モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章（ト長調、4/4。提示部をくり返して書き出した楽譜の小節の番号）。
+    "kleine1": {"beats": 4},
+    # ムソルグスキー「禿山の一夜」（チェルノフのピアノ編。ニ短調、2/2 を 4 拍で）。右手と左手を弦の層に分けて当てる（nobm1-midi.ly）。
+    "nobm1": {"beats": 4},
 }
 
 
@@ -208,6 +215,35 @@ VERSIONS.update({
     "autumn_peak": {"piece": "autumn1", "peak_arrangement": True, "tempo": 100, "form": AUTUMN_PEAK_FORM, "mix": PEAK_MIX,
                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 5, "major": True,
                     "motif": "scale", "motif_bars": (0, 1, 3, 4, 105, 106, 108, 109)},
+})
+
+# 騎士領の物語（古典派）と、どの物語でも同じ亡者の主題（docs/sound.md の「物語ごとの曲の設計」。段 2）。作りは「冬」山4 と同じ（転調なし）。
+# 「運命」第 1 楽章（ハ短調）。騎士領の最終章だけの曲。小節は 2/4 の 2 小節ずつ（PIECES の fate1）。
+#   入り = 頭の動機を弦が受け渡す所（3〜6）、独奏 = 第 2 主題（32〜37）、溜め = 提示部の終わりへのクレッシェンド（48〜54）、サビの前 = 11、
+#   サビ = 推移の全員の 8 分（19〜27）、抜き = 展開部の和音の受け渡し（218〜225）、溜め 2 = 展開部の高まり（205〜212）、
+#   2 回目のサビ = 再現部の前のフォルティッシモ（238〜245）とコーダ（301〜304）、締め = 終わりの和音（315）。♩=144。
+FATE_PEAK_FORM = [(3, 7, "intro"), (32, 38, "solo"), (48, 55, "build"), (11, 12, "pre"), (19, 28, "peak"),
+                  (218, 226, "break"), (205, 213, "rise"), (238, 246, "peak2"), (301, 305, "peak2"), (315, 316, "end"), (315, 316, "turn")]
+# 「アイネ・クライネ・ナハトムジーク」第 1 楽章（ト長調）。修練の幻の隊の主題。
+#   入り = 旋律と刻み（4〜7）、独奏 = 第 2 主題（28〜33）、溜め = 16 分の推移（18〜21）、サビの前 = 13、サビ = 頭の全員のユニゾン（0〜3）と 23〜25、
+#   抜き = 10〜15、溜め 2 = 34〜37、2 回目のサビ = 頭のユニゾンと提示部の終わり（50〜53）、締め = 54。♩=132。
+KLEINE_PEAK_FORM = [(4, 8, "intro"), (28, 34, "solo"), (18, 22, "build"), (13, 14, "pre"), (0, 4, "peak"), (23, 26, "peak"),
+                    (10, 16, "break"), (34, 38, "rise"), (0, 4, "peak2"), (50, 54, "peak2"), (54, 55, "end"), (54, 55, "turn")]
+# 「禿山の一夜」（ニ短調）。亡者の主題（どの物語でも）。
+#   入り = 右手の 16 分の震えと左手の主題（0〜3）、独奏 = 3 連の主題（13〜18）、溜め = 35〜39、サビの前 = 23、サビ = 25〜28 と 60〜62、
+#   抜き = 低い所の静かな 3 小節（77〜79）、溜め 2 = 音域が上がっていく所（184〜190）、2 回目のサビ = 191〜200、締め = 216。♩=132。
+NOBM_PEAK_FORM = [(0, 4, "intro"), (13, 19, "solo"), (35, 40, "build"), (23, 24, "pre"), (25, 29, "peak"), (60, 63, "peak"),
+                  (77, 80, "break"), (184, 191, "rise"), (191, 201, "peak2"), (216, 217, "end"), (216, 217, "turn")]
+VERSIONS.update({
+    "fate_peak": {"piece": "fate1", "peak_arrangement": True, "tempo": 144, "form": FATE_PEAK_FORM, "mix": PEAK_MIX,
+                  "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 0,
+                  "motif": "scale", "motif_bars": (19, 20, 21, 301, 302, 303)},
+    "kleine_peak": {"piece": "kleine1", "peak_arrangement": True, "tempo": 132, "form": KLEINE_PEAK_FORM, "mix": PEAK_MIX,
+                    "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 7, "major": True,
+                    "motif": "scale", "motif_bars": (0, 1, 2, 3)},
+    "nobm_peak": {"piece": "nobm1", "peak_arrangement": True, "tempo": 132, "form": NOBM_PEAK_FORM, "mix": PEAK_MIX,
+                  "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 2,
+                  "motif": "scale", "motif_bars": (25, 26, 60, 61, 62)},
 })
 
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。
