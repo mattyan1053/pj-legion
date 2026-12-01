@@ -34,6 +34,8 @@ spec["turn"]（山3・山4・夏）: ループのつなぎ目を直す（Issue #
   2 回目のサビの調を上げた版（山4）でも、戻りはもとの調のまま。上げた調の V ＝ もとの調の VI なので、上げた調の締めから半音ずつ下りて頭へ戻る。
   ループの終わりの所から、主和音をパッドと合唱で薄く 2 拍伸ばす（尾として頭に重なる。finish.py が尾を頭に重ねる）。
 spec["tonic"]: 主音の高さの種類（0〜11。戻りの和音に使う）。
+spec["major"]: 長調の曲（「春」「秋」）。足す和音の 3 度を楽譜から決め（短調の決め打ちの短 3 度にしない）、戻りは vi（短三和音）→ V にする。
+  無ければ短調（「冬」「夏」）のまま（前と同じ音符）。
 spec["motif"]: 動機の見つけ方。"dash"（既定。「冬」の「タッ タラララララ タンッ×4」。swell.motif_halves）か、
   "scale"（「夏」の頭の、全員が同じ音で下りる 16 分の音階。spec["motif_bars"] の元の小節）。
 拍子（beats）は 4 か 3。3 拍子（「夏」）は、パッドを 1 小節に 1 つ、盛り上がりのスネアを 2・3 拍目にする（ほかの型は拍の数に合わせて縮める）。
@@ -126,6 +128,7 @@ def arrange_peak(parts, spec, beats):
     # 戻り（turn。1 小節か、続けて何小節か）: もとの調の VI → V（どちらも長三和音）。前半が VI、後半が V
     # （4 拍子の 1 小節なら 2 拍ずつ。3 拍子は 1 小節が短いので 2 小節にして、1 小節ずつ）。
     tonic = spec.get("tonic", 0)
+    major = spec.get("major", False)
     turn_outs = [out for (out, bar, mode, *_rest) in placed if mode == "turn"]
     turn_start = turn_outs[0] * beats if turn_outs else 0
     turn_split = (len(turn_outs) * beats) // 2
@@ -133,7 +136,11 @@ def arrange_peak(parts, spec, beats):
     def turn_chord(out, off):
         """戻りの小節の off 拍目の (根音, 和音の音)。"""
         at = out * beats + off - turn_start
-        root = (tonic + (8 if at < turn_split - 1e-6 else 7)) % 12 + 48
+        first_half = at < turn_split - 1e-6
+        if major:  # 長調: vi（短三和音）→ V（長三和音）。
+            root = (tonic + (9 if first_half else 7)) % 12 + 48
+            return root, [root, root + (3 if first_half else 4), root + 7]
+        root = (tonic + (8 if first_half else 7)) % 12 + 48
         return root, [root, root + 4, root + 7]
 
     for out in turn_outs:
@@ -148,6 +155,8 @@ def arrange_peak(parts, spec, beats):
         root = root_at(out, off)
         pcs = {p % 12 for p in harmony[(out, int(off * 2) / 2.0)][1]}
         tones = [root, root + 7] + ([root + 3] if (root + 3) % 12 in pcs else [])
+        if major and (root + 4) % 12 in pcs:
+            tones.append(root + 4)
         return sorted({into_range(p, low, high) for p in tones})
 
     def g(level, floor=0.75):
@@ -463,8 +472,8 @@ def arrange_peak(parts, spec, beats):
         score.add("choir", base, beats - 0.05, fifth, 80)
         cut = turn_start + turn_split - base
         for (o, length) in (((0, cut), (cut, beats - cut)) if 0 < cut < beats else ((0, beats),)):
-            r = turn_chord(out, o)[0]
-            for q in (into_range(r, 48, 59), into_range(r, 48, 59) + 4, into_range(r, 48, 59) + 7):
+            r, chord = turn_chord(out, o)
+            for q in (into_range(r, 48, 59), into_range(r, 48, 59) + (chord[1] - chord[0]), into_range(r, 48, 59) + 7):
                 score.add("warm_pad", base + o, length - 0.05, q, 76)
             for q in (into_range(r, 48, 59), into_range(r, 48, 59) + 7):
                 score.add("choir", base + o, length - 0.05, q, 76)
@@ -629,6 +638,11 @@ def arrange_peak(parts, spec, beats):
         if first:
             r = first[0][2]
             third = 3 if r % 12 == tonic % 12 else 4
+            if major:
+                # 長調: その小節の楽譜（全部のパート）に多く出るほうの 3 度。同じなら長 3 度。
+                notes = [n for part in ("solo", "violinone", "violintwo", "viola", "cello") for n in src.bar_notes(part, bar)]
+                count = {d: sum(1 for (*_x, pitch) in notes if (pitch - r) % 12 == d) for d in (3, 4)}
+                third = 3 if count[3] > count[4] else 4
             for lo, hi, layer, vel in ((48, 59, "choir", 104), (60, 71, "choir", 96), (41, 52, "warm_pad", 96)):
                 q = into_range(r, lo, hi)
                 for x in ((q, q + third, q + 7) if layer == "choir" else (q,)):
