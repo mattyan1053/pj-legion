@@ -17,7 +17,8 @@
 [episode]
 title = 最後の演習
 map = shrine_hollow
-music = battle_tense
+music = battle_drill
+climax_music = battle_drill
 
 [cast]
 ハーデン = ally
