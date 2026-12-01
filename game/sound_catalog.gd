@@ -21,10 +21,11 @@ const BGM_SETS_DIR := "res://assets/audio/oga-bgm-sets/"
 ## クラシックの編曲の曲の置き場所（ARRANGEMENT_SETS）。楽譜のデータから tools/classical_bgm/ で作った。
 const CLASSICAL_DIR := "res://assets/audio/classical/"
 const MUSIC := {
-	## タイトル（主題歌。The Last Horn。BGM の組の候補から、人間が聴いて選んだ）。
-	&"title": {"path": BGM_SETS_DIR + "the_last_horn.ogg", "loop": true, "volume_db": -3.0},
-	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。
-	&"menu": {"path": "res://assets/audio/randommind/medieval_exploration.ogg", "loop": true, "volume_db": -8.0},
+	## タイトル（ゲームの顔）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」の「キエフの大門」を、戦いの曲と同じ作り・同じ楽器の組で
+	## （tools/classical_bgm/。docs/sound.md の「物語ごとの曲の設計」。12/1 の段 4 の 3 つ目。それまでは The Last Horn）。
+	&"title": {"path": CLASSICAL_DIR + "gate_peak.ogg", "loop": true, "volume_db": -3.5},
+	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。「展覧会の絵」の「プロムナード」を、会話の曲と同じ静かな作りで。
+	&"menu": {"path": CLASSICAL_DIR + "menu_promenade.ogg", "loop": true, "volume_db": -3.5},
 	## 対戦（草原。弦と金管の勇ましい戦いの曲）。盤の見た目が分からないときの対戦の曲も、これ。
 	&"battle": {"path": "res://assets/audio/oga-battle/battle_theme_a_loop.ogg", "loop": true, "volume_db": -11.0},
 	## 対戦（石の遺跡。重く暗い 3 拍子の戦いの曲）。
@@ -120,8 +121,9 @@ const MUSIC := {
 	&"talk_ruel_sad": {"path": CLASSICAL_DIR + "talk_pathetique.ogg", "loop": true, "volume_db": -4.0},
 	## 亡者の主題（「禿山の一夜」）の静かな形（どの物語でも）。同じ曲の終わりの夜明け。亡者の気配・古戦場、亡者の戦いの前。
 	&"talk_dead": {"path": CLASSICAL_DIR + "talk_dawn.ogg", "loop": true, "volume_db": -4.0},
-	&"victory": {"path": "res://assets/audio/randommind/medieval_victory_theme.ogg", "loop": false, "volume_db": -9.0},
-	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -10.5},
+	## 決着の曲（1 回だけ鳴らす）。「展覧会の絵」から: 勝ちは「キエフの大門」の終わり、負けは「カタコンベ」の頭の重い和音（同じ楽器の組。段 4 の 3 つ目）。
+	&"victory": {"path": CLASSICAL_DIR + "victory_gate.ogg", "loop": false, "volume_db": -3.5},
+	&"defeat": {"path": CLASSICAL_DIR + "defeat_catacombae.ogg", "loop": false, "volume_db": -3.5},
 }
 
 ## 主題（同じ相手と戦う話に、物語の並びを越えて同じ曲を当てる。docs/sound.md の「物語ごとの曲の設計」）。曲の名前 -> 相手。

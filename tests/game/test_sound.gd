@@ -443,7 +443,7 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 			assert_ne(of_set[track]["path"], Catalog.MUSIC[track]["path"], "組の曲は、いまの曲と別（%s）" % track)
 			assert_true(ResourceLoader.exists(of_set[track]["path"]), "組の曲の素材がある（%s）" % of_set[track]["path"])
 		assert_false(of_set.has(&"title"), "タイトルの曲は決まった（組で差し替えない）")
-	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.BGM_SETS_DIR + "the_last_horn.ogg", "タイトルは The Last Horn")
+	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.CLASSICAL_DIR + "gate_peak.ogg", "タイトルは「キエフの大門」（どの物語にも寄らない額縁。docs/sound.md）")
 	# 物語の最終章は、物語ごとの最終章だけの曲（連邦は「冬」、騎士領は「運命」。docs/sound.md の「物語ごとの曲の設計」）。
 	assert_eq(StoryBattle.new(Story.military().find_episode(&"quarry_blast"), null).music(), &"battle_berk_final")
 	assert_eq(StoryBattle.new(Story.campaign_by_id(&"fantasy").find_episode(&"vale_keeper"), null).music(), &"battle_ruel_final")
