@@ -16,6 +16,7 @@ extends RefCounted
 ## - メニューと会話は落ち着いた曲（RandomMind の中世の連作）、対戦は戦いの曲（オーケストラ。assets/audio/oga-battle/）。
 ##   対戦の曲を差し替えるときは、path を替えるだけ（次点の曲は assets/audio/oga-battle/README.md）。
 const StageLook := preload("res://game/stage_look.gd")
+const ArmyLook := preload("res://game/army_look.gd")
 ## 聴き比べの候補の曲の置き場所（MUSIC_SETS）。選ばれた曲も、ここに置いたまま鳴らす。
 const BGM_SETS_DIR := "res://assets/audio/oga-bgm-sets/"
 ## クラシックの編曲の曲の置き場所（ARRANGEMENT_SETS）。楽譜のデータから tools/classical_bgm/ で作った。
@@ -356,6 +357,16 @@ const ARRANGEMENT_SETS: Array[Dictionary] = [
 static var music_set := 0
 ## いまの編曲の版の番号（同じく）。
 static var arrangement := 0
+
+## 対戦モードの曲（段 4 の 4 つ目。docs/sound.md の「対戦モードの曲」）: 人の軍（人どうしならプレイヤー 1 の軍）ごとの組は、軍の表（army_look.gd の
+## battles・climax・after_result）。組はマップの並びの番号で順に回す（対戦モードの並びで隣り合うマップは違う曲）。
+
+
+## 対戦モードの、軍 army・マップの並びの番号 index の対戦の曲。表に無い軍は空（呼ぶ側が盤の見た目の曲にする）。
+static func army_battle_music(army: int, index: int) -> StringName:
+	var pool: Array = ArmyLook.battles(army)
+	return pool[posmod(index, pool.size())] if not pool.is_empty() else &""
+
 
 ## 盤の見た目（stage_look.gd の THEMES の鍵）-> 対戦の曲。表に無い見た目は battle。
 const LOOK_MUSIC := {
