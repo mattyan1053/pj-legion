@@ -124,6 +124,9 @@ const EFFECTS := {
 	&"ui_back": {"path": "res://assets/audio/kenney/cloth1.ogg", "volume_db": -6.0},
 	## 押せないものを押した（灰色のボタン）。
 	&"ui_denied": {"path": "res://assets/audio/kenney/dropLeather.ogg", "volume_db": -10.0},
+	## 部隊編成で兵を雇った（鎧の当たる音）、持ち物を持たせた（刃を収める音）。
+	&"deck_hire": {"path": "res://assets/audio/rubberduck/bfh1_metal_hit_01.ogg", "volume_db": -16.0, "gap": 0.08},
+	&"deck_equip": {"path": "res://assets/audio/rubberduck/blade_01.ogg", "volume_db": -17.0, "gap": 0.08},
 	## メニュー・ログを開いた、閉じた。
 	&"menu_open": {"path": "res://assets/audio/kenney/bookOpen.ogg", "volume_db": -2.0},
 	&"menu_close": {"path": "res://assets/audio/kenney/bookClose.ogg", "volume_db": -12.0},
