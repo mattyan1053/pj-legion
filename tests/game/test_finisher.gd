@@ -81,6 +81,28 @@ func test_every_move_plays_and_cleans_up() -> void:
 	stage.free()
 
 
+
+## 再攻撃命令のカメラは、角笛の輪の出る将を真ん中にし、行動を終えた兵まで収める（味方の真ん中に寄せると、将が手札の欄の下に隠れた）。
+func test_the_second_wave_frames_the_king_and_the_acted() -> void:
+	var scene := FinisherMoves.Scene.new()
+	var king := Node3D.new()
+	king.position = Vector3(5.5, 0.0, 12.5)
+	var far := Node3D.new()
+	far.position = Vector3(3.5, 0.0, 2.5)
+	scene.allies = [king, far]
+	scene.acted = [far]
+	scene.king = king.position
+	var points := FinisherMoves.focus_points(Card.Id.SECOND_WAVE, scene)
+	var low := points[0]
+	var high := points[0]
+	for at in points:
+		low = low.min(at)
+		high = high.max(at)
+	assert_true(((low + high) / 2.0).is_equal_approx(king.position), "将が真ん中に来ない")
+	assert_true(points.has(far.position), "行動を終えた兵が収まらない")
+	king.free()
+	far.free()
+
 ## 見せ場の帯の大きさは、技の名前・札の有無では変わらない。どの技の名前も、帯に切れずに収まる（3 つの画面の大きさ）。
 func test_the_band_is_steady_and_every_name_fits() -> void:
 	UiTheme.install()
