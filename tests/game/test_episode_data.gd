@@ -112,7 +112,7 @@ func test_the_scenes_template_reads_as_a_list_of_scenes() -> void:
 	assert_eq(talks.map(func(scene: RefCounted) -> bool: return scene.once), [true, true, true, true, true, false, false, false], "対戦より前の会話は 1 度だけ")
 	# 対戦のあとにも、場面をいくつでも（盤の前の会話 → カットシーン → 別の場所の会話）。
 	assert_true(talks[5].place == null and not talks[5].cut and talks[6].cut and talks[7].place != null and episode.talk_after_battle() == talks[7] and episode.scene_after_battle() == talks[5])
-	assert_eq(talks.map(func(scene: RefCounted) -> StringName: return scene.music), [&"talk_calm", &"talk_calm", &"talk_calm", &"talk_calm", &"battle_march", &"talk_bright", &"talk_calm", &"talk_bright"])
+	assert_eq(talks.map(func(scene: RefCounted) -> StringName: return scene.music), [&"talk_calm", &"talk_calm", &"talk_calm", &"talk_calm", &"battle_march", &"talk_berk_bright", &"talk_calm", &"talk_berk_bright"])
 	# 盤のカットシーン: 台本の兵と出来事の塊（文の行の数 + 1。[i] は i 番目の文の前）。
 	var board: RefCounted = talks[2]
 	assert_true(board.board_cut != null and not board.cut and board.lines.size() == 5)
@@ -195,7 +195,7 @@ func test_scene_sections_are_checked() -> void:
 		"place の無い look": [text.replace("[talk 盤の前]", "[talk 盤の前]\nlook = ridge"), "look は place と組"],
 		"place の無い夜": [text.replace("[talk 盤の前]", "[talk 盤の前]\nlook = night"), "look は place と組"],
 		"知らない見た目": [text.replace("look = night", "look = ridge/nigth"), "知らない見た目「ridge/nigth」"],
-		"あとの会話に対戦の曲": [text.replace("music = talk_bright", "music = battle"), "対戦の曲"],
+		"あとの会話に対戦の曲": [text.replace("music = talk_berk_bright", "music = battle"), "対戦の曲"],
 		"対戦のあとの出撃準備": [text.replace("[sortie]", "").replace("[cues]", "[sortie]\n[cues]"), "[sortie] は [battle] より前"],
 		"印の中身": [text.replace("[battle]", "[battle]\nレオ: あ"), "場面の順の印"],
 		"名前の無い会話": [text.replace("[talk 盤の前]", "[talk]"), "知らない節 [talk]"],

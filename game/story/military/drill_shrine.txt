@@ -34,7 +34,7 @@ wins = boss_slain
 
 [talk 出発の朝]
 place = boulder_pass
-music = talk_garrison
+music = talk_berk_day
 > 5 日目の朝。偵察隊は、初めて練兵場の外へ出る支度をした。
 マルタ: ノエちゃん、荷を見せなさい。……弾ばっかりじゃない。水は？ 包帯は？
 ノエ: み、水は、祠に泉があると聞いたので……。
@@ -49,14 +49,14 @@ music = talk_garrison
 
 [cut 練兵場の外]
 place = shrine_hollow
-music = talk_road
+music = talk_berk_bright
 練兵場の柵を出て、東へ半日。
 ここから先は、天裂のとき騎士領とつながった、縫い目の土地。
 磁針は、柵を出たときから回り続けている。隊は、曹長の立てた旗を背に歩いた。
 
 [talk 東への道]
 place = shrine_hollow
-music = talk_road
+music = talk_berk_bright
 > 柵を出て、ひと息の所。新兵は、3 度、後ろを振り返った。
 ドーソン: ノエ。後ろを見るのは、旗を確かめるときだけにしろ。
 ノエ: す、すみません。……練兵場の音が、もう聞こえなくて。
@@ -70,7 +70,7 @@ music = talk_road
 
 [talk 祠の手前]
 place = shrine_hollow
-music = talk_mystic
+music = talk_warden
 > 昼すぎ。木立の先で、教導隊が先に着いて待っていた。
 教導隊員: 遅いですよ、新任どの。こちらは、騎士の足で来ましたから。
 ハーデン: 軍曹。あの石の祠は、騎士が建てたのか。
@@ -99,7 +99,7 @@ music = battle_warden
 (turn 3) ノエ: コアが、こっちへ……！ 番人とで挟まれます！
 
 [talk 聖遺物]
-music = talk_mystic
+music = talk_warden
 ノエ: 力が、湧いてきます……。これが聖遺物。
 ドーソン: 隊の士気も、ごっそり上がったでしょう。だから騎士と取り合いになるんです。
 教導隊員: 騎士は、狩るとは言わないそうですよ。番人の試しを受ける、と言うとか。
@@ -108,7 +108,7 @@ music = talk_mystic
 
 [talk 祠のそば]
 place = shrine_hollow
-music = talk_mystic
+music = talk_warden
 > 番人のいた所に、こぶしほどの石が 1 つ残った。新兵は、それを両手で持っていた。
 ノエ: ……少尉。さっき、この石を拾ったとき、何か見えた気がしました。
 ハーデン: 何が見えた。
@@ -125,7 +125,7 @@ music = talk_mystic
 
 [talk 帰り道]
 place = shrine_hollow
-music = talk_road
+music = talk_berk_bright
 > 帰り道。日は傾いたが、泉は同じ明るさで光っていた。
 ハーデン: 曹長。祠の向こう側に、番人がもう 1 体残っている。
 ドーソン: 放っておきます。寄らなきゃ動きません。聖遺物は、1 つあれば手柄です。
@@ -137,7 +137,7 @@ music = talk_road
 [talk 五日目の夜]
 place = boulder_pass
 look = garrison_night
-music = talk_night
+music = talk_berk_night
 > 夜。峠の駐屯地。報告を送ると、その晩のうちに、ふもとから返事が上がってきた。
 ドーソン: 少尉、少佐どのから返事です。読みます。番人 1 体、よろしい。石は本隊の倉へ納めること。
 ドーソン: もう 1 つあります。祠の泉の太さを測って、次の報告に付けること、と。
@@ -159,7 +159,7 @@ music = talk_night
 
 [cut 五日目の終わり]
 color = night
-music = talk_night
+music = talk_berk_night
 その夜の報告は、いつもより 1 行長かった。新兵 1 名、石を拾ったとき、雪と人の背中を見たと言う。
 聖遺物は、木箱に入れられて、ふもとの倉へ下りていった。
 

@@ -1,0 +1,6 @@
+The file pathetique-2.ly is from the Mutopia Project ("Sonata No. 8 'Pathétique' (2nd Movement: Adagio cantabile)", Op. 13,
+by Ludwig van Beethoven, Mutopia-2011/10/25-295, typeset by Chris Sawer; source: Berners, 1908 (edited by A. Winterberger); Peters, 1910), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O13/pathetique-2
+The typesetter placed this sheet music in the public domain (header: copyright = "Public Domain";
+"This sheet music has been placed in the public domain by the typesetter", http://creativecommons.org/licenses/publicdomain).
+The composition is in the public domain. pathetique-midi.ly was written for this repository and is also placed in the public domain.

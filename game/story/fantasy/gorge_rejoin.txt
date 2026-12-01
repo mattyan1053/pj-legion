@@ -27,14 +27,14 @@ climax_music = battle_scouts
 # カットシーン: 連邦の物語の第 7〜10 話の間に起きたこと（尾根で 2 度退いた。本隊と砦は岩陰から見える火で、セリスの隊が散らされたことは本人の口で伝える）。
 [cut 尾根のあと]
 color = night
-music = talk_sad
+music = talk_ruel_sad
 {hero}の隊は、尾根で連邦の指揮官と 2 度戦い、2 度退いた。
 退く{hero}を、連邦の指揮官は追わなかった。
 尾根の石壁には、いま、連邦の旗が並んでいる。
 
 [talk 岩山の南]
 place = crystal_gorge
-music = talk_sad
+music = talk_ruel_sad
 ティオ: 杖の先が、まだ熱いや。……2 度とも、撃っても撃っても、盾が前に来た。
 ウル: 尾根を 2 度も下りると、年寄りはひざが笑うわい。……座らんのか、{hero}。
 イェルダ: ……立っております。
@@ -53,7 +53,7 @@ music = talk_sad
 [talk 夜明け前の岩陰]
 place = crystal_gorge
 look = crystal_night
-music = talk_sad
+music = talk_ruel_sad
 > 夜明け前。岩山の南の岩陰から、尾根の上の火が見えた。火は、ひと晩ごとに増えていた。
 ティオ: 騎士長。尾根の火、また増えてます。あれ、ぜんぶ鉄の人の火ですか。
 イェルダ: 騎士の火ではない。……あとから、大勢上がってきたのだ。
@@ -67,7 +67,7 @@ music = talk_sad
 
 [talk 見送る二人]
 place = crystal_gorge
-music = talk_calm
+music = talk_ruel_day
 > 騎士長が西の端の道を見に行くと、岩陰には、導師と少年だけが残った。
 ティオ: 先生。騎士長、負けてから、一度も座ってないよ。
 ウル: 昔からじゃ。負けた晩ほど、木剣の音が遅うまで鳴った。
@@ -118,7 +118,7 @@ music = battle_scouts
 (fallen enemy) イェルダ: 押し返せ。北の者と手をつなぐのだ。
 
 [talk 合流]
-music = talk_bright
+music = talk_ruel_bright
 連邦の伍長: 南からも騎士が！？ 挟まれた、退け、退けっ！
 ティオ: やった！ 北と南、ちゃんとつながった！
 セリス: ……尾根も岩山も、しくじった。礼は言わないよ。
@@ -129,7 +129,7 @@ music = talk_bright
 
 [talk 北の台地]
 place = crystal_gorge
-music = talk_calm
+music = talk_ruel_day
 > 岩山の北の台地。導師の祈りが、影刃の腕の傷を、ゆっくりふさいでいった。
 セリス: 痛っ……。じいさん、もう少しそっと編めないのかい。
 ウル: 傷が深いと、糸も急ぐ。文句は傷に言え。……前から受けた傷ばかりじゃな。
@@ -153,7 +153,7 @@ music = talk_calm
 
 [talk 五つの椀]
 place = crystal_gorge
-music = talk_calm
+music = talk_ruel_day
 > 夕べ。岩の卓に、椀が 5 つ並んだ。上座の 1 つと、4 人の 4 つ。
 セリス: 椀が 5 つあるね。上座のと、あんたら 3 人のと。……もう 1 つは。
 ティオ: ねえさんのだよ。尾根でも、岩陰でも、毎晩出してた。
@@ -177,7 +177,7 @@ music = talk_calm
 [talk 岩山の夜]
 place = crystal_gorge
 look = crystal_night
-music = talk_night
+music = talk_ruel_night
 > 夜。騎士長は、尾根のほうを向いて、剣を膝に置いていた。
 ウル: 負けの数え方を、教える約束じゃったな。
 イェルダ: はい。

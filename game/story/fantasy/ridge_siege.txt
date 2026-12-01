@@ -31,13 +31,13 @@ wins = hq_captured, routed
 
 [cut 尾根の下へ]
 place = ridge_path
-music = talk_road
+music = talk_ruel_bright
 4 人そろった隊は、岩山を西の端から回って、尾根の下に戻った。
 2 度退いた尾根は、もう騎士の尾根ではなかった。
 
 [talk 尾根の下の朝]
 place = ridge_path
-music = talk_road
+music = talk_ruel_bright
 > 朝。尾根の下の木立で、隊は薄焼きを分けた。
 ティオ: 騎士長、尾根の上、人の声がずっとしてます。鉄の人、何人いるんだろ。
 セリス: あたしが囲んだときの、何倍もいるよ。あとから本隊が来たからね。
@@ -56,7 +56,7 @@ music = talk_road
 
 [talk 登る前]
 place = ridge_path
-music = talk_tense
+music = talk_ruel_tense
 > 登る前。少年は、杖を握ったり離したりしていた。
 セリス: 坊や。手が汗だらけだよ。
 ティオ: ねえさんは、ここで負けたんでしょ。こわくないの。
@@ -90,7 +90,7 @@ music = battle_march
 (king_half enemy) ヴァルト: 私が倒れても砦は残るわ。連邦は、数よ。
 
 [talk 砦を取ったあと]
-music = talk_calm
+music = talk_ruel_day
 ヴァルト: 馬鹿な、砦が……！ 退きなさい。偵察隊を呼び戻すのよ！
 セリス: あれが鉄の人の上役？ ハーデンのほうが、よっぽど手強かったよ。
 イェルダ: ……ああ。ハーデンは、退く私を追わなかった。筋の通った敵だ。
@@ -99,7 +99,7 @@ music = talk_calm
 # 対戦のあとの、別の場所の会話。砦をどうするかと、次の話（古戦場）へのつなぎ。
 [talk 石壁の上]
 place = ridge_path
-music = talk_calm
+music = talk_ruel_day
 セリス: で、この砦はどうするのさ、{hero}。4 人じゃ守りきれないよ。
 イェルダ: 連邦の旗だけ下ろす。兵は置かぬ。大勢を上げれば、われらも縫い目をゆるめる。
 ウル: よう見ておる。あの少佐は、足もとが鳴っておるのにも気付かなんだがのう。
@@ -110,7 +110,7 @@ music = talk_calm
 [talk 砦の中]
 place = ridge_path
 look = fort_room
-music = talk_calm
+music = talk_ruel_day
 > 石壁の内側には、連邦の木箱が積まれたまま残っていた。
 ティオ: 騎士長、この箱、ぜんぶ石です。……糸の石が、割ってあります。
 イェルダ: 燃料にするのだろう。連邦は、掘って、割って、燃やす。
@@ -132,7 +132,7 @@ music = talk_calm
 
 [talk ほかの席]
 place = ridge_path
-music = talk_calm
+music = talk_ruel_day
 > 夕べ。石壁の内側に卓を作ると、少年は、尾根の地面を見ていた。
 ティオ: 騎士長。ここ、20 年前に戦があった所ですよね。
 イェルダ: そうだ。
@@ -149,7 +149,7 @@ music = talk_calm
 [talk 石壁の夜]
 place = ridge_path
 look = night
-music = talk_night
+music = talk_ruel_night
 > 夜。石壁の上で、騎士長はひとり、足もとを見ていた。
 イェルダ: 導師。足もとを見て歩け、と言われた訳が、少し分かりました。
 ウル: ほう。
@@ -171,7 +171,7 @@ music = talk_night
 
 [cut 旗を畳む]
 place = ridge_path
-music = talk_road
+music = talk_ruel_bright
 朝、騎士長は、下ろした連邦の旗を畳んで、石壁の陰に立てかけた。
 踏まずに置いていくのが、騎士の流儀だった。
 4 人は、尾根を下りて、谷へ向かった。

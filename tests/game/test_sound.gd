@@ -169,7 +169,7 @@ func test_talk_music_defaults() -> void:
 	var path := "res://game/story/_template/first_battle.txt"
 	var text := FileAccess.get_file_as_string(path).replace("before_music = talk_calm\n", "music = battle_rout\nbefore_music = battle_rout\n")
 	var Episode: GDScript = Story.military().episodes[0].get_script()
-	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_bright\n", ""), path)
+	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_berk_bright\n", ""), path)
 	assert_eq(plain.problems, PackedStringArray())
 	assert_eq(plain.before_talk_music(), &"battle_rout", "前の会話は、書かなければ、その話の対戦の曲")
 	assert_eq(plain.after_talk_music(), Catalog.AFTER_TALK_MUSIC, "あとの会話は、書かなければ、落ち着いた曲")
@@ -279,8 +279,8 @@ func test_jingle_then_a_quiet_track() -> void:
 	sound._on_music_finished(sound._active)
 	assert_eq(sound.current_track(), &"talk_calm")
 	assert_eq(sound.scene_track(), &"battle", "場面の曲は覚えたまま（再戦で戻る）")
-	sound.play_jingle(&"", &"talk_sad")
-	assert_eq(sound.current_track(), &"talk_sad", "ファンファーレが無ければ、すぐ静かな曲へ")
+	sound.play_jingle(&"", &"talk_berk_sad")
+	assert_eq(sound.current_track(), &"talk_berk_sad", "ファンファーレが無ければ、すぐ静かな曲へ")
 	sound.play_jingle(&"defeat", &"talk_calm")
 	sound.resume_scene_music()
 	assert_eq(sound.pending_track(), &"", "再戦で対戦の曲へ戻ったら、静かな曲へはつながない")
@@ -577,8 +577,25 @@ func test_story_scenes_never_play_the_menu_music() -> void:
 		assert_true(switches <= MAX_SWITCHES, "%s: 曲が %d 回替わる（表 %s）" % [episode.id, switches, through])
 	assert_true(talks > 300, "会話の場面を数えきれていない: %d" % talks)
 	for track: StringName in Catalog.MUSIC:
-		if String(track).begins_with("talk_"):
+		if String(track).begins_with("talk_") and track != Catalog.AFTER_RESULT_MUSIC:  # 対戦モードの決着のあとの曲は、話の外
 			assert_true(heard_tracks.has(track), "会話の曲 %s が、どの話の場面でも鳴らない" % track)
+
+
+## 物語ごとの会話の曲（docs/sound.md の「会話の曲」。Issue #46 の 12/1「同じ作曲家の曲をベースにしたものを同じ物語にまとめる」）:
+## 会話と出撃準備の会話の曲は、その物語の組（SoundCatalog.STORY_TALKS）か、相手の主題の静かな形（THEME_TALKS）。
+## 主題の相手（番人・亡者）と戦う話は、出撃準備がその主題の静かな形か対戦の曲（会話 → 出撃準備 → 対戦が同じ曲でつながる）。
+func test_each_story_talks_in_its_own_composer() -> void:
+	for of_campaign: RefCounted in Story.campaigns():
+		var own: Array = Catalog.STORY_TALKS.get(of_campaign.id, [])
+		assert_false(own.is_empty(), "%s の会話の曲の組が無い" % of_campaign.id)
+		for episode: RefCounted in of_campaign.episodes:
+			var battle: StringName = episode.battle_music()
+			for pair: Array in _tracks_through(Story.run_of(episode, Story.default_deck(Story.starting()))):
+				var track: StringName = pair[1]
+				if String(track).begins_with("talk_"):
+					assert_true(own.has(track) or Catalog.THEME_TALKS.has(track), "%s: 会話の曲 %s が、この物語の組 %s に無い" % [episode.id, track, own])
+				if pair[0] == SceneFlow.SORTIE and Catalog.THEME_TALKS.values().has(battle):
+					assert_true(track == battle or Catalog.THEME_TALKS.get(track, &"") == battle, "%s: 出撃準備の曲 %s が、主題 %s の静かな形でない" % [episode.id, track, battle])
 
 
 ## 話の頭の出撃準備は、話の一覧の曲に戻らず、その話の対戦の曲。

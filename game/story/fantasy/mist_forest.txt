@@ -32,7 +32,7 @@ climax_music = battle_scouts
 
 [talk 森の砦]
 place = mist_forest
-music = talk_tense
+music = talk_ruel_tense
 > 森の砦。丸太の見張り台の下で、見張りの騎士が駆け寄ってきた。
 砦の見張り: 騎士長どの！ お戻りを、お待ちしておりました。
 イェルダ: 連邦の旗を見た。どこまで来ている。
@@ -53,7 +53,7 @@ music = talk_tense
 
 [talk 森の掟]
 place = mist_forest
-music = talk_tense
+music = talk_ruel_tense
 > 砦の陰。騎士長は、掟の書の古い頁を開いた。
 ティオ: 騎士長、また掟の書ですか。
 イェルダ: 森の掟を、読み直している。
@@ -92,7 +92,7 @@ music = battle_scouts
 (king_half enemy) ドーソン: 少尉！ まだです、まだ立てます！
 
 [talk 退けたあと]
-music = talk_calm
+music = talk_ruel_day
 ハーデン: ……負けだ。森は荒らさない。兵を退く。
 イェルダ: 待て。話があると言ったな。——武器を置け。置いた者の話なら、掟も止めぬ。
 ドーソン: 少尉。置きましょう。この騎士長は、後ろから斬る人じゃありません。
@@ -101,7 +101,7 @@ music = talk_calm
 # 対戦のあとの、別の場所の会話。2 人が初めて言葉を交わす（選択肢: 地図を渡す理由）。
 [talk 森の奥]
 place = mist_forest
-music = talk_forest
+music = talk_ruel_day
 > 森の奥、古い木の根もと。連邦の銃と騎士の剣が、同じ根に立てかけてあった。
 ハーデン: 墓守に会った。亡者は両方の国の兵だった。墓守は、起こしたのではない。留めていた、と言った。
 イェルダ: 峠の番人も、同じ日を見せた。……われらは、同じものを見たのだな。
@@ -129,7 +129,7 @@ music = talk_forest
 
 [talk 鉄の人の干し肉]
 place = mist_forest
-music = talk_forest
+music = talk_ruel_day
 > 森の奥。偵察隊は、獣道の入り口で、発つ前の腹ごしらえをしていた。
 ティオ: ……ねえさん。鉄の人も、座って食べるんだね。
 セリス: そりゃ食べるさ。何だと思ってたんだい。
@@ -150,7 +150,7 @@ music = talk_forest
 
 [talk 獣道の先]
 place = mist_forest
-music = talk_forest
+music = talk_ruel_day
 > 偵察隊が獣道へ消えたあと。騎士長は、しばらく木々の奥を見ていた。
 ウル: 地図を渡したのう。
 イェルダ: はい。……掟の書にも、何も書いておりませぬ。敵に地図を渡す騎士長は、私が初めてかもしれませぬ。
@@ -171,7 +171,7 @@ music = talk_forest
 [talk 森の砦の夜]
 place = mist_forest
 look = knight_hall_night
-music = talk_night
+music = talk_ruel_night
 > 夜。森の砦の灯りの下で、少年が卓を拭いていた。
 ティオ: 騎士長。今夜の席、上座のぶんと、ぼくらの 4 つです。
 イェルダ: よい。
@@ -191,7 +191,7 @@ music = talk_night
 [cut 獣道へ]
 place = mist_forest
 look = night
-music = talk_night
+music = talk_ruel_night
 偵察隊は、獣道を峠へ向かった。
 騎士長の隊は、森の砦で夜明けを待った。
 
