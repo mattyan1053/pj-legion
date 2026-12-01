@@ -5,6 +5,7 @@ extends CanvasLayer
 ## - 開いている間は、画面の全体を覆って、クリック・ドラッグ・ホイール・キーを後ろ（盤面）へ通さない。
 ## - 右クリック・Esc・「閉じる」・パネルの外のクリックで閉じる。
 ## - 開くたびに、前に開いてから増えた・書き換わった行だけを作り直し、いちばん下（最新）を見せる。
+##   人が送るまでは、並べ直しで高さが変わっても、いちばん下に留める（Issue #46 の 12/1「一番直近の状態で開いてほしい」）。
 ## - 行は、新しいほうから CHUNK 行ずつ作る。いちばん上までさかのぼると、その前の CHUNK 行を足す（長い対戦でも、開くのが重くならない）。
 
 const Text := preload("res://game/text.gd")
@@ -51,6 +52,8 @@ var _rows_box: VBoxContainer
 var _rows: Array[Control] = []
 var _first := 0
 var _loading := false
+## 人が送るまで、いちばん下に留めるか（開くたびに立てる）。
+var _stick := false
 var _log: BattleLog
 var _chosen: Control
 var _char_widths := {}
@@ -116,6 +119,7 @@ func setup(team_colors: Array[Color], overlays: RefCounted) -> void:
 	_rows_box.add_theme_constant_override("separation", 2)
 	_scroll.add_child(_rows_box)
 	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
+	_scroll.get_v_scroll_bar().changed.connect(_on_bar_changed)
 
 
 ## ログを開く。前に開いてから増えた・書き換わった行を作り直し、いちばん下を見せる。
@@ -130,11 +134,18 @@ func open(battle_log: BattleLog) -> void:
 		_build_from(_first)
 	else:
 		_build_from(maxi(from, _first))
+	_stick = true
 	_overlay.visible = true
 	_overlays.open(self, true)
 	opened.emit()
 	await get_tree().process_frame  # 並べ直した大きさが決まってから、いちばん下へ
-	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+	_scroll.scroll_vertical = scroll_max()
+
+
+## 並べた高さが変わった: 人がまだ送っていなければ、いちばん下に留める。
+func _on_bar_changed() -> void:
+	if _stick and is_open():
+		_scroll.scroll_vertical = scroll_max()
 
 
 func close() -> void:
@@ -166,6 +177,7 @@ func choose(i: int) -> void:
 
 ## いまの位置からスクロールする（検査とスクリーンショットの道具用）。0 で、いちばん上。
 func scroll_to(value: int) -> void:
+	_stick = false
 	_scroll.scroll_vertical = value
 
 
@@ -292,7 +304,7 @@ func _paint(row: Control, style: StyleBoxFlat) -> void:
 
 ## いちばん上の近くまでさかのぼったら、その前の CHUNK 行を足す。足した高さのぶんだけ下げて、見ていた行を動かさない。
 func _on_scrolled(value: float) -> void:
-	if _loading or _first == 0 or value > LOAD_MARGIN or not is_open():
+	if _stick or _loading or _first == 0 or value > LOAD_MARGIN or not is_open():
 		return
 	_loading = true
 	var bar := _scroll.get_v_scroll_bar()
@@ -322,6 +334,8 @@ func _on_overlay_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_open() or not _overlays.is_top(self):
 		return
+	if event is InputEventMouseButton and event.pressed:
+		_stick = false  # ホイール・棒のドラッグ・行のクリック: 人が送る
 	if CardKeys.is_back(event):
 		get_viewport().set_input_as_handled()
 		close()
