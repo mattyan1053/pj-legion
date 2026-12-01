@@ -132,6 +132,13 @@ func _keep_in_view(cell: Vector2i) -> void:
 		_rig.focus_on(point)
 
 
+## 盤を作り直したら（新しい対戦・マップの替え・同じマップで再戦・リプレイ）、前の盤の枠のマスとボタンの選びを持ち越さない
+## （持ち越すと、見えない枠のマスを次の Enter が押す。盤が小さくなれば、盤の外のマス）。
+func _build_stage() -> void:
+	super()
+	_drop_keys()
+
+
 ## 枠とボタンの選びをやめる（マウスに持ち替えた、Esc）。
 func _drop_keys() -> void:
 	if _hud_keys != null:
