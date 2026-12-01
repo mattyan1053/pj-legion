@@ -190,3 +190,26 @@ func test_the_special_panel_glows_once_when_the_gauge_reaches_the_cost() -> void
 	hud.set_specials(true, cards, cost, Unit.Side.PLAYER1)
 	assert_eq(told[0], 1, "届いたまま・持ち主が替わったときに知らせた")
 	hud.free()
+
+
+## 使った必殺の札は、横に縮んで裏になり、縮んだところから広がる（裏返る途中で、いきなり元の幅に戻らない）。
+func test_a_flipping_special_opens_from_its_edge() -> void:
+	UiTheme.install()
+	var hud := BattleHud.new()
+	hud.setup([Color.BLUE, Color.RED, Color.GRAY] as Array[Color])
+	await settle(hud)
+	var cards: Array[Dictionary] = [_special_entry(Card.Id.ASSAULT), _special_entry(Card.Id.BOMBARD)]
+	hud.set_specials(true, cards, 60, Unit.Side.PLAYER1)
+	hud.special_flip(Card.Id.ASSAULT)
+	var face: Control = hud._special_faces[1]
+	var widths: Array[float] = []
+	var tree := Engine.get_main_loop() as SceneTree
+	for i in 40:
+		await tree.process_frame
+		widths.append(face.scale.x)
+	var narrowest := widths.find(widths.min())
+	assert_true(widths.min() < 0.2, "縮まない: %s" % [widths])
+	var after := widths.slice(narrowest)
+	assert_true(after.size() > 1 and after[1] < 0.9, "裏になったところで、いきなり元の幅に戻った: %s" % [widths])
+	assert_true(is_equal_approx(widths.back(), 1.0), "元の幅に戻らない")
+	hud.free()
