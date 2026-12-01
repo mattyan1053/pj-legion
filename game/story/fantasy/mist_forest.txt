@@ -214,3 +214,5 @@ deploy = 7,1  9,1  5,3  10,1  8,1
 [unlock]
 item = shadow_cloak
 budget = 2
+card = great_stitch
+card = sanctum

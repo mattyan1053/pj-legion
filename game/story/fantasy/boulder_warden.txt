@@ -207,3 +207,5 @@ unit = medic
 [unlock]
 item = dragon_scale
 budget = 2
+card = stitch
+card = starfall

@@ -192,3 +192,5 @@ unit = sniper
 [unlock]
 item = regen_charm
 budget = 2
+card = disrupt
+card = rift
