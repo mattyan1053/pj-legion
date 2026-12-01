@@ -24,8 +24,11 @@ func _on_node_added(node: Node) -> void:
 		attach(node as BaseButton)
 
 
-## button に動きを付ける（乗ったら光る、押したら沈む）。
+## button に動きを付ける（乗ったら光る、押したら沈む）。付け直しはしない（親を替えたボタンは、木に入り直して、もう一度ここへ来る）。
 func attach(button: BaseButton) -> void:
+	if button.has_meta(&"ui_feel"):
+		return
+	button.set_meta(&"ui_feel", true)
 	button.mouse_entered.connect(_pulse.bind(button, HOVER_GLOW, HOVER_TIME))
 	button.button_down.connect(_pulse.bind(button, PRESS_DIM, PRESS_TIME))
 
