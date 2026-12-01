@@ -617,6 +617,13 @@ func _scene_result_detail() -> bool:
 	return true
 
 
+func _scene_result_maps() -> bool:
+	if not await _cpu_result(true):
+		return false
+	_scene.result_screen().show_maps(true)
+	return true
+
+
 ## CPU 戦のリザルト。won なら人が勝った側（VICTORY）、そうでなければ負けた側（DEFEAT）を人として出し直す。
 ## hold が 0 以上なら、出し直した決着の画面の演出をその秒で止める（負なら飛ばして全部を出す）。
 func _cpu_result(won: bool, hold := -1.0) -> bool:
