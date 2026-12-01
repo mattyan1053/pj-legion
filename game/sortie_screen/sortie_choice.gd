@@ -113,6 +113,7 @@ func _face(kind: UnitKind.Id, equipment: Array[Equipment.Id], side: Unit.Side, a
 	face.tooltip_text = _face_tip(kind, equipment, level, size, shift)
 	face.set_meta(&"size", size)
 	face.set_meta(&"detail", [kind, equipment, side, army, level, look])
+	face.set_meta(KeyNav.PRESS, _open_detail.bind(face))  # キーボードでも選んで Enter で開く（key_nav.gd）
 	face.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_open_detail(face))

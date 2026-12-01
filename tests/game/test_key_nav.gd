@@ -11,6 +11,7 @@ const ConfirmWindow := preload("res://game/confirm_window.gd")
 const CreditsPanel := preload("res://game/credits_panel.gd")
 const Story := preload("res://game/story.gd")
 const Text := preload("res://game/text.gd")
+const StorySteps := preload("res://tests/support/story_steps.gd")
 
 
 func _key(code: Key, shift := false) -> InputEventKey:
@@ -234,6 +235,8 @@ func test_the_discard_window_by_keys() -> void:
 	keys.input(_key(KEY_ENTER))
 	assert_eq(decided.size(), 1, "「決定」まで行ける")
 	window.free()
+
+
 ## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
 func _list_screen(path: String) -> Node:
 	var context := AppContext.new()
@@ -391,3 +394,51 @@ func test_a_rebuilt_button_is_chosen_again() -> void:
 	keys.input(_key(KEY_DOWN))
 	assert_eq(root.get_children().filter(func(c: Node) -> bool: return c is Button).find(keys.current()), 0, "やめたあとは、最初のものから")
 	root.free()
+
+
+## 出撃準備: 初期位置の縮図を選んで Enter で、矢印でマスを動かして駒を置き換え、Esc でやめて「出撃」まで（キーだけで）。
+func test_the_sortie_screen_by_keys() -> void:
+	var episode: RefCounted = null
+	for found: RefCounted in Story.all_episodes():
+		if found.id == &"ridge_path":
+			episode = found
+	var context := AppContext.new()
+	context.run = context.story.run_now(episode)
+	StorySteps.to_sortie(context.run)
+	context.scene = Story.SORTIE
+	var screen: Node = preload("res://game/sortie_screen.gd").new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	var map: Control = screen.deploy_map()
+	var keys: KeyNav = screen.keys()
+	assert_true(keys.choosable().has(map), "初期位置の縮図を選べる")
+	keys.select(map)
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_true(map.is_keying(), "縮図で Enter で、マスを動かし始める")
+	var start: Vector2i = map.key_cell()
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_eq(map.selected(), 0, "駒のマスで Enter で、駒を選ぶ")
+	var moved := false
+	for way: Key in [KEY_UP, KEY_RIGHT, KEY_LEFT, KEY_DOWN]:
+		screen._unhandled_input(_key(way))
+		if map.zone().has(map.key_cell()) and not map.unit_cells().has(map.key_cell()):
+			moved = true
+			break
+		screen._unhandled_input(_key([KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP][[KEY_UP, KEY_RIGHT, KEY_LEFT, KEY_DOWN].find(way)]))
+	assert_true(moved, "隣の空いた置けるマスへ動かせる")
+	screen._unhandled_input(_key(KEY_ENTER))
+	assert_ne(map.unit_cells()[0], start, "Enter で、そこへ置く")
+	var escape := _key(KEY_ESCAPE)
+	screen._input(escape)
+	assert_false(map.is_keying(), "Esc で、縮図を動かすのをやめる（画面は戻らない）")
+	var outcomes: Array = []
+	screen.finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
+	for i in 40:
+		var chosen: Control = keys.current()
+		if chosen is Button and (chosen as Button).text == Text.t("sortie.go"):
+			screen._unhandled_input(_key(KEY_ENTER))
+			break
+		screen._unhandled_input(_key(KEY_TAB))
+	assert_eq(outcomes.size(), 1, "「出撃」まで行ける")
+	screen.free()

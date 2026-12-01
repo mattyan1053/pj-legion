@@ -15,6 +15,10 @@ extends "res://game/sortie_screen/sortie_layout.gd"
 ## ファイルは sortie_base.gd からこの順に継いで積み重なり、このファイルが最後（前のファイルは、後のファイルの関数を呼べない）。
 
 
+## キーボードで画面のボタンを選んで押す道具（key_nav.gd）。
+var _keys: KeyNav
+
+
 func _ready() -> void:
 	if context == null:
 		context = AppContext.new()  # アプリを通さずに置いたとき
@@ -59,6 +63,7 @@ func _ready() -> void:
 	_build_enemy_panel(right)
 	_build_troops_panel(right)
 	_build_footer(root)
+	_keys = KeyNav.new(root)
 
 	var kept_placement: Array = battle_source.placement.duplicate()
 	_build_options()
@@ -85,4 +90,23 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		context.play_sound(&"ui_back")
 		if not _deploy.cancel():  # 初期位置で駒を選んでいれば、まず選ぶのをやめる
-			press_back()
+			if _deploy.is_keying():
+				_deploy.stop_keys()  # キーで初期位置を動かしていれば、それをやめる
+			else:
+				press_back()
+	elif CardKeys.is_pointer_move(event):
+		_keys.clear()
+
+
+## 矢印・Tab で画面のボタン（部隊の選択、出撃、部隊編成、駒の札、初期位置の縮図…）を選び、Enter で押す（docs/keyboard.md）。
+## 初期位置の縮図で Enter を押すと、矢印で縮図のマスを動かし、Enter で押す（Esc でやめる）。
+func _unhandled_input(event: InputEvent) -> void:
+	if context.overlays.is_open():
+		return
+	if _deploy.key_input(event) or _keys.input(event):
+		get_viewport().set_input_as_handled()
+
+
+## キーボードで選ぶ道具（検査とスクリーンショットの道具用）。
+func keys() -> RefCounted:
+	return _keys
