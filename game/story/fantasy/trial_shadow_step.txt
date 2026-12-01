@@ -35,7 +35,7 @@ wins = king_defeated
 [talk 門を通らぬ客]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 4 日目の朝。門のかんぬきは下りたままだった。なのに、庭の白い壁の上に、人が腰かけていた。
 ティオ: だ、だれ！？ 門、閉まってるのに！ どこから入ったの！
 セリス: 門は通ってないよ。壁の向こうから、ひとまたぎ。
@@ -53,7 +53,7 @@ music = talk_court
 [talk 修練場の客]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 修練場に、見慣れぬ女が待っていた。
 セリス: 影刃のセリス。あんたが新しい騎士長どの？
 イェルダ: {hero}だ。……影刃か。騎士の家の者ではないな。だれに呼ばれた。
@@ -64,7 +64,7 @@ music = talk_court
 [talk 掟の書]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 影刃が庭を見て回るあいだに、騎士長は師を白い壁のそばへ引いていった。
 イェルダ: 導師。影渡りは、縫い目を傷める技であります。修練場に入れてよいものでは……。
 ウル: 掟の書を持っておろう。開いてみい。影刃を雇うな、と書いてあるか。
@@ -99,7 +99,7 @@ music = battle_trial
 (trait ally) セリス: 相方が開けた傷に、深く入った。これが「誓い」さ。
 
 [talk 誘い]
-music = talk_bright
+music = talk_ruel_bright
 セリス: ね、簡単。
 イェルダ: 守りの陰にも刃は届く、か。頼もしい。われらの隊に来てはくれぬか。
 セリス: 騎士の家の技じゃないよ。それでもいいの、騎士長どの。
@@ -117,7 +117,7 @@ music = talk_bright
 [talk 閉じたあと]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 稽古のあと。影刃は、跳んだ所を 1 つずつ歩いて、石畳に手のひらを当てていた。
 ティオ: セリスねえさん、何してるの？ 糸にお礼？
 セリス: お礼？ あたしのは借りてるんじゃない、こじ開けてるんだ。礼なんか言われたら、縫い目も困るだろ。
@@ -139,7 +139,7 @@ music = talk_court
 [talk 五つめの椀]
 place = drill_field
 look = trial_court
-music = talk_court
+music = talk_ruel_day
 > 夕べ。庭の卓に着くなり、影刃は、いちばん奥の席に腰を下ろした。
 ティオ: あーっ！ ねえさん、そこだめ！ 王さまの席！
 セリス: 王さま？ ああ、来なかったっていう。300 年来ない客の席に、今夜来た客が座ったって、ばちは当たらないよ。
@@ -161,7 +161,7 @@ music = talk_court
 [talk 四日目の夜]
 place = drill_field
 look = court_night
-music = talk_night
+music = talk_ruel_night
 > 夜。影刃は、裏の縫い代の縁をひと回りしてきて、導師の隣に立った。
 セリス: じいさん。ここの裏、嫌な足音がするね。開けやすそうでさ。あたしが言うんだから、相当だよ。
 ウル: ……開けるでないぞ。
@@ -179,7 +179,7 @@ music = talk_night
 
 [cut 四日目の終わり]
 color = night
-music = talk_night
+music = talk_ruel_night
 その晩、卓の椀は、上座のぶんを入れて 5 つ並んだ。
 掟の書の余白は、まだ白いままだった。
 

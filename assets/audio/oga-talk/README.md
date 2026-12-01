@@ -1,5 +1,7 @@
 # 会話の曲（OpenGameArt の CC0 の曲を、何人かから集めた）
 
+**12/1（段 4 の 1 つ目）から、`waiting_ii.ogg`（`talk_calm`。対戦モードの決着のあと）のほかは鳴らない。** 話の会話の曲を、物語ごとのクラシックの編曲（`assets/audio/classical/` の `talk_*.ogg`）に替え、ここの曲は `game/sound_catalog.gd` の表から外した。消す候補（`docs/sound.md` の「消す候補」。消すかは人間が決める）。下の表の「使いどころ」は、外す前のもの。
+
 クレジット（タイトルの「クレジット」の窓と、書き出しに添える CREDITS.txt）に出す名前・作者・出どころ・ライセンスは、`game/credits.csv` に 1 行ずつ置いてある（`docs/credits.md`）。ここの素材を足したら、そこにも足す。
 
 - 配布元: OpenGameArt（下の表のページ。どれも試聴できる）

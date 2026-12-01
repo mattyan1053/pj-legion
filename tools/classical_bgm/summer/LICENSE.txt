@@ -1,8 +1,8 @@
-The LilyPond files summer3.ly, summer3a.ly, summer3b.ly, summer3c.ly, summer3d.ly and summer-header.ly
+The LilyPond files summer3.ly, summer3a.ly, summer3b.ly, summer3c.ly, summer3d.ly, summer2.ly, summer2a.ly, summer2b.ly, summer2c.ly, summer2d.ly and summer-header.ly
 are from the Mutopia Project ("Estate / Summer", Op. 8 No. 2, Mutopia-2010/02/08-336,
 typeset by "Anonymous"), unchanged, licensed under CC BY-SA 3.0 Unported:
 https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8/summer/summer-lys
-summer3-midi.ly (written for this repository) includes them and is under the same licence.
+summer3-midi.ly and summer2-midi.ly (written for this repository) include them and are under the same licence.
 
 (legal code from https://github.com/spdx/license-list-data, text/CC-BY-SA-3.0.txt)
 

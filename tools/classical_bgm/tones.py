@@ -117,6 +117,8 @@ TONES = {
         "timpani": dict(sources=[sf2("musescore", 0, 47, pan=40)], hp=35, lp=3000, send=0.3),
         "brass": dict(sources=[sf2("musescore", 0, 61, weight=1.0), sampler("Brass/Tenor Trombone/stac", "Brass/Tenor Trombone/sus", weight=0.7)],
                       hp=90, lp=4200, drive=0.4, width=1.3, send=0.3),
+        # 会話の静かな編曲（quiet.py）の楽器: 弦のピッツィカート（MuseScore_General。弦の合奏と同じ音源）。
+        "pizz": dict(sources=[sf2("musescore", 0, 45)], hp=120, lp=6000, send=0.36),
         # ドラム: 生のロックのキット。大太鼓（35 番）はキットに無いので、オーケストラの大太鼓。
         "drums": dict(sources=[sf2("drums", 0, 0, keys="kit", weight=1.0),
                                sf2("musescore", 128, 48, keys=(35,), weight=1.0)],

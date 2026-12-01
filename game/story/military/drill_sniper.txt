@@ -30,13 +30,13 @@ lesson = スナイパーは 4 マス先から撃てるが打たれ弱い。1 体
 
 [cut 二日目の朝]
 place = boulder_pass
-music = talk_garrison
+music = talk_berk_day
 翌朝。峠の駐屯地に、ふもとの本隊から荷車が上がってきた。
 缶詰の木箱のあいだに、新兵が 1 人、長い銃を抱えて座っていた。
 
 [talk 新兵]
 place = boulder_pass
-music = talk_garrison
+music = talk_berk_day
 ドーソン: 約束の新兵を連れてきました、少尉。ノエ、{hero}少尉に挨拶しろ。
 ノエ: ノ、ノエ二等兵です！ 先月、入隊しました。遠くの的なら当てられます。……近づかれると、だめです。
 ドーソン: 正直でよろしい。射場の成績は、本隊の新兵でいちばんです。それで偵察隊に回ってきました。
@@ -54,7 +54,7 @@ music = talk_garrison
 
 [talk 峠道]
 place = ridge_path
-music = talk_road
+music = talk_berk_bright
 > 峠道を下りながら、新兵は何度も尾根のほうを振り返った。
 ノエ: 曹長。あの石の壁の尾根が、前線ですか。
 ドーソン: そうだ。あの向こうが騎士領だ。ここからじゃ、壁しか見えんがな。
@@ -91,7 +91,7 @@ exit 教導隊員 4,4 4,0
 
 [talk 柵のそば]
 place = drill_field
-music = talk_garrison
+music = talk_berk_day
 > 騎士役が戻っていくあいだ、新兵は銃を下ろせずにいた。
 ノエ: すみません、少尉。……撃てませんでした。
 (choice military_noe_word)
@@ -123,7 +123,7 @@ music = battle_drill
 (trait ally) ドーソン: 今のが「集中砲火」です。開いた傷を続けて撃てば、深く入る。
 
 [talk 当たった]
-music = talk_bright
+music = talk_berk_bright
 ノエ: 当たりました……！ 斬られる前に。
 (if military_noe_word = decide) ノエ: 少尉の決めた所へ、撃ちました。……指が、動きました。
 (if military_noe_word != decide) ノエ: 見えた所へ、撃ちました。……指が、動きました。
@@ -139,7 +139,7 @@ music = talk_bright
 [talk 夕飯]
 place = boulder_pass
 look = mess_hall
-music = talk_garrison
+music = talk_berk_day
 > 夕方。駐屯地の炊事場で、3 人は缶詰の煮込みを分けた。
 ドーソン: 食え、ノエ。撃った日は腹が減る。固い焼き菓子は、湯に浸してからだ。歯が欠けるぞ。
 ノエ: いただきます。……家より、多いです。弟が 2 人いるので、いつも 3 つに分けていました。
@@ -162,7 +162,7 @@ music = talk_garrison
 [talk 負い革]
 place = boulder_pass
 look = garrison_night
-music = talk_night
+music = talk_berk_night
 > 夜。詰所の外の炉の前で、曹長は新兵の銃の負い革を詰めていた。
 ドーソン: ノエは寝かせました。銃を抱いたまま、ひと息で落ちましたよ。
 ハーデン: 背丈に合っていなかったな。それで、直るのか。

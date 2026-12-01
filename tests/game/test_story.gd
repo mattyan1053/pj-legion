@@ -125,7 +125,7 @@ func test_scenes_after_the_battle_run_in_the_written_order() -> void:
 	while run.scene() != &"battle":
 		run.advance()
 	var battle: RefCounted = run.data()
-	assert_eq(battle.after_result_music(), &"talk_bright", "決着の画面のあとの曲は、対戦のすぐあとの場面の曲")
+	assert_eq(battle.after_result_music(), &"talk_berk_bright", "決着の画面のあとの曲は、対戦のすぐあとの場面の曲")
 	assert_eq(run.advance(), &"talk")
 	var first: TalkScene = run.data()
 	assert_true(first.battle == battle and first.after and first.shape == TalkScene.Shape.MAP and not first.closes, "対戦のすぐあとは、盤の前の会話")
@@ -144,8 +144,8 @@ func test_scenes_after_the_battle_run_in_the_written_order() -> void:
 func test_an_episode_may_end_with_a_cutscene() -> void:
 	var text := FileAccess.get_file_as_string("res://game/story/_template/scenes.txt")
 	var endings := {
-		TalkScene.Shape.CUT: "\n[cut 終わり]\ncolor = black\nmusic = talk_sad\n終わり。\n",
-		TalkScene.Shape.BOARD_CUT: "\n[board 終わり]\nmusic = talk_sad\nunit レオ ally king 8,19\nmove レオ 8,18\n> 終わり。\n",
+		TalkScene.Shape.CUT: "\n[cut 終わり]\ncolor = black\nmusic = talk_berk_sad\n終わり。\n",
+		TalkScene.Shape.BOARD_CUT: "\n[board 終わり]\nmusic = talk_berk_sad\nunit レオ ally king 8,19\nmove レオ 8,18\n> 終わり。\n",
 	}
 	for key: TalkScene.Shape in endings:
 		# 場面は 8 つまでなので、見本の「帰り道」を外してから足す。
@@ -162,10 +162,10 @@ func test_an_episode_may_end_with_a_cutscene() -> void:
 		var cut: TalkScene = scenes[scenes.size() - 2]
 		var closing: TalkScene = scenes.back()
 		assert_true(cut.shape == key and not cut.closes and cut.lines.size() == 1, "%s: カットシーンに知らせを混ぜない" % key)
-		assert_true(closing.shape == TalkScene.Shape.MAP and closing.closes and closing.after and closing.music() == &"talk_sad",
+		assert_true(closing.shape == TalkScene.Shape.MAP and closing.closes and closing.after and closing.music() == &"talk_berk_sad",
 			"%s: 知らせの場面は、ふつうの会話の場面（決着したときの盤、カットシーンの曲のまま）" % key)
 		assert_eq(closing.lines.map(func(line: TalkScene.Line) -> String: return line.text), ["知らせ"])
-		assert_eq(SceneFlow.music_for(SceneFlow.TALK, closing), &"talk_sad", "%s: アプリが聞く曲（music()）が、場面の曲でない" % key)
+		assert_eq(SceneFlow.music_for(SceneFlow.TALK, closing), &"talk_berk_sad", "%s: アプリが聞く曲（music()）が、場面の曲でない" % key)
 		# 盤のカットシーンで終わる話をスキップして、行き先の選択を右クリックでやめても、「次へ」「スキップ」でまた選べる（止まらない）。
 		if key == TalkScene.Shape.BOARD_CUT:
 			var context := preload("res://game/app_context.gd").new()

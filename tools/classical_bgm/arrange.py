@@ -38,6 +38,7 @@ VIOLIN, VIOLA, CELLO, CONTRABASS, TIMPANI, STRINGS = 40, 41, 42, 43, 47, 48
 SYNTH_STRINGS, CHOIR, TRUMPET, TROMBONE, TUBA, HORN, BRASS = 50, 52, 56, 57, 58, 60, 61
 FINGER_BASS, SYNTH_BASS, SYNTH_BASS_2, DIST_GUITAR = 33, 38, 39, 30
 FLUTE, PICCOLO, SAW_LEAD, POLY_PAD, WARM_PAD, SYNTH_BRASS = 73, 72, 81, 90, 89, 62
+PIZZ = 45
 
 # 打楽器（GM のキーの番号）。
 KICK, BASS_DRUM, SNARE, SNARE2, HAT, HAT_OPEN, CRASH, CRASH2, RIDE = 36, 35, 38, 40, 42, 46, 49, 57, 51
@@ -63,6 +64,27 @@ PIECES = {
     "autumn3": {"beats": 3},
     # ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章（ハ短調、4/4。頭に 4 分の弱起）。
     "q18": {"beats": 4, "pickup": 1},
+    # ---- 会話の静かな編曲（quiet.py）の楽譜 ----
+    # ヴィヴァルディ「冬」第 2 楽章 Largo（変ホ長調、4/4。暖炉のそばの静かな日）。
+    "winter2": {"beats": 4},
+    # ヴィヴァルディ「秋」第 2 楽章 Adagio molto（ニ短調、3/4。眠る酔った人。弦が弱音器で和音を伸ばす）。
+    "autumn2": {"beats": 3},
+    # ヴィヴァルディ「夏」第 2 楽章 Adagio – Presto（ト短調、4/4。雷と虫に怯えて休めない）。
+    "summer2": {"beats": 4},
+    # ヴィヴァルディ「春」第 3 楽章 Danza pastorale（ホ長調、12/8。1 小節を 4 分の 6 拍として扱う）。
+    "spring3": {"beats": 6},
+    # ヴィヴァルディ 作品 3 第 6 番 第 2 楽章 Largo（ニ短調、4/4）。
+    "op3": {"beats": 4},
+    # モーツァルト 弦楽四重奏曲 K.421 第 1 楽章（ニ短調、4/4）。
+    "k421": {"beats": 4},
+    # モーツァルト「アイネ・クライネ・ナハトムジーク」第 2 楽章 Romanze（ハ長調、2/2 を 4 拍で。頭に 2 拍の弱起）。
+    "k525-2": {"beats": 4, "pickup": 2},
+    # 同 第 3 楽章 Menuetto（ト長調、3/4。頭に 1 拍の弱起）。
+    "k525-3": {"beats": 3, "pickup": 1},
+    # ベートーヴェン「月光」第 1 楽章（嬰ハ短調、2/2 を 4 拍で）。
+    "moonlight": {"beats": 4},
+    # ベートーヴェン「悲愴」第 2 楽章 Adagio cantabile（変イ長調、2/4。2/4 の 2 小節を 1 つの小節として扱う）。
+    "pathetique": {"beats": 4},
 }
 
 
@@ -270,6 +292,42 @@ VERSIONS.update({
                      "motif": "scale", "motif_bars": (53, 55, 57, 60, 61, 62, 63, 292)},
 })
 
+# 会話の静かな編曲（quiet.py。docs/sound.md の「会話の曲」）。戦いの曲と同じ音色の組（blend）で、層を少なく・遅く・打楽器なし。
+# form の 3 つ目は区切りの役（thin / full / turn。quiet.py の頭）。小節は楽譜の小節（弱起をずらしたあとの番号）。
+# どれも、ループの終わりの小節の和音が、頭の小節の和音へ戻れる所で切る（終わりが主和音か属和音）。
+QUIET = {"peak_arrangement": False, "quiet_arrangement": True, "tone": "blend", "ogg_quality": 2}
+VERSIONS.update({
+    # 連邦（ヴィヴァルディ）の会話。
+    # 日常（駐屯地・練兵場・砦の日中）: 「冬」第 2 楽章。伴奏はピッツィカート（原曲どおり）。終わりの変ホの和音から頭へ。
+    "talk_winter2": dict(QUIET, piece="winter2", tempo=56, inner="pizz", form=[(0, 8, "thin"), (8, 17, "full")]),
+    # 夜: 「秋」第 2 楽章。伸ばす和音を、ピッツィカートの分散和音（原曲のチェンバロの代わり）で動かす。属和音（イ）の小節で頭へ。
+    "talk_autumn2": dict(QUIET, piece="autumn2", tempo=46, arp=True, double=None,
+                         form=[(0, 8, "thin"), (8, 14, "full")]),
+    # 緊迫・番人の気配: 「夏」第 2 楽章（番人の主題「夏」第 3 楽章と同じ協奏曲）。小節の頭にティンパニを弱く。
+    "talk_summer2": dict(QUIET, piece="summer2", tempo=54, pulse=True, form=[(0, 9, "thin"), (9, 17, "full")]),
+    # 勝ったあと・道を行く: 「春」第 3 楽章（田園の踊り）。
+    "talk_spring3": dict(QUIET, piece="spring3", tempo=84, form=[(0, 6, "thin"), (6, 12, "full")]),
+    # 悲しみ: 作品 3 第 6 番の Largo。独奏の細かい音が多いので、ホルンは重ねない。
+    "talk_op3": dict(QUIET, piece="op3", tempo=50, double=None, form=[(0, 6, "thin"), (6, 14, "full")]),
+    # 騎士領（古典派）の会話。
+    # 日常（修練場の日中）: 「アイネ・クライネ」第 2 楽章 Romanze。修練の幻の主題（第 1 楽章）と同じ曲。
+    "talk_romanze": dict(QUIET, piece="k525-2", tempo=63, quartet=True, form=[(1, 9, "thin"), (9, 17, "full")]),
+    # 勝ったあと: 同 第 3 楽章 Menuetto。
+    "talk_menuetto": dict(QUIET, piece="k525-3", tempo=96, quartet=True, form=[(1, 17, "thin"), (17, 33, "full")]),
+    # 緊迫: K.421 第 1 楽章（ニ短調）の頭の主題と、属音（イ）の保続。
+    "talk_k421": dict(QUIET, piece="k421", tempo=60, quartet=True, pulse=True,
+                      form=[(0, 4, "thin"), (4, 8, "full"), (8, 12, "thin")]),
+    # 夜: 「月光」第 1 楽章。3 連の分散和音はピッツィカートで。
+    "talk_moonlight": dict(QUIET, piece="moonlight", tempo=60, piano=True, inner="pizz",
+                           form=[(0, 14, "thin"), (14, 22, "full")]),
+    # 悲しみ: 「悲愴」第 2 楽章。主題と、主題へ戻る前の属和音（変ホ）まで。
+    "talk_pathetique": dict(QUIET, piece="pathetique", tempo=40, piano=True,
+                            form=[(0, 4, "thin"), (4, 8, "full"), (8, 14, "thin")]),
+    # 亡者（どの物語でも）: 亡者の主題「禿山の一夜」の終わり（夜明け。ニの保続の上の静かな旋律）。合唱で伸ばす。
+    "talk_dawn": dict(QUIET, piece="nobm1", tempo=60, piano=True, pad="choir", double="choir_lead",
+                      form=[(412, 420, "thin"), (420, 428, "full")]),
+})
+
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。
 CHANNELS = {
     "solo": (VIOLIN, 112, 60, 40),
@@ -305,6 +363,8 @@ CHANNELS = {
     # 山と谷のある版（peak.py）の楽器。choir_lead は旋律を歌う合唱、violin_hi は第 1 ヴァイオリンの 1 オクターブ上の重ね。
     "choir_lead": (CHOIR, 96, 64, 70),
     "violin_hi": (STRINGS, 90, 24, 45),
+    # 会話の静かな編曲（quiet.py）の楽器。弦のピッツィカート。
+    "pizz": (PIZZ, 92, 76, 45),
 }
 
 
@@ -502,6 +562,10 @@ def arrange(parts, version):
     if spec.get("wave"):
         from swell import arrange_wave
         score, total, sections = arrange_wave(parts, spec, beats)
+        return score, total, spec["tempo"], beats, sections
+    if spec.get("quiet_arrangement"):
+        from quiet import arrange_quiet
+        score, total, sections = arrange_quiet(parts, spec, beats)
         return score, total, spec["tempo"], beats, sections
     if spec.get("peak_arrangement"):
         from peak import arrange_peak
@@ -840,6 +904,9 @@ def main():
     with open(out + ".loop", "w") as f:
         f.write(f"{seconds:.6f}\n")
     # 音色の組（tones.py）で鳴らす版は、その名前と、同じ編曲のもとの版を書き出す（build.sh が読む）。
+    if VERSIONS[version].get("ogg_quality"):
+        with open(out + ".quality", "w") as f:
+            f.write(f"{VERSIONS[version]['ogg_quality']}\n")
     if VERSIONS[version].get("tone"):
         with open(out + ".tone", "w") as f:
             f.write(f"{VERSIONS[version]['tone']} {VERSIONS[version].get('same_as', '-')}\n")

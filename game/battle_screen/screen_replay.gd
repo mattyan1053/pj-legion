@@ -60,6 +60,13 @@ func _replay_key(event: InputEvent) -> bool:
 	return false
 
 
+## リプレイを終えたら、帯のボタンの選びをやめる（次のリプレイで、前に選んだボタンが光ったまま出て、Enter で押されないように）。
+func _stop_replay_state() -> void:
+	if _replay_keys != null and _replaying:
+		_replay_keys.clear()
+	super()
+
+
 ## リプレイの帯のボタンを選ぶ道具（検査用にも）。
 func replay_keys() -> KeyNav:
 	if _replay_keys == null:

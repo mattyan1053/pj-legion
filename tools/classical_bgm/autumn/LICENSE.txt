@@ -1,8 +1,8 @@
-The LilyPond files autumn1.ly, autumn1a.ly, autumn1b.ly, autumn1c.ly, autumn1d.ly, autumn3.ly, autumn3a.ly, autumn3b.ly, autumn3c.ly, autumn3d.ly and autumn-header.ly
+The LilyPond files autumn1.ly, autumn1a.ly, autumn1b.ly, autumn1c.ly, autumn1d.ly, autumn3.ly, autumn3a.ly, autumn3b.ly, autumn3c.ly, autumn3d.ly, autumn2.ly, autumn2a.ly, autumn2b.ly, autumn2c.ly, autumn2d.ly and autumn-header.ly
 are from the Mutopia Project ("L'Autunno / Autumn", Op. 8 No. 3, Mutopia-2010/02/08-350,
 typeset by "Anonymous"), unchanged, licensed under CC BY-SA 3.0 Unported:
 https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8/autumn/autumn-lys
-autumn1-midi.ly and autumn3-midi.ly (written for this repository) include them and are under the same licence.
+autumn1-midi.ly and autumn3-midi.ly and autumn2-midi.ly (written for this repository) include them and are under the same licence.
 
 (legal code from https://github.com/spdx/license-list-data, text/CC-BY-SA-3.0.txt)
 
