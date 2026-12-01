@@ -478,9 +478,13 @@ func test_skip_and_the_end_choice_by_keys() -> void:
 	last.talk = talk
 	last.finished.connect(func(outcome: StringName) -> void: ended.append(outcome))
 	await settle(last)
-	await last.press_skip()
+	_key(last, KEY_TAB)
+	assert_eq(last.keys().current(), last.skip_button())
+	_key(last, KEY_ENTER)  # キーで「スキップ」
+	await settle(last)
 	await settle(last)
 	assert_true(last.is_choosing(), "最後の場面で、行き先を選ぶ")
+	assert_eq(last.keys().current(), null, "行き先を出したら、キーで選んでいた「スキップ」の選びをやめる（Enter は「次の話へ」のまま）")
 	_key(last, KEY_DOWN)
 	_key(last, KEY_DOWN)
 	assert_eq((last.keys().current() as Button).text, Text.t("result.to_episodes"), "矢印で「話の一覧へ」を選べる")

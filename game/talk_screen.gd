@@ -419,6 +419,7 @@ func keys() -> RefCounted:
 	if _keys == null:
 		_keys = KeyNav.new(_layer)
 		_keys.start = _first_key_button
+		choice_opened.connect(_keys.clear)
 	return _keys
 
 
