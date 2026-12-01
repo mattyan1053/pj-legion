@@ -182,12 +182,41 @@ func _ult_frame(army: UnitKind.Army, after: float) -> bool:
 	return true
 
 
+## 必殺の見せ場の帯（技の名前が出そろったところ）と、技の動きの途中。
 func _scene_ult_assault() -> bool:
-	return await _ult_frame(UnitKind.Army.MILITARY, 0.1)
+	return await _ult_frame(UnitKind.Army.MILITARY, 0.7)
 
 
 func _scene_ult_eruption() -> bool:
-	return await _ult_frame(UnitKind.Army.FANTASY, 0.62)
+	return await _ult_frame(UnitKind.Army.FANTASY, 1.75)
+
+
+# ---- 必殺技の途中（ult.<軍>.<秒>。docs/battle-view.md の「必殺の見せ場」） ----
+
+const ULT_SHOT := "ult."
+const ULT_SHOT_USAGE := "ult.<military か fantasy>.<使ってからの対戦の秒>。例: ult.military.1.7"
+
+
+## ult.<軍>.<秒> を [軍, 秒] に分ける（読めなければ空）。
+func _ult_shot_parts(name: String) -> Array:
+	var rest := name.trim_prefix(ULT_SHOT)
+	var dot := rest.find(".")
+	if dot < 0:
+		return []
+	var army: int = {"military": UnitKind.Army.MILITARY, "fantasy": UnitKind.Army.FANTASY}.get(rest.substr(0, dot), -1)
+	var seconds := rest.substr(dot + 1)
+	if army < 0 or not seconds.is_valid_float():
+		return []
+	return [army, float(seconds)]
+
+
+func _ult_shot_known(name: String) -> bool:
+	return not _ult_shot_parts(name).is_empty()
+
+
+func _ult_shot(name: String) -> bool:
+	var parts := _ult_shot_parts(name)
+	return await _ult_frame(parts[0], parts[1])
 
 
 # ---- 札を使った途中（card.<札>.<秒>。docs/hand-cards.md の「使うと何が見えるか」） ----

@@ -250,7 +250,6 @@ battle.pop.durability,耐久 -{amount}
 battle.pop.smoked,煙幕で防いだ
 battle.pop.refreshed,再行動
 battle.pop.skill_ready,スキル使用可
-battle.banner.ult,{side}　必殺技: {ult}!!
 battle.banner.relic,{side}　{relic}を手に入れた（{effect}）
 battle.banner.stronghold_near,{side}　拠点の確保まで、あと 1 回
 battle.banner.phase,ターン {turn}　{side}の番
@@ -506,4 +505,5 @@ battle.specials.tooltip,必殺の札: ゲージ {cost}% で 1 枚使える（1 �
 battle.specials.off.gauge,ゲージ不足
 battle.ult_button.specials,必殺のゲージ（{percent}%）
 battle.log.barrel_card,{cell} の起爆樽が爆発した
-battle.banner.special,{side}　必殺の札: {card}!!
+battle.finisher.ult,{side}　必殺技
+battle.finisher.special,{side}　必殺の札
