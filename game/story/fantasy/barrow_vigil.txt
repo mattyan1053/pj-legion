@@ -15,7 +15,8 @@
 [episode]
 title = 古戦場の祈り
 map = old_battlefield
-music = battle_lament
+music = battle_dead
+climax_music = battle_dead
 victory_mood = quiet
 hold_turns = 8
 
@@ -76,7 +77,7 @@ music = talk_eerie
 
 # 盤のカットシーン: 亡者の軍曹が、あの日の号令で亡者を進ませる（見せるための別の盤。対戦の配置とはつながらない）。
 [board あの日の号令]
-music = battle_lament
+music = battle_dead
 unit イェルダ ally king 8,18
 unit ウル ally priest 8,19
 unit ティオ ally sorcerer 7,19
@@ -103,7 +104,7 @@ camera 8,17
 イェルダ: 20 年前の……。まだ、あの日の戦を続けているのか。
 
 [talk 祈りの前]
-music = battle_lament
+music = battle_dead
 ウル: 鎮めの祈りを編む。編み上がるまで、{hero}と旗を守ってくれい。
 セリス: 斬らないの？ 相手は亡者だよ、{hero}。
 イェルダ: 数が多すぎる。斬り伏せるより、導師の祈りに賭ける。皆、聞いたな。倒しきらずともよい。守り切れ。

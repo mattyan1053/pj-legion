@@ -89,11 +89,11 @@
 | 話 | 曲の名前 | 曲 |
 | --- | --- | --- |
 | 守り切る | `battle_tense` | 弦の速い刻みと金管。時間に追われる曲（Determined Pursuit） |
-| 中ボスの撃破（番人でないもの。番人は下の「物語ごとの曲の設計」の主題） | `battle_boss` | 巨大な魔物に挑む曲（The Fire Dragon） |
+| 中ボスの撃破（番人でないもの。番人と亡者は下の「物語ごとの曲の設計」の主題） | `battle_boss` | 巨大な魔物に挑む曲（The Fire Dragon） |
 | 全滅させる | `battle_rout` | 攻め込む行進の曲。4 分あり、途中で形が変わる（QaziJamJam） |
 | （使っていない。12/1 まで連邦の物語の最後の話。いまは最終章だけの曲 `battle_berk_final`） | `battle_eve` | 決戦へ向かう旅の曲（Last Journey） |
-| 物語の締め（リュエル騎士領の物語の最後の話。2 つの物語の締め） | `battle_last` | 物語が佳境に入った、最後の戦いの曲（A Legend Will Rise） |
-| 魔物（骸骨の軍） | `battle_undead` | 不気味な軍の行進（The March of Devils Dome）。古戦場の見た目の曲 `battle_lament` も、骸骨の軍の話に使う |
+| （使っていない。12/1 まで騎士領の物語の最後の話。いまは最終章だけの曲 `battle_ruel_final`） | `battle_last` | 物語が佳境に入った、最後の戦いの曲（A Legend Will Rise） |
+| （使っていない。12/1 まで亡者の話。いまは亡者の主題 `battle_dead`） | `battle_undead` | 不気味な軍の行進（The March of Devils Dome） |
 
 話は、景色の曲（上の表）と特別な話の曲（この表）から選び、**物語の並びで隣り合う話が同じ対戦の曲にならないようにする**（テストが確かめる）。
 同じマップを使い回す話（演習場、尾根の小道）は、話のファイルの `music` で曲を替える。
@@ -116,35 +116,35 @@
 | 連邦 8「尾根の待ち伏せ」 | `talk_tense`（朝の石壁。張りつめる） | `battle_yelda` | ファンファーレ | `talk_mystic` | 騎士長イェルダの主題 |
 | 連邦 9「尾根の籠城」 | `talk_tense`（囲まれた朝） | `battle_tense` | ファンファーレ | `talk_bright` |  |
 | 連邦 10「岩山の掃討」 | `talk_road`（岩山へ歩く） | `battle_rout` | ファンファーレ | `talk_dark` |  |
-| 連邦 11「古戦場の亡者」 | `talk_eerie`（古戦場の縁。亡者の気配） | `battle_undead` | 静か | `talk_dark` |  |
-| 連邦 12「墓守」 | `talk_eerie`（奥への道。亡者の気配） | `battle_lament` | 静か | `talk_aftermath` |  |
+| 連邦 11「古戦場の亡者」 | `talk_eerie`（古戦場の縁。亡者の気配） | `battle_dead` | 静か | `talk_dark` | 亡者の主題 |
+| 連邦 12「墓守」 | `talk_eerie`（奥への道。亡者の気配） | `battle_dead` | 静か | `talk_aftermath` | 亡者の主題 |
 | 連邦 13「もう一人の番人」 | `talk_dark`（峠の下。不穏） | `battle_warden` | 静か | `talk_mystic` | 番人の主題 |
 | 連邦 14「最後の演習」 | `talk_tense`（砦を出て急ぐ。かつての仲間） | `battle_drill` | ファンファーレ | `talk_calm` | 教導隊の主題（相手が本気になった教導隊。12/1 の昼は `battle_tense`） |
 | 連邦 15「縫い目の発破」 | `talk_tense`（樽の並ぶ山。張りつめる） | `battle_berk_final` | ファンファーレ | `talk_calm` | 最終章だけの曲（「冬」山4） |
-| 騎士領 1「少数精鋭」 | `talk_mystic`（糸の幻。神秘） | `battle_knight` | ファンファーレ | `talk_court` |  |
-| 騎士領 2「火球」 | `battle_undead`（修練場の裏に亡者） | `battle_undead` | ファンファーレ | `talk_court` |  |
-| 騎士領 3「盾と祈り」 | `talk_court`（修練場の日常） | `battle_tense` | ファンファーレ | `talk_bright` |  |
-| 騎士領 4「影渡り」 | `talk_court`（掟の書。修練場） | `battle_knight` | ファンファーレ | `talk_bright` |  |
-| 騎士領 5「魔力解放」 | `talk_mystic`（急ぐな、と諭す） | `battle_fields` | ファンファーレ | `talk_bright` |  |
-| 騎士領 6「分かれ道」 | `talk_court`（背丈の柱。修練の最後の日、温かい） | `battle_knight` | ファンファーレ | `talk_court` | `battle_ruins` → `battle_knight`（温かい最後の朝のあとに重く暗い曲） |
+| 騎士領 1「少数精鋭」 | `talk_mystic`（糸の幻。神秘） | `battle_trial` | ファンファーレ | `talk_court` | 修練の幻の隊の主題 |
+| 騎士領 2「火球」 | `battle_dead`（修練場の裏に亡者） | `battle_dead` | ファンファーレ | `talk_court` | 亡者の主題 |
+| 騎士領 3「盾と祈り」 | `talk_court`（修練場の日常） | `battle_trial` | ファンファーレ | `talk_bright` | 修練の幻の隊の主題 |
+| 騎士領 4「影渡り」 | `talk_court`（掟の書。修練場） | `battle_trial` | ファンファーレ | `talk_bright` | 修練の幻の隊の主題 |
+| 騎士領 5「魔力解放」 | `talk_mystic`（急ぐな、と諭す） | `battle_trial` | ファンファーレ | `talk_bright` | 修練の幻の隊の主題 |
+| 騎士領 6「分かれ道」 | `talk_court`（背丈の柱。修練の最後の日、温かい） | `battle_trial` | ファンファーレ | `talk_court` | 修練の幻の隊の主題（12/1 の昼は `battle_ruins` → `battle_knight`） |
 | 騎士領 7「岩山越え」 | `talk_tense`（岩山のふもと。張りつめる） | `battle_crystal` | ファンファーレ | `talk_bright` |  |
 | 騎士領 8「岩山の合流」 | `talk_calm`（負けて分かれた夜明け。しんみり） | `battle_tense` | ファンファーレ | `talk_bright` | `battle` → `battle_tense`（しんみりした会話のあと、勇ましい曲が頭から鳴っていた。北の仲間を救う急ぎ） |
 | 騎士領 9「尾根の砦」 | `talk_tense`（登る前。張りつめる） | `battle_march` | ファンファーレ | `talk_calm` |  |
-| 騎士領 10「古戦場の祈り」 | `talk_eerie`（名の無い石。亡者を悼む） | `battle_lament` | 静か | `talk_sad` | `battle_tense` → `battle_lament`（亡者を悼む話。戦の嘆きの曲に） |
-| 騎士領 11「亡者の太鼓」 | `talk_eerie`（亡者を送る言葉と太鼓） | `battle_undead` | 静か | `talk_sad` |  |
+| 騎士領 10「古戦場の祈り」 | `talk_eerie`（名の無い石。亡者を悼む） | `battle_dead` | 静か | `talk_sad` | 亡者の主題（12/1 の昼は `battle_tense` → `battle_lament`） |
+| 騎士領 11「亡者の太鼓」 | `talk_eerie`（亡者を送る言葉と太鼓） | `battle_dead` | 静か | `talk_sad` | 亡者の主題 |
 | 騎士領 12「峠の番人」 | `talk_tense`（大岩の陰。張りつめる） | `battle_warden` | 静か | `talk_dark` | 番人の主題 |
 | 騎士領 13「森の守り」 | `talk_tense`（森の掟。張りつめる） | `battle_knight` | ファンファーレ | `talk_calm` |  |
-| 騎士領 14「尾根の亡者」 | `talk_tense`（知らせ。地が揺れる） | `battle_undead` | 静か | `talk_aftermath` |  |
-| 騎士領 15「墓守の眠り」 | `talk_tense`（最後の荷。帰る約束） | `battle_last` | 静か | `talk_calm` |  |
+| 騎士領 14「尾根の亡者」 | `talk_tense`（知らせ。地が揺れる） | `battle_dead` | 静か | `talk_aftermath` | 亡者の主題 |
+| 騎士領 15「墓守の眠り」 | `talk_tense`（最後の荷。帰る約束） | `battle_ruel_final` | 静か | `talk_calm` | 最終章だけの曲（「運命」） |
 | 番外 1「岩山の蝙蝠」 | `talk_road`（岩山への道） | `battle_ruins` | ファンファーレ | `talk_calm` |  |
-| 番外 2「ほつれた野」 | `talk_eerie`（古戦場の縁） | `battle_undead` | 静か | `talk_dark` |  |
+| 番外 2「ほつれた野」 | `talk_eerie`（古戦場の縁） | `battle_dead` | 静か | `talk_dark` | 亡者の主題 |
 | 番外 3「針の峠」 | `talk_road`（三度目の坂。軽口） | `battle_warden` | ファンファーレ | `talk_calm` | 番人の主題 |
 | 番外 4「石喰いの採掘場」 | `talk_road`（帰り道。ノエの父の話） | `battle_march` | ファンファーレ | `talk_calm` |  |
 | 番外 5「迎えを待つ谷」 | `talk_calm`（迎えを待つ。くつろぎから一転） | `battle_tense` | ファンファーレ | `talk_bright` |  |
 | 番外 6「夜のにじむ森」 | `talk_eerie`（夜の森の縁。不気味） | `battle_boss` | 静か | `talk_mystic` | 勝ったときを静かに（勝っても「分からない」で終わる見回り。ファンファーレのあとに神秘の曲） |
 | 番外 7「白い縁の人形」 | `talk_mystic`（夜の白地の縁。動かない人形） | `battle_crystal` | 静か | `talk_mystic` | `battle_tense` → `battle_crystal`（動かない人形が巻かれて動き出す。打楽器の刻み）。勝ったときを静かに |
 | 番外 8「月の無い野」 | `talk_eerie`（月の無い野。魔女と狼） | `battle_ruins` | 静か | `talk_mystic` | `battle_boss` → `battle_ruins`（夜の野の魔女と狼。巨大な魔物に挑む曲が合わない） |
-| 番外 9「巻かれた砲」 | `talk_tense`（谷の底の砲。張りつめる） | `battle_tense` | 静か | `talk_mystic` |  |
+| 番外 9「巻かれた大砲」 | `talk_tense`（谷の底の砲。張りつめる） | `battle_tense` | 静か | `talk_mystic` |  |
 
 **決着のあと**: ファンファーレのあとは、ループの静かな曲を続ける（ファンファーレのあとの無音で決着の画面を待たせない）。
 ストーリーの話は、その話のあとの会話の曲（`after_music`。「次へ」で、そのまま会話へつながる）。対戦モードは `talk_calm`（`AFTER_RESULT_MUSIC`）。
@@ -157,8 +157,7 @@
 
 **終盤**: 対戦の途中で、どちらかの将の HP が半分以下になったら（倒れたときも）、終盤の曲 `battle_climax`（Epic Boss Battle）へフェードで替わる
 （`sound_catalog.gd` の `CLIMAX_MUSIC` と `CLIMAX_KING_HP`、判定は `climax_reached`）。
-騎士領の物語の最後の話は、話のファイルの `climax_music` で、別の終盤の曲 `battle_final`（弦と金管のドラマの曲。The Final Battle）にする。
-主題の話と連邦の最終章は、`climax_music` に同じ曲を書いて、終盤でも替えない（同じ曲なら鳴らし直さない。曲そのものの 2 回目のサビで盛り上げる。下の「物語ごとの曲の設計」）。
+主題の話と物語の最終章は、`climax_music` に同じ曲を書いて、終盤でも替えない（同じ曲なら鳴らし直さない。曲そのものの 2 回目のサビで盛り上げる。下の「物語ごとの曲の設計」）。
 
 - 1 対戦に 1 回だけ。替えたら戻さない（新しい対戦を始めると、その対戦の曲に戻る）。決着がついたあとは替えない（決着の曲を消さない）。
 - どちらの将かは問わない。曲が形勢（どちらが優勢か）を告げると気が散るので、「戦いが山場に来た」ことだけを知らせる。
@@ -186,8 +185,9 @@
 | 物語 | 元にする作曲家・時代 | 訳 | 主役の楽器・テンポ |
 | --- | --- | --- | --- |
 | 連邦（ベルク） | ヴィヴァルディ「四季」（バロック。1725 年ごろ） | 冬を越すための燃料の物語で、「冬」はもともとこの物語の最後の話で鳴っていた。楽譜は 4 曲とも Mutopia に、同じ浄書者・同じ形（独奏と弦の 5 つのパート、CC BY-SA 3.0）でそろう | 独奏ヴァイオリンと弦・金管。♩=88〜104 |
-| 騎士領（リュエル） | バロックより前（ルネサンスの舞曲・聖歌。16 世紀）を第一の候補に。段 2 で楽譜の取れる所を確かめて決める（取れなければ、古典派〔モーツァルト・ハイドン〕） | 修練場の掟・祈り・竪琴・森の物語。連邦のバロックの弦の刻みと、聞いてすぐ分かれる | 同じ楽器の組で、主役を竪琴の音色と合唱・木管寄りに。テンポは連邦より遅め |
+| 騎士領（リュエル） | 古典派（モーツァルト・ベートーヴェン。1785〜1808 年） | 修練場の掟と礼節の物語。バロックの連邦と時代で分かれる。段 2 でルネサンスも探したが、Mutopia にあるのは短い歌ばかりで、戦いの 1 周（1〜2 分）の素材にならなかった | 同じ楽器の組。テンポは ♩=132〜144 |
 | 番外（連邦の見回り） | 連邦と同じ「四季」 | 見回りの隊は連邦の兵。魔物の主題は段 3 | 連邦と同じ |
+| どの物語でも出る相手（亡者・番人） | 相手の主題を、物語の時代より優先する | 「同じ敵なら曲あわせる」 | 同じ |
 
 - **編曲の楽器はゲーム全体で同じ組**（`tools/classical_bgm/tones.py` の `blend`: 独奏ヴァイオリン・弦・低い弦・コントラバス・合唱・ホルン・金管・ティンパニ・ドラム・シンセの低音とパッド・リード）。
   物語の違いは、元の曲と、組の中で前に出す楽器とテンポで出す。作りはどれも「冬」（山4）と同じ型（入り → 独奏 → 溜め → サビ → 抜き → 溜め → 2 回目のサビ → 締め → 戻り。`peak.py`）。
@@ -203,28 +203,30 @@
 | **教導隊**（連邦の稽古相手。最後は本気で道をふさぐ） | 連邦 1〜4・6・14 | **「春」第 1 楽章**（`battle_drill`。段 1） |
 | **騎士長イェルダの隊**（連邦の物語で） | 連邦 7・8 | **「秋」第 1 楽章**（`battle_yelda`。段 1） |
 | **番人**（祠と峠の古い番人。どの物語でも） | 連邦 5・13、騎士領 12、番外 3 | **「夏」第 3 楽章**（`battle_warden`。段 1。前の「夏」と同じ曲） |
-| ヴァルト少佐 | 連邦 15（最終章）、騎士領 9・12 | 連邦では最終章の曲。騎士領で当たる話は段 2 で決める（最終章だけの曲と、同じ相手の曲がぶつかる） |
-| 亡者・墓守 | 連邦 11・12、騎士領 2・10・11・14・15、番外 2 | 段 2（どの物語でも同じ主題にする。いまは `battle_undead`・`battle_lament`） |
+| **亡者・墓守**（どの物語でも） | 連邦 11・12、騎士領 2・10・11・14、番外 2（騎士領 15 は最終章の曲） | **ムソルグスキー「禿山の一夜」**（`battle_dead`。段 2。ピアノ編の楽譜から） |
+| **修練の幻の隊**（騎士領の修練場） | 騎士領 1・3〜6 | **モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章**（`battle_trial`。段 2） |
+| ヴァルト少佐 | 連邦 15（最終章）、騎士領 9・12 | 連邦では最終章の曲。騎士領 9 は段 3（最終章だけの曲と、同じ相手の曲がぶつかる。騎士領 12 は番人の主題） |
 | セリス（連邦の物語で） | 連邦 9・10 | 段 2 か 3（いまは `battle_tense`・`battle_rout`） |
-| ハーデンの偵察隊（騎士領の物語で） | 騎士領 7・8・13 | 段 2 |
-| 修練の幻の隊 | 騎士領 1・3〜6 | 段 2 |
+| ハーデンの偵察隊（騎士領の物語で） | 騎士領 7・8・13 | 段 3（いまは `battle_crystal`・`battle_tense`・`battle_knight`） |
 | 巻かれた人形と砲 | 番外 7・9 | 段 3 |
 | 夜の外套の者（黒外套・魔女） | 番外 6・8 | 段 3 |
 
-場面の役ごとの曲（段 1 の時点。「いま」は CC0 の今の曲のまま）:
+場面の役ごとの曲（段 2 の時点。「いま」は CC0 の今の曲のまま）:
 
 | 役 | 連邦（「四季」） | 騎士領（段 2） | 番外 |
 | --- | --- | --- | --- |
-| 対戦（相手の主題） | 教導隊 =「春」1、騎士長イェルダ =「秋」1、番人 =「夏」3 | 番人 =「夏」3（どの物語でも）。ほかは段 2 | 番人 =「夏」3 |
-| 対戦（ほか） | いま（連邦 9・10・11・12） | いま | いま |
-| 最終章だけ | 「冬」1 山4（`battle_berk_final`。連邦 15。終盤も替えない） | 段 2（騎士領 15） | — |
+| 対戦（相手の主題） | 教導隊 =「春」1、騎士長イェルダ =「秋」1、番人 =「夏」3、亡者 =「禿山」 | 修練の幻 =「アイネ・クライネ」1、番人 =「夏」3、亡者 =「禿山」 | 番人 =「夏」3、亡者 =「禿山」 |
+| 対戦（ほか） | いま（連邦 9・10） | いま（騎士領 7・8・9・13） | いま |
+| 最終章だけ | 「冬」1 山4（`battle_berk_final`。連邦 15。終盤も替えない） | 「運命」1（`battle_ruel_final`。騎士領 15。終盤も替えない） | — |
 | 終盤 | 主題の話と最終章は替えない。ほかは、いまの終盤の曲 | いま | いま |
 | 出撃準備 | 直前の会話の曲を続ける（上の表） | 同じ | 同じ |
 | 会話（静か・緊迫・悲しみ・夜 など） | 段 3（いまの CC0 の会話の曲。設計に合う所だけ残し、替えたものは消す候補に） | 段 3 | 段 3 |
 | 決着（勝ち・負け） | 段 3（いまの曲） | 段 3 | 段 3 |
 
-段の分け方（1 段 1 PR）: 段 1 = この設計と、連邦の主題 2 つ（「春」「秋」）・番人（「夏」）・最終章（「冬」）。段 2 = 騎士領の時代を決め、その対戦・最終章・主題と、どの物語でも同じ亡者の主題。段 3 = 会話の曲・決着の曲・番外の魔物。
-段 1 で使わなくなった曲（消す候補。消していない）: `battle_eve`（`assets/audio/oga-bgm-sets/last_journey.ogg`、0.9 MB）。
+段の分け方（1 段 1 PR）: 段 1 = この設計と、連邦の主題 2 つ（「春」「秋」）・番人（「夏」）・最終章（「冬」）。段 2 = 騎士領の時代（古典派）、修練の幻の主題（「アイネ・クライネ」）・最終章（「運命」）と、どの物語でも同じ亡者の主題（「禿山」）。
+段 3 = 残りの相手（セリス・ハーデンの偵察隊・ヴァルト少佐・番外の魔物）、会話の曲・決着の曲。
+使わなくなった曲（消す候補。消していない）: 段 1 で `battle_eve`（`oga-bgm-sets/last_journey.ogg`、0.9 MB）。段 2 で `battle_undead`（`oga-battle/the_march_of_devils_dome.ogg`）・
+`battle_last`（`oga-bgm-sets/a_legend_will_rise.ogg`）・`battle_final`（`oga-battle/the_final_battle.ogg`）。`battle_lament` は対戦モードの古戦場・縫い目の谷で鳴るので残る。
 
 ### BGM の組（聴き比べ）
 
@@ -254,7 +256,7 @@
   戻すときは `ARRANGEMENT_SETS` の 0 番の `battle_boss` を `winter_peak4.ogg` にするだけ。
   聴き比べて外した版（山1・山2・山3・新重・暗重・重 など）は ogg を入れていない。作り直し方は `assets/audio/classical/README.md`。表記はクレジットの表（`game/credits.csv`）にある。
   どれも `battle_climax`・`battle_boss`・`battle_eve`・`battle_last`・`battle_final` だけを差し替える。
-  締めの話は `battle_last` から終盤の `battle_final` へ替わるとき、同じ曲でも頭から鳴らし直す。
+  締めの話は `battle_last` から終盤の `battle_final` へ替わるとき、同じ曲でも頭から鳴らし直す（12/1 からは、どの話もこの 3 つの名前を使わないので、組の差し替えは終盤 `battle_climax` と、番人でない中ボス `battle_boss` にだけ効く）。
   置き場（「BGM の組」が編曲のとき。版ごと）:
 
   | 役（鳴る場面） | 冬（山4。既定） | 夏 | 旧夏 |
@@ -293,8 +295,9 @@
   | `victory_umplix.ogg` | 0.1 MB | A の `victory` |
   | `lose_game_short.ogg` | 0.1 MB | C の `defeat` |
 
-  同じ場所の `the_last_horn.ogg`（タイトル）・`a_legend_will_rise.ogg`（`battle_last`）は、いまの組で鳴るので候補ではない。
-- **物語ごとの曲の設計で、話に当てなくなった曲（1 曲、0.9 MB）。** `assets/audio/oga-bgm-sets/last_journey.ogg`（`battle_eve`。12/1 まで連邦の最終章。いまは「冬」。上の「物語ごとの曲の設計」）。
+  同じ場所の `the_last_horn.ogg`（タイトル）は、いまの組で鳴るので候補ではない。
+- **物語ごとの曲の設計で、話に当てなくなった曲（4 曲）。** 上の「物語ごとの曲の設計」の「使わなくなった曲」: `oga-bgm-sets/last_journey.ogg`（`battle_eve`、0.9 MB）・
+  `oga-bgm-sets/a_legend_will_rise.ogg`（`battle_last`、1.1 MB）・`oga-battle/the_march_of_devils_dome.ogg`（`battle_undead`）・`oga-battle/the_final_battle.ogg`（`battle_final`）。
 - **どこからも鳴らない効果音（1 つ、16 KB）。** `assets/audio/bmaczero/mechanical1.ogg`（機械の兵の動き出しの候補として入れた。表に無い）。
 
 **候補から外したもの。** `assets/audio/classical/` の曲は、12/1 から連邦の物語で鳴る（上の「物語ごとの曲の設計」。`winter_peak4.ogg`・`summer_peak.ogg`・`spring_peak.ogg`・`autumn_peak.ogg`）。

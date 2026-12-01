@@ -1,0 +1,9 @@
+The LilyPond files Symphony5_1.ly, violinoone.ly, violinotwo.ly, viola.ly and violoncello.ly are from the Mutopia Project
+("Symphony No. 5 - Opus 67 (1st Movement)" by Ludwig van Beethoven, Mutopia-2017/11/05-941,
+typeset by Stelios Samelis, adapted to LilyPond 2.16.2 by Johannes Heinecke; source: Breitkopf and Härtel (1862-1865)), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O67/Symphony5_1/Symphony5_1-lys
+The typesetter placed this sheet music in the public domain (header: license = "Public Domain";
+"Placed in the Public Domain by the typesetter - free to distribute, modify, and perform",
+http://creativecommons.org/licenses/publicdomain). The composition is in the public domain.
+fate1-midi.ly was written for this repository and is also placed in the public domain.
+Only the string parts are kept here (the wind and timpani parts are not used).
