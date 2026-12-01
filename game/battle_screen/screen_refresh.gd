@@ -260,7 +260,7 @@ func _refresh_hand(cpu_turn: bool) -> void:
 		specials.append({"card": id, "usable": usable, "off": off, "chosen": chosen, "confirming": chosen and Card.aim(card) == Card.Aim.NONE})
 	for id: int in battle.specials_used[side]:  # 使った札は裏で、欄の後ろに
 		specials.append({"card": id, "usable": false, "off": "", "chosen": false, "confirming": false, "used": true})
-	_hud.set_specials(true, specials, Ults.percent(battle, side))
+	_hud.set_specials(true, specials, Ults.percent(battle, side), side)
 
 
 ## 動ける範囲に重ねる、ポータルの塗り（マス -> 色）。範囲の中の、転移に使えるポータル（止まると「転移」を選べる）と、

@@ -41,6 +41,8 @@ func test_styles_follow_the_role() -> void:
 		UnitKind.Id.COG: BattleEffects.Style.SLAM,
 		UnitKind.Id.PILE: BattleEffects.Style.SHOT,
 		UnitKind.Id.WINDER: BattleEffects.Style.PLAIN,
+		UnitKind.Id.WOLF: BattleEffects.Style.SLASH,
+		UnitKind.Id.DEMON: BattleEffects.Style.MAGIC,
 	}
 	assert_eq(expected.size(), UnitKind.Id.size(), "表に無い種類がある")
 	for kind: UnitKind.Id in expected:

@@ -63,6 +63,12 @@ const SKIP_GUARD := 0.25
 ## 行き先のボタンの文字の大きさ（Enter で選ぶボタンは大きく）。
 const BUTTON_FONT := 17
 const BIG_FONT := 21
+## Enter で選ぶボタン（上の段に 1 つ）の大きさと、ほかの行き先（下の段に 1 列）の大きさ・文字。
+## 下の段は対戦モードでいちばん多い 6 つ（再戦・新しいマップ・対戦設定・もう一度見る・マップ選択・詳しい戦績）が 1024 幅に収まる幅。
+const MAIN_SIZE := Vector2(330.0, 52.0)
+const SMALL_WIDTH := 150.0
+const SMALL_HEIGHT := 36.0
+const SMALL_FONT := 15
 ## 入力の案内の明滅の周期（秒）。
 const BLINK_PERIOD := 1.4
 
@@ -146,6 +152,13 @@ var _table_side := 0
 ## 詳しい戦績の文（stats_text.gd。画面には表で出す。検査用）。
 var _detail_text := ""
 var _actions: VBoxContainer
+## 行き先の上の段（Enter で選ぶ 1 つ）、下の段（ほかの行き先）、「新しいマップ」を開いたときの下の段（マップの名前）。
+var _main_row: HBoxContainer
+var _small_row: HBoxContainer
+var _maps_row: HBoxContainer
+## 「新しいマップ」（押すと下の段がマップの名前に替わる）と、その段の「戻る」。
+var _maps_button: Button
+var _maps_back: Button
 var _detail_button: Button
 ## 行き先のボタンのうち、対戦によって出さないことがあるもの（set_destinations）。
 var _board_buttons: Array[Button] = []  # 新しいマップ（ボタンの meta の &"field" がマップの鍵）

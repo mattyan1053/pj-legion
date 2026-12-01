@@ -198,7 +198,7 @@ func _queue_result_scene() -> void:
 		_expect(screen.table_side() == 1 - shown_side and not screen.table_names().is_empty(), "詳しい戦績の表を、もう一方の陣営に切り替えられない")
 		screen.toggle_detail()
 		_expect(screen.enter_destination() == "マップ選択へ", "対戦モードの決着の画面の Enter がマップ選択へでない: %s" % screen.enter_destination())
-		# 戦績の行がいちばん多い（5 行）ときも、入力の案内が下の帯にかからない。
+		# 戦績の行がいちばん多い（5 行）ときも、行き先のボタンが下の帯にかからない。
 		var full := ResultSummary.new()
 		full.headline = "VICTORY"
 		full.reason = "プレイヤー1（青） の勝ち　敵の将を倒した"
@@ -222,9 +222,9 @@ func _queue_result_scene() -> void:
 			screen.skip()
 			_push_front(again.bind(again))
 			return
-		var rect: Rect2 = screen.prompt_rect()
-		_expect(rect.end.y <= screen_size.y - BattleHud.BOTTOM_BAR_HEIGHT,
-			"戦績が 5 行のとき、決着の画面の入力の案内が下の帯にかかる: %s" % rect)
+		var rect: Rect2 = screen.actions_rect()
+		_expect(rect.end.y <= screen_size.y - BattleHud.BOTTOM_BAR_HEIGHT and rect.position.x >= 0.0 and rect.end.x <= screen_size.x,
+			"戦績が 5 行のとき、決着の画面の行き先のボタンが下の帯にかかるか、画面からはみ出す: %s" % rect)
 		var said: Rect2 = screen.remark_rect()
 		_expect(screen.remark_texts().size() == 3 and said.position.x >= 0.0 and said.end.x <= screen_size.x / 2.0 - 230.0
 			and said.end.y <= screen_size.y - BattleHud.BOTTOM_BAR_HEIGHT,

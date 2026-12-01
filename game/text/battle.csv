@@ -438,8 +438,9 @@ result.mvp_numbers,与えたダメージ {damage}　撃破 {kills}
 result.mvp_neutral_numbers,中立へのダメージ {damage}　中立撃破 {kills}
 result.mvp_none,該当なし
 result.mvp_none_note,ダメージも回復も無し
-result.new_board,新しいマップ（{board}）
-result.prompt,Enter: {destination}
+result.new_boards,新しいマップ
+result.boards_back,戻る
+result.enter_key,Enter
 result.to_title,タイトルへ
 result.to_episodes,話の一覧へ
 result.to_map_select,マップ選択へ
@@ -453,7 +454,6 @@ result.again,同じマップで再戦
 result.setup,対戦設定へ
 result.squad,部隊変更
 result.replay,もう一度見る
-result.prompt_title,Enter: タイトルへ
 battle.hud.monster,魔物
 battle.hud.size,{size}×{size} マス
 battle.hud.sign_note,{name}: {summary}

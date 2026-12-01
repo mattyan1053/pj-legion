@@ -145,3 +145,48 @@ func test_skipped_card_effects_settle_once() -> void:
 		assert_eq(playback.played.get(StatusAppliedEvent, 0), foes.size(), "スキップした兵の出来事を二重に数えた（帯の出来事が後に %s）" % mixed)
 		assert_eq(playback.played.get(CardDrawnEvent, 0), 1 if mixed else 0)
 		playback.free()
+
+
+func _special_entry(card: int) -> Dictionary:
+	return {"card": card, "usable": true, "off": "", "chosen": false, "confirming": false}
+
+
+## 必殺の札は、見せ場が始まるとき（再生の間）に欄の中で裏返り、欄の後ろへ移る（再生のあとに場面が描き直す並びと同じ）。
+func test_a_used_special_flips_when_it_is_played() -> void:
+	UiTheme.install()
+	var hud := BattleHud.new()
+	hud.setup([Color.BLUE, Color.RED, Color.GRAY] as Array[Color])
+	await settle(hud)
+	var cards: Array[Dictionary] = [_special_entry(Card.Id.ASSAULT), _special_entry(Card.Id.BOMBARD), _special_entry(Card.Id.RESERVES)]
+	hud.set_specials(true, cards, 60, Unit.Side.PLAYER1)
+	assert_eq(hud.special_faces_down(), [false, false, false] as Array[bool])
+	hud.special_flip(Card.Id.ASSAULT)
+	assert_eq(hud.special_faces_down(), [false, false, true] as Array[bool], "使った札が裏にならない（か、後ろへ移らない）")
+	hud.special_flip(Card.Id.ASSAULT)  # 2 度目は何もしない
+	assert_eq(hud.special_faces_down(), [false, false, true] as Array[bool])
+	hud.free()
+
+
+## ゲージが必殺の札を使える量に届いた瞬間だけ、欄が小さく光り、知らせ（音を鳴らす）が 1 度出る。持ち主が替わったとき・届いたままのときは出ない。
+func test_the_special_panel_glows_once_when_the_gauge_reaches_the_cost() -> void:
+	UiTheme.install()
+	var hud := BattleHud.new()
+	hud.setup([Color.BLUE, Color.RED, Color.GRAY] as Array[Color])
+	await settle(hud)
+	var told := [0]
+	hud.specials_became_ready.connect(func() -> void: told[0] += 1)
+	var cards: Array[Dictionary] = [_special_entry(Card.Id.ASSAULT)]
+	var cost := Card.SPECIAL_COST * 100 / Ults.GAUGE_MAX
+	hud.set_specials(true, cards, cost + 10, Unit.Side.PLAYER1)  # 出したときに届いていても、光らない
+	assert_eq(told[0], 0)
+	hud.set_specials(true, cards, 0, Unit.Side.PLAYER1)
+	hud.set_specials(true, cards, cost - 1, Unit.Side.PLAYER1)
+	assert_eq(told[0], 0)
+	hud.set_specials(true, cards, cost, Unit.Side.PLAYER1)
+	assert_eq(told[0], 1, "届いた瞬間に知らせない")
+	assert_true(hud.is_special_ready_cue_shown())
+	hud.set_specials(true, cards, cost + 5, Unit.Side.PLAYER1)
+	hud.set_specials(true, cards, 0, Unit.Side.PLAYER2)  # 人どうしで、持ち主が替わった
+	hud.set_specials(true, cards, cost, Unit.Side.PLAYER1)
+	assert_eq(told[0], 1, "届いたまま・持ち主が替わったときに知らせた")
+	hud.free()
