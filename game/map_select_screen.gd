@@ -183,10 +183,11 @@ func _ready() -> void:
 	_keys.count = func() -> int: return VersusFields.ids().size()
 	_keys.current = func() -> int: return VersusFields.ids().find(_hovered)
 	_keys.selected = func(i: int) -> void:
-		_by_key = true
-		hover(VersusFields.ids()[i])
+		_by_key = i >= 0
+		hover(VersusFields.ids()[i] if i >= 0 else &"")
 	_keys.chosen = func(i: int) -> void: choose(VersusFields.ids()[i])
 	_keys.back = press_back
+	_keys.use_nav(root, func() -> Array: return VersusFields.ids().map(func(f: StringName) -> Control: return _cards[f]))
 	_keys.pointer_moved = func(event: InputEventMouseMotion) -> void:
 		if _by_key:  # マウスに持ち替えた: マウスの下のカードに乗ったことにする（無ければ、選びをやめる）
 			_by_key = false
@@ -472,3 +473,8 @@ func _panel(color: Color) -> PanelContainer:
 
 func _label(text: String, font_size: int) -> Label:
 	return UiTheme.caption_label(text, font_size)
+
+
+## キーボードでカードとボタンを選ぶ道具（key_nav.gd。検査とスクリーンショットの道具用）。
+func keys() -> RefCounted:
+	return _keys.nav

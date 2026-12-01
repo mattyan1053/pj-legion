@@ -9,6 +9,7 @@ const Settings := preload("res://game/settings.gd")
 const OverlayStack := preload("res://game/overlay_stack.gd")
 const ConfirmWindow := preload("res://game/confirm_window.gd")
 const CreditsPanel := preload("res://game/credits_panel.gd")
+const Story := preload("res://game/story.gd")
 const Text := preload("res://game/text.gd")
 
 
@@ -233,3 +234,66 @@ func test_the_discard_window_by_keys() -> void:
 	keys.input(_key(KEY_ENTER))
 	assert_eq(decided.size(), 1, "「決定」まで行ける")
 	window.free()
+## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
+func _list_screen(path: String) -> Node:
+	var context := AppContext.new()
+	var screen: Node = load(path).new()
+	screen.context = context
+	await settle(screen)
+	await settle(screen)
+	return screen
+
+
+func _texts(screen: Node, codes: Array) -> String:
+	var keys: KeyNav = screen.keys()
+	for code: Key in codes:
+		var key := _key(code)
+		screen._unhandled_input(key)
+	var chosen := keys.current()
+	return (chosen as Button).text if chosen is Button else ""
+
+
+func test_the_campaign_list_reaches_the_deck_tab() -> void:
+	var screen := await _list_screen("res://game/campaign_list_screen.gd")
+	_texts(screen, [KEY_RIGHT])
+	assert_eq(screen.key_choice(), Story.campaigns()[0], "最初の矢印で最初の物語のカード")
+	var tab: Node = screen.keys().current()
+	_texts(screen, [KEY_DOWN])
+	assert_ne(screen.keys().current(), tab)
+	assert_true(screen.keys().current().find_children("*", "Label", true, false).any(
+		func(l: Node) -> bool: return (l as Label).text == Text.t("setup.edit_deck")), "カードの下で「部隊編成」の帯")
+	assert_eq(screen.key_choice(), null, "カードの外を選んだら、カードの選びはやめる")
+	assert_eq(_texts(screen, [KEY_DOWN]), Text.t("menu.to_title"), "その下で「タイトルへ戻る」")
+	screen.free()
+
+
+func test_the_episode_list_reaches_its_buttons() -> void:
+	var screen := await _list_screen("res://game/episode_list_screen.gd")
+	var seen := {}
+	for i in 12:
+		seen[_texts(screen, [KEY_TAB])] = true
+	for label: String in [Text.t("setup.edit_deck"), Text.t("story.episodes.back")]:
+		assert_true(seen.has(label), "話の一覧で「%s」を選べる" % label)
+	screen.free()
+
+
+func test_the_slot_list_reaches_copy_and_back() -> void:
+	var screen := await _list_screen("res://game/slot_screen.gd")
+	var seen := {}
+	for i in 12:
+		seen[_texts(screen, [KEY_TAB])] = true
+	assert_true(seen.has(Text.t("menu.to_title")), "セーブデータ選択で「タイトルへ戻る」を選べる")
+	screen.free()
+
+
+func test_the_map_select_moves_between_rows_and_to_the_deck_button() -> void:
+	var screen := await _list_screen("res://game/map_select_screen.gd")
+	_texts(screen, [KEY_RIGHT])
+	var first: StringName = screen.hovered_field()
+	assert_ne(first, &"", "最初の矢印で最初のマップ")
+	_texts(screen, [KEY_DOWN])
+	assert_ne(screen.hovered_field(), first, "下で次の段のマップ")
+	var label := _texts(screen, [KEY_DOWN, KEY_DOWN, KEY_DOWN])
+	assert_true(label in [Text.t("setup.edit_deck"), Text.t("menu.to_title")], "いちばん下でボタン")
+	_texts(screen, [KEY_ENTER])
+	screen.free()

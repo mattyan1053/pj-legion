@@ -137,6 +137,7 @@ func _ready() -> void:
 	_keys.selected = select_by_key
 	_keys.chosen = func(i: int) -> void: choose(Story.campaigns()[i])
 	_keys.back = press_back
+	_keys.use_nav(root, func() -> Array: return Story.campaigns().map(func(c: Campaign) -> Control: return _cards[c]))
 
 
 func resume_label() -> String:
@@ -435,3 +436,8 @@ class CardDecor extends Control:
 		draw_polygon(
 			PackedVector2Array([Vector2(INSET, INSET + BAND), Vector2(size.x - INSET, INSET + BAND), Vector2(size.x - INSET, size.y * 0.5), Vector2(INSET, size.y * 0.5)]),
 			PackedColorArray([Color(color, 0.14), Color(color, 0.14), Color(color, 0.0), Color(color, 0.0)]))
+
+
+## キーボードでカードとボタンを選ぶ道具（key_nav.gd。検査とスクリーンショットの道具用）。
+func keys() -> RefCounted:
+	return _keys.nav
