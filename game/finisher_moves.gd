@@ -227,7 +227,7 @@ static func _shells(scene: Scene) -> void:
 	for i in foes.size():
 		var at := foes[i]
 		var delay := minf(0.07 * i, 0.4)
-		fx._projectile(at + back, at - Vector3(0.0, BattleEffects.BODY_HEIGHT, 0.0), delay, 0.26, FIRE, true)
+		fx._projectile(at + back, at - Vector3(0.0, BattleEffects.BODY_HEIGHT, 0.0), delay, 0.26, FIRE, false)
 		var land := fx.create_tween()
 		land.tween_interval(delay + 0.26)
 		land.tween_callback(func() -> void:
@@ -310,7 +310,7 @@ static func _dome(scene: Scene) -> void:
 	var radius := 2.0
 	for at in points:
 		radius = maxf(radius, Vector2(at.x - center.x, at.z - center.z).length() + 1.4)
-	var material := fx._material(Color(Color("9fd8ff"), 0.28))
+	var material := fx._material(Color(Color("9fd8ff"), 0.16))
 	var dome: MeshInstance3D = fx._add(fx._ball(), material, center)
 	dome.scale = Vector3(radius * 2.0, 0.1, radius * 2.0)
 	var tween := fx.create_tween()
@@ -318,7 +318,7 @@ static func _dome(scene: Scene) -> void:
 	tween.tween_interval(0.2)
 	tween.tween_property(material, "albedo_color:a", 0.0, 0.25)
 	tween.tween_callback(dome.queue_free)
-	fx._ring(center + Vector3(0.0, 0.06, 0.0), HOLY, radius * 0.5, radius * 2.2, 0.5)
+	fx._ring(center + Vector3(0.0, 0.06, 0.0), Color(HOLY, 0.5), radius * 0.5, radius * 2.2, 0.5)
 
 
 ## 帰還: 本陣へ、空から細い光が降りて地面に届き、光の粒が昇る。
