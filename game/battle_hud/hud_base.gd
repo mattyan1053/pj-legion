@@ -83,8 +83,6 @@ const TOP_BAR_HEIGHT := 50.0
 ## 下の帯の高さは、中身で伸び縮みしない（docs/ui-theme.md の「枠の大きさ」）。左の欄に、案内（句と印の小さな並び。1 行）と、
 ## マスの説明（CELL_LINES 行まで）が入る。
 const BOTTOM_BAR_HEIGHT := 92.0
-## リプレイの帯（replay_bar.gd）と下の帯の間（px）。
-const REPLAY_BAR_GAP := 8.0
 ## 下の帯の上下の余白（px）。ほかの帯より詰める。
 const BOTTOM_BAR_MARGIN := 6.0
 ## 下の帯のすぐ上で、メニューと予測のパネルを置かない高さ（手札の帯が出ている間。hud_hand.gd）。

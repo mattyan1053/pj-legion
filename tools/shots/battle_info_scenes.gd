@@ -730,6 +730,38 @@ func _scene_result_defeat_burst() -> bool:
 
 ## 終えた 1 局のリプレイ。CPU どうしで決着まで進めて（行動を控える）、決着の画面の「リプレイ」から、ターン 4 の頭まで飛んで止める。
 func _scene_replay() -> bool:
+	if not await _replay_at_turn_4():
+		return false
+	_scene.toggle_threat()
+	for unit: Unit in _scene.battle.units:
+		if unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING:
+			_scene.hover(unit.cell)
+			break
+	await _camera_still()
+	return _scene.is_replaying()
+
+
+## リプレイを止めて、手札の帯の札にマウスを乗せ、説明を出したところ（その時点の手札。押しても使えない）。
+func _scene_replay_hand() -> bool:
+	if not await _replay_at_turn_4():
+		return false
+	await _camera_still()
+	_scene.hover_hand(1)
+	return _scene.is_replaying() and _scene.hand_note_text() != ""
+
+
+## リプレイの帯の「相手の手札」を入れて、手札の帯に相手の側の手札を出したところ。
+func _scene_replay_foe_hand() -> bool:
+	if not await _replay_at_turn_4():
+		return false
+	if not _scene.press_replay_foe_hand():
+		return false
+	await _camera_still()
+	_scene.hover_hand(0)
+	return _scene.is_replaying()
+
+
+func _replay_at_turn_4() -> bool:
 	var start := _battle.clone()
 	var actions: Array[BattleAction] = []
 	for i in MAX_ACTIONS:
@@ -752,15 +784,7 @@ func _scene_replay() -> bool:
 	for i in 3:
 		_scene.replay_turn(1)
 		await get_tree().process_frame
-	if _scene.battle.turn != 4:
-		return false
-	_scene.toggle_threat()
-	for unit: Unit in _scene.battle.units:
-		if unit.side == Unit.Side.PLAYER2 and unit.kind != UnitKind.Id.KING:
-			_scene.hover(unit.cell)
-			break
-	await _camera_still()
-	return _scene.is_replaying()
+	return _scene.battle.turn == 4
 
 
 ## 相手（CPU）の番と中立のフェーズのあと（ターン 5 の自分の番の始め）。始めからのログを画面に渡す。

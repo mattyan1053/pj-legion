@@ -221,6 +221,8 @@ var _replaying := false
 var _replay_serial := 0
 ## リプレイの速さ（1・2・4 倍。リプレイの帯で選ぶ）。
 var _replay_speed := 1
+## リプレイで、手札の帯に相手の側の手札を出すか（リプレイの帯の「相手の手札」）。
+var _replay_foe_hand := false
 
 
 ## 毎フレームの終わり（_process の終わり）。再生の途中で、次のフレームまで待つのに使う。

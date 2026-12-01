@@ -237,6 +237,18 @@ func _queue_result_scene() -> void:
 	_scripted.append(wait_full.bind(wait_full))
 
 
+## リプレイの手札の帯が、いま当て直した所（記録の頭から replay_position 個）の、帯に出している側の手札と同じか（巻き戻し・送りで、その時点に戻る）。
+func _expect_replay_hand(record: RefCounted, at: String) -> void:
+	if not _scene.battle.hand_on or _scene.replay_showing_action():
+		return
+	var side: int = _scene.replay_hand_side()
+	var want: Array[String] = []
+	for id: int in Hand.of(record.battle_at(_scene.replay_position()[0]), side as Unit.Side).slice(0, BattleHud.HAND_SLOTS):
+		want.append(Names.card(id as Card.Id))
+	var got: Array[String] = _scene.hand_texts().filter(func(text: String) -> bool: return text != "")
+	_expect(got == want, "リプレイの%sで、手札の帯がその時点の手札でない: %s / %s" % [at, got, want])
+
+
 ## リザルトの「リプレイ」: game の 1 局を頭から見せ直す。帯が出て遊ぶボタンが隠れる、止める・速さ・ターンの頭へ飛ぶ、
 ## 見ている間は行動できない、終わりまで見せるとリザルトへ戻り、盤が決着したときと同じ（ほかの場面の前に回す。リザルトが出ている間だけ押せる）。
 func _queue_replay_scene() -> void:
@@ -253,7 +265,11 @@ func _queue_replay_scene() -> void:
 		var controls: Array = _scene.replay_controls()
 		_expect(_scene.is_replaying() and controls[0], "「リプレイ」でリプレイの帯が出ない")
 		_expect(not controls[5], "リプレイの間も、ターン終了のボタンが出ている")
-		_expect(not _scene.hand_rect().has_area(), "リプレイの間も、手札の帯が出ている（リプレイの帯に重なる）")
+		if _scene.battle.hand_on:
+			_expect(_scene.hand_rect().has_area(), "リプレイの間に、手札の帯が出ない")
+			_expect(not _scene.hand_usable().has(true), "リプレイの間に、手札の札が押せる")
+			_expect(not _scene.hand_rect().intersects(_scene.replay_bar_rect()), "リプレイの帯が手札の帯に重なる")
+			_expect_replay_hand(record, "始め")
 		_expect(_scene.result_title() == "", "リプレイの間も、リザルトが出ている")
 		var sound: Node = _scene.context.sound
 		_expect(sound.current_track() == _scene.source.music() and sound.pending_track() == &"",
@@ -273,6 +289,7 @@ func _queue_replay_scene() -> void:
 			while _scene.replay_position()[0] != record.head_of(record.turn_at(0) + i + 1) or _scene.battle.turn != record.turn_at(0) + i + 1:
 				await _scene.get_tree().process_frame
 		_expect(_scene.battle_log.entries.size() > 0, "飛んだ先までのログが無い")
+		_expect_replay_hand(record, "次のターンへ 2 回飛んだ先")
 		_expect(_scene.replay_controls()[2], "ターン 3 から前のターンへ飛べない")
 		_scene.toggle_replay_pause()
 		_expect(_scene.replay_controls()[1] == "再生", "止めても、ボタンが「再生」にならない")
@@ -285,6 +302,15 @@ func _queue_replay_scene() -> void:
 			await _scene.get_tree().process_frame
 		_expect(_scene.replay_position()[0] == record.head_of(record.turn_at(0) + 1), "前のターンの頭へ飛ばない")
 		_expect(_scene.replay_controls()[1] == "再生", "飛んでも、止めたまま")
+		_expect_replay_hand(record, "前のターンへ戻った先")
+		if _scene.battle.hand_on:
+			# 「相手の手札」: 止めたまま、帯が相手の側の手札に替わり、戻すと元の側に戻る。
+			var mine: int = _scene.replay_hand_side()
+			_expect(_scene.press_replay_foe_hand(), "リプレイの帯に「相手の手札」が無い")
+			_expect(_scene.replay_hand_side() == 1 - mine, "「相手の手札」で、手札の帯が相手の側に替わらない")
+			_expect_replay_hand(record, "「相手の手札」")
+			_scene.press_replay_foe_hand()
+			_expect(_scene.replay_hand_side() == mine, "「相手の手札」を戻しても、元の側に戻らない")
 		# 終わりの 1 つ前のターンへ飛んで、終わりまで見せる（終わるとリザルトへ戻る。終わるまで、次の手は待つ）。
 		_scene.replay_turn(1)
 		while _scene.replay_controls()[3]:

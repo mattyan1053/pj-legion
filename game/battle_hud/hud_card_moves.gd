@@ -2,7 +2,7 @@ extends "res://game/battle_hud/hud_hand.gd"
 ## 札を使ったときの帯の上の演出（docs/hand-cards.md の「画面」の「再生」）: 盤へ飛ぶ札（fly_card）、山から手もとへ滑り込む札（draw_card）、
 ## 捨て札から山へ流れる札（recycle_cards）、砕ける札（shatter_card）。再生の間、手札の帯の枚数と札を、出来事に合わせて動かす
 ## （hand_counts・fan_take・fan_put。帯は再生のあとに場面が対戦から描き直すので、ここは再生の間の見かけだけ）。
-## 帯が出ていない（リプレイ・手札の無い対戦）ときは、陣営ごとの画面の決まった所（hand_spot）で同じ動きを見せる。
+## 帯が出ていない（手札の無い対戦）ときは、陣営ごとの画面の決まった所（hand_spot）で同じ動きを見せる。
 
 ## 盤へ飛ぶ札の大きさ（px）。
 const FLY_SIZE := Vector2(96.0, 134.0)

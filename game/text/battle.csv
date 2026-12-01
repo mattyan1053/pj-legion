@@ -173,6 +173,8 @@ battle.replay.speed.1,等倍
 battle.replay.speed.2,2 倍
 battle.replay.speed.4,4 倍
 battle.replay.leave,決着の画面へ
+battle.replay.foe_hand,相手の手札
+battle.replay.foe_hand.tooltip,手札の帯に相手の手札を表示
 battle.hud.skipping,スキップ中…
 battle.hud.auto_confirm,もう一度押して実行
 battle.hud.auto,おまかせ
