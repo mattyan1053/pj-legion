@@ -65,8 +65,10 @@ menu.corner,メニュー
 menu.corner.tooltip,メニュー（Esc）
 menu.confirm.cancel,キャンセル
 menu.title,メニュー
-map_select.row.generated,ランダム生成 ─ 対戦のたびに形が変わる
-map_select.row.hand,固定マップ ─ いつも同じ形
+map_select.row.generated,ランダム生成
+map_select.row.generated.note,対戦のたびに形が変わる
+map_select.row.hand,固定マップ
+map_select.row.hand.note,いつも同じ形
 map_select.tag.generated,ランダム
 map_select.tag.hand,固定
 map_select.heading,マップ選択
