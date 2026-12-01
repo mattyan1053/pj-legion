@@ -374,24 +374,28 @@ func test_result_table_heading_follows_the_mode_at_show_time() -> void:
 	screen.free()
 
 
-## 決着の画面の戦績の枠: 行の少ない戦績（中立撃破も聖遺物も無い）でも、行の多い戦績と同じ大きさ。
+## 決着の画面の戦績の枠: 札の少ない戦績（中立撃破も聖遺物も無い）でも、札の多い戦績と同じ大きさ。
 func test_result_stats_keep_their_size_whatever_the_lines() -> void:
 	var screen := ResultScreen.new()
 	await settle(screen)
 	var sizes: Array[Vector2] = []
-	for count: int in [2, ResultSummary.MAX_LINES, 3]:
+	for shape: Array in [[0, []], [3, [Relics.Id.WISDOM, Relics.Id.COURAGE]], [2, []]]:
 		var summary := ResultSummary.new()
 		summary.headline = "VICTORY"
 		summary.focus_name = "MILITARY"
-		for i in count:
-			summary.lines.append(["項目 %d" % i, "%d 体" % (i * 7)])
+		summary.map = "中央平原"
+		summary.turns = 12
+		summary.kills = 4
+		summary.neutral_kills = shape[0]
+		summary.relics = shape[1]
 		screen.present(summary)
 		screen.skip()
 		await settle(screen)
 		sizes.append(screen._stats_panel.size)
-		assert_eq(screen._stat_rows.size(), count, "埋めた空の行を、段階の出し方（音と間）に入れた")
-	assert_eq(sizes[1], sizes[0], "戦績の行が増えると、枠が伸びた")
-	assert_eq(sizes[2], sizes[0], "戦績の行が減ると、枠が縮んだ")
+		var tiles := 2 + (1 if shape[0] > 0 else 0) + (0 if shape[1].is_empty() else 1)
+		assert_eq(screen._stat_rows.size(), tiles + 1, "段階の出し方（音と間）は、マップの名前と札の数")
+	assert_eq(sizes[1], sizes[0], "札が増えると、枠が伸びた")
+	assert_eq(sizes[2], sizes[0], "札が減ると、枠が縮んだ")
 	screen.free()
 
 

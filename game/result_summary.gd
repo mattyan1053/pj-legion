@@ -25,6 +25,12 @@ var focus_name := ""
 var lines: Array = []
 ## 戦績の行の数の上限（マップ・経過ターン・敵軍撃破・中立撃破・聖遺物）。画面は、いつもこの数の行の高さを取る（枠を中身で変えない）。
 const MAX_LINES := 5
+## 戦績の中身（画面は、これを札の数と印で見せる。lines と同じもの）: マップの名前（無ければ空）、経過ターン、敵軍撃破、中立撃破、聖遺物（Relics.Id の列）。
+var map := ""
+var turns := 0
+var kills := 0
+var neutral_kills := 0
+var relics: Array = []
 ## MVP（いなければ mvp_name が空）。
 var mvp_name := ""
 var mvp_damage := 0
@@ -92,6 +98,11 @@ static func of(stats: BattleStats, draw: bool, winner_side: Unit.Side, reason_te
 	summary.focus_name = side_names[summary.focus_side]
 
 	var record: BattleStats.SideRecord = stats.sides[summary.focus_side]
+	summary.map = map_name
+	summary.turns = stats.turns
+	summary.kills = record.kills
+	summary.neutral_kills = record.neutral_kills
+	summary.relics = record.relics.duplicate()
 	if map_name != "":
 		summary.lines.append([Text.t("result.line.map"), map_name])
 	summary.lines.append([Text.t("result.line.turns"), Text.t("result.line.turns.value", {"count": stats.turns})])
