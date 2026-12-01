@@ -14,7 +14,8 @@
 [episode]
 title = 撃ち合い
 map = drill_field
-music = battle_fields
+music = battle_drill
+climax_music = battle_drill
 lesson = スナイパーは 4 マス先から撃てるが打たれ弱い。1 体を続けて撃つと 2 発目から深く入る。
 
 [cast]
@@ -66,7 +67,7 @@ music = talk_road
 ハーデン: 曹長。射場を延ばすよう、本隊への報告に書いておく。
 
 [board 盾の後ろ]
-music = battle_fields
+music = battle_drill
 unit ハーデン ally king 4,11
 unit ドーソン ally shield_trooper 4,9
 unit ノエ ally sniper 4,10
@@ -107,7 +108,7 @@ music = talk_garrison
 [sortie]
 
 [talk 撃ち合い]
-music = battle_fields
+music = battle_drill
 ドーソン: 少尉、本番です。盾は、私が前に立てます。
 ハーデン: 盾の後ろから撃て、ノエ。お前には近づけさせない。
 ドーソン: それと、撃つなら全員で同じ 1 体を。傷の開いた所へ撃ち込めば、2 発目からは深く入ります。

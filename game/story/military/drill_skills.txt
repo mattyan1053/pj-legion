@@ -14,7 +14,8 @@
 [episode]
 title = スキルと必殺技
 map = drill_field
-music = battle
+music = battle_drill
+climax_music = battle_drill
 lesson = 兵種ごとのスキルと、ゲージをためて使う軍の必殺技。
 
 [cast]
@@ -85,7 +86,7 @@ music = talk_mystic
 [sortie]
 
 [talk 東の端]
-music = battle
+music = battle_drill
 ハーデン: 曹長、この先はもう縫い目の土地だな。
 ドーソン: ええ。まずは得意技です。私ら盾は「戦術バリケード」。すぐ脇に、壁を 1 枚立てます。
 ノエ: わたしは「精密照準」です。動かずに構えて、次の 1 発を遠く、重くします。

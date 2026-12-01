@@ -47,7 +47,7 @@ const MUSIC := {
 	&"battle_rout": {"path": "res://assets/audio/oga-battle/qazijamjam.ogg", "loop": true, "volume_db": -8.5},
 	## 物語の締めの戦い（A Legend Will Rise。人間の感想は「ストーリーが佳境に入ったラストダンジョンのような曲」）。話のファイルの music で選ぶ。
 	&"battle_last": {"path": BGM_SETS_DIR + "a_legend_will_rise.ogg", "loop": true, "volume_db": -11.5},
-	## 締めの 1 つ手前の戦い（Last Journey。人間の感想は「ラストダンジョン手前くらい」）。
+	## （使っていない。消す候補。12/1 まで連邦の物語の最後の話の曲。いまは battle_berk_final。docs/sound.md の「物語ごとの曲の設計」）Last Journey。
 	&"battle_eve": {"path": BGM_SETS_DIR + "last_journey.ogg", "loop": true, "volume_db": -8.5},
 	## 魔物（骸骨の軍）との戦い（不気味な行進の曲）。
 	&"battle_undead": {"path": "res://assets/audio/oga-battle/the_march_of_devils_dome.ogg", "loop": true, "volume_db": -10.0},
@@ -55,6 +55,17 @@ const MUSIC := {
 	&"battle_climax": {"path": "res://assets/audio/oga-battle/epic_boss_battle_loop.ogg", "loop": true, "volume_db": -14.5},
 	## 終盤（物語の最後の話）。話のファイルの climax_music で選ぶ。弦と金管のドラマの曲。
 	&"battle_final": {"path": "res://assets/audio/oga-battle/the_final_battle.ogg", "loop": true, "volume_db": -7.5},
+	## ---- 物語ごとの曲（docs/sound.md の「物語ごとの曲の設計」。Issue #46 の 12/1）----
+	## 連邦（ベルク）の物語は、ヴィヴァルディ「四季」（バロック）から、「冬」「夏」と同じ編曲（tools/classical_bgm/）で作る。
+	## 大きさは、書き出しで -16 LUFS にそろえてあるので、対戦のねらい -21.5 LUFS との差 -5.5。
+	## 教導隊（演習の相手）の主題。「春」第 1 楽章。連邦の演習の話と、教導隊と戦う「最後の演習」。
+	&"battle_drill": {"path": CLASSICAL_DIR + "spring_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 騎士長イェルダの主題（連邦の物語で、騎士長の隊と戦う話）。「秋」第 1 楽章。
+	&"battle_yelda": {"path": CLASSICAL_DIR + "autumn_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 番人（結晶の番人・大岩の峠の番人。どの物語でも同じ）の主題。「夏」第 3 楽章。
+	&"battle_warden": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 連邦の物語の最終章だけの曲。「冬」第 1 楽章（山4。2 回目のサビで調が上がる）。終盤でも替えない（話のファイルの climax_music も、この曲）。
+	&"battle_berk_final": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
 	## ストーリーの会話（話のファイルの before_music・after_music で選ぶ。docs/sound.md）。前の会話は、ふつうは対戦の曲を小さく（TALK_BATTLE_DB）。
 	## 軽い会話（酒場の曲。演習の始まりなど）。
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
@@ -91,6 +102,13 @@ const MUSIC := {
 	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -10.5},
 }
 
+## 主題（同じ相手と戦う話に、物語の並びを越えて同じ曲を当てる。docs/sound.md の「物語ごとの曲の設計」）。曲の名前 -> 相手。
+## 主題の曲は、物語の並びで隣り合う話に続けて当たってもよい（ほかの対戦の曲は、隣り合う話で替える）。
+const THEMES := {
+	&"battle_drill": &"drill_corps",  # 教導隊
+	&"battle_yelda": &"yelda",  # 騎士長イェルダ
+	&"battle_warden": &"warden",  # 番人
+}
 ## 終盤の曲。対戦の途中で、どちらかの将の HP が CLIMAX_KING_HP（最大 HP に対する割合）以下になったら（倒れたときも）、
 ## この曲へ替わる（battle_screen.gd）。ストーリーの話は、話のファイルの climax_music で選び直せる（battle_source.gd の climax_music）。戻らない。新しい対戦を始めると、その対戦の曲に戻る。
 const CLIMAX_MUSIC := &"battle_climax"
