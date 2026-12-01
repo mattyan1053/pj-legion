@@ -83,6 +83,24 @@ func _scene_phase_camera() -> bool:
 	return true
 
 
+## 番の知らせの帯の途中（相手の番に替わった直後。帯の左右に軍の紋が立ち、光が帯を横切っている）。
+func _scene_phase_banner() -> bool:
+	if not _advance(func() -> bool: return _battle.turn >= 2 and _battle.phase == Unit.Side.PLAYER1 and _cpu.next_action(_battle) is EndPhaseAction):
+		return false
+	_show()
+	_scene.act(EndPhaseAction.new())
+	var waited := 0.0
+	while not (_battle.phase == Unit.Side.PLAYER2 and _scene.is_banner_shown()) and waited < 5.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if not _scene.is_banner_shown():
+		return false
+	_scene.set_time_scale_base(SLOW_MOTION)
+	await get_tree().create_timer(0.6, true, false, true).timeout  # 時間の速さに依らない時計で、帯の 0.09 秒ぶんほど
+	_mid_animation = true
+	return true
+
+
 func _scene_pitch_low() -> bool:
 	_show()
 	_scene.set_camera_pitch(OrbitCamera.MIN_PITCH)

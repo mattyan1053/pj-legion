@@ -218,7 +218,7 @@ func _open_battle() -> void:
 		await _hud.notice_closed
 		if serial != _opening_serial or not is_inside_tree():
 			return
-	_hud.show_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase])
+	_hud.show_phase_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase], battle.phase)
 	await _say(_cues.on_start(battle))
 	if serial != _opening_serial or not is_inside_tree():
 		return
