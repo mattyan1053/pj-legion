@@ -483,6 +483,26 @@ func _scene_hand_special() -> bool:
 	return _scene.hand_note_text() != ""
 
 
+## 必殺の札のうち相手を選ばない札を 1 回押して、「もう一度押して使用」を出している。
+func _scene_hand_special_confirm() -> bool:
+	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
+	var ready := func() -> bool:
+		return _battle.phase == Unit.Side.PLAYER1 and Hand.can_afford_special(_battle) and Hand.specials_of(_battle, Unit.Side.PLAYER1).size() == Card.SPECIAL_COUNT
+	if not _advance(ready):
+		return false
+	var specials := Hand.specials_of(_battle, Unit.Side.PLAYER1)
+	var index := -1
+	for i in specials.size():
+		if Card.aim(specials[i] as Card.Id) == Card.Aim.NONE and Hand.can_play(_battle, specials[i] as Card.Id):
+			index = i
+			break
+	if index < 0:
+		return false
+	_show()
+	_scene.press_special(index)
+	return _scene.chosen_card() == specials[index]
+
+
 func _scene_hand_target() -> bool:
 	var index := _hand_battle(func(card: int) -> bool: return Card.aim(card as Card.Id) == Card.Aim.UNIT)
 	if index < 0:

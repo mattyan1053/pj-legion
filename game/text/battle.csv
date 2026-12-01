@@ -461,7 +461,7 @@ default.boss,番人
 battle.hand.title,手札
 battle.hand.pile,山 {count}
 battle.hand.foe,相手 {count} 枚
-battle.hand.confirm,もう一度\n押して使用
+battle.hand.confirm,もう一度\n押して\n使用
 battle.hand.off.turn,相手の番
 battle.hand.off.acting,行動中の兵あり
 battle.hand.off.target,対象なし
