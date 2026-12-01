@@ -16,7 +16,8 @@
 [episode]
 title = 古戦場の亡者
 map = old_battlefield
-music = battle_undead
+music = battle_dead
+climax_music = battle_dead
 victory_mood = quiet
 wins = routed
 
@@ -85,7 +86,7 @@ music = talk_eerie
 # 盤のカットシーン（docs/story.md の「盤のカットシーン」）: 先に出たピップの前で、亡者が立ち上がる。
 # 盤は対戦の始めの配置とはつながらない（見せるための別の盤）。
 [board 立ち上がる者]
-music = battle_undead
+music = battle_dead
 unit ハーデン ally king 8,19
 unit ドーソン ally shield_trooper 7,18
 unit ノエ ally sniper 10,19
@@ -112,7 +113,7 @@ appear 奥の骸骨 enemy skeleton 12,9
 亡者の術師: 立て……立て……。戦は……まだ……終わって、おらん……。
 
 [talk 亡者の群れ]
-music = battle_undead
+music = battle_dead
 ノエ: 杖の骸骨が、ほかの骸骨を起こしています。……率いる者が見当たりません。ばらばらに来ます。
 ピップ: うへぇ、数えたくないっすねぇ。10 はいるっす。
 ドーソン: 頭の無い亡者の群れか。なら杖持ちから黙らせろ。放っておけば増えるぞ。

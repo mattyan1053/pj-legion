@@ -1,0 +1,7 @@
+The LilyPond files eine-kleine-nachtmusik-mvt1.ly, headers.ly, mutopiaheaders.ly, functions.ly, violin1.ly, violin2.ly,
+viola.ly and cello.ly are from the Mutopia Project ("Eine kleine Nachtmusik (1st movement)", K. 525, by Wolfgang Amadeus Mozart,
+Mutopia-2007/01/01-900, typeset by "Anonymous"; source: IMSLP), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1-lys
+The typesetter placed this sheet music in the public domain (header: copyright = "Public Domain";
+"This sheet music has been placed in the public domain by the typesetter", http://creativecommons.org/licenses/publicdomain).
+The composition is in the public domain. kleine1-midi.ly was written for this repository and is also placed in the public domain.

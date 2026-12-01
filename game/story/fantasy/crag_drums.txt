@@ -17,7 +17,8 @@
 [episode]
 title = 亡者の太鼓
 map = crystal_gorge
-music = battle_undead
+music = battle_dead
+climax_music = battle_dead
 victory_mood = quiet
 wins = routed
 
@@ -78,7 +79,7 @@ music = talk_eerie
 [sortie]
 
 [talk 太鼓の隊列]
-music = battle_undead
+music = battle_dead
 亡者の鼓手: 進め……進め……。尾根へ……旗のもとへ……。
 セリス: 太鼓だ。岩山の向こうから、亡者が隊列で来る。率いてる者はいないね。
 ティオ: 足音がそろってる……。太鼓に合わせて歩いてるんだ。

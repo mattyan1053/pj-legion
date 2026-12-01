@@ -32,6 +32,19 @@ for piece in winter:winter1 summer:summer3 spring:spring1 autumn:autumn1; do
 	(cd "$work" && lilypond -s -dmidi-extension=mid -o "$name" "$name-midi.ly")
 done
 
+# 1b. ほかの楽譜（Mutopia の、パートのファイルの名前が曲ごとに違う原稿）。曲ごとの場所で 2.24 の書き方に直し、
+#    こちらで書いた <曲>-midi.ly（どのパートをどの層に当てるか）で MIDI にする。
+#    fate: ベートーヴェン「運命」第 1 楽章、kleine: モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章、nobm: ムソルグスキー「禿山の一夜」（ピアノ編）。
+for piece in fate:fate1 kleine:kleine1 nobm:nobm1; do
+	dir="${piece%%:*}"; name="${piece##*:}"
+	mkdir -p "$work/$dir"
+	cp "$here/$dir"/*.ly "$work/$dir"/
+	for f in "$work/$dir"/*.ly; do convert-ly -e "$f" >/dev/null 2>&1 || true; done
+	(cd "$work/$dir" && lilypond -s -dmidi-extension=mid -o "$name" "$name-midi.ly")
+	# 原稿の中に別の \book があると、名前に番号が付く（いちばん後ろが、こちらの \score）。
+	cp "$(ls "$work/$dir/$name"*.mid | tail -1)" "$work/$name.mid"
+done
+
 # 2. 版ごとに編曲し、音にして、ループする ogg にする（版 -> 楽譜）。
 #    緩急のある版（winter_wave_*）と暗く重い版（winter_dark_*）と山と谷のある版（winter_peak_*）は、強い所の山がつかえたら抑えて大きさをそろえ（finish.py の limit）、
 #    旋律だけ・伴奏だけの音も書き出して、区切りごとの緩急と主旋律を測る（sections.py）。MEASURE=1 なら、ほかの版も測る。
@@ -50,11 +63,11 @@ render() {
 		fluidsynth -ni -q -g 0.6 -r 44100 -R 1 -C 0 -T wav -F "$2" "$sf2" "$1" >/dev/null
 	fi
 }
-for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3 spring_peak:spring1 autumn_peak:autumn1}; do
+for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1}; do
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"
-	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak) mode="limit";; esac
+	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak) mode="limit";; esac
 	python3 "$here/finish.py" "$work/$version.wav" "$(cat "$work/$version.mid.loop")" "$out/$version.ogg" $mode
 	rm -f "$out/$version.loop.wav"
 	if [ -n "$mode" ] || [ -n "${MEASURE:-}" ]; then

@@ -16,7 +16,8 @@
 title = 火球
 map = drill_field
 look = trial_court
-music = battle_undead
+music = battle_dead
+climax_music = battle_dead
 lesson = ソーサラーのスキル「ファイアボール」は、十字の範囲の敵をまとめて焼く。壁越しにも届く。
 wins = routed
 
@@ -57,7 +58,7 @@ music = talk_court
 
 # 盤のカットシーン: 修練場の裏の縫い代から、亡者が上がってくる（見せるための別の盤。対戦の配置とはつながらない）。
 [board 修練場の裏]
-music = battle_undead
+music = battle_dead
 unit イェルダ ally king 4,10
 unit ティオ ally sorcerer 3,11
 unit ウル ally priest 5,11
@@ -82,7 +83,7 @@ face イェルダ 亡者一
 [talk 蔵の鍵]
 place = drill_field
 look = trial_court
-music = battle_undead
+music = battle_dead
 > 亡者の出た朝は、小さい見習いを蔵へ入れて、鍵を掛ける。修練場の習いだ。
 ウル: 小さい者らは蔵へ入れた。鍵も掛けてきたぞ。
 ティオ: ぼく、去年まで、あの中でした。戸のすきまから、先生の背中だけ見えて。
@@ -98,7 +99,7 @@ music = battle_undead
 [sortie]
 
 [talk 亡者の前]
-music = battle_undead
+music = battle_dead
 ティオ: 騎士長、「ファイアボール」です！ 炎が十字に広がるんです。壁の向こうでも届きますよ！
 イェルダ: 落とす所は私が指す。お前は前へ出るな。
 ウル: 脆いが、数が多い。固まった所へ落とせ。大将も亡者も、1 体も残すでないぞ。

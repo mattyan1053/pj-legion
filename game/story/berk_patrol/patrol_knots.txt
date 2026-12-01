@@ -16,7 +16,8 @@
 [episode]
 title = ほつれた野
 map = old_battlefield
-music = battle_undead
+music = battle_dead
+climax_music = battle_dead
 victory_mood = quiet
 wins = routed
 signs = haze
@@ -108,7 +109,7 @@ move 骸骨兵 7,13
 move 骸骨射手 9,13
 
 [talk 野の前]
-music = battle_undead
+music = battle_dead
 マルタ: 空がかすんでるわね。ノエ、今日は遠くまで届かないでしょ。寄って撃ちなさい。
 ノエ: はい。……塊は、わたしが離れて撃ちます。
 ハーデン: 膨らむ前に、踏んで潰す。近くの者が上に立て。

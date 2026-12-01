@@ -1,4 +1,7 @@
-Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg)
+Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg,
+fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg)
+
+fate_peak.ogg, kleine_peak.ogg and nobm_peak.ogg are described at the end of this file (different score sources and licences).
 
 winter_peak4.ogg is an arrangement of
 Antonio Vivaldi, "L'Inverno" (Winter), Concerto Op. 8 No. 4, RV 297, 1st movement (Allegro non molto).
@@ -460,3 +463,31 @@ Creative Commons Notice
     this trademark restriction does not form part of the License.
 
     Creative Commons may be contacted at https://creativecommons.org/.
+
+
+----------------------------------------------------------------------
+fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg
+
+fate_peak.ogg is an arrangement of Ludwig van Beethoven, Symphony No. 5 in C minor, Op. 67, 1st movement (Allegro con brio),
+made from the string parts of the Mutopia Project engraving "Symphony No. 5 - Opus 67 (1st Movement)", reference Mutopia-2017/11/05-941,
+typeset by Stelios Samelis (adapted to LilyPond 2.16.2 by Johannes Heinecke), source: Breitkopf and Haertel (1862-1865).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/BeethovenLv/O67/Symphony5_1/Symphony5_1-lys
+  The typesetter placed the engraving in the public domain. The arrangement and audio (fate_peak.ogg) are also placed in the public domain (CC0 1.0).
+
+kleine_peak.ogg is an arrangement of Wolfgang Amadeus Mozart, "Eine kleine Nachtmusik", K. 525, 1st movement (Allegro),
+made from the Mutopia Project engraving "Eine kleine Nachtmusik (1st movement)", reference Mutopia-2007/01/01-900, typeset by "Anonymous".
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1-lys
+  The typesetter placed the engraving in the public domain. The arrangement and audio (kleine_peak.ogg) are also placed in the public domain (CC0 1.0).
+
+nobm_peak.ogg is an arrangement of Modest Mussorgsky, "Night on Bald Mountain" (piano arrangement by Konstantin Chernov),
+made from the Mutopia Project engraving "Night on Bald Mountain", reference Mutopia-2017/11/24-1892, typeset by Robert Clausecker,
+source: IMSLP #19990.
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MussorgskyM/nobm
+  Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
+  The full legal code is in tools/classical_bgm/nobm/LICENSE.txt.
+  nobm_peak.ogg is released under CC BY 3.0 with the same attribution
+  (Mussorgsky, arr. Chernov; engraving by Robert Clausecker for the Mutopia Project; modified as below).
+
+Changes (all three): the same as for the arrangements above (bars selected, reordered and looped; re-orchestrated with the
+same instruments and samples; tempo changed; a closing bar of new chords added before the loop point; loudness normalised).
+For nobm_peak.ogg, the piano's right hand is given to the solo violin and violin layers and the left hand to the viola and cello layers.

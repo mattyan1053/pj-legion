@@ -15,6 +15,8 @@
 [episode]
 title = 影渡り
 map = drill_field
+music = battle_trial
+climax_music = battle_trial
 look = trial_court
 lesson = スペルブレードは 3 マス先へ跳んで斬れる。誓った 2 人は、相方が斬った敵に深く入る。
 wins = king_defeated
@@ -79,7 +81,7 @@ music = talk_court
 [sortie]
 
 [talk 盾の奥]
-music = battle_knight
+music = battle_trial
 セリス: 「シャドウステップ」で、盾も壁も跳び越える。跳んだ先に敵がいたら、そいつと入れ替わるよ。
 ウル: ほころびを自分で開けて、閉じる技じゃ。縫い目を傷めるゆえ、騎士の家では教えぬ。
 セリス: だから、あたしみたいな雇われの出番ってわけ。
