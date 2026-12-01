@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # スクリーンショットの全部の場面（tools/screenshots.gd の SCENES）を、撮らずに作れるかだけ確かめる。手で回す道具。
-# ルールや数値が変わると、CPU どうしの対戦で待つ局面が来なくなり、場面が作れなくなる（長い検査が回すのは一部だけ）。
-# 全部で長い（手元の 4 コアで 20 分ほど）ので、PR ごとの検査にも長い検査にも入れない。使い方は docs/screenshots.md。
+# ルールや数値・話が変わると、CPU どうしの対戦で待つ局面が来なくなったり、待つ合図が来ずに止まったりして、場面が作れなくなる
+# （長い検査が回すのは一部だけ）。全部で長い（手元の 4 コアで 20〜25 分）ので、PR ごとの検査にも長い検査にも入れない。使い方は docs/screenshots.md。
 #
 #   tools/shots_dry_all.sh <godot> [--jobs=<並べる数>] [場面,場面,…]
 #       --jobs は並べて回す Godot の数（既定は CPU の数）。場面を渡すと、その場面だけ（名前で作る場面 talk.・card. なども書ける）。
-#       1 つのまとまりの打ち切りは SHOTS_TIMEOUT 秒（既定 3600）。
+#       1 つの場面が STALL 秒（既定 300）より長く進まなければ、止まった場面として打ち切り、そのまとまりの残りの場面から続ける。
 #
-# 作れなかった場面を最後にまとめて出し、1 つでもあれば失敗で終わる。
+# 作れなかった場面と止まった場面を最後にまとめて出し、1 つでもあれば失敗で終わる。
 set -euo pipefail
 
 GODOT="${1:?godot のパスを指定する}"
 JOBS="$(nproc 2>/dev/null || echo 4)"
 ONLY=""
+STALL="${STALL:-300}"
 for arg in "${@:2}"; do
   case "$arg" in
     --jobs=*) JOBS="${arg#--jobs=}" ;;
@@ -44,49 +45,90 @@ fi
 
 timeout 300 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
 
-# 場面を JOBS 個のまとまりに、順に配る（並びの近い場面は似た重さなので、固まらないように）。
-groups=()
-for i in "${!scenes[@]}"; do
-  g=$((i % JOBS))
-  groups[g]="${groups[g]:+${groups[g]},}${scenes[i]}"
-done
-
 logs="$(mktemp -d)"
 trap 'rm -rf "$logs"' EXIT
+
+# 場面を JOBS 個のまとまりに、順に配る（並びの近い場面は似た重さなので、固まらないように）。
+# まとまり g の場面の列は $logs/g.todo に 1 行ずつ。止まった場面があれば、その次から回し直す。
+for i in "${!scenes[@]}"; do
+  echo "${scenes[i]}" >>"$logs/$((i % JOBS)).todo"
+done
+
+# まとまり g を回す: 残りの場面を 1 つの Godot で回し、ログが STALL 秒伸びなければ、いま作っている場面を止まった場面として打ち切る。
+run_group() {
+  local g="$1"
+  local todo="$logs/$g.todo"
+  while [ -s "$todo" ]; do
+    local log="$logs/$g.$(date +%s%N).log"
+    "$GODOT" --headless --path . -- --shots "$(paste -sd, "$todo")" --dry-run >"$log" 2>&1 &
+    local pid=$!
+    local last_size=-1 still=0
+    while kill -0 "$pid" 2>/dev/null; do
+      sleep 5
+      local size
+      size=$(stat -c %s "$log")
+      if [ "$size" = "$last_size" ]; then
+        still=$((still + 5))
+      else
+        still=0
+        last_size=$size
+      fi
+      if [ "$still" -ge "$STALL" ]; then
+        kill "$pid" 2>/dev/null || true
+        break
+      fi
+    done
+    wait "$pid" 2>/dev/null || true
+    cat "$log" >>"$logs/$g.all"
+    # 作り終えた場面（作れた・作れなかった）を、残りから外す。
+    local done_names
+    done_names=$(grep -oE '^screenshots: 場面 [^ ]+ (を作れた|を作れなかった)' "$log" | awk '{print $3}' || true)
+    grep -vxF -f <(echo "$done_names") "$todo" >"$todo.next" || true
+    mv "$todo.next" "$todo"
+    if grep -qE '^screenshots: (OK|作れなかった場面: )' "$log"; then
+      break  # 最後まで回った
+    fi
+    if [ -s "$todo" ] && [ "$still" -ge "$STALL" ]; then
+      local stuck
+      stuck=$(head -1 "$todo")
+      echo "$stuck" >>"$logs/stalled"
+      sed -i '1d' "$todo"
+    elif [ -s "$todo" ]; then
+      echo "$g" >>"$logs/broken"  # 読み込みの誤りなど、場面まで行かずに終わった
+      tail -20 "$log" >&2
+      break
+    fi
+  done
+}
+
 started=$SECONDS
+echo "shots_dry_all: ${#scenes[@]} 場面を $JOBS 本に分けて回す"
 pids=()
-for g in "${!groups[@]}"; do
-  timeout "${SHOTS_TIMEOUT:-3600}" "$GODOT" --headless --path . -- --shots "${groups[g]}" --dry-run >"$logs/$g.log" 2>&1 &
+for ((g = 0; g < JOBS; g++)); do
+  run_group "$g" &
   pids+=($!)
 done
-echo "shots_dry_all: ${#scenes[@]} 場面を $JOBS 本に分けて回す"
-
-failed=()
-broken=0
-for g in "${!pids[@]}"; do
-  code=0
-  wait "${pids[g]}" || code=$?
-  # 作れなかった場面（screenshots.gd が最後に出す行）。
-  line="$(grep -E '^screenshots: 作れなかった場面: ' "$logs/$g.log" | tail -1 || true)"
-  if [ -n "$line" ]; then
-    IFS=',' read -r -a names <<<"${line#screenshots: 作れなかった場面: }"
-    for name in "${names[@]}"; do
-      failed+=("$(echo "$name" | xargs)")
-    done
-  elif [ "$code" != 0 ] || ! grep -q '^screenshots: OK' "$logs/$g.log"; then
-    # 打ち切り・読み込みの誤りなど、場面の成否まで行かずに終わった。
-    broken=1
-    echo "shots_dry_all: まとまり $g が終わらなかった（終了コード $code）: ${groups[g]}" >&2
-    tail -20 "$logs/$g.log" >&2
-  fi
+for pid in "${pids[@]}"; do
+  wait "$pid" || true
 done
 
+failed=$(cat "$logs"/*.all 2>/dev/null | grep -oE '^screenshots: 場面 [^ ]+ を作れなかった' | awk '{print $3}' | sort -u | paste -sd' ' || true)
+stalled=$(sort -u "$logs/stalled" 2>/dev/null | paste -sd' ' || true)
 echo "shots_dry_all: 掛かった時間 $((SECONDS - started)) 秒"
-if [ "${#failed[@]}" != 0 ]; then
-  echo "shots_dry_all: 作れなかった場面（${#failed[@]}）: ${failed[*]}" >&2
-  exit 1
+code=0
+if [ -n "$failed" ]; then
+  echo "shots_dry_all: 作れなかった場面: $failed" >&2
+  code=1
 fi
-if [ "$broken" != 0 ]; then
-  exit 1
+if [ -n "$stalled" ]; then
+  echo "shots_dry_all: 止まった場面（${STALL} 秒進まなかった）: $stalled" >&2
+  code=1
 fi
-echo "shots_dry_all: OK（${#scenes[@]} 場面）"
+if [ -s "$logs/broken" ]; then
+  echo "shots_dry_all: 途中で終わったまとまりがある（上のログ）" >&2
+  code=1
+fi
+if [ "$code" = 0 ]; then
+  echo "shots_dry_all: OK（${#scenes[@]} 場面）"
+fi
+exit "$code"
