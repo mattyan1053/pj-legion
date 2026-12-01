@@ -106,6 +106,7 @@ func _ready() -> void:
 	_keys.chosen = func(i: int) -> void: choose(i + 1)
 	_keys.back = press_back
 	_keys.number_keys = false
+	_keys.use_nav(root, func() -> Array: return range(1, SaveSlots.COUNT + 1).map(func(n: int) -> Control: return _cards.get(n)))
 
 
 func resume_label() -> String:
@@ -419,3 +420,8 @@ func _label(text: String, font_size: int) -> Label:
 static func _version_of(section: Variant) -> int:
 	var version: Variant = section.get("version") if typeof(section) == TYPE_DICTIONARY else null
 	return int(version) if typeof(version) in [TYPE_INT, TYPE_FLOAT] else Story.FORMAT_VERSION
+
+
+## キーボードでカードとボタンを選ぶ道具（key_nav.gd。検査とスクリーンショットの道具用）。
+func keys() -> RefCounted:
+	return _keys.nav
