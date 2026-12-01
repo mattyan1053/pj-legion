@@ -18,6 +18,12 @@ extends "res://game/deck_screen/deck_list_actions.gd"
 ## このファイルが最後（前のファイルは、後のファイルの関数を呼べない）。
 
 
+const KeyNav := preload("res://game/key_nav.gd")
+
+## キーボードでボタンを選んで押す道具（key_nav.gd。最初のキーで作る）。
+var _keys: KeyNav
+
+
 func _ready() -> void:
 	if context == null:
 		context = AppContext.new()
@@ -73,12 +79,44 @@ func losing_note() -> String:
 
 
 ## 右クリックと Esc は「戻す」。重なる画面（システムメニュー）が開いている間は、そちらが受ける。
+## マウスに持ち替えたら、キーでの選びをやめる。
 func _input(event: InputEvent) -> void:
 	if context.overlays.is_open():
 		return
 	if CardKeys.is_back(event):
 		get_viewport().set_input_as_handled()
 		press_back()
+	elif CardKeys.is_pointer_move(event) and _keys != null:
+		_keys.clear()
+
+
+## 矢印・Tab で、いま出している板（確かめ・名前の入力の窓、組む画面、軍の選択、一覧）のボタンを選び、Enter で押す（docs/keyboard.md）。
+func _unhandled_input(event: InputEvent) -> void:
+	if context.overlays.is_open():
+		return
+	if _keys == null:
+		_keys = KeyNav.new(_key_root())
+	_keys.set_root(_key_root())
+	if _keys.input(event):
+		get_viewport().set_input_as_handled()
+
+
+## キーで選ぶ板: 窓が出ていれば窓、なければ見えている画面。
+func _key_root() -> Control:
+	if _dialog.visible:
+		return _dialog
+	for view: Control in [_edit_view, _army_view, _list_view]:
+		if view.visible:
+			return view
+	return _list_view
+
+
+## キーボードで選ぶ道具（検査とスクリーンショットの道具用。いま出している板に合わせてから返す）。
+func keys() -> RefCounted:
+	if _keys == null:
+		_keys = KeyNav.new(_key_root())
+	_keys.set_root(_key_root())
+	return _keys
 
 
 ## 1 つ戻す。確かめ・名前の入力 → 駒の選択 → 組む画面・軍の選択 → 一覧 → 戻り先 の順。
