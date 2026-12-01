@@ -191,7 +191,7 @@ func _do_all(actions: Array[BattleAction]) -> bool:
 			_rig.focus_on(_view(waiting.id).position)
 		else:
 			_rig.focus_on(_camera_point(battle.phase))
-			_hud.show_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase])
+			_hud.show_phase_banner(Text.t("battle.banner.phase", {"turn": battle.turn, "side": _side_name(battle.phase)}), TEAM_COLORS[battle.phase], battle.phase)
 	_update_time_scale()
 	# 対戦の途中の会話: 起きたことを見せ終えてから出す（演出と重ねない）。決着した行動のあとは出さない（BattleCues が見る）。
 	# 送られるまで待つ（その間、次の行動へ進まない）。
