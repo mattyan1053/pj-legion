@@ -198,6 +198,7 @@
 | `skill_fire` / `skill_guard` / `skill_holy` / `skill_wind` / `skill_focus` | スキルの形が対象に届いた瞬間。系統ごと（`battle_effects.gd` の `SKILL_SOUNDS`）: 炎、守り（バリケード・ディバインシールド・骨太鼓）、聖（聖域・骨起こし）、風と影（スモークグレネード・シャドウステップ）、集中（照準・アドレナリン注射） |
 | `finisher` | 必殺の見せ場の帯が走り込む（`docs/battle-view.md` の「必殺の見せ場」） |
 | `ult` | 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回）。技の動きは、技ごとの音（`finisher_moves.gd` の `SOUNDS`） |
+| `special_ready` | 必殺の札のゲージが使える量（50%）に届いた（`ult_ready` と同じ鐘を小さく） |
 | `ult_ready` | 必殺技のゲージがいっぱいになった |
 | `portal` | ポータルで転移した |
 | `relic` | 聖遺物を手に入れた |

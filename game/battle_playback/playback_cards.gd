@@ -62,6 +62,8 @@ func _play_card_played(event: CardPlayedEvent) -> void:
 	var view: UnitView = _view(event.unit_id) if event.unit_id != 0 and _views.has(event.unit_id) else null
 	var at := view.position if view != null else (BoardView.cell_center(event.target) if event.target != Board.NO_CELL else Vector3.INF)
 	if special:
+		if mine:
+			_hud.special_flip(event.card)  # 必殺の欄の札は、飛び立つ（見せ場が始まる）ときに裏返る
 		await _finisher_open(event.side, name, event.card, Card.army_of(event.card), Text.t("battle.finisher.special", {"side": side_name.call(event.side)}), event.card)
 		await _finisher_move(event.card, event.side, at)
 		return

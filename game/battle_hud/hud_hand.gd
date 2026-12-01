@@ -13,6 +13,8 @@ signal card_pressed(index: int)
 signal brace_pressed
 ## 必殺の札が押された（index は手もとの、まだ使っていない必殺の札の何枚目か。docs/hand-cards.md の「必殺の札」）。
 signal special_pressed(index: int)
+## 必殺の札の欄の持ち主のゲージが、必殺の札を使える量（Card.SPECIAL_COST）に届いた（欄が小さく光る。場面が音を鳴らす）。
+signal specials_became_ready
 
 ## 構えのボタンの状態（set_hand の brace）。
 enum Brace {
@@ -69,6 +71,14 @@ var _special_faces: Array[CardFace] = []
 ## 必殺の札の欄ごとの中身（set_specials が受け取ったもの。手札の札と同じ形の辞書に、used（使った札。裏で出す））。
 var _special_cards: Array[Dictionary] = []
 var _special_hover := -1
+## 欄の持ち主（-1 は、まだ出していない）と、そのゲージが使える量に届いていたか（届いた瞬間に光らせるため）。
+var _special_side := -1
+var _special_was_ready := false
+## 届いたときに欄の上を光らせる枠と、その動き。
+var _special_glow: Panel
+var _special_glow_tween: Tween
+## 届いたときの光の秒数（Engine.time_scale に従う）。
+const SPECIAL_READY_TIME := 0.9
 
 
 func _build_hand() -> void:
@@ -178,6 +188,13 @@ func _build_specials() -> void:
 	_special_panel.visible = false
 	Steady.mark(_special_panel, "battle.specials", Steady.RECT)
 	add_child(_special_panel)
+	_special_glow = Panel.new()
+	_special_glow.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.ACCENT, 0.16), Palette.ACCENT, 2, UiTheme.CORNER, 0.0))
+	_special_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_special_glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_special_glow.modulate.a = 0.0
+	Steady.let_out(_special_glow)
+	_special_panel.add_child(_special_glow)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
 	_special_panel.add_child(column)
@@ -212,12 +229,18 @@ func _special_index(index: int) -> int:
 
 
 ## 必殺の札の欄を出す。shown が偽なら隠す（手札の無い対戦）。cards は手札の札と同じ形の辞書の列（選んだ順。使った札は used が真）。
-## percent は必殺技のゲージの溜まり具合（0〜100）。
-func set_specials(shown: bool, cards: Array[Dictionary] = [], percent := 0) -> void:
+## percent は必殺技のゲージの溜まり具合（0〜100）、side は欄の持ち主。同じ持ち主のゲージが使える量に届いたら、欄を小さく光らせる。
+func set_specials(shown: bool, cards: Array[Dictionary] = [], percent := 0, side := -1) -> void:
 	_special_panel.visible = shown and not _replay_bar.visible  # リプレイの間は出さない（リプレイの帯と同じ右下に重なる）
 	_special_cards = cards
 	if not shown:
+		_special_side = -1
 		return
+	var ready := percent * Ults.GAUGE_MAX >= Card.SPECIAL_COST * 100
+	if side >= 0 and side == _special_side and ready and not _special_was_ready and _special_panel.visible:
+		_special_ready_cue()
+	_special_side = side
+	_special_was_ready = ready
 	_special_head.text = Text.t("battle.specials.head", {"percent": percent})
 	_paint_specials()
 	_show_hand_note()
@@ -237,6 +260,29 @@ func _paint_specials() -> void:
 		_lift_face(_special_faces[index], 5.0 if hovered else 0.0, 1.05 if hovered else 1.0)
 		_special_faces[index].show_card(card["card"], card["usable"] or used, hovered, card["chosen"],
 			Text.t("battle.hand.confirm") if card["confirming"] else "", card["usable"], used)
+
+
+## ゲージが使える量に届いた: 欄の上に金の縁の光が浮かんで消え、使える札が少し跳ねる。うるさくしない（1 度だけ、短く）。
+func _special_ready_cue() -> void:
+	if _special_glow_tween != null:
+		_special_glow_tween.kill()
+	_special_glow_tween = create_tween()
+	_special_glow_tween.tween_property(_special_glow, "modulate:a", 1.0, SPECIAL_READY_TIME * 0.25).set_ease(Tween.EASE_OUT)
+	_special_glow_tween.tween_property(_special_glow, "modulate:a", 0.0, SPECIAL_READY_TIME * 0.75).set_ease(Tween.EASE_IN)
+	for index in mini(_special_cards.size(), SPECIAL_SLOTS):
+		if _special_cards[index].get("used", false):
+			continue
+		var face := _special_faces[index]
+		var hop := face.create_tween()
+		hop.tween_interval(0.06 * index)
+		hop.tween_property(face, "position:y", -6.0, 0.12).set_ease(Tween.EASE_OUT)
+		hop.tween_property(face, "position:y", 0.0, 0.18).set_ease(Tween.EASE_IN)
+	specials_became_ready.emit()
+
+
+## 届いたときの光が出ているか（検査用）。
+func is_special_ready_cue_shown() -> bool:
+	return _special_glow.modulate.a > 0.0 or (_special_glow_tween != null and _special_glow_tween.is_running())
 
 
 func _hover_special(index: int) -> void:
