@@ -1,7 +1,7 @@
 # 増援（戦闘の途中から加わる兵）
 
 コード: `rules/reinforcement.gd`（`Reinforcement`）、`rules/moment.gd`（きっかけ `Moment`）、`rules/events/unit_joined_event.gd`（`UnitJoinedEvent`）。
-テスト: `tests/rules/test_reinforcement.gd`、先読み（予測・脅威範囲・CPU）との関わりは `tests/rules/test_reinforcement_lookahead.gd`、話のファイルの `[join]` は `tests/game/test_episode_joins.gd`（`game/episode/episode_joins.gd`）。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
+テスト: `tests/rules/test_reinforcement.gd`、先読み（予測・脅威範囲・CPU）との関わりは `tests/rules/test_reinforcement_lookahead.gd`、話のファイルの `[join]` は `tests/game/test_episode_joins.gd`（`game/episode/episode_joins.gd`、組 1 つは `game/episode/join_group.gd`）。自動の対戦の `reinforcement`（`game/autoplay/board_checks.gd`）。
 
 人間の案「戦闘の途中から参戦する味方や敵兵がいたりして、参戦と同時に喋るとかあってもいいなあ」（Issue #49）から。
 ストーリーの話のための仕組みで、対戦モードは使わない（`Scenario.versus`・`on_map` は組を持たない）。
