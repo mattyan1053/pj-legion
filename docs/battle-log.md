@@ -1,7 +1,7 @@
 # 対戦のログ
 
 コード: `game/battle_log.gd`（ログ。ノードに依存しない。読み方は `game/battle_log/` に分けてあり、継ぐ順はファイルの頭）、`game/log_panel.gd`（ログの画面）。
-テスト: `tests/game/test_battle_log.gd`。対戦の画面とのつなぎは `game/battle_screen.gd`。
+テスト: `tests/game/test_battle_log.gd`、開いたときに直近の行を見せること（会話のログも）は `tests/game/test_log_opens_at_latest.gd`。対戦の画面とのつなぎは `game/battle_screen.gd`。
 
 対戦の中で起きたことを、あとから読める行の列にする。相手（CPU）の番や中立のフェーズで起きたことを見逃したときに、さかのぼって確かめる。
 ルールの挙動には関わらない（読むだけ）。セーブには書かない。リプレイ（`docs/battle-view.md` の「リプレイ」）の間は、リプレイが見せた分だけを書いた別のログになり、リプレイを終えると対戦のログに戻る。

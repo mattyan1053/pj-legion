@@ -119,7 +119,7 @@
 ## 必殺技を足すとき
 
 1. `Ult.Id` に 1 つ足し、`rules/ults/` に `Ult` の子のクラスを書く（調整値は、そのファイルの先頭。どの軍のものかは `army()`）。`Ults.ALL` に並べる。
-   名前と説明は `game/text/names.csv` の `ult.<id>`・`ult.<id>.summary`。知らせの色は `game/battle_hud/hud_base.gd` の `ULT_COLORS`（無くても検査は落ちない）。
+   名前と説明は `game/text/names.csv` の `ult.<id>`・`ult.<id>.summary`。見せ場の技の動きは、同じ動きの必殺の札を `game/battle_playback/playback_finisher.gd` の `ULT_MOVES` に書く（技ごとの動きと音は `game/finisher_moves.gd`）。
 2. 効果に新しいイベントが要れば、`docs/battle.md` の「出来事を 1 つ足すとき」をたどる（再生・ログ・読む所）。
 3. `CpuPlayer.ULT_USES` に 1 行と、いま使うかを決めるメソッドを足す。
 
