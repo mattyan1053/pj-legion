@@ -125,6 +125,8 @@ func _ready() -> void:
 	menu.opened.connect(context.play_sound.bind(&"menu_open"))
 	menu.closed.connect(context.play_sound.bind(&"menu_close"))
 	menu.stepped_back.connect(context.play_sound.bind(&"ui_back"))
+	# キーボードで選ぶ先が動いたら、ごく小さい音（どの画面・窓の KeyNav でも。docs/sound.md の「操作の音」）。
+	preload("res://game/key_nav.gd").moved_sound = context.play_sound.bind(&"ui_move")
 	context.system_menu = menu
 	context.menu_requested.connect(open_menu)
 	context.settings_requested.connect(open_settings)

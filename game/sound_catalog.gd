@@ -16,15 +16,17 @@ extends RefCounted
 ## - メニューと会話は落ち着いた曲（RandomMind の中世の連作）、対戦は戦いの曲（オーケストラ。assets/audio/oga-battle/）。
 ##   対戦の曲を差し替えるときは、path を替えるだけ（次点の曲は assets/audio/oga-battle/README.md）。
 const StageLook := preload("res://game/stage_look.gd")
+const ArmyLook := preload("res://game/army_look.gd")
 ## 聴き比べの候補の曲の置き場所（MUSIC_SETS）。選ばれた曲も、ここに置いたまま鳴らす。
 const BGM_SETS_DIR := "res://assets/audio/oga-bgm-sets/"
 ## クラシックの編曲の曲の置き場所（ARRANGEMENT_SETS）。楽譜のデータから tools/classical_bgm/ で作った。
 const CLASSICAL_DIR := "res://assets/audio/classical/"
 const MUSIC := {
-	## タイトル（主題歌。The Last Horn。BGM の組の候補から、人間が聴いて選んだ）。
-	&"title": {"path": BGM_SETS_DIR + "the_last_horn.ogg", "loop": true, "volume_db": -3.0},
-	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。
-	&"menu": {"path": "res://assets/audio/randommind/medieval_exploration.ogg", "loop": true, "volume_db": -8.0},
+	## タイトル（ゲームの顔）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」の「キエフの大門」を、戦いの曲と同じ作り・同じ楽器の組で
+	## （tools/classical_bgm/。docs/sound.md の「物語ごとの曲の設計」。12/1 の段 4 の 3 つ目。それまでは The Last Horn）。
+	&"title": {"path": CLASSICAL_DIR + "gate_peak.ogg", "loop": true, "volume_db": -3.5},
+	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。「展覧会の絵」の「プロムナード」を、会話の曲と同じ静かな作りで。
+	&"menu": {"path": CLASSICAL_DIR + "menu_promenade.ogg", "loop": true, "volume_db": -3.5},
 	## 対戦（草原。弦と金管の勇ましい戦いの曲）。盤の見た目が分からないときの対戦の曲も、これ。
 	&"battle": {"path": "res://assets/audio/oga-battle/battle_theme_a_loop.ogg", "loop": true, "volume_db": -11.0},
 	## 対戦（石の遺跡。重く暗い 3 拍子の戦いの曲）。
@@ -77,40 +79,52 @@ const MUSIC := {
 	&"battle_celis": {"path": CLASSICAL_DIR + "hunt_peak.ogg", "loop": true, "volume_db": -5.5},
 	## ハーデンの偵察隊の主題（騎士領の物語で、連邦の偵察隊と戦う話）。ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。段 3。
 	&"battle_scouts": {"path": CLASSICAL_DIR + "quartet_peak.ogg", "loop": true, "volume_db": -5.5},
+	## ---- 段 4 の 2 つ目（相手の主題の残り）。作りは同じ（peak.py）。ogg は品質 3（exe を軽くする）----
+	## ヴァルト少佐の主題（騎士領の物語で、尾根の砦を守る少佐の隊と戦う話）。ベートーヴェン「コリオラン」序曲。
+	&"battle_wald": {"path": CLASSICAL_DIR + "coriolan_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 番外（連邦の見回り）の相手は、ロマン派でそろえる。
+	## 縫い代の魔物（蝙蝠・石喰い・蟹と茸）の主題。グリーグ「山の魔王の宮殿にて」。
+	&"battle_beasts": {"path": CLASSICAL_DIR + "mountain_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 黒い外套の一隊（竜・悪魔・狼に姿を変える者たち）の主題。シューベルト「魔王」。
+	&"battle_cloaks": {"path": CLASSICAL_DIR + "erlking_peak.ogg", "loop": true, "volume_db": -5.5},
+	## 真鍮の人形（巻かれて動く機械と歯車砲）の主題。チャイコフスキー「木の兵隊の行進」。
+	&"battle_brass": {"path": CLASSICAL_DIR + "soldiers_peak.ogg", "loop": true, "volume_db": -5.5},
 	## ストーリーの会話（話のファイルの before_music・after_music で選ぶ。docs/sound.md）。前の会話は、ふつうは対戦の曲を小さく（TALK_BATTLE_DB）。
 	## 軽い会話（酒場の曲。演習の始まりなど）。
 	&"talk": {"path": "res://assets/audio/randommind/medieval_the_old_tower_inn_loop.ogg", "loop": true, "volume_db": -2.5},
-	## 勝って明るい会話（祝いの曲）。
-	&"talk_bright": {"path": "res://assets/audio/randommind/medieval_rejoicing_loop.ogg", "loop": true, "volume_db": -8.5},
-	## 落ち着いた会話（ピアノと弦。戦いのあとの一息、和解）。あとの会話の既定。場面に合う曲（下の場面の会話の曲）が無い所。
+	## 落ち着いた会話（ピアノと弦。Waiting II）。対戦モードの決着のあと（AFTER_RESULT_MUSIC）と、話のファイルが曲を書かないときの既定。
 	&"talk_calm": {"path": "res://assets/audio/oga-talk/waiting_ii.ogg", "loop": true, "volume_db": -1.0},
-	## 悲しい会話（弔い）。
-	&"talk_sad": {"path": "res://assets/audio/randommind/fantasy_lament_for_a_warriors_soul.ogg", "loop": true, "volume_db": -3.5},
-	## 不穏な会話（対決、明かされる真実）。
-	&"talk_dark": {"path": "res://assets/audio/oga-talk/the_confrontation.ogg", "loop": true, "volume_db": -2.0},
-	## 戦いのあとの重い会話（倒れた兵を思う）。
-	&"talk_aftermath": {"path": "res://assets/audio/oga-talk/aftermath.ogg", "loop": true, "volume_db": -3.5},
-	## ---- 場面の会話の曲（場所と空気ごと。assets/audio/oga-talk/。Issue #46 の 11/30「ストーリーの雰囲気にあった BGM」）----
-	## 連邦の駐屯地・砦・練兵場の日常（オーケストラの町の曲。Waiting III のループ版）。
-	&"talk_garrison": {"path": "res://assets/audio/oga-talk/waiting_iii_loop.ogg", "loop": true, "volume_db": -1.5},
-	## 騎士領の修練場の日常（竪琴の独奏。A New Town）。
-	&"talk_court": {"path": "res://assets/audio/oga-talk/a_new_town.ogg", "loop": true, "volume_db": -4.5},
-	## 夜の詰所・野営・焚き火（アコースティックの静かな曲。Wooden Inn）。
-	&"talk_night": {"path": "res://assets/audio/oga-talk/wooden_inn.ogg", "loop": true, "volume_db": 3.5},
-	## 道を行く（弦とホルンの、穏やかな野の曲。GrassLands Theme）。
-	&"talk_road": {"path": "res://assets/audio/oga-talk/grasslands.ogg", "loop": true, "volume_db": -7.0},
-	## 縫い目・糸・祈り・番人の見せたもの（風の夜の、神秘の曲。Fantasy: Rising Moon）。
-	&"talk_mystic": {"path": "res://assets/audio/oga-talk/rising_moon.ogg", "loop": true, "volume_db": -6.5},
-	## 森（森の探索の曲。Forest Exploration のループ版）。
-	&"talk_forest": {"path": "res://assets/audio/oga-talk/forest_exploration_loop.ogg", "loop": true, "volume_db": -4.5},
-	## 亡者の気配・古戦場（亡霊の曲。A Cold Wind）。
-	&"talk_eerie": {"path": "res://assets/audio/oga-talk/a_cold_wind.ogg", "loop": true, "volume_db": 2.0},
-	## 出撃の前の緊迫（Prepare your swords）。
-	&"talk_tense": {"path": "res://assets/audio/oga-talk/prepare_your_swords.ogg", "loop": true, "volume_db": -5.5},
-	## 物語の締め（オーケストラの終わりの曲。Ending Scene のオーケストラ版）。
-	&"talk_finale": {"path": "res://assets/audio/oga-talk/ending_scene.ogg", "loop": true, "volume_db": -1.0},
-	&"victory": {"path": "res://assets/audio/randommind/medieval_victory_theme.ogg", "loop": false, "volume_db": -9.0},
-	&"defeat": {"path": "res://assets/audio/randommind/medieval_defeat_theme.ogg", "loop": false, "volume_db": -10.5},
+	## ---- 物語ごとの会話の曲（docs/sound.md の「会話の曲」。Issue #46 の 12/1）----
+	## 戦いの曲と同じ楽譜の読み方・同じ楽器の組で、静かに編曲した（tools/classical_bgm/quiet.py）。層を少なく・遅く・打楽器なし。
+	## 大きさは、書き出しで -16 LUFS にそろえてあるので、会話のねらい -20 LUFS との差 -4.0。
+	## 連邦（ベルク）と番外（連邦の見回り）: ヴィヴァルディ。
+	## 日常（駐屯地・練兵場・砦の日中、一息、和解）。「冬」第 2 楽章（暖炉のそば）。
+	&"talk_berk_day": {"path": CLASSICAL_DIR + "talk_winter2.ogg", "loop": true, "volume_db": -4.0},
+	## 夜（詰所・野営・焚き火・夜の見張り）。「秋」第 2 楽章（眠る酔った人）。
+	&"talk_berk_night": {"path": CLASSICAL_DIR + "talk_autumn2.ogg", "loop": true, "volume_db": -4.0},
+	## 勝って明るい・道を行く・物語の締め。「春」第 3 楽章（田園の踊り）。
+	&"talk_berk_bright": {"path": CLASSICAL_DIR + "talk_spring3.ogg", "loop": true, "volume_db": -4.0},
+	## 悲しみ・戦いのあとの重さ。作品 3 第 6 番の Largo。
+	&"talk_berk_sad": {"path": CLASSICAL_DIR + "talk_op3.ogg", "loop": true, "volume_db": -4.0},
+	## 番人の主題（「夏」第 3 楽章）の静かな形。「夏」第 2 楽章。縫い目・糸・番人の見せたもの（どの物語でも）、番人の戦いの前、
+	## 連邦の物語の緊迫・不穏（張りつめた会話、対決、明かされる真実）。
+	&"talk_warden": {"path": CLASSICAL_DIR + "talk_summer2.ogg", "loop": true, "volume_db": -4.0},
+	## 騎士領（リュエル）: 古典派（モーツァルト・ベートーヴェン）。
+	## 日常（修練場の日中、一息、和解、物語の締め）。「アイネ・クライネ」第 2 楽章 Romanze（修練の幻の主題と同じ曲）。
+	&"talk_ruel_day": {"path": CLASSICAL_DIR + "talk_romanze.ogg", "loop": true, "volume_db": -4.0},
+	## 夜・神秘（糸の幻）。「月光」第 1 楽章。
+	&"talk_ruel_night": {"path": CLASSICAL_DIR + "talk_moonlight.ogg", "loop": true, "volume_db": -4.0},
+	## 勝って明るい・道を行く。「アイネ・クライネ」第 3 楽章 Menuetto。
+	&"talk_ruel_bright": {"path": CLASSICAL_DIR + "talk_menuetto.ogg", "loop": true, "volume_db": -4.0},
+	## 緊迫・不穏。弦楽四重奏曲 K.421 第 1 楽章（ニ短調）。
+	&"talk_ruel_tense": {"path": CLASSICAL_DIR + "talk_k421.ogg", "loop": true, "volume_db": -4.0},
+	## 悲しみ・戦いのあとの重さ。「悲愴」第 2 楽章。
+	&"talk_ruel_sad": {"path": CLASSICAL_DIR + "talk_pathetique.ogg", "loop": true, "volume_db": -4.0},
+	## 亡者の主題（「禿山の一夜」）の静かな形（どの物語でも）。同じ曲の終わりの夜明け。亡者の気配・古戦場、亡者の戦いの前。
+	&"talk_dead": {"path": CLASSICAL_DIR + "talk_dawn.ogg", "loop": true, "volume_db": -4.0},
+	## 決着の曲（1 回だけ鳴らす）。「展覧会の絵」から: 勝ちは「キエフの大門」の終わり、負けは「カタコンベ」の頭の重い和音（同じ楽器の組。段 4 の 3 つ目）。
+	&"victory": {"path": CLASSICAL_DIR + "victory_gate.ogg", "loop": false, "volume_db": -3.5},
+	&"defeat": {"path": CLASSICAL_DIR + "defeat_catacombae.ogg", "loop": false, "volume_db": -3.5},
 }
 
 ## 主題（同じ相手と戦う話に、物語の並びを越えて同じ曲を当てる。docs/sound.md の「物語ごとの曲の設計」）。曲の名前 -> 相手。
@@ -123,7 +137,25 @@ const THEMES := {
 	&"battle_dead": &"the_dead",  # 亡者
 	&"battle_celis": &"celis",  # セリス（連邦の物語で）
 	&"battle_scouts": &"harden_scouts",  # ハーデンの偵察隊（騎士領の物語で）
+	&"battle_wald": &"wald",  # ヴァルト少佐（騎士領の物語で）
+	&"battle_beasts": &"seam_beasts",  # 縫い代の魔物（番外）
+	&"battle_cloaks": &"black_cloaks",  # 黒い外套の一隊（番外。姿を変える）
+	&"battle_brass": &"brass_dolls",  # 真鍮の人形（番外。機械）
 }
+## 物語ごとの会話の曲（物語の id（game/story/ のディレクトリの名前）-> 会話の曲）。話のファイルは、その物語の組と THEME_TALKS から選ぶ（テストが確かめる）。
+## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領は古典派。docs/sound.md の「会話の曲」。
+const BERK_TALKS: Array[StringName] = [&"talk_berk_day", &"talk_berk_night", &"talk_berk_bright", &"talk_berk_sad", &"talk_warden"]
+const STORY_TALKS := {
+	&"military": BERK_TALKS,
+	&"berk_patrol": BERK_TALKS,
+	&"fantasy": [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"],
+}
+## 相手の主題の静かな形（会話の曲 -> その主題の対戦の曲）。どの物語でも使う。主題の相手と戦う話は、出撃準備の前の会話をこの曲にして、
+## 会話 → 出撃準備 → 対戦を同じ曲（同じ作曲家）でつなぐ（テストが確かめる）。
+const THEME_TALKS := {&"talk_warden": &"battle_warden", &"talk_dead": &"battle_dead"}
+## 会話の組と作曲家が違う主題（番外の魔物の主題はロマン派、会話は連邦と同じヴィヴァルディ）。この主題と戦う話は、出撃準備の前の会話から
+## 対戦の曲を小さく鳴らし（対戦の曲の静かな入り）、会話 → 出撃準備 → 対戦を同じ曲でつなぐ（テストが確かめる）。
+const INTRO_THEMES: Array[StringName] = [&"battle_beasts", &"battle_cloaks", &"battle_brass"]
 ## 物語ごとの最終章だけの曲（その物語の最後の話のほかでは鳴らさない。テストが確かめる）。
 const FINALS := [&"battle_berk_final", &"battle_ruel_final"]
 ## 終盤の曲。対戦の途中で、どちらかの将の HP が CLIMAX_KING_HP（最大 HP に対する割合）以下になったら（倒れたときも）、
@@ -148,24 +180,38 @@ const MOOD_BRIGHT := &"bright"
 const MOOD_QUIET := &"quiet"
 const MOODS: Array[StringName] = [MOOD_BRIGHT, MOOD_QUIET]
 
+## 必殺の見せ場（表の hush のある音）が鳴っている間に、hushable の音を下げる dB。
+const HUSH_DB := -9.0
+## 会話の曲のうち、いちばん静かな所の大きさ（LUFS。曲ごとの短い窓（3 秒）の大きさの下から 1 割の所に、表の volume_db を足したもの）。
+## いちばん静かなのは talk_calm（Waiting II）。測り方は docs/sound.md の「大きさ」。
+const TALK_QUIET_LUFS := -25.6
+## 操作の音（ui_ で始まる音と menu_ の音）の、鳴っている間でいちばん大きい所の上限（TALK_QUIET_LUFS より 8 dB 下）。
+const UI_CEILING_DB := -33.6
+
 ## 効果音。
 ## - path: 素材。volume_db: 音ごとの大きさ（操作の音は控えめに、BGM の下に置く）。
 ## - weak: 真なら、同じフレームにほかの操作の音が鳴ったら鳴らさない（ボタンの音。押した結果の音のほうを聞かせる）。
+## - limit: 同じ音を同時に鳴らす数の上限（無ければ sound.gd の SAME_LIMIT）。
+## - hush（秒）: 鳴らしたら、その間は hushable の音を HUSH_DB 下げる（必殺の見せ場の上で、札・ゲージ・操作の小さい音が濁らないように）。
+## - 大きさ（docs/sound.md の「大きさ」）: 操作の音は、会話の静かな曲の静かな所（TALK_QUIET_LUFS）より 8 dB 以上下（UI_CEILING_DB）。
+##   ボタンの音（ui_click）と、キーで選ぶ先が動いた音（ui_move）は、さらに下。
 const EFFECTS := {
 	## ボタンを押した（どのボタンも。ほかの音が鳴るなら譲る）。
-	&"ui_click": {"path": "res://assets/audio/kenney/click_001.ogg", "volume_db": -10.0, "weak": true},
+	&"ui_click": {"path": "res://assets/audio/janschupke/wood-bowl-spoon-04.ogg", "volume_db": -14.5, "weak": true, "gap": 0.04, "hushable": true},
+	## キーボードで選ぶ先が動いた（矢印・Tab。ボタン・カード・盤のマスの枠・会話の答え）。木を軽く叩く、ごく小さい音。押しっぱなしの連続でも刻みすぎない。
+	&"ui_move": {"path": "res://assets/audio/janschupke/wood-bowl-spoon-03.ogg", "volume_db": -16.0, "gap": 0.06, "limit": 1, "weak": true, "hushable": true},
 	## 決めた（駒を選ぶ、対戦を始める、確かめて進む）。
-	&"ui_confirm": {"path": "res://assets/audio/rubberduck/item_gem_01.ogg", "volume_db": -12.0},
+	&"ui_confirm": {"path": "res://assets/audio/rubberduck/item_gem_01.ogg", "volume_db": -13.5},
 	## 1 つ戻した（右クリック・Esc で戻す、確かめをやめる）。
-	&"ui_back": {"path": "res://assets/audio/kenney/cloth1.ogg", "volume_db": -6.0},
+	&"ui_back": {"path": "res://assets/audio/kenney/cloth1.ogg", "volume_db": -12.0},
 	## 押せないものを押した（灰色のボタン）。
-	&"ui_denied": {"path": "res://assets/audio/kenney/dropLeather.ogg", "volume_db": -10.0},
+	&"ui_denied": {"path": "res://assets/audio/kenney/dropLeather.ogg", "volume_db": -16.0},
 	## 部隊編成で兵を雇った（鎧の当たる音）、持ち物を持たせた（刃を収める音）。
 	&"deck_hire": {"path": "res://assets/audio/rubberduck/bfh1_metal_hit_01.ogg", "volume_db": -12.0, "gap": 0.08},
 	&"deck_equip": {"path": "res://assets/audio/rubberduck/blade_01.ogg", "volume_db": -17.0, "gap": 0.08},
 	## メニュー・ログを開いた、閉じた。
 	&"menu_open": {"path": "res://assets/audio/kenney/bookOpen.ogg", "volume_db": -2.0},
-	&"menu_close": {"path": "res://assets/audio/kenney/bookClose.ogg", "volume_db": -12.0},
+	&"menu_close": {"path": "res://assets/audio/kenney/bookClose.ogg", "volume_db": -16.5},
 
 	## ---- 対戦の中の出来事（docs/sound.md の「対戦の音」）----
 	## 大きさは、素材の大きさ（鳴っている間の平均）から、BGM より少し下にそろえた（耳では確かめていない）。
@@ -192,17 +238,17 @@ const EFFECTS := {
 	## スキル（系統ごと。battle_effects.gd の SKILL_SOUNDS）。形が対象に届いた瞬間に鳴る。
 	&"skill_fire": {"path": "res://assets/audio/untamedpixels/fire_spell_impact_4.ogg", "volume_db": -18.0, "gap": 0.3},
 	&"skill_guard": {"path": "res://assets/audio/untamedpixels/earth_spell_impact_4.ogg", "volume_db": -18.0, "gap": 0.3},
-	&"skill_holy": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_11.ogg", "volume_db": -19.0, "gap": 0.3},
+	&"skill_holy": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_15.ogg", "volume_db": -9.5, "gap": 0.3},
 	&"skill_wind": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -17.0, "gap": 0.3},
 	&"skill_focus": {"path": "res://assets/audio/untamedpixels/ice_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.3},
 	## 必殺の見せ場の帯が走り込む（風を切る音。docs/battle-view.md の「必殺の見せ場」）。
-	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5},
+	&"finisher": {"path": "res://assets/audio/untamedpixels/wind_spell_impact_5.ogg", "volume_db": -12.0, "gap": 0.5, "hush": 1.2},
 	## 必殺技・必殺の札を使った（見せ場の帯に技の名前が滑り込む瞬間に 1 回だけ。効果の掛かった駒ごとには鳴らさない）。
-	&"ult": {"path": "res://assets/audio/untamedpixels/lightning_spell_impact_3.ogg", "volume_db": -11.0, "gap": 0.5},
+	&"ult": {"path": "res://assets/audio/untamedpixels/earth_spell_impact_2.ogg", "volume_db": -8.5, "gap": 0.5, "hush": 1.2},
 	## 必殺の札のゲージが、使える量（50%）に届いた（ゲージがいっぱいの鐘より小さく）。
-	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -18.0, "gap": 0.5},
+	&"special_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -18.0, "gap": 0.5, "hushable": true},
 	## 必殺技のゲージがいっぱいになった。
-	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5},
+	&"ult_ready": {"path": "res://assets/audio/rubberduck/bell_02.ogg", "volume_db": -14.0, "gap": 0.5, "hushable": true},
 
 	## ポータルで転移した。
 	&"portal": {"path": "res://assets/audio/rubberduck/spell_02.ogg", "volume_db": -14.0, "gap": 0.3},
@@ -214,7 +260,7 @@ const EFFECTS := {
 	&"capture": {"path": "res://assets/audio/rubberduck/gong_02.ogg", "volume_db": -12.0, "gap": 0.5},
 	## レベルが上がった（竪琴）、進化した（光が満ちる音）。
 	&"level_up": {"path": "res://assets/audio/spring-spring/health_restore.ogg", "volume_db": -12.0, "gap": 0.6},
-	&"evolved": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_3.ogg", "volume_db": -14.0, "gap": 0.6},
+	&"evolved": {"path": "res://assets/audio/untamedpixels/healing_spell_impact_7.ogg", "volume_db": -8.5, "gap": 0.6},
 	## 機械の兵（docs/machines.md）。大きさは、素材の平均の大きさから、ほかの対戦の音（-32 dB ほど）にそろえた（耳では確かめていない）。
 	## 機械の兵の攻撃が当たった（金属を打つ音。当たり方の音の代わり）。
 	&"hit_machine": {"path": "res://assets/audio/rubberduck/sfx100v2_metal_hit_01.ogg", "volume_db": -7.0, "gap": 0.08},
@@ -223,7 +269,16 @@ const EFFECTS := {
 	## 巻き手が残骸を直した（ぜんまいを巻く）。
 	&"repair": {"path": "res://assets/audio/bmaczero/multiwind2.ogg", "volume_db": 0.0, "gap": 0.3},
 	## 残骸に直る兆しが付いた（時計の刻み。控えめに）。
-	&"repair_due": {"path": "res://assets/audio/antumdeluge/clock-1.ogg", "volume_db": -3.0, "gap": 2.0},
+	&"repair_due": {"path": "res://assets/audio/antumdeluge/clock-1.ogg", "volume_db": -2.0, "gap": 2.0},
+	## ---- 札（手札。docs/hand.md）。紙の音（本をめくる・置く）。続けて引く・捨てるときに刻みすぎないよう gap を置く ----
+	## 札を引いた（番の始めの引き、札の効果で引く）。
+	&"card_draw": {"path": "res://assets/audio/kenney/bookFlip3.ogg", "volume_db": -5.0, "gap": 0.12, "limit": 1, "hushable": true},
+	## 札を使った（札が飛び立つ瞬間。必殺の札は見せ場の音だけ）。
+	&"card_play": {"path": "res://assets/audio/kenney/bookPlace1.ogg", "volume_db": -6.5, "gap": 0.2},
+	## 札を捨てた・捨てさせられた。
+	&"card_discard": {"path": "res://assets/audio/kenney/bookFlip2.ogg", "volume_db": -3.0, "gap": 0.12, "limit": 1, "hushable": true},
+	## 捨て札が山に戻った（山切れの再構築・補給）。
+	&"pile_shuffle": {"path": "res://assets/audio/kenney/bookFlip1.ogg", "volume_db": -4.0, "gap": 0.5, "hushable": true},
 	## 陣営の番が始まった（中立の番は鳴らさない）。
 	&"phase": {"path": "res://assets/audio/rubberduck/gong_01.ogg", "volume_db": -14.0},
 }
@@ -302,6 +357,16 @@ const ARRANGEMENT_SETS: Array[Dictionary] = [
 static var music_set := 0
 ## いまの編曲の版の番号（同じく）。
 static var arrangement := 0
+
+## 対戦モードの曲（段 4 の 4 つ目。docs/sound.md の「対戦モードの曲」）: 人の軍（人どうしならプレイヤー 1 の軍）ごとの組は、軍の表（army_look.gd の
+## battles・climax・after_result）。組はマップの並びの番号で順に回す（対戦モードの並びで隣り合うマップは違う曲）。
+
+
+## 対戦モードの、軍 army・マップの並びの番号 index の対戦の曲。表に無い軍は空（呼ぶ側が盤の見た目の曲にする）。
+static func army_battle_music(army: int, index: int) -> StringName:
+	var pool: Array = ArmyLook.battles(army)
+	return pool[posmod(index, pool.size())] if not pool.is_empty() else &""
+
 
 ## 盤の見た目（stage_look.gd の THEMES の鍵）-> 対戦の曲。表に無い見た目は battle。
 const LOOK_MUSIC := {

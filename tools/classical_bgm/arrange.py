@@ -38,6 +38,7 @@ VIOLIN, VIOLA, CELLO, CONTRABASS, TIMPANI, STRINGS = 40, 41, 42, 43, 47, 48
 SYNTH_STRINGS, CHOIR, TRUMPET, TROMBONE, TUBA, HORN, BRASS = 50, 52, 56, 57, 58, 60, 61
 FINGER_BASS, SYNTH_BASS, SYNTH_BASS_2, DIST_GUITAR = 33, 38, 39, 30
 FLUTE, PICCOLO, SAW_LEAD, POLY_PAD, WARM_PAD, SYNTH_BRASS = 73, 72, 81, 90, 89, 62
+PIZZ = 45
 
 # 打楽器（GM のキーの番号）。
 KICK, BASS_DRUM, SNARE, SNARE2, HAT, HAT_OPEN, CRASH, CRASH2, RIDE = 36, 35, 38, 40, 42, 46, 49, 57, 51
@@ -63,6 +64,43 @@ PIECES = {
     "autumn3": {"beats": 3},
     # ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章（ハ短調、4/4。頭に 4 分の弱起）。
     "q18": {"beats": 4, "pickup": 1},
+    # ---- 会話の静かな編曲（quiet.py）の楽譜 ----
+    # ヴィヴァルディ「冬」第 2 楽章 Largo（変ホ長調、4/4。暖炉のそばの静かな日）。
+    "winter2": {"beats": 4},
+    # ヴィヴァルディ「秋」第 2 楽章 Adagio molto（ニ短調、3/4。眠る酔った人。弦が弱音器で和音を伸ばす）。
+    "autumn2": {"beats": 3},
+    # ヴィヴァルディ「夏」第 2 楽章 Adagio – Presto（ト短調、4/4。雷と虫に怯えて休めない）。
+    "summer2": {"beats": 4},
+    # ヴィヴァルディ「春」第 3 楽章 Danza pastorale（ホ長調、12/8。1 小節を 4 分の 6 拍として扱う）。
+    "spring3": {"beats": 6},
+    # ヴィヴァルディ 作品 3 第 6 番 第 2 楽章 Largo（ニ短調、4/4）。
+    "op3": {"beats": 4},
+    # モーツァルト 弦楽四重奏曲 K.421 第 1 楽章（ニ短調、4/4）。
+    "k421": {"beats": 4},
+    # モーツァルト「アイネ・クライネ・ナハトムジーク」第 2 楽章 Romanze（ハ長調、2/2 を 4 拍で。頭に 2 拍の弱起）。
+    "k525-2": {"beats": 4, "pickup": 2},
+    # 同 第 3 楽章 Menuetto（ト長調、3/4。頭に 1 拍の弱起）。
+    "k525-3": {"beats": 3, "pickup": 1},
+    # ベートーヴェン「月光」第 1 楽章（嬰ハ短調、2/2 を 4 拍で）。
+    "moonlight": {"beats": 4},
+    # ベートーヴェン「悲愴」第 2 楽章 Adagio cantabile（変イ長調、2/4。2/4 の 2 小節を 1 つの小節として扱う）。
+    "pathetique": {"beats": 4},
+    # ---- 段 4 の 2 つ目（相手の主題の残り）の楽譜 ----
+    # グリーグ「山の魔王の宮殿にて」（ロ短調、4/4。ピアノ編）。
+    "mountainking": {"beats": 4},
+    # シューベルト「魔王」D.328（ト短調、4/4。歌とピアノ）。
+    "erlkonig": {"beats": 4},
+    # チャイコフスキー「木の兵隊の行進」作品 39-5（ニ長調、2/4。2 小節を 1 つの小節として扱う）。
+    "woodensoldiers": {"beats": 4},
+    # ベートーヴェン「コリオラン」序曲 作品 62（ハ短調、4/4）。
+    "coriolan": {"beats": 4},
+    # ---- 段 4 の 3 つ目（タイトル・選ぶ画面・決着）の楽譜。ムソルグスキー「展覧会の絵」（ピアノ）----
+    # 第 10 曲「キエフの大門」の Allegro の所（変ホ長調、2/2 を 4 拍で）。
+    "gate": {"beats": 4},
+    # 頭の「プロムナード」（変ロ長調）。5/4 と 6/4 が交互なので、2 小節（11 拍）を 1 つの小節として扱う。
+    "promenade": {"beats": 11},
+    # 第 8 曲「カタコンベ」（ロ短調、3/4）。
+    "catacombae": {"beats": 3},
 }
 
 
@@ -270,6 +308,103 @@ VERSIONS.update({
                      "motif": "scale", "motif_bars": (53, 55, 57, 60, 61, 62, 63, 292)},
 })
 
+# 段 4 の 2 つ目（相手の主題の残り）。作りは「冬」山4 と同じ（peak.py、転調なし）。
+# 番外（連邦の見回り）の魔物は、ロマン派でそろえる（グリーグ・シューベルト・チャイコフスキー。docs/sound.md の「物語ごとの曲の設計」）。
+# グリーグ「山の魔王の宮殿にて」（ロ短調。ピアノ編）。縫い代の魔物（蝙蝠・石喰い・蟹と茸）の主題。
+#   入り = 低い所で忍び寄る主題（1〜4）、独奏 = 同じ主題を上で（9〜16）、溜め = 音域が上がっていく所（33〜40）、サビの前 = 24、
+#   サビ = 主題の総奏（25〜32）、抜き = 低い主題に戻る（17〜20）、溜め 2 = 高い所の速い刻み（65〜68）、2 回目のサビ = 41〜48、締め = 終わりの主音（87）。♩=138。
+MOUNTAIN_PEAK_FORM = [(1, 5, "intro"), (9, 17, "solo"), (33, 41, "build"), (24, 25, "pre"), (25, 33, "peak"),
+                      (17, 21, "break"), (65, 69, "rise"), (41, 49, "peak2"), (87, 88, "end"), (87, 88, "turn")]
+# シューベルト「魔王」D.328（ト短調。歌とピアノ）。黒い外套の一隊（姿を変える者たち）の主題。
+#   入り = 頭の 3 連の連打と低い動機（0〜4）、独奏 = 語り手の歌（14〜19）、溜め = 39〜44、サビの前 = 13、サビ = 子の叫び（71〜78）、
+#   抜き = 魔王の甘い誘い（49〜54）、溜め 2 = 116〜121、2 回目のサビ = 3 度目の叫び（122〜129）、締め = 130。♩=138。
+ERLKING_PEAK_FORM = [(0, 5, "intro"), (14, 20, "solo"), (39, 45, "build"), (13, 14, "pre"), (71, 79, "peak"),
+                     (49, 55, "break"), (116, 122, "rise"), (122, 130, "peak2"), (130, 131, "end"), (130, 131, "turn")]
+# チャイコフスキー「木の兵隊の行進」作品 39-5（ニ長調、2/4。2 小節を 1 つの小節として扱う）。真鍮の人形（巻かれて動く機械）の主題。
+#   入り = 頭の 2 小節、独奏 = 中間部（イ長調。8〜11）、溜め = 12〜15、サビの前 = 7、サビ = 頭の行進（0〜7）、抜き = 8〜9、
+#   溜め 2 = 12〜15、2 回目のサビ = 終わりの行進（16〜22）、締め = 23。♩=120。
+SOLDIERS_PEAK_FORM = [(0, 2, "intro"), (8, 12, "solo"), (12, 16, "build"), (7, 8, "pre"), (0, 8, "peak"),
+                      (8, 10, "break"), (12, 16, "rise"), (16, 23, "peak2"), (23, 24, "end"), (23, 24, "turn")]
+# ベートーヴェン「コリオラン」序曲 作品 62（ハ短調）。ヴァルト少佐の主題（騎士領の物語で）。
+#   入り = 第 1 主題の弱い刻み（14〜17）、独奏 = 第 2 主題（51〜56）、溜め = 16 分の上がっていく連なり（33〜38）、サビの前 = 13、
+#   サビ = 頭のユニゾンの C と、休みをはさむ総奏の和音（0〜11）、抜き = 74〜79、溜め 2 = 16 分の受け渡し（83〜90）、2 回目のサビ = 91〜98、締め = 終わりの C（309）。♩=144。
+CORIOLAN_PEAK_FORM = [(14, 18, "intro"), (51, 57, "solo"), (33, 39, "build"), (13, 14, "pre"), (0, 12, "peak"),
+                      (74, 80, "break"), (83, 91, "rise"), (91, 99, "peak2"), (309, 310, "end"), (309, 310, "turn")]
+VERSIONS.update({
+    "mountain_peak": {"piece": "mountainking", "peak_arrangement": True, "tempo": 138, "form": MOUNTAIN_PEAK_FORM, "mix": PEAK_MIX,
+                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 11, "ogg_quality": 3,
+                      "motif": "scale", "motif_bars": (25, 26, 41, 42)},
+    "erlking_peak": {"piece": "erlkonig", "peak_arrangement": True, "tempo": 138, "form": ERLKING_PEAK_FORM, "mix": PEAK_MIX,
+                     "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 7, "ogg_quality": 3,
+                     "motif": "scale", "motif_bars": (71, 72, 122, 123)},
+    "soldiers_peak": {"piece": "woodensoldiers", "peak_arrangement": True, "tempo": 120, "form": SOLDIERS_PEAK_FORM, "mix": PEAK_MIX,
+                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 2, "major": True, "ogg_quality": 3,
+                      "motif": "scale", "motif_bars": (0, 1, 16, 17)},
+    "coriolan_peak": {"piece": "coriolan", "peak_arrangement": True, "tempo": 144, "form": CORIOLAN_PEAK_FORM, "mix": PEAK_MIX,
+                      "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 0, "ogg_quality": 3,
+                      "motif": "scale", "motif_bars": (0, 2, 4, 6, 8, 10)},
+})
+
+# 段 4 の 3 つ目: タイトル・選ぶ画面・決着の曲。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」でそろえる
+# （絵から絵へ歩くプロムナードと、終わりの大門。亡者の主題「禿山」と同じ作曲家。docs/sound.md の「物語ごとの曲の設計」）。楽器の組は同じ。
+# タイトル: 「キエフの大門」。入り = 静かな賛歌（29〜32）、独奏 = 大門の主題（0〜7）、溜め = 大きな走り（46〜49）、サビの前 = 20、
+#   サビ = 変ホの総奏（21〜28）、抜き = 賛歌の続き（37〜40）、溜め 2 = 鐘（84〜87）、2 回目のサビ = 終わりの大きな主題（92〜99）、締め = 終わりの変ホ（109）。♩=104。
+GATE_PEAK_FORM = [(29, 33, "intro"), (0, 8, "solo"), (46, 50, "build"), (20, 21, "pre"), (21, 29, "peak"),
+                  (37, 41, "break"), (84, 88, "rise"), (92, 100, "peak2"), (109, 110, "end"), (109, 110, "turn")]
+VERSIONS.update({
+    "gate_peak": {"piece": "gate", "peak_arrangement": True, "tempo": 104, "form": GATE_PEAK_FORM, "mix": PEAK_MIX,
+                  "tone": "blend", "thick": True, "gap": True, "turn": True, "tonic": 3, "major": True, "ogg_quality": 3,
+                  "motif": "scale", "motif_bars": (21, 22, 92, 93)},
+    # 勝ち（1 回だけ鳴らす。"once"）: 「キエフの大門」の終わり（102〜109）を、2 回目のサビと締めで。
+    "victory_gate": {"piece": "gate", "peak_arrangement": True, "tempo": 104, "form": [(102, 109, "peak2"), (109, 110, "end")],
+                     "mix": PEAK_MIX, "tone": "blend", "thick": True, "tonic": 3, "major": True, "ogg_quality": 3, "once": True,
+                     "motif": "scale", "motif_bars": (102, 103)},
+})
+# 選ぶ画面（物語・話の一覧・出撃準備・部隊編成・対戦設定。menu）: 「プロムナード」を、会話の曲と同じ静かな作りで（薄い 1 回目と、厚い 2 回目）。
+# 負け（1 回だけ）: 「カタコンベ」の頭の重い和音（0〜3）を、合唱で。
+VERSIONS.update({
+    "menu_promenade": {"piece": "promenade", "peak_arrangement": False, "quiet_arrangement": True, "tone": "blend", "ogg_quality": 2,
+                       "tempo": 80, "form": [(0, 3, "thin"), (0, 3, "full")]},
+    "defeat_catacombae": {"piece": "catacombae", "peak_arrangement": False, "quiet_arrangement": True, "tone": "blend", "ogg_quality": 3,
+                          "tempo": 50, "pad": "choir", "double": "horns", "once": True, "form": [(0, 4, "full")]},
+})
+
+# 会話の静かな編曲（quiet.py。docs/sound.md の「会話の曲」）。戦いの曲と同じ音色の組（blend）で、層を少なく・遅く・打楽器なし。
+# form の 3 つ目は区切りの役（thin / full / turn。quiet.py の頭）。小節は楽譜の小節（弱起をずらしたあとの番号）。
+# どれも、ループの終わりの小節の和音が、頭の小節の和音へ戻れる所で切る（終わりが主和音か属和音）。
+QUIET = {"peak_arrangement": False, "quiet_arrangement": True, "tone": "blend", "ogg_quality": 2}
+VERSIONS.update({
+    # 連邦（ヴィヴァルディ）の会話。
+    # 日常（駐屯地・練兵場・砦の日中）: 「冬」第 2 楽章。伴奏はピッツィカート（原曲どおり）。終わりの変ホの和音から頭へ。
+    "talk_winter2": dict(QUIET, piece="winter2", tempo=56, inner="pizz", form=[(0, 8, "thin"), (8, 17, "full")]),
+    # 夜: 「秋」第 2 楽章。伸ばす和音を、ピッツィカートの分散和音（原曲のチェンバロの代わり）で動かす。属和音（イ）の小節で頭へ。
+    "talk_autumn2": dict(QUIET, piece="autumn2", tempo=46, arp=True, double=None,
+                         form=[(0, 8, "thin"), (8, 14, "full")]),
+    # 緊迫・番人の気配: 「夏」第 2 楽章（番人の主題「夏」第 3 楽章と同じ協奏曲）。小節の頭にティンパニを弱く。
+    "talk_summer2": dict(QUIET, piece="summer2", tempo=54, pulse=True, form=[(0, 9, "thin"), (9, 17, "full")]),
+    # 勝ったあと・道を行く: 「春」第 3 楽章（田園の踊り）。
+    "talk_spring3": dict(QUIET, piece="spring3", tempo=84, form=[(0, 6, "thin"), (6, 12, "full")]),
+    # 悲しみ: 作品 3 第 6 番の Largo。独奏の細かい音が多いので、ホルンは重ねない。
+    "talk_op3": dict(QUIET, piece="op3", tempo=50, double=None, form=[(0, 6, "thin"), (6, 14, "full")]),
+    # 騎士領（古典派）の会話。
+    # 日常（修練場の日中）: 「アイネ・クライネ」第 2 楽章 Romanze。修練の幻の主題（第 1 楽章）と同じ曲。
+    "talk_romanze": dict(QUIET, piece="k525-2", tempo=63, quartet=True, form=[(1, 9, "thin"), (9, 17, "full")]),
+    # 勝ったあと: 同 第 3 楽章 Menuetto。
+    "talk_menuetto": dict(QUIET, piece="k525-3", tempo=96, quartet=True, form=[(1, 17, "thin"), (17, 33, "full")]),
+    # 緊迫: K.421 第 1 楽章（ニ短調）の頭の主題と、属音（イ）の保続。
+    "talk_k421": dict(QUIET, piece="k421", tempo=60, quartet=True, pulse=True,
+                      form=[(0, 4, "thin"), (4, 8, "full"), (8, 12, "thin")]),
+    # 夜: 「月光」第 1 楽章。3 連の分散和音はピッツィカートで。
+    "talk_moonlight": dict(QUIET, piece="moonlight", tempo=60, piano=True, inner="pizz",
+                           form=[(0, 14, "thin"), (14, 22, "full")]),
+    # 悲しみ: 「悲愴」第 2 楽章。主題と、主題へ戻る前の属和音（変ホ）まで。
+    "talk_pathetique": dict(QUIET, piece="pathetique", tempo=40, piano=True,
+                            form=[(0, 4, "thin"), (4, 8, "full"), (8, 14, "thin")]),
+    # 亡者（どの物語でも）: 亡者の主題「禿山の一夜」の終わり（夜明け。ニの保続の上の静かな旋律）。合唱で伸ばす。
+    "talk_dawn": dict(QUIET, piece="nobm1", tempo=60, piano=True, pad="choir", double="choir_lead",
+                      form=[(412, 420, "thin"), (420, 428, "full")]),
+})
+
 # 楽器: 名前 -> (音色, 音量 CC7, 左右 CC10, 残響 CC91)。チャンネルは版ごとに、使う楽器にだけ割り当てる。
 CHANNELS = {
     "solo": (VIOLIN, 112, 60, 40),
@@ -305,6 +440,8 @@ CHANNELS = {
     # 山と谷のある版（peak.py）の楽器。choir_lead は旋律を歌う合唱、violin_hi は第 1 ヴァイオリンの 1 オクターブ上の重ね。
     "choir_lead": (CHOIR, 96, 64, 70),
     "violin_hi": (STRINGS, 90, 24, 45),
+    # 会話の静かな編曲（quiet.py）の楽器。弦のピッツィカート。
+    "pizz": (PIZZ, 92, 76, 45),
 }
 
 
@@ -502,6 +639,10 @@ def arrange(parts, version):
     if spec.get("wave"):
         from swell import arrange_wave
         score, total, sections = arrange_wave(parts, spec, beats)
+        return score, total, spec["tempo"], beats, sections
+    if spec.get("quiet_arrangement"):
+        from quiet import arrange_quiet
+        score, total, sections = arrange_quiet(parts, spec, beats)
         return score, total, spec["tempo"], beats, sections
     if spec.get("peak_arrangement"):
         from peak import arrange_peak
@@ -840,6 +981,11 @@ def main():
     with open(out + ".loop", "w") as f:
         f.write(f"{seconds:.6f}\n")
     # 音色の組（tones.py）で鳴らす版は、その名前と、同じ編曲のもとの版を書き出す（build.sh が読む）。
+    if VERSIONS[version].get("once"):  # 1 回だけ鳴らす曲（決着の曲。finish.py の once）
+        open(out + ".once", "w").close()
+    if VERSIONS[version].get("ogg_quality"):
+        with open(out + ".quality", "w") as f:
+            f.write(f"{VERSIONS[version]['ogg_quality']}\n")
     if VERSIONS[version].get("tone"):
         with open(out + ".tone", "w") as f:
             f.write(f"{VERSIONS[version]['tone']} {VERSIONS[version].get('same_as', '-')}\n")

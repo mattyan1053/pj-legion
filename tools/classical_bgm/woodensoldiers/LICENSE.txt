@@ -1,0 +1,5 @@
+The file 05MarchOfTheWoodenSoldiers.ly is from the Mutopia Project ("March of the Wooden Soldiers", Album for the Young, Op. 39 No. 5,
+by Pyotr Ilyich Tchaikovsky, Mutopia-2015/01/17-1806, typeset by "Anonymous"), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers
+The typesetter placed this sheet music in the public domain (header: license = "Public Domain").
+The composition is in the public domain. woodensoldiers-midi.ly was written for this repository and is also placed in the public domain.

@@ -72,6 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 盤のマスの枠を、画面の向き way（上が (0, -1)）へ 1 マス動かす。枠が無ければ、出すだけ。
 func move_key_cell(way: Vector2) -> void:
+	var before := _key_cell
 	if _key_cell == NO_CELL:
 		_key_cell = _key_start()
 	else:
@@ -79,6 +80,8 @@ func move_key_cell(way: Vector2) -> void:
 	hover(_key_cell)
 	_board_view.set_key_frame(_key_cell)
 	_keep_in_view(_key_cell)
+	if _key_cell != before:
+		context.play_sound(&"ui_move")
 
 
 ## キーで動かしている盤のマス（無ければ NO_CELL。検査とスクリーンショットの道具用）。
@@ -130,6 +133,13 @@ func _keep_in_view(cell: Vector2i) -> void:
 	var inner := screen.grow_individual(-edge.x, -edge.y, -edge.x, -edge.y)
 	if camera.is_position_behind(point) or not inner.has_point(camera.unproject_position(point)):
 		_rig.focus_on(point)
+
+
+## 盤を作り直したら（新しい対戦・マップの替え・同じマップで再戦・リプレイ）、前の盤の枠のマスとボタンの選びを持ち越さない
+## （持ち越すと、見えない枠のマスを次の Enter が押す。盤が小さくなれば、盤の外のマス）。
+func _build_stage() -> void:
+	super()
+	_drop_keys()
 
 
 ## 枠とボタンの選びをやめる（マウスに持ち替えた、Esc）。

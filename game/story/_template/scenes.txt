@@ -134,7 +134,7 @@ music = battle_march
 # 負けたときは出ない（決着の画面に [lost] の台詞）。クリアの記録は、決着の画面が出た時点で書く（あとの場面を読まずに抜けても残る）。
 # place の無い会話は、盤の前で話す（決着したときに生き残っていた兵が立つ）。
 [talk 決着のあと]
-music = talk_bright
+music = talk_berk_bright
 敵将: ……見事だ。
 新兵: {hero}少尉、やりました。
 
@@ -148,7 +148,7 @@ music = talk_calm
 # 最後の場面は、カットシーンでもよい（そのときの知らせは、あとに知らせだけの場面を足して出す）。
 [talk 勝ったあと]
 place = drill_field
-music = talk_bright
+music = talk_berk_bright
 (if template_route = left) 新兵: 岩場から回って、正解でしたね。
 レオ: 見本の話は、ここまで。
 

@@ -43,6 +43,8 @@ const OPTION_SIZE := Vector2(464.0, 48.0)
 const OPTION_GAP := 10
 const OPTION_FONT := 20
 const OPTION_SLOTS := 3
+## 答えが出てからこの秒数の間は、Enter・Space で答えを決めない（文を送るつもりの Enter の連打で、出たばかりの答えを決めないように）。
+const OPTION_GUARD := 0.4
 ## 選択肢の枠の余白（px）と、枠の幅。左右の話し手の姿は、この幅を真ん中に空けて立つ（枠と姿が重ならない。talk_figures.gd の _place_figures）。
 const OPTION_MARGIN := 12.0
 const OPTIONS_WIDTH := OPTION_SIZE.x + OPTION_MARGIN * 2.0
@@ -98,6 +100,8 @@ var _answers := {}
 var _options: PanelContainer
 var _option_buttons: Array[Button] = []
 var _option_at := -1
+## 答えを出した時刻（ミリ秒。OPTION_GUARD の間を数える）。
+var _asked_msec := 0
 ## 会話の最後の行で答えを選び終えたか（選ぶと会話が終わる。行き先の選択の間に、また選ばせない）。
 var _answered_last := false
 var _index := 0

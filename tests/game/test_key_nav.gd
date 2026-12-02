@@ -188,6 +188,47 @@ func test_the_system_menu_and_its_settings_by_keys() -> void:
 	menu.free()
 
 
+## 窓（window_base.gd を継ぐもの）が開いている間は、後ろの画面で選んでいるものの金の枠を出さない（同じ層に置いた窓の上に、枠が重なって見えた。
+## タイトルのクレジット）。窓を閉じると、選びはそのままで枠が戻る。窓の中で選んだものの枠は出す。
+func test_the_ring_hides_behind_an_open_window() -> void:
+	var made := _grid()
+	var root: Control = made[0]
+	var buttons: Array[Button] = made[1]
+	await settle(root)
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	await settle(root)
+	var ring: Control = root.find_children("*", "Control", false, false).filter(func(c: Node) -> bool: return c is KeyRing).front()
+	assert_true(ring.visible)
+	var credits := CreditsPanel.new()
+	root.add_child(credits)
+	credits.setup(OverlayStack.new())
+	credits.open_credits()
+	await settle(root)
+	assert_false(ring.visible, "窓が開いている間も、後ろの画面の枠が出ている")
+	credits.keys().input(_key(KEY_DOWN))
+	await settle(root)
+	var inner: Array = credits.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is KeyRing)
+	assert_true(not inner.is_empty() and (inner.front() as Control).visible, "窓の中で選んだものの枠が出ない")
+	# クレジットを開いたまま、同じ層に確かめの窓を重ねる（クレジットの上でウィンドウの × を押したとき）。上の窓の枠だけを出す。
+	var confirm := ConfirmWindow.new()
+	root.add_child(confirm)
+	confirm.ask("終了しますか？", "", "終了", func() -> void: pass)
+	confirm.keys().input(_key(KEY_DOWN))
+	await settle(root)
+	var top_ring: Array = confirm.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is KeyRing)
+	assert_true(not top_ring.is_empty() and (top_ring.front() as Control).visible, "あとに開いた窓の枠が、前に開いた窓に隠される")
+	assert_false((inner.front() as Control).visible, "あとに開いた窓の下で、前に開いた窓の枠が出ている")
+	confirm.close_window()
+	await settle(root)
+	assert_true((inner.front() as Control).visible, "上の窓を閉じても、下の窓の枠が戻らない")
+	credits.close_credits()
+	await settle(root)
+	assert_eq(keys.current(), buttons[0], "窓を閉じたら、選んでいたものに戻る")
+	assert_true(ring.visible, "窓を閉じても、枠が戻らない")
+	root.free()
+
+
 func test_windows_take_keys_when_on_top() -> void:
 	var overlays := OverlayStack.new()
 	var window := ConfirmWindow.new()
@@ -481,3 +522,24 @@ func test_the_deploy_map_lets_go_on_tab_and_mouse() -> void:
 	screen._input(_move())
 	assert_false(map.is_keying(), "マウスを動かしたら、縮図を動かすのをやめる")
 	screen.free()
+
+
+## 選ぶ先が動いたら、小さい音（moved_sound。アプリが ui_move を入れる）。端で止まって動かなければ鳴らさない。やめたときも鳴らさない。
+func test_moving_the_choice_plays_the_move_sound() -> void:
+	var made := _grid()
+	var root: Control = made[0]
+	await settle(root)
+	var moves := [0]
+	var before := KeyNav.moved_sound
+	KeyNav.moved_sound = func() -> void: moves[0] += 1
+	var keys := KeyNav.new(root)
+	keys.input(_key(KEY_DOWN))
+	keys.input(_key(KEY_DOWN))
+	assert_eq(moves[0], 2, "選ぶ先が動くたびに鳴る")
+	keys.input(_key(KEY_UP))
+	keys.input(_key(KEY_UP))
+	assert_eq(moves[0], 3, "端で止まったら鳴らさない")
+	keys.clear()
+	assert_eq(moves[0], 3, "選ぶのをやめたときは鳴らさない")
+	KeyNav.moved_sound = before
+	root.free()

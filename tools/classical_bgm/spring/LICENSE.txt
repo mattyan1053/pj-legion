@@ -1,8 +1,9 @@
-The LilyPond files spring1.ly, spring1a.ly, spring1b.ly, spring1c.ly, spring1d.ly and spring-header.ly
+The LilyPond files spring1.ly, spring1a.ly, spring1b.ly, spring1c.ly, spring1d.ly, spring3.ly, spring3a.ly, spring3b.ly, spring3c.ly, spring3d.ly and spring-header.ly
 are from the Mutopia Project ("La Primavera / Spring", Op. 8 No. 1, Mutopia-2010/02/08-301,
 typeset by "Anonymous"), unchanged, licensed under CC BY-SA 3.0 Unported:
 https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8/spring/spring-lys
-spring1-midi.ly (written for this repository) includes them and is under the same licence.
+spring1-midi.ly and spring3-midi.ly (written for this repository) include them and are under the same licence.
+(spring3*.ly use an old LilyPond notation, "-|", that build.sh rewrites to "-!" in its working copy; the files here are unchanged.)
 
 (legal code from https://github.com/spdx/license-list-data, text/CC-BY-SA-3.0.txt)
 

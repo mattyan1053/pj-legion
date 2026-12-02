@@ -425,7 +425,56 @@ func _queue_keys_scene() -> void:
 		_press_key(KEY_ESCAPE)
 		_expect(_scene.key_cell() == NO_CELL and not _app_menu_open(), "戻すものが無いときの Esc で、枠が消えない（メニューを開いた）")
 		_press_key(KEY_ENTER)
-		_expect(battle.phase != Unit.Side.PLAYER1 or _scene.is_confirming_end(), "枠が無いときの Enter で、ターン終了にならない"))
+		_expect(battle.phase != Unit.Side.PLAYER1 or _scene.is_confirming_end(), "枠が無いときの Enter で、ターン終了にならない")
+		# 枠を出したまま新しい対戦（マップの替え・同じマップで再戦と同じ入口）を始めると、前の盤の枠のマスを持ち越さない。
+		_press_key(KEY_LEFT)
+		_expect(_scene.key_cell() != NO_CELL, "Enter のあとの矢印で、枠が出ない")
+		var fresh := Battle.new(_small_board(Vector2i(4, 3)))
+		fresh.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(0, 2))
+		fresh.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(3, 0))
+		_scene.start_with(fresh, StageLook.GRASSLAND, 2)
+		_expect(_scene.key_cell() == NO_CELL, "新しい対戦を始めても、前の対戦の枠のマス %s が残る（次の Enter が見えないマスを押す）" % [_scene.key_cell()]))
+	_queue_keys_to_the_end(ways)
+
+
+## キーボードだけで、対戦を決着まで（docs/keyboard.md の「対戦」「決着」）: 枠で将を選び、隣の敵の将を枠で選んで倒す →
+## 決着の画面を Enter で出そろわせ、Tab で「同じマップで再戦」を選んで Enter → 新しい対戦が始まる。ways は矢印 -> 盤の向き。
+func _queue_keys_to_the_end(ways: Dictionary) -> void:
+	var battle := Battle.new(_small_board(Vector2i(4, 3)))
+	var king := battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER1, Vector2i(1, 1))
+	var foe := battle.add_unit(UnitKind.Id.KING, Unit.Side.PLAYER2, Vector2i(2, 1))
+	foe.hp = 1
+	var waited := [0]
+	_scripted.append(func() -> void:
+		_scene.start_with(battle, StageLook.GRASSLAND, 1)
+		_scene.hide_notice()
+		_press_key(KEY_RIGHT)
+		_walk_keys(ways, king.cell)
+		_press_key(KEY_ENTER)
+		_expect(_scene.selected_unit() == king, "キーで、将を選べない")
+		_walk_keys(ways, foe.cell)
+		_press_key(KEY_ENTER))
+	var wait_result := func(again: Callable) -> void:
+		waited[0] += 1
+		var screen: Node = _scene.result_screen()
+		if not (battle.is_over() and screen.visible and not screen.enabled_buttons().is_empty()) and waited[0] < 600:
+			if battle.is_over() and screen.visible and not screen.is_revealed():
+				_press_key(KEY_ENTER)  # 出そろう途中の Enter は、飛ばす
+			_push_front(again.bind(again))
+			return
+		_expect(battle.is_over() and screen.visible, "キーで敵の将を選んでも、倒して決着にならない")
+		_expect(screen.is_revealed() and not screen.enabled_buttons().is_empty(), "決着の画面の Enter で、出そろわない（行き先を選べない）")
+		var again_text := Text.t("result.again")
+		for i: int in screen.keys().choosable().size() + 1:
+			var chosen: Control = screen.keys().current()
+			if chosen is Button and (chosen as Button).text == again_text:
+				break
+			_press_key(KEY_TAB)
+		var chosen: Control = screen.keys().current()
+		_expect(chosen is Button and (chosen as Button).text == again_text, "決着の画面で、Tab で「%s」を選べない" % again_text)
+		_press_key(KEY_ENTER)
+		_expect(_scene.battle != battle and not _scene.battle.is_over() and not screen.visible, "決着の画面で選んだ「%s」を Enter で押しても、新しい対戦が始まらない" % again_text)
+	_scripted.append(func() -> void: wait_result.call(wait_result))
 
 
 ## キー code を、画面の入力として押す（押して離す）。

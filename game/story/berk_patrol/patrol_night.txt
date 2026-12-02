@@ -19,8 +19,9 @@ title = 夜のにじむ森
 map = mist_forest
 wins = routed
 lesson = 黒外套の長は、傷が半分を超えると、次の番に竜に変わる
-music = battle_boss
+music = battle_cloaks
 victory_mood = quiet
+climax_music = battle_cloaks
 
 [cast]
 ハーデン = ally
@@ -34,14 +35,14 @@ victory_mood = quiet
 [cut 東の縁]
 place = mist_forest
 look = night
-music = talk_eerie
+music = talk_dead
 別の見回りの日。偵察隊は、縫い代の東の縁を歩いていた。
 昼のはずなのに、森の奥だけが、夜のように暗かった。
 
 [talk 暗い森の縁]
 place = mist_forest
 look = night
-music = talk_eerie
+music = battle_cloaks
 > 森の入口。木の影が、日なたの草の上まで長く伸びていた。
 ピップ: しょ〜い〜、この森、変っす。お日さまが、奥まで入っていかないっす。
 ノエ: 影の向きが、ばらばらです。……日のほうを向いている影もあります。
@@ -57,7 +58,7 @@ music = talk_eerie
 [talk 黒い外套]
 place = mist_forest
 look = night
-music = battle_boss
+music = battle_cloaks
 > 黒い外套の一隊が、木の間から音も無く出てきた。先頭の者の額には、短い角があった。
 黒外套の長: 昼の者か。ここは、もう我らの森だ。出ていけ。
 ハーデン: 連邦の偵察隊だ。縁を見て回るだけだ。森の奥へは入らない。
@@ -70,19 +71,19 @@ music = battle_boss
 [battle]
 
 [cues]
-(turn 1) ノエ: 長の傷が深くなるほど、外套の下が膨らんで見えます……。
+(turn 1) ノエ: 長の外套の下で、何かが動いています。傷を負わせたら、あれが……。
 (turn 3) マルタ: 削りかけで番を渡すと、何か来るわ。倒しきれないなら、触らないで。
 (fallen ally) ドーソン: 前に出すぎたな。蝙蝠は盾の脇を抜けるぞ。
 
 [talk 森のあと]
 place = mist_forest
 look = night
-music = talk_mystic
+music = talk_warden
 > 黒い外套の一隊は、森の奥へ退いていった。竜の倒れた所には、焦げた外套だけが残っていた。
 ピップ: ……しょ〜い。人が、竜になったっす。おれ、見たっす。
 ノエ: わたしも見ました。外套の長が膝をついて、次に見たときには、もう竜でした。
 ドーソン: 縫い代で妙なものはずいぶん見たが……人が竜になるのは、初めてだ。
-マルタ: 怪我人は 2 人。浅いわ。……あの竜、倒れるとき、人の声で何か言ってた。
+マルタ: 手当ては済んだわ。浅い傷よ。……あの竜、倒れるとき、人の声で何か言ってた。
 ハーデン: 何と言っていた。
 マルタ: 聞き取れなかった。昼の言葉じゃなかったわ。
 ドーソン: 少尉、報告はどう書きます。角のある連中、竜に化ける長、ですか。
@@ -93,7 +94,7 @@ music = talk_mystic
 [cut 帳面の 6 頁目]
 place = mist_forest
 look = night
-music = talk_mystic
+music = talk_warden
 その夜、{hero}少尉は帳面の 6 頁目を開いた。
 黒い外套の一隊。角のある長。蝙蝠。森の奥の青い灯り。
 最後の行には、こう書いた。人が、竜になった。何者かは、分からない。

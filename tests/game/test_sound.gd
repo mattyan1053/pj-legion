@@ -16,6 +16,7 @@ const MatchChoice := preload("res://game/match_choice.gd")
 const StoryBattle := preload("res://game/story_battle.gd")
 const Story := preload("res://game/story.gd")
 const VersusFields := preload("res://game/versus_fields.gd")
+const ArmyLook := preload("res://game/army_look.gd")
 
 
 ## 木に入れずに使う（テストはフレームを進めないので、鳴らすところまでは行かず、選んだ曲と音を見る）。
@@ -91,18 +92,49 @@ func test_story_climax_music() -> void:
 	for episode: RefCounted in Story.all_episodes():
 		var track: StringName = StoryBattle.new(episode, null).climax_music()
 		assert_true(Catalog.has_music(track) and Catalog.MUSIC[track]["loop"], "%s の終盤の曲 %s" % [episode.id, track])
-	assert_eq(MatchChoice.new().climax_music(), Catalog.CLIMAX_MUSIC, "対戦モードは、いつもの終盤の曲")
+	var versus := MatchChoice.new()
+	assert_eq(versus.climax_music(), ArmyLook.climax(versus.music_army()), "対戦モードは、軍ごとの終盤の曲")
 	var last: RefCounted = Story.campaigns()[0].episodes[-1]
 	assert_ne(StoryBattle.new(last, null).climax_music(), Catalog.CLIMAX_MUSIC, "物語の最後の話は、別の終盤の曲")
 
 
-func test_versus_battle_plays_the_music_of_its_look() -> void:
-	for field: StringName in VersusFields.all_ids():
-		var choice := MatchChoice.new()
-		choice.field = field
-		var expected := Catalog.battle_music(VersusFields.look_of(field))
-		assert_eq(choice.music(), expected, "%s の対戦の曲" % field)
-		assert_eq(SceneFlow.music_for(SceneFlow.BATTLE, choice), expected, "対戦の場面へ入るときから、その曲")
+## 対戦モードの曲（docs/sound.md の「対戦モードの曲」）: 人の軍の物語の主題から、マップの並びで回す。終盤と決着のあとも軍ごと。
+func test_versus_battle_plays_the_music_of_the_army() -> void:
+	for army: UnitKind.Army in Armies.all():
+		var pool: Array = ArmyLook.battles(army)
+		assert_true(pool.size() >= 2, "%s: 対戦モードの曲の組（2 曲以上）" % army)
+		var previous := &""
+		for field: StringName in VersusFields.ids():
+			var choice := MatchChoice.new()
+			choice.field = field
+			choice.armies[choice.human_row()] = army
+			var track := choice.music()
+			assert_true(pool.has(track), "%s: %s の対戦の曲 %s が、軍の組 %s に無い" % [army, field, track, pool])
+			assert_true(Catalog.THEMES.has(track) and Catalog.MUSIC[track]["loop"], "%s: 物語の主題の曲（%s）" % [field, track])
+			assert_ne(track, previous, "%s: 並びで隣り合うマップは違う曲（%s）" % [army, field])
+			previous = track
+			assert_eq(SceneFlow.music_for(SceneFlow.BATTLE, choice), track, "対戦の場面へ入るときから、その曲")
+			assert_false(pool.has(choice.climax_music()), "終盤は組に無い曲へ替わる（%s）" % choice.climax_music())
+			assert_false(Catalog.FINALS.has(choice.climax_music()), "最終章だけの曲は、対戦モードで鳴らさない")
+			assert_true(Catalog.has_music(choice.after_result_music()), "決着のあとの曲が表にある")
+	# 手番がランダムで、人が後手（プレイヤー 2）を引いても、人の設定の行の軍。
+	var drawn := MatchChoice.new()
+	drawn.random_side = true
+	drawn.drawn_side = Unit.Side.PLAYER2
+	drawn.armies = [Armies.all()[1], Armies.all()[0]] as Array[UnitKind.Army]
+	drawn.armies[drawn.human_row()] = Armies.all()[1]
+	drawn.armies[drawn.cpu_row()] = Armies.all()[0]
+	assert_true(ArmyLook.battles(Armies.all()[1]).has(drawn.music()), "後手を引いても、人の選んだ軍の曲")
+	assert_eq(drawn.climax_music(), ArmyLook.climax(Armies.all()[1]))
+	# 人どうしは、プレイヤー 1 の軍。
+	var both := MatchChoice.new()
+	both.cpu_opponent = false
+	both.armies = [Armies.all()[1], Armies.all()[0]] as Array[UnitKind.Army]
+	assert_true(ArmyLook.battles(Armies.all()[1]).has(both.music()), "人どうしはプレイヤー 1 の軍の曲")
+	# 表に無い軍は、盤の見た目の曲。
+	var none := MatchChoice.new()
+	none.armies[none.human_row()] = UnitKind.Army.NONE
+	assert_eq(none.music(), Catalog.battle_music(none.look()), "表に無い軍は、盤の見た目の曲")
 
 
 func test_story_music_comes_from_the_episode() -> void:
@@ -127,7 +159,8 @@ func test_story_music_comes_from_the_episode() -> void:
 				assert_eq(played, track, "%s [%s]: 対戦より前の会話の対戦の曲は、その話の対戦の曲（そのまま対戦へつながる）" % [episode.id, scene.part])
 	# 守り切る話は、相手の主題が無ければ緊迫した曲（主題のある話は、主題が先。docs/sound.md の「物語ごとの曲の設計」）。
 	var hold: RefCounted = Story.campaign_by_id(&"berk_patrol").find_episode(&"patrol_shells")
-	assert_eq(StoryBattle.new(hold, null).music(), &"battle_tense", "守り切る話は、緊迫した曲")
+	var held: StringName = StoryBattle.new(hold, null).music()
+	assert_true(held == &"battle_tense" or Catalog.THEMES.has(held), "守り切る話は、緊迫した曲か相手の主題: %s" % held)
 
 
 func test_battle_tracks_are_loops_apart_from_the_menu() -> void:
@@ -169,7 +202,7 @@ func test_talk_music_defaults() -> void:
 	var path := "res://game/story/_template/first_battle.txt"
 	var text := FileAccess.get_file_as_string(path).replace("before_music = talk_calm\n", "music = battle_rout\nbefore_music = battle_rout\n")
 	var Episode: GDScript = Story.military().episodes[0].get_script()
-	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_bright\n", ""), path)
+	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_berk_bright\n", ""), path)
 	assert_eq(plain.problems, PackedStringArray())
 	assert_eq(plain.before_talk_music(), &"battle_rout", "前の会話は、書かなければ、その話の対戦の曲")
 	assert_eq(plain.after_talk_music(), Catalog.AFTER_TALK_MUSIC, "あとの会話は、書かなければ、落ち着いた曲")
@@ -242,7 +275,8 @@ func test_story_victory_mood_comes_from_the_episode() -> void:
 			quiet += 1
 	assert_true(quiet > 0, "静かに勝つ話がある")
 	assert_eq(MatchChoice.new().victory_mood(), Catalog.MOOD_BRIGHT, "対戦モードは明るい")
-	assert_eq(MatchChoice.new().after_result_music(), Catalog.AFTER_RESULT_MUSIC)
+	var versus := MatchChoice.new()
+	assert_eq(versus.after_result_music(), ArmyLook.after_result(versus.music_army()), "対戦モードの決着のあとは、軍の物語の日常の会話の曲")
 
 
 func test_same_music_is_not_restarted() -> void:
@@ -279,8 +313,8 @@ func test_jingle_then_a_quiet_track() -> void:
 	sound._on_music_finished(sound._active)
 	assert_eq(sound.current_track(), &"talk_calm")
 	assert_eq(sound.scene_track(), &"battle", "場面の曲は覚えたまま（再戦で戻る）")
-	sound.play_jingle(&"", &"talk_sad")
-	assert_eq(sound.current_track(), &"talk_sad", "ファンファーレが無ければ、すぐ静かな曲へ")
+	sound.play_jingle(&"", &"talk_berk_sad")
+	assert_eq(sound.current_track(), &"talk_berk_sad", "ファンファーレが無ければ、すぐ静かな曲へ")
 	sound.play_jingle(&"defeat", &"talk_calm")
 	sound.resume_scene_music()
 	assert_eq(sound.pending_track(), &"", "再戦で対戦の曲へ戻ったら、静かな曲へはつながない")
@@ -391,6 +425,78 @@ func test_gap_keeps_the_same_sound_from_repeating() -> void:
 	_drop(sound)
 
 
+## 同じ音は、同時に limit（無ければ SAME_LIMIT）までしか鳴らさない（範囲の攻撃・続けて起きる被弾で、何重にも重ならないように）。
+func test_the_same_sound_plays_at_most_a_few_at_once() -> void:
+	var sound := _sound()
+	for i in 4:
+		sound._played_frame.clear()
+		sound._played_msec.clear()  # 間が過ぎたつもり（鳴っている間のうち）
+		sound.play(&"hit_plain")
+	assert_eq(sound.recent.count(&"hit_plain"), Sound.SAME_LIMIT, "鳴っている数がいっぱいなら、間引く")
+	assert_eq(sound.playing_count(&"hit_plain"), Sound.SAME_LIMIT)
+	_drop(sound)
+
+
+## 同じフレームに違う音がいくつも鳴っても、どれも鳴る（2 つ目から少し遅らせる。声は、空いている声から使う）。
+func test_sounds_in_one_frame_all_play_and_take_free_voices() -> void:
+	var sound := _sound()
+	for name: StringName in [&"hit_slam", &"critical", &"defeated"]:
+		sound.play(name)
+	assert_eq(sound.recent, [&"defeated", &"critical", &"hit_slam"] as Array[StringName])
+	assert_eq(sound._started_count, 3, "同じフレームに鳴らし始めた音を数える（2 つ目から STAGGER ずつ遅らせる）")
+	var used := {}
+	for name: StringName in sound._voices_of:
+		for at: int in sound._voices_of[name]:
+			used[at] = true
+	assert_eq(used.size(), 3, "鳴っている声を奪わない")
+	_drop(sound)
+
+
+## 必殺の見せ場の音（hush）の間は、札・ゲージ・操作の小さい音（hushable）を下げる。
+func test_the_finisher_hushes_small_sounds() -> void:
+	var sound := _sound()
+	sound.play(&"ult")
+	sound._played_frame.clear()
+	sound.play(&"card_draw")
+	var voice: AudioStreamPlayer = sound._voices[sound._voices_of[&"card_draw"][0]]
+	assert_eq(voice.volume_db, Catalog.EFFECTS[&"card_draw"]["volume_db"] + Catalog.HUSH_DB, "見せ場の間は、札の音を下げる")
+	sound.play(&"hit_slam")
+	voice = sound._voices[sound._voices_of[&"hit_slam"][0]]
+	assert_eq(voice.volume_db, Catalog.EFFECTS[&"hit_slam"]["volume_db"], "見せ場の技の音（当たった音など）は下げない")
+	_drop(sound)
+
+
+## 操作の音は、会話の静かな曲の静かな所より 8 dB 以上下（docs/sound.md の「大きさ」の表の「鳴る大きさ」）。
+func test_ui_sounds_stay_under_the_quiet_talk_music() -> void:
+	assert_eq(Catalog.UI_CEILING_DB, Catalog.TALK_QUIET_LUFS - 8.0)
+	var rows := _doc_effect_rows()
+	for name: StringName in Catalog.EFFECTS:
+		if not (String(name).begins_with("ui_") or String(name).begins_with("menu_")):
+			continue
+		assert_true(rows.has(String(name)), "docs/sound.md の効果音の大きさの表に %s が無い" % name)
+		if rows.has(String(name)):
+			assert_true(rows[String(name)] <= Catalog.UI_CEILING_DB, "%s が会話の静かな曲の上でうるさい: %.1f dB" % [name, rows[String(name)]])
+
+
+## docs/sound.md の効果音の大きさの表: 名前 -> 鳴る大きさ（dB）。測った値 + volume_db が、鳴る大きさと合い、volume_db が表と合うことも確かめる。
+func _doc_effect_rows() -> Dictionary:
+	var rows := {}
+	for line in FileAccess.get_file_as_string("res://docs/sound.md").split("\n"):
+		var cells := line.split("|")
+		if cells.size() < 6 or not cells[1].strip_edges().begins_with("`"):
+			continue
+		var name := cells[1].strip_edges().trim_prefix("`").trim_suffix("`")
+		if not Catalog.EFFECTS.has(StringName(name)) or not cells[2].strip_edges().is_valid_float():
+			continue
+		var measured := cells[2].strip_edges().to_float()
+		var volume := cells[3].strip_edges().trim_prefix("`").trim_suffix("`").to_float()
+		var played := cells[4].strip_edges().to_float()
+		assert_eq(volume, Catalog.EFFECTS[StringName(name)]["volume_db"], "docs/sound.md の %s の volume_db が表と違う" % name)
+		assert_true(absf(measured + volume - played) < 0.051, "docs/sound.md の %s の鳴る大きさが、測った値 + volume_db と違う" % name)
+		rows[name] = played
+	return rows
+
+
 func test_battle_sounds_cover_every_style_and_skill() -> void:
 	for style: int in BattleEffects.Style.values():
 		assert_true(Catalog.has_effect(BattleEffects.STYLE_SOUNDS[style]), "当たり方 %d の音" % style)
@@ -442,7 +548,7 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 			assert_ne(of_set[track]["path"], Catalog.MUSIC[track]["path"], "組の曲は、いまの曲と別（%s）" % track)
 			assert_true(ResourceLoader.exists(of_set[track]["path"]), "組の曲の素材がある（%s）" % of_set[track]["path"])
 		assert_false(of_set.has(&"title"), "タイトルの曲は決まった（組で差し替えない）")
-	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.BGM_SETS_DIR + "the_last_horn.ogg", "タイトルは The Last Horn")
+	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.CLASSICAL_DIR + "gate_peak.ogg", "タイトルは「キエフの大門」（どの物語にも寄らない額縁。docs/sound.md）")
 	# 物語の最終章は、物語ごとの最終章だけの曲（連邦は「冬」、騎士領は「運命」。docs/sound.md の「物語ごとの曲の設計」）。
 	assert_eq(StoryBattle.new(Story.military().find_episode(&"quarry_blast"), null).music(), &"battle_berk_final")
 	assert_eq(StoryBattle.new(Story.campaign_by_id(&"fantasy").find_episode(&"vale_keeper"), null).music(), &"battle_ruel_final")
@@ -577,8 +683,28 @@ func test_story_scenes_never_play_the_menu_music() -> void:
 		assert_true(switches <= MAX_SWITCHES, "%s: 曲が %d 回替わる（表 %s）" % [episode.id, switches, through])
 	assert_true(talks > 300, "会話の場面を数えきれていない: %d" % talks)
 	for track: StringName in Catalog.MUSIC:
-		if String(track).begins_with("talk_"):
+		if String(track).begins_with("talk_") and track != Catalog.AFTER_RESULT_MUSIC:  # 対戦モードの決着のあとの曲は、話の外
 			assert_true(heard_tracks.has(track), "会話の曲 %s が、どの話の場面でも鳴らない" % track)
+
+
+## 物語ごとの会話の曲（docs/sound.md の「会話の曲」。Issue #46 の 12/1「同じ作曲家の曲をベースにしたものを同じ物語にまとめる」）:
+## 会話と出撃準備の会話の曲は、その物語の組（SoundCatalog.STORY_TALKS）か、相手の主題の静かな形（THEME_TALKS）。
+## 主題の相手（番人・亡者）と戦う話は、出撃準備がその主題の静かな形か対戦の曲（会話 → 出撃準備 → 対戦が同じ曲でつながる）。
+## 番外の魔物の主題（INTRO_THEMES）の話は、出撃準備から対戦の曲。
+func test_each_story_talks_in_its_own_composer() -> void:
+	for of_campaign: RefCounted in Story.campaigns():
+		var own: Array = Catalog.STORY_TALKS.get(of_campaign.id, [])
+		assert_false(own.is_empty(), "%s の会話の曲の組が無い" % of_campaign.id)
+		for episode: RefCounted in of_campaign.episodes:
+			var battle: StringName = episode.battle_music()
+			for pair: Array in _tracks_through(Story.run_of(episode, Story.default_deck(Story.starting()))):
+				var track: StringName = pair[1]
+				if String(track).begins_with("talk_"):
+					assert_true(own.has(track) or Catalog.THEME_TALKS.has(track), "%s: 会話の曲 %s が、この物語の組 %s に無い" % [episode.id, track, own])
+				if pair[0] == SceneFlow.SORTIE and Catalog.THEME_TALKS.values().has(battle):
+					assert_true(track == battle or Catalog.THEME_TALKS.get(track, &"") == battle, "%s: 出撃準備の曲 %s が、主題 %s の静かな形でない" % [episode.id, track, battle])
+				if pair[0] == SceneFlow.SORTIE and Catalog.INTRO_THEMES.has(battle):
+					assert_eq(track, battle, "%s: 会話の組と作曲家の違う主題の話は、出撃準備から対戦の曲" % episode.id)
 
 
 ## 話の頭の出撃準備は、話の一覧の曲に戻らず、その話の対戦の曲。

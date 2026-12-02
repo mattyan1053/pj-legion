@@ -1,8 +1,8 @@
-The LilyPond files winter1.ly, winter1a.ly, winter1b.ly, winter1c.ly, winter1d.ly and winter-header.ly
+The LilyPond files winter1.ly, winter1a.ly, winter1b.ly, winter1c.ly, winter1d.ly, winter2.ly, winter2a.ly, winter2b.ly, winter2c.ly, winter2d.ly and winter-header.ly
 are from the Mutopia Project ("L'Inverno / Winter", Op. 8 No. 4, Mutopia-2010/02/08-351,
 typeset by "Anonymous"), unchanged, licensed under CC BY-SA 3.0 Unported:
 https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/VivaldiA/O8/winter/winter-lys
-winter1-midi.ly (written for this repository) includes them and is under the same licence.
+winter1-midi.ly and winter2-midi.ly (written for this repository) include them and are under the same licence.
 
 (legal code from https://github.com/spdx/license-list-data, text/CC-BY-SA-3.0.txt)
 

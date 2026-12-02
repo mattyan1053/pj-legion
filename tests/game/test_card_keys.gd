@@ -87,7 +87,8 @@ func test_the_card_picker_selects_chooses_and_goes_back() -> void:
 	picker.unhandled_input(_key(KEY_ENTER), viewport)
 	picker.unhandled_input(_key(KEY_2), viewport)
 	picker.unhandled_input(_key(KEY_4), viewport)
-	assert_eq(log, ["ui_confirm", "choose 2", "ui_confirm", "choose 3"] as Array[String], "Enter はいまのカード、数字キーはその番号（選べないカードは決めない）")
+	assert_eq(log, ["ui_move", "ui_move", "ui_confirm", "choose 2", "ui_confirm", "choose 3"] as Array[String],
+		"矢印で選ぶ先が動くと小さい音。Enter はいまのカード、数字キーはその番号（選べないカードは決めない）")
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(3.0, 0.0)
 	picker.input(motion, viewport)

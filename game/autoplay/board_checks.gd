@@ -291,8 +291,15 @@ func _queue_replay_scene() -> void:
 		_expect(_scene.battle_log.entries.size() > 0, "飛んだ先までのログが無い")
 		_expect_replay_hand(record, "次のターンへ 2 回飛んだ先")
 		_expect(_scene.replay_controls()[2], "ターン 3 から前のターンへ飛べない")
-		_scene.toggle_replay_pause()
-		_expect(_scene.replay_controls()[1] == "再生", "止めても、ボタンが「再生」にならない")
+		# 止めるのは、キーボードだけで（Tab で帯の「一時停止」を選んで Enter。docs/keyboard.md）。
+		var pause_text: String = _scene.replay_controls()[1]
+		for i in 12:
+			var chosen: Control = _scene.replay_keys().current()
+			if chosen is Button and (chosen as Button).text == pause_text:
+				break
+			_feed_key(KEY_TAB)
+		_feed_key(KEY_ENTER)
+		_expect(_scene.replay_controls()[1] == "再生", "止めても（キーで選んで Enter）、ボタンが「再生」にならない")
 		var stopped: int = _scene.replay_position()[0]
 		for i in 120:
 			await _scene.get_tree().process_frame
@@ -339,6 +346,7 @@ func _queue_replay_scene() -> void:
 		_expect(not _scene.playback_spectating(), "リプレイのあとも、人の駒をカメラが追う")
 		# リプレイして、すぐ「リザルトへ」。
 		_scene.result_screen().press_replay()
+		_expect(_scene.replay_keys().current() == null, "前のリプレイでキーで選んだ帯のボタンが、次のリプレイでも選ばれたまま（Enter で押してしまう）")
 		_scene.stop_replay()
 		_expect(not _scene.is_replaying() and _scene.battle == ended[0] and _scene.result_title() != "", "「リザルトへ」で、リザルトへ戻らない")
 		# リプレイして、行動を見せている途中に「リザルトへ」（見せ終えてから戻る。戻るまで、次の手は待つ）。
@@ -980,3 +988,11 @@ func _queue_extra_action_scene() -> void:
 	_scripted.append(func() -> void:
 		_expect(_scene.played.get(teleported, 0) == 1, "跳んだことを再生しなかった")
 		_expect(blade.cell == Vector2i(4, 3), "空いたマスへ跳べなかった"))
+
+
+## 対戦の場面に、キー code を押したことにする（マウスやキーと同じ道）。
+func _feed_key(code: Key) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.pressed = true
+	_scene.feed_input(key)

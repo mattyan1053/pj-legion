@@ -109,9 +109,11 @@ func test_a_choice_is_picked_with_keys_and_skip_stops_at_it() -> void:
 	screen._show_line(0)
 	screen.press_skip()
 	assert_true(screen.line_index() == 1 and screen.is_asking(), "「スキップ」は、選ばせる行で止まる")
-	for code: Key in [KEY_ENTER, KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_UP]:
+	assert_eq(screen._option_at, 0, "答えが出たら、最初の答えに印")
+	for code: Key in [KEY_ENTER, KEY_SPACE, KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER]:
 		_key(screen, code)
-	assert_true(screen.is_asking() and screen._option_at == 1, "Enter だけでは選ばない。上下の矢印で印が動く（端で回る）")
+	assert_true(screen.is_asking() and screen._option_at == 1, "出たばかりの Enter・Space では決めない。上下の矢印で印が動く（端で回る）")
+	screen._asked_msec -= int(screen.OPTION_GUARD * 1000.0) + 1
 	_key(screen, KEY_ENTER)
 	assert_eq(screen.context.story.answer_of(&"way"), "b")
 	screen.press_back()
@@ -157,6 +159,7 @@ func test_the_key_that_picks_an_answer_does_not_also_advance_and_a_last_question
 	var screen: Node = await _asking_screen()
 	screen.press_next()
 	_key(screen, KEY_DOWN)
+	screen._asked_msec -= int(screen.OPTION_GUARD * 1000.0) + 1
 	_key(screen, KEY_ENTER)
 	assert_true(screen.line_index() == 1 and not screen.is_line_shown(), "答えを決めたキーで、次の文を出しきった")
 	screen.free()
@@ -453,3 +456,64 @@ func test_skip_button_skips_the_following_reading_scenes_too() -> void:
 	only.press_skip()
 	assert_false(context.skipping_reading, "press_skip は、続く場面まで飛ばさない")
 	only.free()
+
+
+## キーボードだけで（docs/keyboard.md）: Tab で右上の「スキップ」を選んで Enter でこの場面を飛ばす。
+## 終わりの行き先の選択では、矢印で「話の一覧へ」まで行ける（前は Enter の「次の話へ」だけ）。
+func test_skip_and_the_end_choice_by_keys() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	context.story = Story.new()
+	var ended: Array = []
+	var first := TalkScreen.new()
+	first.context = context
+	first.talk = _narration_talk(TalkScene.Shape.MAP, ["一。", "二。"])
+	first.finished.connect(func(outcome: StringName) -> void: ended.append(outcome))
+	await settle(first)
+	_key(first, KEY_TAB)
+	assert_eq(first.keys().current(), first.skip_button(), "Tab で、最初に「スキップ」")
+	_key(first, KEY_ENTER)
+	assert_eq(ended.size(), 1, "選んだ「スキップ」を Enter で押すと、この場面を終える")
+	first.free()
+	var last := TalkScreen.new()
+	last.context = context
+	var talk := _narration_talk(TalkScene.Shape.MAP, ["終わり。"])
+	talk.next_episode = Story.military().episodes[0]
+	last.talk = talk
+	last.finished.connect(func(outcome: StringName) -> void: ended.append(outcome))
+	await settle(last)
+	_key(last, KEY_TAB)
+	assert_eq(last.keys().current(), last.skip_button())
+	_key(last, KEY_ENTER)  # キーで「スキップ」
+	await settle(last)
+	await settle(last)
+	assert_true(last.is_choosing(), "最後の場面で、行き先を選ぶ")
+	assert_eq(last.keys().current(), null, "行き先を出したら、キーで選んでいた「スキップ」の選びをやめる（Enter は「次の話へ」のまま）")
+	_key(last, KEY_DOWN)
+	_key(last, KEY_DOWN)
+	assert_eq((last.keys().current() as Button).text, Text.t("result.to_episodes"), "矢印で「話の一覧へ」を選べる")
+	_key(last, KEY_ENTER)
+	assert_eq(ended.size(), 2, "Enter で「話の一覧へ」")
+	last.free()
+
+
+## キーで「ログ」を選んで開いたら、選びをやめる（開いている間に金の枠を幕の上に出さない。閉じたあとの Enter は文を送り、ログを開き直さない）。
+func test_opening_the_log_by_keys_drops_the_key_choice() -> void:
+	var context := preload("res://game/app_context.gd").new()
+	context.story = Story.new()
+	var screen := TalkScreen.new()
+	screen.context = context
+	screen.talk = _narration_talk(TalkScene.Shape.MAP, ["一。", "二。", "三。"])
+	await settle(screen)
+	screen.press_next()  # 1 文目を出しきる
+	_key(screen, KEY_TAB)
+	_key(screen, KEY_TAB)
+	assert_eq(screen.keys().current().get_global_rect(), screen.log_button_rect(), "Tab 2 回で「ログ」")
+	_key(screen, KEY_ENTER)
+	assert_true(screen.talk_log().is_open(), "Enter でログが開く")
+	assert_eq(screen.keys().current(), null, "ログを開いたら、キーでの選びをやめる")
+	screen.talk_log().close()
+	await settle(screen)
+	_key(screen, KEY_ENTER)
+	assert_false(screen.talk_log().is_open(), "閉じたあとの Enter で、ログを開き直さない")
+	assert_eq(screen.line_index(), 1, "閉じたあとの Enter は、文を送る")
+	screen.free()

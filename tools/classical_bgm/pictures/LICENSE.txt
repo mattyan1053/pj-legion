@@ -1,0 +1,9 @@
+The files great-gate.ly, great-gate-allegro.ily, great-gate-meno.ily, promenade-1.ly, catacombae.ly, header.ily,
+multi-mark-engraver.ily and shape-tie-column.ily are from the Mutopia Project ("Pictures at an Exhibition", by Modest Mussorgsky,
+piano, Mutopia-2014/07/19-475 and Mutopia-2016/12/31-475 (updated), typeset by Knute Snortum; source: Pavel Lamm), unchanged:
+https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MussorgskyM/pictures-at-an-exhibition/pictures-at-an-exhibition-lys
+They are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (header: license =
+"Creative Commons Attribution-ShareAlike 4.0"): https://creativecommons.org/licenses/by-sa/4.0/legalcode
+The composition is in the public domain.
+gate-midi.ly, promenade-midi.ly and catacombae-midi.ly (written for this repository) include them and are under the same licence.
+build.sh renames an old LilyPond event name ('MarkEvent -> 'AdHocMarkEvent, used only for printed marks) in its working copy; the files here are unchanged.

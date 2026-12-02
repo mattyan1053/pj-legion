@@ -22,6 +22,12 @@ extends "res://game/talk_screen/talk_board.gd"
 ## 「スキップ」は、残りの塊を見せずに終わりの盤まで済ませてから終える。盤の動きをまたいで、右クリックで前の文へは戻れない。
 
 
+const KeyNav := preload("res://game/key_nav.gd")
+
+## キーボードでボタンを選んで押す道具（最初のキーで作る）。
+var _keys: KeyNav
+
+
 func _ready() -> void:
 	if context == null:
 		context = AppContext.new()  # アプリを通さずに置いたとき
@@ -212,6 +218,8 @@ func _ready() -> void:
 	_log.setup(context.overlays)
 	_log.opened.connect(func() -> void: context.play_sound(&"menu_open"))
 	_log.closed.connect(func() -> void: context.play_sound(&"menu_close"))
+	# ログを開いたら、キーでのボタンの選び（「ログ」）をやめる: 開いている間に金の枠を幕の上に出さず、閉じたあとの Enter で開き直さない（文を送る）。
+	_log.opened.connect(_clear_keys)
 	# 解放の窓（知らせの行のところで開く。unlock_window.gd）。
 	_unlock = UnlockWindow.new()
 	add_child(_unlock)
@@ -345,8 +353,17 @@ func _process(delta: float) -> void:
 	_hint.modulate.a = 1.0 if not is_line_shown() else 0.5 + 0.5 * (0.5 + 0.5 * cos(_elapsed * TAU / BLINK_PERIOD))
 
 
+## マウスに持ち替えたら、キーでのボタンの選びをやめる。
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative != Vector2.ZERO and _keys != null:
+		_keys.clear()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if context.overlays.is_open():
+		return
+	if _key_buttons(event):
+		get_viewport().set_input_as_handled()
 		return
 	var wheel_up: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP
 	var log_key: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L
@@ -374,6 +391,54 @@ func _unhandled_input(event: InputEvent) -> void:
 				press_next()
 			KEY_ESCAPE:
 				context.open_menu()
+
+
+## キーで画面のボタン（右上の「スキップ」「ログ」、終わりの「次の話へ」「話の一覧へ」）を選んで押す（docs/keyboard.md）。受けたら真。
+## Tab・矢印で選ぶ（行き先を選ぶ間は矢印も。それ以外の間の矢印は使わない）。選んでいる間の Enter はそれを押し、Esc は選ぶのをやめる。
+## 答えを選ぶ間（is_asking）は、前からの受け方のまま。「スキップ」は、キーでは押す（この場面だけ）だけ。
+func _key_buttons(event: InputEvent) -> bool:
+	if not (event is InputEventKey and event.pressed) or is_asking():
+		return false
+	keys()
+	var code := (event as InputEventKey).physical_keycode
+	var arrows := code in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+	if code == KEY_TAB or (arrows and is_choosing()) or (arrows and _keys.current() != null):
+		return _keys.input(event)
+	if _keys.current() == null:
+		return false
+	match code:
+		KEY_ENTER, KEY_KP_ENTER:
+			return _keys.input(event)
+		KEY_ESCAPE:
+			if not event.echo:
+				_keys.clear()
+				return true
+	return false
+
+
+## キーでのボタンの選びをやめる（まだ道具を作っていなければ何もしない）。
+func _clear_keys() -> void:
+	if _keys != null:
+		_keys.clear()
+
+
+## キーボードで選ぶ道具（検査用）。
+func keys() -> RefCounted:
+	if _keys == null:
+		_keys = KeyNav.new(_layer)
+		_keys.start = _first_key_button
+		choice_opened.connect(_keys.clear)
+	return _keys
+
+
+## キーで最初に選ぶボタン: 行き先を選ぶ間は「次の話へ」（ほかは読む順の最初）。
+func _first_key_button() -> Control:
+	if not is_choosing():
+		return null
+	for button: Node in _choice.find_children("*", "Button", true, false):
+		if KeyNav.is_choosable(button):
+			return button
+	return null
 
 
 ## システムメニューの「戻る」の文字（ほかの場面と同じく、行き先を書く）。
@@ -540,12 +605,12 @@ func _options_input(event: InputEvent) -> void:
 	match event.physical_keycode:
 		KEY_UP, KEY_W:
 			_mark_option(count - 1 if _option_at <= 0 else _option_at - 1)
-			context.play_sound(&"ui_click")
+			context.play_sound(&"ui_move")
 		KEY_DOWN, KEY_S:
 			_mark_option(0 if _option_at < 0 or _option_at >= count - 1 else _option_at + 1)
-			context.play_sound(&"ui_click")
+			context.play_sound(&"ui_move")
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-			if _option_at >= 0:
+			if _option_at >= 0 and not _option_guarded():
 				context.play_sound(&"ui_confirm")
 				press_option(_option_at)
 		KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3:

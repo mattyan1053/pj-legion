@@ -16,6 +16,11 @@ extends "res://game/result_screen/result_actions.gd"
 ## 読み込み・知らせ・調整値・部品の変数と部品を作る道具は result_base。ファイルは result_base.gd からこの順に継いで積み重なり、
 ## このファイルが最後（前のファイルは、後のファイルの関数を呼べない）。
 
+const KeyNav := preload("res://game/key_nav.gd")
+
+## キーボードでボタンを選んで押す道具（最初のキーで作る）。
+var _keys: KeyNav
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -222,6 +227,8 @@ func hide_result() -> void:
 	_summary = null
 	_revealed = false
 	visible = false
+	if _keys != null:
+		_keys.clear()  # キーで選んだ行き先を、次の決着の画面へ持ち越さない（何も選ばずの Enter が、前に選んだものを押さないように）
 
 
 ## いま出ている見出し（出ていなければ空）。検査用。
@@ -273,8 +280,19 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## マウスに持ち替えたら、キーでのボタンの選びをやめる。
+func _input(event: InputEvent) -> void:
+	if _keys != null and event is InputEventMouseMotion and (event as InputEventMouseMotion).relative != Vector2.ZERO:
+		_keys.clear()
+
+
+## 出そろったあとは、矢印・Tab でボタン（行き先・戦績の表の切り替え・詳細）を選び、Enter で押す（docs/keyboard.md）。
+## 何も選んでいないときの Enter は、前からの決まった行き先（次へ・同じマップで再戦・タイトルへ）。
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or (overlays != null and overlays.is_open()):
+		return
+	if _revealed and _buttons_ready() and keys().input(event):
+		get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -290,6 +308,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					title_pressed.emit()
 			get_viewport().set_input_as_handled()
+
+
+## キーボードで選ぶ道具（検査用）。
+func keys() -> KeyNav:
+	if _keys == null:
+		_keys = KeyNav.new(self)
+	return _keys
 
 
 func _on_revealed() -> void:

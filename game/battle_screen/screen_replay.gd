@@ -21,12 +21,57 @@ var _replay_target := -1
 var _replay_leaving := false
 
 
+## リプレイを見せる道具の帯のボタンを、キーボードで選ぶ道具（最初のキーで作る）。
+var _replay_keys: KeyNav
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _replaying and not context.overlays.is_open() and event is InputEventKey and event.pressed and not event.echo \
 			and event.physical_keycode == KEY_SPACE:
 		toggle_replay_pause()
 		return
+	if _replaying and not context.overlays.is_open() and _replay_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	super(event)
+
+
+func _input(event: InputEvent) -> void:
+	if _replay_keys != null and CardKeys.is_pointer_move(event):
+		_replay_keys.clear()
+	super(event)
+
+
+## リプレイの間のキー（docs/keyboard.md）: 矢印・Tab で帯のボタン（前・次のターン、止める、速さ、相手の手札、リザルトへ）を選び、Enter で押す。
+## 選んでいる間の Esc は、選ぶのをやめる。受けたら真。
+func _replay_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey and event.pressed):
+		return false
+	var keys := replay_keys()
+	match (event as InputEventKey).physical_keycode:
+		KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT:
+			return keys.input(event)
+		KEY_ENTER, KEY_KP_ENTER:
+			return keys.current() != null and keys.input(event)
+		KEY_ESCAPE:
+			if keys.current() != null and not event.echo:
+				keys.clear()
+				return true
+	return false
+
+
+## リプレイを終えたら、帯のボタンの選びをやめる（次のリプレイで、前に選んだボタンが光ったまま出て、Enter で押されないように）。
+func _stop_replay_state() -> void:
+	if _replay_keys != null and _replaying:
+		_replay_keys.clear()
+	super()
+
+
+## リプレイの帯のボタンを選ぶ道具（検査用にも）。
+func replay_keys() -> KeyNav:
+	if _replay_keys == null:
+		_replay_keys = KeyNav.new(_hud.replay_bar())
+	return _replay_keys
 
 
 ## 「リプレイ」を押せるか: 記録を取った対戦が決着して、リザルトの画面が出ているとき。

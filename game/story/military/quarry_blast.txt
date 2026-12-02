@@ -35,7 +35,7 @@ climax_music = battle_berk_final
 [talk 夜明けの揺れ]
 place = crystal_gorge
 look = crystal_night
-music = talk_tense
+music = talk_warden
 > 夜明け前。採掘場へ下りる道で、足もとが揺れた。
 ピップ: うわっ……！ しょ〜い〜、いまの……。
 ドーソン: 発破だ。谷の向こうから来た。
@@ -59,7 +59,7 @@ music = talk_tense
 # 主人公のいない場面: 2 手に分かれる前のノエとピップ。
 [talk 分かれる前]
 place = crystal_gorge
-music = talk_tense
+music = talk_warden
 > 斥候は、日の出の前に戻ってきた。2 つの組は、ここで分かれる。
 ピップ: ノエ。おれ、西の脇から回るっす。
 ノエ: はい。わたしは、正面から見ています。
@@ -74,7 +74,7 @@ music = talk_tense
 
 [cut 樽の並ぶ山]
 place = crystal_quarry
-music = talk_tense
+music = talk_warden
 谷の採掘場。山の腹に、発破の樽が並んでいる。
 偵察隊は、2 手に分かれて近づいた。
 
@@ -83,7 +83,7 @@ music = talk_tense
 [talk 少佐の前]
 music = battle_berk_final
 ピップ: 着いたっす。山の腹が、樽でびっしりっす。あれ全部、発破用っす。
-ノエ: 試しの 1 発は、もう撃たれたそうです……。残りが全部はじけたら、谷じゅうの亡者が出てきます。
+ノエ: 試しの 1 発は、もう撃たれました……。残りが全部はじけたら、谷じゅうの亡者が出てきます。
 ヴァルト: {hero}少尉。教導隊は何をしているの。……まあいいわ。上官に刃向かう覚悟は、あるんでしょうね。
 ハーデン: あります。少佐を止めて、樽を止める。それだけです。
 ドーソン: 手はずどおり 2 手です。少尉の組は正面。ピップ、お前の組は西の脇から回り込め。
@@ -99,7 +99,7 @@ music = battle_berk_final
 (king_half enemy) ヴァルト: 馬鹿な……偵察隊に、本隊が！
 
 [talk 樽を下ろす]
-music = talk_calm
+music = talk_berk_day
 ヴァルト: ……なぜ。この山があれば、連邦は 10 年、冬を越せるのよ。あなたも連邦の兵でしょう。
 ハーデン: 連邦の兵です。だから、呑まれた連邦の兵を、これ以上起こさせない。
 ドーソン: 少佐どの。20 年前に尾根で呑まれた連中は、私の同期でしてね。まだ、あの下にいるんです。
@@ -110,7 +110,7 @@ music = talk_calm
 
 [talk 樽の数]
 place = crystal_quarry
-music = talk_calm
+music = talk_berk_day
 > 昼すぎ。本隊の兵が、山の腹から樽を 1 つずつ下ろしはじめた。
 ピップ: しょ〜い〜、樽の数っす。47。今度は、全部数えたっす。
 ハーデン: 助かった。40 以上、と書いた所を直す。
@@ -132,7 +132,7 @@ music = talk_calm
 # 主人公のいない場面: ドーソンとマルタ。
 [talk 数える役目]
 place = crystal_quarry
-music = talk_calm
+music = talk_berk_day
 > 夕方。樽の下りた山の腹を、曹長は黙って見上げていた。
 マルタ: 言ったのね。少佐の前で。
 ドーソン: 言った。
@@ -153,14 +153,14 @@ music = talk_calm
 
 [cut 樽が下りた日]
 place = crystal_quarry
-music = talk_finale
+music = talk_berk_bright
 その日、谷の採掘場の樽はすべて下ろされた。
 冬まで、あと半年。
 
 [talk 名簿の裏]
 place = crystal_quarry
 look = camp_night
-music = talk_finale
+music = talk_berk_bright
 > 夜。曹長は炉のそばで、帳面に名前を書いていた。衛生兵が、隣で清書していた。
 ハーデン: 曹長。名前は、書けたか。
 ドーソン: 半分です。残りは、思い出しながらです。
@@ -182,7 +182,7 @@ music = talk_finale
 
 [talk 谷の奥へ]
 place = crystal_quarry
-music = talk_finale
+music = talk_berk_bright
 マルタ: 止まったのは、この谷の採掘場だけよ。冬は、今年も来るわ。
 ノエ: 少尉。冬は……どうするんですか。
 (choice military_winter)

@@ -11,6 +11,54 @@
 `quartet_peak.ogg`（ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章。ハーデンの偵察隊の主題 `battle_scouts`。Mutopia-2006/07/30-790、浄書者がパブリックドメインに。音は AVL Drumkits を使うので CC BY-SA 3.0）。
 作りは同じ（`arrange.py` の `HUNT_PEAK_FORM`・`QUARTET_PEAK_FORM`）。原稿は `tools/classical_bgm/autumn/`・`quartet18/`。
 
+**12/1（段 4 の 3 つ目）: タイトル・選ぶ画面・決着の曲**（`docs/sound.md` の「物語ごとの曲の設計」）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」（ピアノ）から作った。
+楽譜は Mutopia-2016/12/31-475（Knute Snortum、**CC BY-SA 4.0**。取ってきた日・ライセンスを確かめた日: 2026-12-01。原稿は `tools/classical_bgm/pictures/`、`LICENSE.txt` 付き）なので、**この 4 曲の音は CC BY-SA 4.0**。
+決着の 2 曲はループにしない（`finish.py` の `once`: 残響の尾まで残し、終わりの 1.5 秒を消えていくように）。
+
+| ファイル | 曲 | 鳴る場面 | 作り | テンポ | 長さ | 大きさ |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gate_peak.ogg` | 第 10 曲「キエフの大門」 | タイトル（`title`） | 戦いの曲と同じ（`peak.py`。`GATE_PEAK_FORM`） | ♩=104 | 1:39（ループ） | 1220 KB |
+| `menu_promenade.ogg` | 「プロムナード」 | 選ぶ画面（`menu`） | 会話の曲と同じ静かな作り（`quiet.py`。5/4 と 6/4 の 2 小節を 1 つに） | ♩=80 | 0:50（ループ） | 515 KB |
+| `victory_gate.ogg` | 「キエフの大門」の終わり（102〜109） | 勝ち（`victory`） | 2 回目のサビと締め（`peak.py`）。1 回だけ | ♩=104 | 0:23 | 278 KB |
+| `defeat_catacombae.ogg` | 第 8 曲「カタコンベ」の頭（0〜3） | 負け（`defeat`） | 静かな作り（合唱のパッドとホルン）。1 回だけ | ♩=50 | 0:22 | 212 KB |
+
+- 大きさは -16 LUFS（表の `volume_db` -3.5 で、タイトル・選ぶ画面・決着のねらい -19.5 LUFS）。**耳では聴いていない。**
+
+**12/1（段 4 の 2 つ目）: 相手の主題の残り**（`docs/sound.md` の「物語ごとの曲の設計」）。作りは「冬」山4 と同じ（`peak.py`、転調なし。`arrange.py` の `CORIOLAN_PEAK_FORM` など）。太鼓に AVL Drumkits を使うので **CC BY-SA 3.0**。
+ogg は品質 3（exe を軽くする）。楽譜はどれも浄書者がパブリックドメインにしたもの（取ってきた日・ライセンスを確かめた日: 2026-12-01。原稿は `tools/classical_bgm/` の `coriolan/`・`mountainking/`・`erlkonig/`・`woodensoldiers/`、`LICENSE.txt` 付き）。
+
+| ファイル | 曲 | 主題 | 楽譜（Mutopia。浄書者） | テンポ | 長さ | 楽器の数 | LRA | 大きさ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `coriolan_peak.ogg` | ベートーヴェン「コリオラン」序曲 作品 62 | ヴァルト少佐（騎士領 9。`battle_wald`） | Mutopia-2013/02/06-57（Jan Nieuwenhuizen。弦のパートだけ使う） | ♩=144 | 1:28 | 22 | 5.6 LU | 1120 KB |
+| `mountain_peak.ogg` | グリーグ「山の魔王の宮殿にて」（ピアノ編） | 縫い代の魔物（番外 1・4・5。`battle_beasts`） | Mutopia-2013/12/07-1888（Coyau） | ♩=138 | 1:22 | 22 | 6.2 LU | 988 KB |
+| `erlking_peak.ogg` | シューベルト「魔王」D.328（歌とピアノ） | 黒い外套の一隊（番外 6・8。`battle_cloaks`） | Mutopia-2007/09/07-1030（Ph. Raynaud） | ♩=138 | 1:23 | 22 | 7.8 LU | 1032 KB |
+| `soldiers_peak.ogg` | チャイコフスキー「木の兵隊の行進」作品 39-5 | 真鍮の人形（番外 7・9。`battle_brass`） | Mutopia-2015/01/17-1806（Anonymous） | ♩=120 | 1:08 | 22 | 5.1 LU | 840 KB |
+
+- 大きさは -16 LUFS（表の `volume_db` -5.5 で対戦のねらい -21.5 LUFS）。楽器の数は編曲の MIDI のトラックの数（ほかの戦いの曲と同じ組）。区切りごとの大きさは、どれもサビ（peak・peak2）が入り・独奏・抜きより 3〜8 LU 上（`sections.py`）。**耳では聴いていない。**
+
+**12/1（段 4 の 1 つ目）: 会話の曲**（`talk_*.ogg`。`docs/sound.md` の「会話の曲」）。話の会話の後ろで鳴らす曲を、戦いの曲と同じ楽譜の読み方・同じ楽器の組（`tones.py` の `blend`）で、
+静かに組んだ（`tools/classical_bgm/quiet.py`。層を少なく、遅く、太鼓なし、楽譜の長さのまま。ピッツィカートの弦だけ足した）。どれも **CC BY-SA 3.0** で出す（太鼓の音源は使っていない。
+楽譜のライセンスは下の表。表記はクレジットの表と `LICENSE.txt`）。ogg は品質 2（会話の曲は静かで、低い品質でも崩れにくい。exe を軽くする）。取ってきた日・ライセンスを確かめた日: 2026-12-01。
+原稿は `tools/classical_bgm/` の `winter/`・`autumn/`・`summer/`・`spring/`（「四季」の同じ原稿の別の楽章）と、`op3/`・`k525/`・`k421/`・`moonlight/`・`pathetique/`（新しく足した。`LICENSE.txt` 付き）、`nobm/`。
+
+| ファイル | 曲 | 楽譜（Mutopia。浄書者、ライセンス） | 使う小節（0 始まり） | テンポ | 長さ | 楽器の数 | LRA | 大きさ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `talk_winter2.ogg` | ヴィヴァルディ「冬」第 2 楽章 Largo | Mutopia-2010/02/08-351（Anonymous、CC BY-SA 3.0） | 0〜16 | ♩=56 | 1:13 | 7 | 3.4 LU | 756 KB |
+| `talk_autumn2.ogg` | 「秋」第 2 楽章 Adagio molto | Mutopia-2010/02/08-350（同） | 0〜13 | ♩=46 | 0:55 | 8 | 4.1 LU | 584 KB |
+| `talk_summer2.ogg` | 「夏」第 2 楽章 Adagio – Presto | Mutopia-2010/02/08-336（同） | 0〜16 | ♩=54 | 1:16 | 9 | 5.5 LU | 792 KB |
+| `talk_spring3.ogg` | 「春」第 3 楽章 Danza pastorale | Mutopia-2010/02/08-301（同） | 0〜11 | ♩=84 | 0:51 | 8 | 2.9 LU | 556 KB |
+| `talk_op3.ogg` | ヴィヴァルディ 作品 3 第 6 番 第 2 楽章 Largo | Mutopia-2016/06/27-2048（Felix Janda、パブリックドメイン） | 0〜13 | ♩=50 | 1:07 | 7 | 3.2 LU | 704 KB |
+| `talk_romanze.ogg` | モーツァルト K.525 第 2 楽章 Romanze | Mutopia-2018/08/04-2230（Mike Blackstock、パブリックドメイン） | 1〜16 | ♩=63 | 1:01 | 7 | 4.2 LU | 636 KB |
+| `talk_menuetto.ogg` | 同 第 3 楽章 Menuetto | 同 | 1〜32 | ♩=96 | 1:00 | 7 | 3.9 LU | 632 KB |
+| `talk_k421.ogg` | モーツァルト 弦楽四重奏曲 K.421 第 1 楽章 | Mutopia-2013/07/07-273（Maurizio Tomasi、パブリックドメイン） | 0〜11 | ♩=60 | 0:48 | 8 | 3.3 LU | 500 KB |
+| `talk_moonlight.ogg` | ベートーヴェン「月光」第 1 楽章 | Mutopia-2007/02/11-276（Stewart Holmes、CC BY-SA 2.5） | 0〜21 | ♩=60 | 1:28 | 6 | 6.0 LU | 868 KB |
+| `talk_pathetique.ogg` | ベートーヴェン「悲愴」第 2 楽章 | Mutopia-2011/10/25-295（Chris Sawer、パブリックドメイン） | 0〜13（2/4 の 2 小節ずつ） | ♩=40 | 1:24 | 6 | 3.5 LU | 856 KB |
+| `talk_dawn.ogg` | ムソルグスキー「禿山の一夜」の終わり（夜明け） | `nobm_peak.ogg` と同じ（Robert Clausecker、CC BY 3.0） | 412〜427 | ♩=60 | 1:04 | 6 | 3.5 LU | 664 KB |
+
+- 大きさは書き出しで -16 LUFS（積分ラウドネス）にそろえ、ゲームの表（`volume_db` -4.0）で会話のねらい -20 LUFS にする。楽器の数は、編曲の MIDI のトラックの数（打楽器はティンパニだけ。緊迫の 2 曲）。
+- ループの終わりは、頭の小節の和音へ戻れる小節（主和音か属和音）で切った。つなぎ目の段差（`finish.py`）はどれも 0.25 以下。**耳では聴いていない。**
+- 「月光」の楽譜は CC BY-SA 2.5。改変したもの（この ogg）は、同じ条件の新しい版の CC BY-SA 3.0 で出す（2.5 の 4(b) が認める）。
+
 **12/1（段 2）から、騎士領の物語と亡者の話にも使う**: `kleine_peak.ogg`（モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章。修練の幻の隊の主題 `battle_trial`）、
 `fate_peak.ogg`（ベートーヴェン「運命」第 1 楽章。騎士領の最終章だけの曲 `battle_ruel_final`）、`nobm_peak.ogg`（ムソルグスキー「禿山の一夜」チェルノフのピアノ編。亡者の主題 `battle_dead`）。
 作りは「冬」山4 と同じ（転調なし。`arrange.py` の `FATE_PEAK_FORM`・`KLEINE_PEAK_FORM`・`NOBM_PEAK_FORM`）。楽譜は Mutopia（「運命」Mutopia-2017/11/05-941・「アイネ・クライネ」Mutopia-2007/01/01-900 は浄書者がパブリックドメインに、
