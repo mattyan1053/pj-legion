@@ -29,7 +29,7 @@ const WAIT_FRAMES := 3000
 
 ## 呼んだ自動の対戦（autoplay.gd。_expect と、キーを押す道具を借りる）。
 var _autoplay: Node
-## 選択肢を最初の答えだけで通すか（PR ごとの点検の story_shapes）。
+## 選択肢を最初の答えだけで通すか（autoplay.gd の story の story_shapes。長い検査）。
 var _first_answers_only := false
 
 
@@ -56,7 +56,7 @@ func run(app: Node, args: PackedStringArray) -> void:
 				await _versus(app, field, rules)
 
 
-## PR ごとの点検（autoplay.gd の story）: 形の違う話を 1 つずつ（shape_episodes）、長い検査と同じ道で通して、タイトルへ戻る。
+## autoplay.gd の story（長い検査だけ）: 形の違う話を 1 つずつ（shape_episodes）、長い検査と同じ道で通して、タイトルへ戻る。
 ## 選択肢は最初の答えだけ（全部の答えは、長い検査）。
 func story_shapes(app: Node) -> void:
 	_first_answers_only = true
@@ -151,7 +151,7 @@ func _story_campaign(app: Node, campaign: RefCounted, only: Array = []) -> void:
 ## 2. 2 つ目からの答えは、答えで替わる最初の場面から始める（話の一覧から、その場面の所で流れを始める。読み物の続きと同じ始め方）。
 ##    そこより前の場面は 1 つ目の答えで読んだもので、対戦もそこで通した。その場面が出撃準備と対戦の間か、より前に出撃準備があって対戦が後なら、頭から通す。
 ##    始めた所から後ろの、答えで替わらない場面（選択肢も (if …) の行も無い場面）は「飛ばす」で抜ける（1 つ目の答えで読んだ場面）。
-## PR ごとの点検（_first_answers_only）は、前の形のまま: 負けの道を別に通し（対戦の前の会話は「飛ばす」で抜け、決着の画面の「話の一覧へ」で戻る）、勝つ道を 1 度。
+## story_shapes（_first_answers_only）は、前の形のまま: 負けの道を別に通し（対戦の前の会話は「飛ばす」で抜け、決着の画面の「話の一覧へ」で戻る）、勝つ道を 1 度。
 func _story_episode(app: Node, episode: RefCounted) -> void:
 	if episode.has_battle() and _first_answers_only:
 		await _walk_from_list(app, episode, {"skim": func(_scene: RefCounted) -> bool: return true, "battle": func(screen: Node) -> Node:
@@ -173,7 +173,7 @@ func _story_episode(app: Node, episode: RefCounted) -> void:
 			var pick := mini(way, keys.size() - 1)
 			answers[choice] = pick
 			app.context.story.choose_answer(choice, keys[pick])
-		# 勝つのは、PR ごとの点検と同じ道（小さな盤で 1 手。対戦の画面の決まりも見る。story_checks.gd）。
+		# 勝つのは、autoplay.gd の story と同じ道（小さな盤で 1 手。対戦の画面の決まりも見る。story_checks.gd）。
 		var lose_first := way == 0 and not _first_answers_only
 		var steps := {"battle": func(screen: Node) -> Node:
 			if lose_first:
