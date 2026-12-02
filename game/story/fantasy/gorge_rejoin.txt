@@ -211,6 +211,8 @@ deploy = 3,17  2,6  5,17  3,6  2,17  1,7  6,17  4,6  3,16  2,7  5,16  1,6
 
 [enemy]
 army = military
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = supply
 unit = shield_trooper + iron_shield
 unit = sniper, level 2
@@ -220,3 +222,8 @@ unit = medic
 # 敵は北の隊に寄せて始まる。もとの位置（8,5 / 9,3 / 11,4）では、回復役が撃てるようになって（北の隊が耐えながら削れる）、
 # 人の側が易しくなりすぎた（人の側も CPU、部隊を変えて 96 局で 96 → 89%。docs/cpu-ai.md の「回復役の攻撃」）。
 deploy = 6,6  8,5  7,4
+
+[unlock]
+card = snare
+card = challenge
+card = aegis

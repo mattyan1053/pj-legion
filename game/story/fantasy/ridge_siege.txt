@@ -186,11 +186,16 @@ music = talk_ruel_bright
 
 [enemy]
 army = military
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = focus
 unit = shield_trooper + iron_shield
-unit = sniper
-unit = sniper
+unit = sniper, level 2
+unit = sniper, level 2
+# 狙撃のレベル 2 は、手札が入ってから（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 
 [unlock]
 item = regen_charm
 budget = 2
+card = disrupt
+card = rift

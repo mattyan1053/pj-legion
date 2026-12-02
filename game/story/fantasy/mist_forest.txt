@@ -202,17 +202,23 @@ music = talk_ruel_night
 
 [enemy]
 army = military
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = ranks
-unit = shield_trooper
-unit = shield_trooper
+unit = shield_trooper, level 2
+unit = shield_trooper, level 2
 unit = sniper, level 2
 unit = sniper, level 2
 # 狙撃は 2 体ともレベル 2 から始まる。CPU の危険の読みが変わって（#527）、人の側が勝ちすぎた（部隊を変えて 192 局で 92 → 80%）。
 unit = medic
+unit = commando
+# 盾のレベル 2 とコマンドーは、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 # 狙撃の 1 体は、本陣の左前（2 行先）から始まる。いつもの初期位置（本陣の前に固める）では、人の側が勝ちすぎた
 # （部隊を変えて 192 局で 88.5 → 81.8%。2 体とも前に出すと 75.0%。docs/cpu-ai.md の「ストーリーの話」）。
-deploy = 7,1  9,1  5,3  10,1  8,1
+deploy = 7,1  9,1  5,3  10,1  8,1  6,1
 
 [unlock]
 item = shadow_cloak
 budget = 2
+card = great_stitch
+card = sanctum
