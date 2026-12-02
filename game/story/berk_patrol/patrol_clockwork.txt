@@ -120,3 +120,7 @@ unit = pile
 unit = winder
 unit = winder
 # 歯車兵 3・杭打ち 1・巻き手 2。杭打ちを 2 にすると人の側が勝ちにくく、歯車兵か巻き手を 1 減らすと勝ちすぎる。数は docs/cpu-ai.md。
+
+[unlock]
+card = suppress
+card = blockade

@@ -234,3 +234,6 @@ unit = skeleton_archer, level 2
 # ほつれは 3 体ともレベル 2 から始まる。人の側の軍略を教わった軍略から選ぶようにして（#572）、人の側が勝ちすぎた（192 局で 92.7 → 87.5%）。
 [unlock]
 budget = 2
+card = snare
+card = orders
+card = reserves

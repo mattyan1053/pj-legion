@@ -214,3 +214,5 @@ deploy = 4,19  12,17  3,12  14,11  12,6  9,2  14,4
 
 [unlock]
 budget = 2
+card = disrupt
+card = fall_in

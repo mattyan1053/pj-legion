@@ -200,3 +200,7 @@ when = turn 4
 unit = crab, size 2
 cell = 0,7
 say = ピップ: 水場から、でっかい蟹が上がってきたっす！
+
+[unlock]
+card = supply
+card = resupply
