@@ -215,12 +215,16 @@ deploy = 8,19  0,12  10,19  2,12  7,19  1,13  11,19  1,12  9,19  3,12  6,19  0,1
 name = ヴァルト少佐の隊
 short = 少佐の隊
 army = military
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = ranks
 unit = shield_trooper + iron_shield, level 2
 unit = sniper
 unit = sniper
 unit = medic
+unit = shield_trooper
+# 2 体目の盾は、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 # 盾はレベル 2 から始まる。人の側の軍略を教わった軍略から選ぶようにして（#572）、人の側が勝ちすぎた（部隊を変えて 192 局で 90.1 → 87.5%。まだめやすの上）。
 # 狙撃 2 体は本陣の左右へ広く分けて始まる（盾と衛生兵は本陣の前）。いつもの初期位置（本陣の前に固める）では、まだ人の側が勝ちすぎた
 # （部隊を変えて 192 局で 87.5 → 83.3%。docs/cpu-ai.md の「ストーリーの話」）。
-deploy = 9,1  5,2  13,2  10,1
+deploy = 9,1  5,2  13,2  10,1  7,1

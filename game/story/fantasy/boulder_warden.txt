@@ -197,13 +197,18 @@ music = talk_ruel_tense
 
 [enemy]
 army = military
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = focus
-unit = shield_trooper
-unit = sniper
-unit = sniper
+unit = shield_trooper, level 2
+unit = sniper, level 2
+unit = sniper, level 2
+# 盾と狙撃のレベル 2 は、手札が入ってから（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 unit = commando
 unit = medic
 
 [unlock]
 item = dragon_scale
 budget = 2
+card = stitch
+card = starfall

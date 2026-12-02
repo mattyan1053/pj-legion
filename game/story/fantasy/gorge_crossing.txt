@@ -182,3 +182,11 @@ unit = sniper
 
 [unlock]
 item = speed_boots
+card = shove
+card = pull
+card = swap
+card = retreat
+card = restock
+card = ward
+card = interpose
+card = eruption

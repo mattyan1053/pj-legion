@@ -228,6 +228,8 @@ music = talk_ruel_bright
 [enemy]
 king_figure = skeleton_mage
 army = military
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = ranks
 unit = skeleton
 unit = skeleton
@@ -252,3 +254,5 @@ deploy = 1,0  2,2  4,2  5,2  11,2  12,2  14,0  15,2  2,1  8,1
 [unlock]
 item = trail_map
 budget = 2
+card = meditate
+card = recall

@@ -213,3 +213,7 @@ unit = skeleton_brute, level 2
 unit = skeleton_archer
 unit = skeleton_archer
 unit = skeleton_drummer
+
+[unlock]
+card = mourn
+card = warcry
