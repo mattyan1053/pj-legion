@@ -157,10 +157,10 @@ func test_story_music_comes_from_the_episode() -> void:
 				assert_false(Catalog.is_battle_music(played), "%s [%s]: 対戦のあとの会話に戦いの曲を鳴らさない" % [episode.id, scene.part])
 			elif Catalog.is_battle_music(played):
 				assert_eq(played, track, "%s [%s]: 対戦より前の会話の対戦の曲は、その話の対戦の曲（そのまま対戦へつながる）" % [episode.id, scene.part])
-	# 守り切る話は、相手の主題が無ければ緊迫した曲（主題のある話は、主題が先。docs/sound.md の「物語ごとの曲の設計」）。
+	# 守り切る話も、相手の主題（docs/sound.md の「物語ごとの曲の設計」）。
 	var hold: RefCounted = Story.campaign_by_id(&"berk_patrol").find_episode(&"patrol_shells")
 	var held: StringName = StoryBattle.new(hold, null).music()
-	assert_true(held == &"battle_tense" or Catalog.THEMES.has(held), "守り切る話は、緊迫した曲か相手の主題: %s" % held)
+	assert_true(Catalog.THEMES.has(held), "守り切る話は、相手の主題: %s" % held)
 
 
 func test_battle_tracks_are_loops_apart_from_the_menu() -> void:
@@ -200,24 +200,24 @@ func test_climax_starts_when_either_king_is_down_to_half() -> void:
 ## [before]・[after] で書いた話の曲。見本の物語の [before]・[after] の話（game/story/_template/first_battle.txt）に、対戦の曲を書き足して読む。
 func test_talk_music_defaults() -> void:
 	var path := "res://game/story/_template/first_battle.txt"
-	var text := FileAccess.get_file_as_string(path).replace("before_music = talk_calm\n", "music = battle_rout\nbefore_music = battle_rout\n")
+	var text := FileAccess.get_file_as_string(path).replace("before_music = talk_calm\n", "music = battle_lament\nbefore_music = battle_lament\n")
 	var Episode: GDScript = Story.military().episodes[0].get_script()
-	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_rout\n", "").replace("after_music = talk_berk_bright\n", ""), path)
+	var plain: RefCounted = Episode.parse(text.replace("before_music = battle_lament\n", "").replace("after_music = talk_berk_bright\n", ""), path)
 	assert_eq(plain.problems, PackedStringArray())
-	assert_eq(plain.before_talk_music(), &"battle_rout", "前の会話は、書かなければ、その話の対戦の曲")
+	assert_eq(plain.before_talk_music(), &"battle_lament", "前の会話は、書かなければ、その話の対戦の曲")
 	assert_eq(plain.after_talk_music(), Catalog.AFTER_TALK_MUSIC, "あとの会話は、書かなければ、落ち着いた曲")
-	var wrong: RefCounted = Episode.parse(text.replace("before_music = battle_rout", "before_music = battle_boss"), path)
+	var wrong: RefCounted = Episode.parse(text.replace("before_music = battle_lament", "before_music = battle_boss"), path)
 	assert_eq(wrong.problems.size(), 1, "前の会話に、対戦と違う戦いの曲は書けない")
 
 
 func test_battle_music_is_quieter_under_talk() -> void:
-	assert_eq(SceneFlow.music_offset_db(SceneFlow.TALK, &"battle_tense"), Catalog.TALK_BATTLE_DB, "会話の間の対戦の曲は小さく")
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.TALK, &"battle_lament"), Catalog.TALK_BATTLE_DB, "会話の間の対戦の曲は小さく")
 	assert_eq(SceneFlow.music_offset_db(SceneFlow.TALK, &"talk_calm"), 0.0, "会話の曲は表の大きさ")
-	assert_eq(SceneFlow.music_offset_db(SceneFlow.BATTLE, &"battle_tense"), 0.0, "対戦の場面では表の大きさ")
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.BATTLE, &"battle_lament"), 0.0, "対戦の場面では表の大きさ")
 	var sound := _sound()
-	sound.play_scene_music(&"battle_tense", Catalog.TALK_BATTLE_DB)
+	sound.play_scene_music(&"battle_lament", Catalog.TALK_BATTLE_DB)
 	var player: AudioStreamPlayer = sound._music[sound._active]
-	sound.play_scene_music(&"battle_tense")
+	sound.play_scene_music(&"battle_lament")
 	assert_true(sound._music[sound._active] == player, "会話から対戦へ同じ曲なら、鳴らし直さない")
 	assert_eq(sound.current_offset_db(), 0.0, "大きさだけ表の大きさへ戻す")
 	_drop(sound)
@@ -226,9 +226,9 @@ func test_battle_music_is_quieter_under_talk() -> void:
 func test_music_for_falls_back_to_the_scene_table() -> void:
 	assert_eq(SceneFlow.music_for(SceneFlow.TITLE, null), &"title")
 	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, SortieScene.make(null, null)), &"menu", "空の名前なら、場面の表の曲")
-	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, SortieScene.make(null, null, &"battle_tense")), &"battle_tense")
+	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, SortieScene.make(null, null, &"battle_lament")), &"battle_lament")
 	assert_eq(SceneFlow.music_for(SceneFlow.DECKS, DeckDetour.make(DeckRules.VERSUS, "setup.back", Unit.Side.PLAYER1, &"talk_calm")), &"talk_calm")
-	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, {"music": &"battle_tense"}), &"menu", "鍵で読む辞書は、曲を決めない")
+	assert_eq(SceneFlow.music_for(SceneFlow.SORTIE, {"music": &"battle_lament"}), &"menu", "鍵で読む辞書は、曲を決めない")
 
 
 func test_new_board_with_another_look_changes_the_music() -> void:
@@ -539,7 +539,7 @@ func test_music_sets_replace_tracks_of_the_same_kind() -> void:
 	assert_eq(arrangements.size(), Catalog.ARRANGEMENT_SETS.size(), "編曲の版の選択肢は、版の数だけ")
 	assert_true(arrangements.size() <= 7, "編曲の版は 1 行に収まる 7 つまで")
 	assert_eq(Settings.item(Settings.ARRANGEMENT)["default"], 0, "既定は 0 番の版")
-	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_last"]["path"], Catalog.CLASSICAL_DIR + "winter_peak4.ogg", "0 番の版（既定）は「冬」の山4")
+	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_climax"]["path"], Catalog.CLASSICAL_DIR + "winter_peak4.ogg", "0 番の版（既定）は「冬」の山4")
 	assert_eq(Catalog.ARRANGEMENT_SETS[0][&"battle_boss"]["path"], Catalog.CLASSICAL_DIR + "summer_peak.ogg", "山4 の中ボスは「夏」")
 	for of_set: Dictionary in Catalog.MUSIC_SETS + Catalog.ARRANGEMENT_SETS:
 		for track: StringName in of_set:
@@ -585,14 +585,14 @@ func test_arrangement_picks_the_version_only_in_the_arrangement_set() -> void:
 	var settings := Settings.new()
 	settings.set_value(Settings.ARRANGEMENT, 3)
 	Sound.apply_settings(settings)
-	assert_eq(Catalog.music_entry(&"battle_last")["path"], Catalog.MUSIC[&"battle_last"]["path"], "組が「いま」なら、版を選んでも、いまの曲")
+	assert_eq(Catalog.music_entry(&"battle_climax")["path"], Catalog.MUSIC[&"battle_climax"]["path"], "組が「いま」なら、版を選んでも、いまの曲")
 	settings.set_value(Settings.MUSIC_SET, Catalog.ARRANGEMENT_SET)
 	var paths := {}
 	for version in Catalog.ARRANGEMENT_SETS.size():
 		settings.set_value(Settings.ARRANGEMENT, version)
 		Sound.apply_settings(settings)
-		var path: String = Catalog.music_entry(&"battle_last")["path"]
-		assert_eq(path, Catalog.ARRANGEMENT_SETS[version][&"battle_last"]["path"])
+		var path: String = Catalog.music_entry(&"battle_climax")["path"]
+		assert_eq(path, Catalog.ARRANGEMENT_SETS[version][&"battle_climax"]["path"])
 		paths[path] = true
 		assert_eq(Catalog.music_entry(&"menu")["path"], Catalog.MUSIC[&"menu"]["path"], "編曲が差し替えない曲は、いまの曲のまま")
 	assert_eq(paths.size(), Catalog.ARRANGEMENT_SETS.size(), "版ごとに別の曲")
@@ -725,6 +725,6 @@ func test_episode_files_cannot_use_the_menu_music() -> void:
 
 ## 会話の曲を続ける出撃準備・部隊編成でも、対戦の曲は会話と同じく小さく。
 func test_battle_music_carried_into_the_sortie_stays_quiet() -> void:
-	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"battle_tense"), Catalog.TALK_BATTLE_DB)
-	assert_eq(SceneFlow.music_offset_db(SceneFlow.DECKS, &"battle_tense"), Catalog.TALK_BATTLE_DB)
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"battle_lament"), Catalog.TALK_BATTLE_DB)
+	assert_eq(SceneFlow.music_offset_db(SceneFlow.DECKS, &"battle_lament"), Catalog.TALK_BATTLE_DB)
 	assert_eq(SceneFlow.music_offset_db(SceneFlow.SORTIE, &"menu"), 0.0)
