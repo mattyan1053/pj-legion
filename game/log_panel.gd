@@ -356,11 +356,7 @@ func _side_color(side: int) -> Color:
 
 
 func _label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return UiTheme.colored_label(font_size, color)
 
 
 func _set_folded(label: Label, text: String, width: float) -> void:
