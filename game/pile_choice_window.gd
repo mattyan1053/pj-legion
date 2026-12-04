@@ -2,18 +2,24 @@ extends "res://game/window_base.gd"
 ## 番の始めに山が 0 枚のとき、再構築するか、引かずにペナルティを受けるかを選ぶ窓（docs/hand-cards.md の「山が尽きたとき」）。
 ## 2 つの選択肢を、ボタンと、何が起きるかの 1 文で並べる。選ぶまで閉じない（右クリック・Esc・窓の外でも閉じない）。
 ## 窓・選択肢の欄は決まった大きさ（docs/ui-theme.md の「枠の大きさ」）。
+## キーで操作していれば、開いたときに「再構築」を選んでおく（金の枠。Enter がそのまま効く）。開いてから PRESS_GUARD 秒は Enter を受けない
+## （前の操作の Enter の連打で、将が傷む選びが決まらないように）。
 
 const Text := preload("res://game/text.gd")
 
 const SIZE := Vector2(620.0, 310.0)
 const CHOICE_SIZE := Vector2(SIZE.x - 40.0, 78.0)
 const BUTTON_WIDTH := 150.0
+## 開いてから Enter を受けない秒数（会話の答えの OPTION_GUARD と同じ）。
+const PRESS_GUARD := 0.4
 
 ## 選んだ（rebuild なら再構築）。
 signal chosen(rebuild: bool)
 
 var _notes: Array[Label] = []
 var _status: Label
+var _rebuild: Button
+var _opened_msec := 0
 
 
 func setup(overlays: RefCounted) -> void:
@@ -45,6 +51,8 @@ func setup(overlays: RefCounted) -> void:
 		button.add_theme_font_size_override("font_size", 18)
 		button.theme_type_variation = UiTheme.BUTTON_PRIMARY if rebuild else &""
 		button.pressed.connect(_choose.bind(rebuild))
+		if rebuild:
+			_rebuild = button
 		row.add_child(button)
 		var note := Label.new()
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -63,6 +71,16 @@ func open_for(discards: int) -> void:
 	_notes[0].text = Text.t("battle.pile.rebuild.note", {"count": discards, "damage": Hand.REBUILD_DAMAGE})
 	_notes[1].text = Text.t("battle.pile.no_draw.note", {"damage": Hand.NO_DRAW_DAMAGE})
 	visible = true
+	_opened_msec = Time.get_ticks_msec()
+	select_if_keys(_rebuild)
+
+
+## 開いたばかりの Enter は受けない（食うだけ）。
+func _on_window_input(event: InputEvent) -> void:
+	if CardKeys.is_accept(event) and Time.get_ticks_msec() - _opened_msec < int(PRESS_GUARD * 1000.0):
+		get_viewport().set_input_as_handled()
+		return
+	super(event)
 
 
 func _choose(rebuild: bool) -> void:
@@ -83,6 +101,11 @@ func texts() -> Array[String]:
 ## 文が欄の 2 行に収まらずに切れているか（検査用）。
 func cut() -> bool:
 	return _notes.any(func(note: Label) -> bool: return note.get_line_count() > note.max_lines_visible)
+
+
+## 「再構築」のボタン（検査用）。
+func rebuild_button() -> Button:
+	return _rebuild
 
 
 func press_rebuild() -> void:

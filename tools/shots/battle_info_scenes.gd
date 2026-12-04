@@ -598,6 +598,26 @@ func _scene_hand_pile() -> bool:
 	return _scene.pile_window().visible
 
 
+## キーで操作しているときの、山が 0 枚の窓（開いたときに「再構築」に金の枠）。
+func _scene_hand_pile_keys() -> bool:
+	preload("res://game/input_kind.gd").keys = true
+	return await _scene_hand_pile()
+
+
+## キーで操作しているときの、捨てる札の窓（開いたときに最初の札に金の枠）。
+func _scene_hand_discard_keys() -> bool:
+	if _hand_battle(func(card: int) -> bool: return card >= 0) < 0:
+		return false
+	while Hand.of(_battle, Unit.Side.PLAYER1).size() <= Hand.KEEP + 1:
+		_battle.hands[Unit.Side.PLAYER1].append(Card.all()[Hand.of(_battle, Unit.Side.PLAYER1).size()])  # 撮るためだけ
+	_show()
+	preload("res://game/input_kind.gd").keys = true
+	_scene.press_end_turn()
+	_scene.pass_confirm_guard()
+	_scene.press_end_turn()
+	return _scene.discard_window().visible
+
+
 func _scene_hand_foe() -> bool:
 	_new_battle([OptionalRules.STRONGHOLD, OptionalRules.HAND])
 	if not _advance(func() -> bool: return _battle.turn >= 4 and _battle.phase == Unit.Side.PLAYER2 and not Hand.of(_battle, Unit.Side.PLAYER2).is_empty()):

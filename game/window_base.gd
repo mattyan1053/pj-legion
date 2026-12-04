@@ -23,6 +23,7 @@ const Palette := preload("res://game/ui_palette.gd")
 const Steady := preload("res://game/steady.gd")
 const KeyNav := preload("res://game/key_nav.gd")
 const KeyRing := preload("res://game/key_ring.gd")
+const InputKind := preload("res://game/input_kind.gd")
 
 ## 開いている間、後ろの場面の時間を止めるか（overlay_stack.gd の pausing）。開く前に決める。
 var pausing := false
@@ -116,6 +117,13 @@ func _input(event: InputEvent) -> void:
 	_on_window_input(event)
 	if _keys != null and not get_viewport().is_input_handled() and _keys.input(event):
 		get_viewport().set_input_as_handled()
+
+
+## 開いたときに、最後に使った入力がキーなら、control を選んでおく（金の枠が見え、何も選ばずの Enter がそれを押す。docs/keyboard.md）。
+## マウスなら何も選ばない（枠の見えないまま、Enter で決まらない）。窓を見せてから呼ぶ。
+func select_if_keys(control: Control) -> void:
+	if _keys != null and InputKind.keys and control != null:
+		_keys.select(control)
 
 
 ## キーボードで選ぶ道具（検査用。窓の中身から選び始めるものを決める窓は、start を渡す）。
