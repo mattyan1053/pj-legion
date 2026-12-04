@@ -79,10 +79,12 @@ func setup(overlays: RefCounted) -> void:
 		var slot := Button.new()
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE  # 当たり判定は _card_at
-		# キーボードでは、札を選ぶと乗せたことにし、Enter で選ぶ・外す（key_nav.gd。マウスはこの札を通らない）。
+		# 選ぶ・外すは、ボタンを押した道（pressed）を通す。押した音（sound.gd の ui_click）が、ほかの札の窓と同じに鳴る。
+		# マウスは並べる所が受けて（_on_row_input）、キーボードでは札を選ぶと乗せたことにし、Enter で（key_nav.gd。マウスはこの札を通らない）。
+		slot.pressed.connect(toggle.bind(i))
 		slot.set_meta(KeyNav.PRESS, func() -> void:
 			if not slot.disabled:
-				toggle(i))
+				slot.pressed.emit())
 		slot.mouse_entered.connect(func() -> void: _hover_card(i))
 		slot.mouse_exited.connect(func() -> void:
 			if _hover == i:
@@ -234,7 +236,7 @@ func _on_row_input(event: InputEvent) -> void:
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		var hit := card_at(_row.get_global_transform() * button.position)
 		if hit >= 0 and not _slots[hit].disabled:
-			toggle(hit)
+			_slots[hit].pressed.emit()
 		_row.accept_event()
 
 
