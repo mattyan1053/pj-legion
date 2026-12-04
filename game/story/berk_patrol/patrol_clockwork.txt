@@ -116,9 +116,12 @@ king = none
 unit = cog
 unit = cog
 unit = cog
+unit = cog
+unit = cog
 unit = pile
 unit = winder
 unit = winder
+# 歯車兵を 2 体、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 # 歯車兵 3・杭打ち 1・巻き手 2。杭打ちを 2 にすると人の側が勝ちにくく、歯車兵か巻き手を 1 減らすと勝ちすぎる。数は docs/cpu-ai.md。
 
 [unlock]

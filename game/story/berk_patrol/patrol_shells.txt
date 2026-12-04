@@ -181,16 +181,19 @@ king = none
 unit = crab
 unit = crab
 unit = crab
+unit = crab
 unit = shroom
 unit = shroom
 unit = shroom
 unit = shroom
 unit = spider
 unit = spider
+unit = spider
 unit = bat
 unit = bat
+# 殻蟹と糸蜘蛛を 1 体ずつ、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 # 群れは谷の上の段（いつもの本陣の前より 3 行、人の側へ寄った所）から始まる。
-deploy = 7,5  9,5  11,5  5,5  8,4  10,4  12,4  14,4  6,4  15,4  4,5
+deploy = 7,5  9,5  11,5  5,5  8,4  10,4  12,4  14,4  6,4  15,4  4,5  13,5  3,5
 # 殻蟹は 3 体（4 体目の場所 13,5 は空ける）。人の側の軍略を教わった軍略から選ぶようにして（#572）、守り切れなくなった（192 局で 59.4 → 68.8%。2 体減らすと 84.4%）。
 
 # 谷の水場から、2x2 の大きな殻蟹（大きい魔物の増援の見本。docs/big-monsters.md）が上がってくる。盤の左の端から歩いて入る。

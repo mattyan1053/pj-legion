@@ -109,6 +109,8 @@ music = talk_warden
 name = 黒い外套の一隊
 short = 黒外套
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 king = none
 # 長はパラディンの形。HP が半分を切ると、次の番の始めに 2x2 の夜の竜に変わる（docs/shifters.md）。
 unit = paladin, shift dragon 2
