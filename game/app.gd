@@ -20,6 +20,7 @@ const ScreenSize := preload("res://game/screen_size.gd")
 const WindowMode := preload("res://game/window_mode.gd")
 const UiTheme := preload("res://game/ui_theme.gd")
 const UiFeel := preload("res://game/ui_feel.gd")
+const InputKind := preload("res://game/input_kind.gd")
 const UnitLooks := preload("res://game/unit_looks.gd")
 const StageLook := preload("res://game/stage_look.gd")
 const PieceStyle := preload("res://game/piece_style.gd")
@@ -106,6 +107,7 @@ func _ready() -> void:
 			StageLook.set_effects(context.settings.value(key)))
 
 	add_child(UiFeel.new())  # ボタンにマウスが乗ったとき・押したときの小さな動き
+	add_child(InputKind.new())  # 最後に使った入力（キーかマウス）。案内の札を合わせる
 	var sound := Sound.new()
 	add_child(sound)
 	context.sound = sound

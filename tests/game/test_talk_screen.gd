@@ -517,3 +517,32 @@ func test_opening_the_log_by_keys_drops_the_key_choice() -> void:
 	assert_false(screen.talk_log().is_open(), "閉じたあとの Enter で、ログを開き直さない")
 	assert_eq(screen.line_index(), 1, "閉じたあとの Enter は、文を送る")
 	screen.free()
+
+
+## 下の案内は、最後に使った入力に合わせる（Issue #46 の 12/4「キーで送っていてもマウスの説明のまま」）。
+## マウスなら「クリック 次へ・右クリック 戻る・ホイール ログ」、キーなら「Enter 次へ・L ログ」。入力を替えたら、そのコマで替わる。
+func test_the_guide_follows_the_last_input() -> void:
+	var InputKind := preload("res://game/input_kind.gd")
+	var was := InputKind.keys
+	InputKind.keys = false
+	var screen := TalkScreen.new()
+	screen.talk = _narration_talk(TalkScene.Shape.MAP, ["地の文。", "次の文。"])
+	await settle(screen)
+	var mouse: String = screen._hint.parts_text()
+	assert_true(Text.t("common.key.click") in mouse and Text.t("common.key.wheel") in mouse, "マウスの案内でない: %s" % mouse)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_ENTER
+	key.pressed = true
+	assert_true(InputKind.note(key), "キーを押したら、キーに替わる")
+	await settle(screen)
+	var keys: String = screen._hint.parts_text()
+	assert_true("[%s] %s" % [Text.t("common.key.enter"), Text.t("talk.guide.next")] in keys, "キーの案内に Enter 次へが無い: %s" % keys)
+	assert_true("[%s] %s" % [Text.t("common.key.l"), Text.t("talk.guide.log")] in keys, "キーの案内に L ログが無い: %s" % keys)
+	assert_false(Text.t("common.key.click") in keys, "キーなのにクリックの案内: %s" % keys)
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(4.0, 0.0)
+	assert_true(InputKind.note(motion), "マウスを動かしたら、マウスに替わる")
+	await settle(screen)
+	assert_eq(screen._hint.parts_text(), mouse, "マウスに戻したら、マウスの案内に戻る")
+	screen.free()
+	InputKind.keys = was

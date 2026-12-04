@@ -602,6 +602,17 @@ func _scene_story_talk_allies() -> bool:
 	return _talk_until(0, 1) and talk.figures().size() == 2 and talk.figures().all(func(view: Control) -> bool: return view.side == 0)
 
 
+func _scene_story_talk_keys() -> bool:
+	if not await _scene_story_talk():
+		return false
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_ENTER
+	key.pressed = true
+	preload("res://game/input_kind.gd").note(key)  # キーで送っていることにする（会話の下の案内がキーの印に替わる）
+	await get_tree().process_frame
+	return true
+
+
 func _scene_story_talk_drill() -> bool:
 	return await _start_story(0) and await _talk_from_sortie()
 
