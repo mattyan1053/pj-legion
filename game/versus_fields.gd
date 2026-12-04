@@ -58,8 +58,9 @@ const FIELDS := [
 		TAGS: "field.ridge_path.tags",
 		NOTE: "field.ridge_path.note",
 	},
+	# 結晶の岩山は、話の盤（crystal_gorge）と別の、対戦モードの形（crystal_gorge_versus。真ん中の広場に拠点）。
 	{
-		ID: CRYSTAL_GORGE, MAP: "crystal_gorge",
+		ID: CRYSTAL_GORGE, MAP: "crystal_gorge_versus",
 		TAGS: "field.crystal_gorge.tags",
 		NOTE: "field.crystal_gorge.note",
 	},
