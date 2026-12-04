@@ -701,7 +701,7 @@ attack レオ 骸骨 20
 | `game/episode/talk_line.gd` | `Kind` に足し、作る関数（`speech`・`narration` と同じ形）と、問う関数（`is_narration()` と同じ形） | — |
 | `game/episode/episode_talks.gd` | 行の読み方（頭の印。`>` が地の文） | 書いても台詞か書き間違い |
 | `game/talk_scene.gd` の `Line` と、`game/story.gd` の `talk_of` | 画面へ渡す欄（地の文は `side` の `NARRATION_SIDE`）。行に付くものを足すときも、ここで写す | **黙って漏れる**（写し忘れると、画面に届かない） |
-| `game/talk_screen.gd` の `_show_line`・`game/talk_screen/talk_base.gd` の `fold_line`（折り返しの字）・`game/talk_log.gd` の `_row` | 出し方（札・字・寄せ） | **黙って漏れる**（台詞として出る） |
+| `game/talk_screen/talk_lines.gd` の `_show_line`・`game/talk_screen/talk_base.gd` の `fold_line`（折り返しの字）・`game/talk_log.gd` の `_row` | 出し方（札・字・寄せ） | **黙って漏れる**（台詞として出る） |
 | `tools/story_script.gd` の `_talk`、`tools/voice_check.gd`、`tools/wrap_audit_lib.gd` | 台本の書き方、声の点検（話し手の口調を見るか）、折り返しの字と幅 | **黙って漏れる**（台詞として扱う） |
 | `game/battle_cues.gd` の `line_of` | 対戦の途中の台詞に使えるか | **黙って漏れる** |
 
