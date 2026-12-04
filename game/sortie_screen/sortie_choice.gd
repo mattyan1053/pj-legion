@@ -24,7 +24,9 @@ func choose(id: String) -> void:
 func _refresh_deploy(deck: Deck) -> void:
 	var source: RefCounted = battle_source.copy()
 	source.human_deck = deck
-	var placed: Battle = source.make_setup(1).create_battle()
+	var setup: RefCounted = source.make_setup(1)
+	_show_cards(Unit.Side.PLAYER1, setup)  # 選んだ部隊の山札と必殺の札（対戦で使う形。解放した札だけ、足りなければ足す）
+	var placed: Battle = setup.create_battle()
 	source.placement.clear()
 	var usual: Battle = source.make_setup(1).create_battle()
 	var defaults: Array[Vector2i] = []
