@@ -4,7 +4,7 @@ exe は CI の `windows` の成果物 `pj-legion-windows` から。コンテナ�
 
 12/4 の通しの点検（Issue #46、`pr-body/issue46-sweep-1204.md` の 1 件目）で見つかった「山札が 0 枚の窓と捨てる札の窓で、何も選ばずの Enter が効かない」を直す。
 
-**#3 の PR（`claude/talk-guide-keys`。最後に使った入力を覚える `game/input_kind.gd`）と #4 の PR（`claude/discard-window-sound`）の上に積んでいる。** 先にそちらが入れば、この PR の差分はこの件だけになる。
+**#859（会話の下の札。最後に使った入力を覚える `game/input_kind.gd` を足した PR）の上に積んでいる**（#857 の捨てる札の窓の音も含む。#857 はマージ済み）。#859 が先に入れば、この PR の差分はこの件だけになる。
 
 ## 前後
 
