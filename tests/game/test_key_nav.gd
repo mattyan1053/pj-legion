@@ -278,6 +278,36 @@ func test_the_discard_window_by_keys() -> void:
 	window.free()
 
 
+## 捨てる札の窓: 札を選ぶ・外すは、マウスでもキーでも、ボタンを押した道（pressed。押した音が鳴る。sound.gd）を通る。
+func test_the_discard_window_cards_go_through_pressed() -> void:
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 4:
+		cards.append(Card.all()[i % Card.all().size()])
+	window.open_with(cards, 1, 3)
+	await settle(window)
+	var slot: Button = null
+	for found: Node in window.find_children("*", "Button", true, false):
+		if (found as Button).has_meta(KeyNav.PRESS):
+			slot = found
+			break
+	var presses: Array[int] = []
+	slot.pressed.connect(func() -> void: presses.append(1))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = window.card_rect(0).get_center() - window.row_rect().position
+	window._on_row_input(click)
+	assert_eq(presses.size(), 1, "クリックで選ぶと pressed を通る")
+	assert_eq(window.picked_cards().size(), 1)
+	(slot.get_meta(KeyNav.PRESS) as Callable).call()
+	assert_eq(presses.size(), 2, "キーで外すと pressed を通る")
+	assert_eq(window.picked_cards().size(), 0)
+	window.free()
+
+
 ## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
 func _list_screen(path: String) -> Node:
 	var context := AppContext.new()
@@ -494,6 +524,32 @@ func test_board_arrows_follow_the_camera() -> void:
 	assert_eq(Keys.board_step(Vector2.UP, PI / 2.0), Vector2i(-1, 0), "横から見れば、上は盤の横")
 	var up := Keys.board_step(Vector2.UP, PI / 4.0 - 0.01) as Vector2i
 	assert_true(absi(up.x) + absi(up.y) == 1, "斜めから見ても、1 マスずつ")
+
+
+## 盤のマスの枠（game/cell_keys.gd）: 対戦の盤と初期位置の縮図が同じ部品を使う。矢印の向きと、盤の端で止まること。
+func test_the_cell_frame_stops_at_the_edge() -> void:
+	var CellKeys: GDScript = load("res://game/cell_keys.gd")
+	assert_eq(CellKeys.arrow(KEY_UP), Vector2i.UP)
+	assert_eq(CellKeys.arrow(KEY_RIGHT), Vector2i.RIGHT)
+	assert_eq(CellKeys.arrow(KEY_ENTER), Vector2i.ZERO, "矢印のほかは向きにならない")
+	var keys: RefCounted = CellKeys.new()
+	assert_false(keys.is_on(), "はじめは枠が無い")
+	assert_false(keys.clear(), "無い枠は消えない")
+	keys.place(Vector2i(0, 1))
+	assert_true(keys.move(Vector2i.UP, Vector2i(3, 3)), "盤の中へは動く")
+	assert_false(keys.move(Vector2i.UP, Vector2i(3, 3)), "盤の端で止まる（回らない）")
+	assert_false(keys.move(Vector2i.LEFT, Vector2i(3, 3)))
+	assert_eq(keys.cell, Vector2i(0, 0))
+	assert_true(keys.clear())
+	assert_false(keys.is_on())
+
+
+## 盤のマスの枠を、画面ごとに写しで持たない（game/cell_keys.gd を使う）。
+func test_board_cell_frames_use_one_part() -> void:
+	for path: String in ["res://game/battle_screen/screen_keys.gd", "res://game/deploy_map.gd"]:
+		var code := FileAccess.get_file_as_string(path)
+		assert_true(code.contains("CellKeys.new()"), "%s が盤のマスの枠に game/cell_keys.gd を使う" % path)
+		assert_false(code.contains("var _key_cell"), "%s が枠のマスを自分で持つ（写し）" % path)
 
 
 ## 初期位置の縮図をキーで動かしている間に、Tab でほかのボタンへ移る・マウスを動かすと、縮図を動かすのをやめる。

@@ -33,7 +33,7 @@
 
 ## 手札の山
 
-コード: `game/deck_screen/deck_editor.gd`（欄。`_build_pile_box`）、`game/card_pile_window.gd`（窓）。札と山の決まりは `docs/hand-cards.md`。
+コード: `game/deck_screen/deck_choices.gd`（欄。`_build_pile_box`）、`game/card_pile_window.gd`（窓）。札と山の決まりは `docs/hand-cards.md`。
 テスト: `tests/game/test_deck_library.gd`（書いて読む）、`tests/game/test_steady_frames.gd`（窓の札と説明の枠）、自動の対戦（`game/autoplay/title_checks.gd` の `_visit_decks`）。
 
 - 対戦用の部隊と、札を 1 枚でも解放した物語のストーリー用の部隊に、組む画面の部隊の並びの下に「山札」の欄（`docs/story-hand.md`）。大きさは決まっている（`Steady` の印 `decks.pile`）。

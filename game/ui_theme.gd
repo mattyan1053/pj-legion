@@ -184,6 +184,18 @@ static func outlined_label(font_size: int, outline := 4) -> Label:
 	return label
 
 
+## 色 color の文のラベル（クリックは通す）。outline が 0 以上なら、輪郭の太さも決める（負ならテーマのまま）。
+## 窓と帯の中の文（ログ・会話・解放の窓・対戦の途中の会話）の _label の土台。
+static func colored_label(font_size: int, color: Color, outline := -1) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if outline >= 0:
+		label.add_theme_constant_override("outline_size", outline)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
 ## 札の上の、真ん中にそろえた文 text のラベル（クリックは通す）。話の一覧・マップ選択・セーブのスロットの _label の土台。
 static func caption_label(text: String, font_size: int, outline := 5) -> Label:
 	var label := outlined_label(font_size, outline)

@@ -14,6 +14,7 @@ const UnitIcons := preload("res://game/unit_icons.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const Names := preload("res://game/names.gd")
 const KeyNav := preload("res://game/key_nav.gd")
+const CellKeys := preload("res://game/cell_keys.gd")
 
 ## 置き方が変わった（offsets() で読む）。
 signal changed
@@ -47,8 +48,8 @@ var _hovered := -1
 var _team_colors: Array[Color] = []
 var _texture: Texture2D
 var _selected := -1
-## キーボードで動かしているマス（docs/keyboard.md）。NO_CELL なら、キーで動かしていない。
-var _key_cell := Deployment.NO_CELL
+## キーボードで動かしているマスの枠（docs/keyboard.md）。出ていなければ、キーで動かしていない。
+var _keys := CellKeys.new()
 
 
 func _init() -> void:
@@ -60,56 +61,46 @@ func _init() -> void:
 func start_keys() -> void:
 	if read_only or _battle == null:
 		return
-	_key_cell = _cells[0] if not _cells.is_empty() else Vector2i(_battle.board.size / 2)
-	hover_cell(_key_cell)
+	_keys.place(_cells[0] if not _cells.is_empty() else Vector2i(_battle.board.size / 2))
+	hover_cell(_keys.cell)
 	queue_redraw()
 
 
 ## キーボードで縮図を動かしているか。
 func is_keying() -> bool:
-	return _key_cell != Deployment.NO_CELL
+	return _keys.is_on()
 
 
 ## キーボードで動かしているマス（検査用）。
 func key_cell() -> Vector2i:
-	return _key_cell
+	return _keys.cell
 
 
 ## キーボードで動かすのをやめる。
 func stop_keys() -> void:
-	if _key_cell == Deployment.NO_CELL:
+	if not _keys.clear():
 		return
-	_key_cell = Deployment.NO_CELL
 	hover_cell(Deployment.NO_CELL)
 	queue_redraw()
 
 
 ## キーで動かしている間の矢印と Enter（受けたら真）。Esc は持ち主が受ける（駒を選んでいればやめ、なければ stop_keys）。
 func key_input(event: InputEvent) -> bool:
-	if _key_cell == Deployment.NO_CELL or not (event is InputEventKey and event.pressed):
+	if not _keys.is_on() or not (event is InputEventKey and event.pressed):
 		return false
-	var step := Vector2i.ZERO
-	match (event as InputEventKey).physical_keycode:
-		KEY_UP:
-			step = Vector2i.UP
-		KEY_DOWN:
-			step = Vector2i.DOWN
-		KEY_LEFT:
-			step = Vector2i.LEFT
-		KEY_RIGHT:
-			step = Vector2i.RIGHT
-		KEY_ENTER, KEY_KP_ENTER:
-			if not event.echo:
-				press_cell(_key_cell)
-			return true
-		KEY_TAB:
-			stop_keys()  # ほかのボタンへ移る（Tab は画面の側が受ける）
-			return false
-		_:
-			return false
-	var board: Vector2i = _battle.board.size
-	_key_cell = (_key_cell + step).clamp(Vector2i.ZERO, board - Vector2i.ONE)
-	hover_cell(_key_cell)
+	var code := (event as InputEventKey).physical_keycode
+	var step := CellKeys.arrow(code)
+	if step == Vector2i.ZERO:
+		match code:
+			KEY_ENTER, KEY_KP_ENTER:
+				if not event.echo:
+					press_cell(_keys.cell)
+				return true
+			KEY_TAB:
+				stop_keys()  # ほかのボタンへ移る（Tab は画面の側が受ける）
+		return false
+	_keys.move(step, _battle.board.size)
+	hover_cell(_keys.cell)
 	queue_redraw()
 	return true
 
@@ -352,9 +343,9 @@ func _draw() -> void:
 		draw_texture_rect(UnitIcons.texture(_kinds[_selected], _side), box, false)
 		draw_rect(box.grow(3.0), Color(Palette.ACCENT, 0.35), false, 4.0)
 		draw_rect(box.grow(1.0), Palette.ACCENT, false, 2.0)
-	if _key_cell != Deployment.NO_CELL:
+	if _keys.is_on():
 		# キーで動かしているマス: 金の枠。
-		var key_box := Rect2(rect.position + Vector2(_key_cell) * cell_px, Vector2.ONE * cell_px).grow(1.0)
+		var key_box := Rect2(rect.position + Vector2(_keys.cell) * cell_px, Vector2.ONE * cell_px).grow(1.0)
 		draw_rect(key_box.grow(1.5), Color(Palette.ACCENT, 0.35), false, 4.0)
 		draw_rect(key_box, Palette.ACCENT, false, 2.0)
 	_draw_frame(rect, cell_px)

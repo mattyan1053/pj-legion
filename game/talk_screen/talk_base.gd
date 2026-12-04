@@ -4,6 +4,7 @@ extends Node
 
 const Text := preload("res://game/text.gd")
 const KeyMarks := preload("res://game/key_marks.gd")
+const InputKind := preload("res://game/input_kind.gd")
 const Palette := preload("res://game/ui_palette.gd")
 const EffectParts := preload("res://game/effect_parts.gd")
 const AppContext := preload("res://game/app_context.gd")
@@ -118,6 +119,9 @@ var _item_face: Control  # item_icon.gd
 var _item_frame: PanelContainer
 var _trait_face: Control  # trait_icon.gd（軍略の知らせ。持ち物と同じ額に入れる）
 var _hint: KeyMarks
+## 下の案内を、選ぶ間のもの・キーの印で出しているか（最後に使った入力が替わったら出し直す。talk_ask.gd の _set_guide）。
+var _guide_asking := false
+var _guide_keys := false
 var _count: Label
 var _skip: HoldButton
 var _log_button: Button
@@ -182,9 +186,4 @@ static func _floor_shade() -> TextureRect:
 
 
 func _label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_constant_override("outline_size", 4)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return UiTheme.colored_label(font_size, color, 4)
