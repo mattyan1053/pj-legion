@@ -599,3 +599,59 @@ func test_moving_the_choice_plays_the_move_sound() -> void:
 	assert_eq(moves[0], 3, "選ぶのをやめたときは鳴らさない")
 	KeyNav.moved_sound = before
 	root.free()
+
+
+## 山が 0 枚の窓: キーで操作していれば、開いたときに「再構築」を選んでおき、Enter がそのまま効く（Issue #46 の 12/4）。
+## 開いてすぐの Enter は受けない（前の操作の連打で、将が傷む選びが決まらないように）。マウスなら何も選ばず、Enter で決まらない。
+func test_the_pile_window_starts_on_rebuild_by_keys() -> void:
+	var InputKind := preload("res://game/input_kind.gd")
+	var was := InputKind.keys
+	for by_keys: bool in [false, true]:
+		InputKind.keys = by_keys
+		var window: Control = load("res://game/pile_choice_window.gd").new()
+		window.setup(OverlayStack.new())
+		await settle(window)
+		var chosen: Array = []
+		window.chosen.connect(func(rebuild: bool) -> void: chosen.append(rebuild))
+		window.open_for(4)
+		await settle(window)
+		var keys: KeyNav = window.keys()
+		if not by_keys:
+			assert_true(keys.current() == null, "マウスなら、何も選ばない")
+			window.get_viewport().push_input(_key(KEY_ENTER))
+			assert_eq(chosen, [], "マウスなら、何も選ばずの Enter では決まらない")
+		else:
+			assert_eq(keys.current(), window.rebuild_button(), "キーなら、開いたときに「再構築」を選んでおく")
+			window.get_viewport().push_input(_key(KEY_ENTER))
+			assert_eq(chosen, [], "開いてすぐの Enter は受けない")
+			window._opened_msec -= int(window.PRESS_GUARD * 1000.0) + 1
+			window.get_viewport().push_input(_key(KEY_ENTER))
+			assert_eq(chosen, [true], "少し待てば、Enter で「再構築」")
+		window.free()
+	InputKind.keys = was
+
+
+## 捨てる札の窓: キーで操作していれば、開いたときに最初の札を選んでおき、Enter で選ぶ。そろったら「決定」へ移り、続けて Enter で決まる。
+func test_the_discard_window_starts_on_the_first_card_by_keys() -> void:
+	var InputKind := preload("res://game/input_kind.gd")
+	var was := InputKind.keys
+	InputKind.keys = true
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 4:
+		cards.append(Card.all()[i % Card.all().size()])
+	var decided: Array = []
+	window.decided.connect(func(chosen: Array[int]) -> void: decided.append(chosen))
+	window.open_with(cards, 1, 3)
+	await settle(window)
+	var keys: KeyNav = window.keys()
+	assert_true(keys.current() != null, "キーなら、開いたときに札を選んでおく")
+	window.get_viewport().push_input(_key(KEY_ENTER))
+	assert_eq(window.picked_cards(), [cards[0]] as Array[int], "Enter で最初の札を選ぶ")
+	assert_true(keys.current() is Button and (keys.current() as Button).text == Text.t("battle.discard.ok"), "そろったら「決定」へ移る")
+	window.get_viewport().push_input(_key(KEY_ENTER))
+	assert_eq(decided.size(), 1, "続けて Enter で決まる")
+	window.free()
+	InputKind.keys = was
