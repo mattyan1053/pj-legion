@@ -18,7 +18,7 @@ sf2="${SF2:-/usr/share/sounds/sf2/FluidR3_GM.sf2}"
 [ -f "$sf2" ] || { echo "サウンドフォントが無い: $sf2（apt install fluid-soundfont-gm）" >&2; exit 1; }
 work="${WORK:-$(mktemp -d)}"
 [ -n "${WORK:-}" ] || trap 'rm -rf "$work"' EXIT
-mkdir -p "$out"
+mkdir -p "$work" "$out"
 
 # 1. 楽譜（Mutopia の LilyPond 2.12 の原稿）を 2.24 の書き方に直し、パートごとの MIDI にする。
 #    winter: 「冬」第 1 楽章、summer: 「夏」第 3 楽章 Presto、spring: 「春」第 1 楽章、autumn: 「秋」第 1 楽章。
