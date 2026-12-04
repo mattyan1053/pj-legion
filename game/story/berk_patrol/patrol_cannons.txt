@@ -150,10 +150,13 @@ unit = gear_gun
 unit = winder
 unit = winder
 unit = winder
+unit = winder
+unit = cog
 unit = cog
 unit = cog
 unit = cog
 unit = pile
-deploy = 7,4  13,4  7,3  13,3  10,2  8,5  12,5  10,5  10,4
+# 歯車兵と巻き手を 1 体ずつ、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
+deploy = 7,4  13,4  7,3  13,3  10,2  8,5  12,5  10,5  10,4  9,4  11,4
 # 歯車砲 2・巻き手 3・歯車兵 3・杭打ち 1 と、ターン 3 の 2x2 の歯車兵。巻き手 2・歯車兵 2 では人の側が 9 割を超え、
 # 巻き手か歯車兵の片方だけを 3 にすると 8〜9 割。巻き手を 3 にすると直る数が増える。数は docs/cpu-ai.md。
