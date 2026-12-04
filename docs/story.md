@@ -421,7 +421,7 @@ music = talk_berk_bright
 
 部屋を足すときは、`room_looks.gd` の `LAYOUTS`（床・壁・家具の置き場所）か `LIGHTS`（光）に書き、`ROOMS` に組を 1 行足す。
 屋内で話す場面（家・砦・天幕の中、蔵、礼拝堂など。地の文が庭や石壁の上と言っていない所）には、外の景色でなく部屋を当てる。
-騎士領の話のどの場面にどの部屋を当てたかは、`tests/game/test_room_view.gd` の `INDOOR_SCENES` が見る（#771）。
+騎士領の話のどの場面にどの部屋を当てたかは、`tests/game/test_room_view.gd` の `INDOOR_SCENES` が見る。
 
 ### 読み物の長さ
 
