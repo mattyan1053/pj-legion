@@ -1,7 +1,7 @@
 # 決着の画面
 
 コード: `game/result_summary.gd`（何を出すか。ノードに依存しない）、`game/stats_text.gd`（陣営の 1 行と表の列）、`game/result_screen.gd`（段階的に出す。継ぐ順に `game/result_screen/result_base.gd`（調整値と部品）・`result_remark.gd`（負けたときの話し手のひとこと）・`result_table.gd`（詳しい戦績の表）・`result_actions.gd`（行き先のボタンと入力の案内））、`game/result_glow.gd`（幕と見出しの間の光と粒）、`game/result_burst.gd`（見出しの後ろの光の筋と輪）、`game/ui_taper.gd`（板の見出しの左右の線）。
-テスト: `tests/game/test_result_summary.gd`、`tests/game/test_stats_text.gd`、`tests/game/test_result_table.gd`（詳しい戦績の表）、自動の対戦（`game/autoplay/board_checks.gd` の `_queue_result_scene`）。
+テスト: `tests/game/test_result_summary.gd`、`tests/game/test_stats_text.gd`、`tests/game/test_result_table.gd`（詳しい戦績の表）、自動の対戦（`game/autoplay/result_checks.gd` の `_queue_result_scene`）。
 数えるのは `BattleStats`（`docs/battle-stats.md`）。
 
 ## 出し方

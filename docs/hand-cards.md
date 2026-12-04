@@ -5,7 +5,7 @@
 `rules/deck.gd`（`Deck.cards`。部隊の山）、`rules/cpu/cpu_cards.gd`（CPU）、`game/random_squad.gd`（ランダム編成の山）、
 `game/battle_hud/hud_hand.gd`（手札の帯と必殺の札の欄）、`game/battle_screen/screen_input.gd` の `press_card`。
 テスト: `tests/rules/test_hand.gd`、`tests/rules/test_hand_cards.gd`（札ごとの効果）、`tests/rules/test_card_coverage.gd`、`tests/rules/test_damage_order.gd`（構えの段）、`tests/game/test_steady_frames.gd`（帯の大きさ）、`tests/game/test_card_flight.gd`（札の顔と、使ったときの演出）、`tests/game/test_card_art.gd`（札ごとの絵）、`tests/game/test_battle_record.gd`（リプレイ）、
-`tests/tools/test_cpu_match.gd`（使った札の数え）、自動の対戦の場面 `hand`（`game/autoplay/board_checks.gd`）と、部隊編成の「おまかせ」（`game/autoplay/title_checks.gd`）。
+`tests/tools/test_cpu_match.gd`（使った札の数え）、自動の対戦の場面 `hand`（`game/autoplay/action_checks.gd`）と、部隊編成の「おまかせ」（`game/autoplay/title_checks.gd`）。
 
 人間の決め（Issue #47 の 11/29）: 手札を入れる。1 ターンに 1 枚の縛りは外す（ためて一気に使える）。ターンの終わりの手札は 3 枚まで（超えたら選んで捨てる）。
 山は部隊編成で組む。山が尽きて引くときはペナルティ。使わずに捨てる手と、ささやかな得（兵 1 人、次の自分のターンの始めまで受けるダメージ -1）。

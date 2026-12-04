@@ -11,12 +11,13 @@ extends "res://game/battle_screen/screen_input.gd"
 
 const KeyNav := preload("res://game/key_nav.gd")
 const CardKeys := preload("res://game/card_keys.gd")
+const CellKeys := preload("res://game/cell_keys.gd")
 
 ## 枠のマスがこの割合より画面の端に寄ったら、カメラを寄せる（上下・左右の両端）。
 const KEY_VIEW_EDGE := 0.15
 
-## キーで動かしている盤のマス（無ければ NO_CELL）。
-var _key_cell := NO_CELL
+## キーで動かしている盤のマスの枠。
+var _keys := CellKeys.new()
 ## 帯・メニュー・手札のボタンを選ぶ道具（最初のキーで作る）。
 var _hud_keys: KeyNav
 
@@ -31,16 +32,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		super(event)
 		return
 	var key := event as InputEventKey
-	var step := _arrow(key.physical_keycode)
-	if step != Vector2.ZERO:
+	var step := CellKeys.arrow(key.physical_keycode)
+	if step != Vector2i.ZERO:
 		get_viewport().set_input_as_handled()
 		hud_keys().clear()
-		move_key_cell(step)
+		move_key_cell(Vector2(step))
 		return
 	match key.physical_keycode:
 		KEY_TAB:
 			get_viewport().set_input_as_handled()
-			if _key_cell != NO_CELL:
+			if _keys.is_on():
 				hover(NO_CELL)  # ボタンへ移ったら、マウスが帯の上へ行ったのと同じに、盤のマスの説明をやめる（枠のマスは覚えておく）
 			hud_keys().input(event)
 			return
@@ -51,9 +52,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				hud_keys().input(event)
 				return
-			if _key_cell != NO_CELL:
+			if _keys.is_on():
 				get_viewport().set_input_as_handled()
-				click_cell(_key_cell)
+				click_cell(_keys.cell)
 				return
 		KEY_ESCAPE:
 			if key.echo:
@@ -62,7 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				hud_keys().clear()
 				return
-			if _key_cell != NO_CELL:
+			if _keys.is_on():
 				get_viewport().set_input_as_handled()
 				if not cancel():
 					_drop_keys()
@@ -72,21 +73,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 盤のマスの枠を、画面の向き way（上が (0, -1)）へ 1 マス動かす。枠が無ければ、出すだけ。
 func move_key_cell(way: Vector2) -> void:
-	var before := _key_cell
-	if _key_cell == NO_CELL:
-		_key_cell = _key_start()
+	var moved := true
+	if not _keys.is_on():
+		_keys.place(_key_start())
 	else:
-		_key_cell = (_key_cell + board_step(way, _rig.rotation.y)).clamp(Vector2i.ZERO, battle.board.size - Vector2i.ONE)
-	hover(_key_cell)
-	_board_view.set_key_frame(_key_cell)
-	_keep_in_view(_key_cell)
-	if _key_cell != before:
+		moved = _keys.move(board_step(way, _rig.rotation.y), battle.board.size)
+	hover(_keys.cell)
+	_board_view.set_key_frame(_keys.cell)
+	_keep_in_view(_keys.cell)
+	if moved:
 		context.play_sound(&"ui_move")
 
 
 ## キーで動かしている盤のマス（無ければ NO_CELL。検査とスクリーンショットの道具用）。
 func key_cell() -> Vector2i:
-	return _key_cell
+	return _keys.cell
 
 
 ## 帯・メニュー・手札のボタンを選ぶ道具（検査とスクリーンショットの道具用にも）。
@@ -146,20 +147,6 @@ func _build_stage() -> void:
 func _drop_keys() -> void:
 	if _hud_keys != null:
 		_hud_keys.clear()
-	if _key_cell != NO_CELL:
-		_key_cell = NO_CELL
+	if _keys.clear():
 		hover(NO_CELL)
 		_board_view.set_key_frame(NO_CELL)
-
-
-static func _arrow(code: Key) -> Vector2:
-	match code:
-		KEY_UP:
-			return Vector2.UP
-		KEY_DOWN:
-			return Vector2.DOWN
-		KEY_LEFT:
-			return Vector2.LEFT
-		KEY_RIGHT:
-			return Vector2.RIGHT
-	return Vector2.ZERO
