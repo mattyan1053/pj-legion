@@ -25,6 +25,10 @@ sortie.lesson,覚えること
 sortie.goal,勝利条件
 sortie.enemy,敵の部隊　{name}
 sortie.troops,出撃する部隊
+sortie.cards,山札 {deck} 枚・必殺の札 {specials} 枚
+sortie.cards.deck_only,山札 {deck} 枚
+sortie.cards.specials_only,必殺の札 {specials} 枚だけ
+sortie.cards.none,札なし
 sortie.go,出撃
 sortie.level,Lv{level}
 sortie.face.level,{unit} Lv{level}
