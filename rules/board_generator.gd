@@ -12,7 +12,7 @@ extends RefCounted
 
 enum Stage {
 	PLAIN = 1,  ## 中央平原: 障害物は少なめ、中央は空ける
-	LABYRINTH = 2,  ## 迷宮回廊: 2 マスおきの格子の壁に、ところどころ穴を空ける
+	LABYRINTH = 2,  ## 迷宮回廊: 2 マスおきの格子の壁に、ところどころ穴を空ける。中央は広場にする
 	TWIN_SPRINGS = 3,  ## 双子結晶: 中央を大きな壁でふさぎ、左右の道に分ける
 }
 
@@ -35,6 +35,9 @@ const BATTERY_STAGES: Array[Stage] = [Stage.PLAIN, Stage.LABYRINTH]
 ## 迷宮回廊の回復の泉を、本陣の列から左右へ離す量と、真ん中の行から自分の本陣の側へ寄せる量。
 const SPRING_SPREAD := 5
 const SPRING_SETBACK := 7
+## 迷宮回廊で、盤の真ん中の壁を外す広さ（中心から、上下左右にこのマス数。30 x 30 なら x,y: 12〜17 の 6 x 6）。
+## 拠点はこの広場の辺りに置かれる。細い道の中に拠点があると、騎士領が居座りやすく、連邦の勝率が下がった（docs/map-objects.md の「拠点」）。
+const LABYRINTH_PLAZA := 3
 const WALL_RATIO := 0.10
 const FOREST_RATIO := 0.15
 ## 連結しない盤面ができたら、シードをずらして作り直す回数。尽きたら壁を削ってつなぐ。
@@ -92,6 +95,8 @@ static func generate(stage: Stage, map_seed: int, size := DEFAULT_SIZE) -> Board
 				_clear_obstacles(board, protected, Rect2i(center - Vector2i(3, 3), Vector2i(6, 6)))
 			Stage.LABYRINTH:
 				_build_labyrinth(board, protected, rng)
+				# 中央の広場（LABYRINTH_PLAZA）の壁は除く。
+				_clear_obstacles(board, protected, Rect2i(center - Vector2i(LABYRINTH_PLAZA, LABYRINTH_PLAZA), Vector2i(2 * LABYRINTH_PLAZA, 2 * LABYRINTH_PLAZA)))
 			Stage.TWIN_SPRINGS:
 				_scatter(board, protected, rng)
 				# 中央の横長の帯（30 x 30 なら x:10〜20, y:12〜18）を壁でふさぐ。
