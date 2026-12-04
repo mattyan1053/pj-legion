@@ -210,9 +210,12 @@ unit = skeleton
 unit = skeleton
 unit = skeleton
 unit = skeleton_brute, level 2
+unit = skeleton_brute
+unit = skeleton_archer
 unit = skeleton_archer
 unit = skeleton_archer
 unit = skeleton_drummer
+# 骸骨射手と骸骨重兵を 1 体ずつ、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 
 [unlock]
 card = mourn

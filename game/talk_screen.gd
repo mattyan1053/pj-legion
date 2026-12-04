@@ -307,6 +307,7 @@ func _process(delta: float) -> void:
 		_text.visible_characters = int(_shown)
 	_ask_if_due()
 	_ask_name_if_due()
+	_follow_input_kind()
 	_hint.modulate.a = 1.0 if not is_line_shown() else 0.5 + 0.5 * (0.5 + 0.5 * cos(_elapsed * TAU / BLINK_PERIOD))
 
 

@@ -207,10 +207,13 @@ unit = needle
 # 骸骨重兵は 2x2 の大きい魔物（docs/big-monsters.md）。書いたマス 12,6 が左上。
 # 大きくしたぶん、骸骨射手 2 体と大蝙蝠 2 体を外した（外さないと 88% → 60% ほど。docs/cpu-ai.md の「いまの集計」）。
 # CPU が大きい駒を占めるマス全体で動かすようになって（回り道で将へ来る）、糸針も 1 体外した（docs/cpu-ai.md の「いまの集計」）。
-unit = skeleton_brute, size 2
+unit = skeleton_brute, size 2, level 2
 unit = bat
 unit = bat
+# 大きい骸骨重兵のレベル 2 は、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 deploy = 4,19  12,17  3,12  14,11  12,6  9,2  14,4
 
 [unlock]
 budget = 2
+card = disrupt
+card = fall_in
