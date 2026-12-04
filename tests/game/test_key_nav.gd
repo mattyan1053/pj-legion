@@ -278,6 +278,36 @@ func test_the_discard_window_by_keys() -> void:
 	window.free()
 
 
+## 捨てる札の窓: 札を選ぶ・外すは、マウスでもキーでも、ボタンを押した道（pressed。押した音が鳴る。sound.gd）を通る。
+func test_the_discard_window_cards_go_through_pressed() -> void:
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 4:
+		cards.append(Card.all()[i % Card.all().size()])
+	window.open_with(cards, 1, 3)
+	await settle(window)
+	var slot: Button = null
+	for found: Node in window.find_children("*", "Button", true, false):
+		if (found as Button).has_meta(KeyNav.PRESS):
+			slot = found
+			break
+	var presses: Array[int] = []
+	slot.pressed.connect(func() -> void: presses.append(1))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = window.card_rect(0).get_center() - window.row_rect().position
+	window._on_row_input(click)
+	assert_eq(presses.size(), 1, "クリックで選ぶと pressed を通る")
+	assert_eq(window.picked_cards().size(), 1)
+	(slot.get_meta(KeyNav.PRESS) as Callable).call()
+	assert_eq(presses.size(), 2, "キーで外すと pressed を通る")
+	assert_eq(window.picked_cards().size(), 0)
+	window.free()
+
+
 ## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
 func _list_screen(path: String) -> Node:
 	var context := AppContext.new()
