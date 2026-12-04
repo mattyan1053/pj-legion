@@ -177,9 +177,6 @@ func test_the_forecast_tells_an_attack_wakes_the_shift() -> void:
 	var forecast := Forecast.of(battle, AttackAction.new(striker.id, chief.id))
 	assert_true(forecast.accepted)
 	assert_true(forecast.outcome(chief.id).shifts, "この攻撃で半分を切る")
-	chief.hp = 3
-	forecast = Forecast.of(battle, AttackAction.new(striker.id, chief.id))
-	assert_false(forecast.outcome(chief.id).shifts, "倒れる駒は変わらない")
 	chief.hp = chief.max_hp() / 2 - 1
 	striker.cell = Vector2i(3, 4)
 	var far := battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(3, 5))
@@ -267,3 +264,45 @@ func test_the_wolf_slips_past_a_wall() -> void:
 	battle.apply(EndPhaseAction.new())
 	assert_eq(witch.kind, UnitKind.Id.WOLF)
 	assert_true(Movement.reachable(battle, witch).has(Vector2i(3, 4)), "狼は、盾の脇を抜ける")
+
+
+func test_a_blow_past_the_rest_does_not_skip_the_shift() -> void:
+	var battle := _battle()
+	var chief := _chief(battle)
+	var hit := Hit.resolve(null, chief, chief.max_hp() * 3, UnitDamagedEvent.Cause.SKILL)
+	assert_eq(hit.hp_after, 1, "倒れず、HP 1 で残る（越えたぶんは捨てる）")
+	assert_eq(hit.amount, chief.max_hp() - 1)
+	hit.apply()
+	assert_eq(chief.hp, 1)
+	assert_true(Shift.is_due(chief), "兆しが出る")
+	Hit.resolve(null, chief, 50, UnitDamagedEvent.Cause.SKILL).apply()
+	assert_eq(chief.hp, 1, "変わる前は、続けて当てても倒れない")
+	var shifted := _shifts(battle.apply(EndPhaseAction.new()).events)
+	assert_eq(shifted.size(), 1, "次の自分の番の始めに変わる")
+	assert_eq(chief.hp, chief.max_hp(), "変わったあとの HP は満ちた所から")
+	Hit.resolve(null, chief, chief.max_hp() * 3, UnitDamagedEvent.Cause.SKILL).apply()
+	assert_eq(chief.hp, 0, "変わったあとは、ふつうに倒れる")
+
+
+func test_an_attack_that_would_slay_it_leaves_it_standing() -> void:
+	var battle := _battle()
+	var chief := _chief(battle, Vector2i(3, 2))
+	var striker := battle.add_unit(UnitKind.Id.COMMANDO, P1, Vector2i(3, 3))
+	chief.hp = 3
+	var forecast := Forecast.of(battle, AttackAction.new(striker.id, chief.id))
+	assert_false(forecast.outcome(chief.id).defeated, "予測も倒れない")
+	assert_eq(forecast.outcome(chief.id).hp_after, 1)
+	var result := battle.apply(AttackAction.new(striker.id, chief.id))
+	assert_false(result.events.any(func(e: BattleEvent) -> bool: return e is UnitDefeatedEvent))
+	assert_true(battle.units.has(chief))
+
+
+func test_a_blocked_shifter_loses_its_hold() -> void:
+	var battle := _battle()
+	var chief := _chief(battle, Vector2i(0, 0))
+	battle.add_unit(UnitKind.Id.SNIPER, P1, Vector2i(1, 1))
+	Hit.resolve(null, chief, 999, UnitDamagedEvent.Cause.SKILL).apply()
+	assert_eq(chief.hp, 1)
+	assert_eq(_shifts(battle.apply(EndPhaseAction.new()).events).size(), 0, "塞がれて変われない")
+	Hit.resolve(null, chief, 999, UnitDamagedEvent.Cause.SKILL).apply()
+	assert_eq(chief.hp, 0, "変わり損ねたら、守りは解ける（塞いだ側が倒しきれる）")

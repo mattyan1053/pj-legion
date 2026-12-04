@@ -114,7 +114,14 @@ func _build_enemy_panel(right: VBoxContainer) -> void:
 	var enemy_column := VBoxContainer.new()
 	enemy_column.add_theme_constant_override("separation", 2)
 	enemy.add_child(enemy_column)
-	enemy_column.add_child(_army_caption(Text.t("sortie.enemy", {"name": battle_source.side_names()[1]}), episode.enemy_army, 1))
+	# 見出しの行: 見出しと、右に札の 1 行（敵の山札と必殺の札。話ごとに違う。手札なしの話は空）。
+	var enemy_head := HBoxContainer.new()
+	enemy_column.add_child(enemy_head)
+	var enemy_caption := _army_caption(Text.t("sortie.enemy", {"name": battle_source.side_names()[1]}), episode.enemy_army, 1)
+	enemy_caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	enemy_head.add_child(enemy_caption)
+	enemy_head.add_child(_cards_line(Unit.Side.PLAYER2))
+	_show_cards(Unit.Side.PLAYER2, battle_source.make_setup(1))
 	# 敵の駒の額（押すと詳しい説明。魔物も）。名前と持ち物は、額に乗せると出る。
 	_enemy_faces = _faces_row(ENEMY_FACE_ROWS)
 	enemy_column.add_child(_enemy_faces)
@@ -137,6 +144,7 @@ func _build_troops_panel(right: VBoxContainer) -> void:
 	var troops_caption := _army_caption(Text.t("sortie.troops"), context.story.campaign.army, 0)
 	troops_caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	troops_head.add_child(troops_caption)
+	troops_head.add_child(_cards_line(Unit.Side.PLAYER1))  # 選んだ部隊の山札と必殺の札（choose で書く）
 	var edit := _button(Text.t("setup.edit_deck"), 16)
 	edit.custom_minimum_size = Vector2(180.0, 36.0)
 	edit.pressed.connect(press_edit_decks)
