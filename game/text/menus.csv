@@ -84,6 +84,8 @@ field.crystal_gorge.tags,岩山 ・ 広場 ・ 砲台
 field.crystal_gorge.note,マップの中ほどを結晶の岩山が横切り、真ん中だけが開けた広場になる。拠点は広場の真ん中、その左右に砲台。本陣は対角。\n広場で拠点を取り合うか、東西の端の回り道から回り込むか。
 field.boulder_pass.tags,大岩 ・ 広い 2 本の道
 field.boulder_pass.note,草原の真ん中を大岩がふさぎ、戦場は左右の広い道に分かれる。どちらの道にも番人。\n小さなマップでも、本陣どうしは遠い。どちらの道に厚く構えるか。
+field.rift_ford.tags,裂け目 ・ 3 つの渡り
+field.rift_ford.note,マップの真ん中を裂け目が横切る。渡れるのは左と真ん中の細い通り道と、右の広い浅瀬だけ。拠点は浅瀬の真ん中。\n左は森、右は開けた地面。細い通り道で押し合うか、浅瀬で拠点を取り合うか。
 setup.back,対戦設定へ戻る
 map_select.note_title,{number}  {title}　　{tags}　　（{shape}）
 setup.confirm.map,もう一度押して変更

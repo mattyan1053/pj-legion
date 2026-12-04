@@ -32,6 +32,7 @@ const TWIN_SPRINGS := &"twin_springs"
 const RIDGE_PATH := &"ridge_path"
 const CRYSTAL_GORGE := &"crystal_gorge"
 const BOULDER_PASS := &"boulder_pass"
+const RIFT_FORD := &"rift_ford"
 
 ## 対戦設定の既定。
 const DEFAULT := PLAIN
@@ -69,6 +70,11 @@ const FIELDS := [
 		ID: BOULDER_PASS, MAP: "boulder_pass",
 		TAGS: "field.boulder_pass.tags",
 		NOTE: "field.boulder_pass.note",
+	},
+	{
+		ID: RIFT_FORD, MAP: "rift_ford",
+		TAGS: "field.rift_ford.tags",
+		NOTE: "field.rift_ford.note",
 	},
 ]
 
