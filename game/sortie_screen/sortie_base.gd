@@ -81,6 +81,8 @@ const FACE_ITEM := 13.0
 const FACE_GAP := 4.0
 ## 送りの棒のつまみの太さ（px。つかみやすい太さ）。
 const SCROLL_BAR_WIDTH := 14.0
+## 見出しの行の右の、札の 1 行（山札と必殺の札の枚数。手札ありの話だけ）の幅（px。中身で変えない。長ければ切る）。
+const CARDS_LINE_WIDTH := 240.0
 ## 画面の上下の端からの余白（px）。
 const MARGIN_Y := 12.0
 ## 欄の縁の内側の余白（px。左右、上下）。
@@ -105,6 +107,8 @@ var context: AppContext
 var episode: Episode
 var _layer: CanvasLayer
 ## 見出しの後ろの、陣営ごとの軍略の札（_army_caption）。
+## 見出しの行の右の、札の 1 行（陣営ごと。手札なしの話は空）。
+var _cards_lines: Array[Label] = [null, null]
 var _trait_tags: Array[Control] = [null, null]
 var _enemy_faces: HFlowContainer
 var _detail: UnitDetail
@@ -219,6 +223,43 @@ func _army_caption(text: String, army: UnitKind.Army, side := -1) -> Control:
 		row.add_child(tag)
 		_show_trait(side, episode.traits[side] if side < episode.traits.size() else Traits.NONE)
 	return row
+
+
+## 見出しの行の右に置く、札の 1 行（陣営 side）。決まった幅で、文は右に寄せ、長ければ切る（枠の大きさを変えない）。
+func _cards_line(side: int) -> Label:
+	var label := _text(14, COLOR_DIM)
+	label.custom_minimum_size = Vector2(CARDS_LINE_WIDTH, 0.0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_cards_lines[side] = label
+	return label
+
+
+## 札の 1 行の文: 山札 deck 枚と必殺の札 specials 枚（docs/story-hand.md の「出撃準備」）。手札なしの話は空。
+func cards_text(deck: int, specials: int) -> String:
+	if not episode.hand:
+		return ""
+	if deck == 0 and specials == 0:
+		return Text.t("sortie.cards.none")
+	if deck == 0:
+		return Text.t("sortie.cards.specials_only", {"specials": specials})
+	if specials == 0:
+		return Text.t("sortie.cards.deck_only", {"deck": deck})
+	return Text.t("sortie.cards", {"deck": deck, "specials": specials})
+
+
+## 陣営 side の札の 1 行を、対戦の始めの形 setup（MatchSetup）の山札と必殺の札で書き直す。
+func _show_cards(side: Unit.Side, setup: RefCounted) -> void:
+	var label := _cards_lines[side]
+	if label != null:
+		label.text = cards_text(setup.cards_of(side).size(), setup.specials_of(side).size())
+
+
+## 札の 1 行（陣営 side。検査用）。
+func cards_line(side: int) -> Label:
+	return _cards_lines[side]
 
 
 ## 見出しの後ろの軍略の札（陣営 side）を、軍略 id にする（Traits.NONE なら、場所は取ったまま見せない）。
