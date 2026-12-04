@@ -33,13 +33,13 @@
 
 出撃準備と対戦設定の「初期位置」の窓の縮図（`game/deploy_map.gd`）は、縮図を選んで Enter で、キーでマスを動かし始める。
 
-- 矢印でマスを動かす（金の枠）。Enter で、そのマスを押す（駒を選ぶ・置く・入れ替える。マウスで押すのと同じ）。
+- 矢印でマスを動かす（金の枠。盤の端で止まる）。Enter で、そのマスを押す（駒を選ぶ・置く・入れ替える。マウスで押すのと同じ）。
 - Esc は、駒を選んでいればやめる。選んでいなければ、マスを動かすのをやめる（画面は戻らない）。もう一度 Esc で、いつもどおり戻る。
 - マウスを動かしたら、キーで動かすのをやめる。
 
 ## 対戦
 
-コード: `game/battle_screen/screen_keys.gd`（盤のマスの枠と、帯のボタン）、`game/board_view/board_marks.gd` の `set_key_frame`（金の枠）。
+コード: `game/battle_screen/screen_keys.gd`（盤のマスの枠と、帯のボタン）、`game/cell_keys.gd`（盤のマスの枠の、いまのマス・矢印の向き・端で止めること。初期位置の縮図と同じ部品）、`game/board_view/board_marks.gd` の `set_key_frame`（金の枠）。
 自動の対戦の場面 `keys`（`game/autoplay/unit_checks.gd`）が、キーだけで駒を選び、動かし、メニューの回復で相手を選び、ターン終了まで通す。続けて、キーだけで敵の将を倒して決着まで行き、決着の画面を Enter で出そろわせ、Tab で「同じマップで再戦」を選んで Enter で次の対戦を始める。
 解放の窓は、ストーリーの通し（`game/autoplay/scene_walk.gd` の `_close_unlock_by_keys`）が Enter だけで送って閉じる。
 

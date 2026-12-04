@@ -26,7 +26,7 @@
 | 5 | BGM の組・編曲の版が、ほとんど効かない | `game/sound_catalog.gd` の `MUSIC_SETS`・`ARRANGEMENT_SETS` が差し替える名前（`talk_calm`・`talk`・`battle`・`battle_march`・`battle_climax`・`battle_boss` など）を、いまの話と軍がどれも鳴らさない（効くのは `victory`・`defeat` だけ）。画面の注 `game/text/menus.csv` の `settings.music_set.note` と食い違う | オプションを替えても何も変わらず、壊れていると見える | 小（畳むなら）〜中 | いますぐ（人間が決める） |
 | 6 | 鳴らない既定の曲を、検査が見張り続ける | 盤の見た目の曲 `LOOK_MUSIC`（8 曲）、`CLIMAX_MUSIC`、`AFTER_RESULT_MUSIC`・`AFTER_TALK_MUSIC`（`talk_calm`）は、表に無い軍・曲を書かない話の既定で、いまはどれも鳴らない。`tests/game/test_sound.gd` の `test_each_look_has_its_battle_music` などが見張る | 鳴らない曲が exe に残り続ける（11.8 MB ほど）。消すには既定を物語の主題に替えるコードの変更が要る | 小 | そのうち（5 と一緒に） |
 | 7 | exe が大きくなった（前の 15） | CI の成果物 `pj-legion-windows`（zip）163.2 MB（前 139.5 MB）。取り込んだ資源 117 MB の内わけ: 音 90.3 MB（`.oggvorbisstr`）、3D の形 16.2 MB（`.scn`）、フォント 6.6 MB、絵 4.1 MB。`assets/audio/` は ogg 116 個・87.2 MB で、既定の組で鳴らないのは 50 個・61.7 MB（`docs/sound.md` の「消す候補」） | 曲を足すたびに増える | 小 | そのうち（消す候補のブランチは作った。下の「消す候補の差分」） |
-| 8 | 盤のマスの枠を、2 か所で別々に持つ | キーで選ぶマスの枠: 対戦 `game/battle_screen/screen_keys.gd` の `_key_cell`（矢印 157〜163 行、Tab・Enter 41〜47 行）と、配置の盤 `game/deploy_map.gd` の `_key_cell`（93〜105 行）。ボタンの選び方は `game/key_nav.gd` 1 つに集まっている（12 か所が `KeyNav.new`、18 ファイルが使う） | マスの枠の動き方（端で止まる・回る、カメラを寄せる）を変えるとき、2 か所に手が要る | 小 | そのうち |
+| 8 | 盤のマスの枠を、2 か所で別々に持つ（**済み**。`game/cell_keys.gd` 1 つに。`tests/game/test_key_nav.gd` の `test_board_cell_frames_use_one_part` が見張る） | キーで選ぶマスの枠: 対戦 `game/battle_screen/screen_keys.gd` の `_key_cell`（矢印 157〜163 行、Tab・Enter 41〜47 行）と、配置の盤 `game/deploy_map.gd` の `_key_cell`（93〜105 行）。ボタンの選び方は `game/key_nav.gd` 1 つに集まっている（12 か所が `KeyNav.new`、18 ファイルが使う） | マスの枠の動き方（端で止まる・回る、カメラを寄せる）を変えるとき、2 か所に手が要る | 小 | そのうち |
 | 9 | `rules/hand.gd` に札ごとの `match`（前の 5） | 740 行のまま。札 1 種で書き足す所は前と同じ | 札を足す `rules/` の仕事が、全部このファイルで conflict する | 中 | そのうち（札を大きく増やす前に） |
 | 10 | 札の CPU の使い方の書き忘れを、検査が拾わない（前の 4 の残り） | `rules/cpu/cpu_cards.gd` の `_choose`・`_choose_special`。並び `RANK` は `test_hand.gd` が見るが、使い方の枝は見ない | 新しい札が、CPU に使われないまま入る | 小 | 次の大きい機能の前（札を足す前） |
 | 11 | 大きいファイルが増え続ける（前の 7） | 600 行超はテストを除いて 14（前 14）、テストを入れて 18（前 17）。`game/autoplay/board_checks.gd` 998（前 942）、`game/deck_screen/deck_editor.gd` 917（908）、`tools/shots/battle_info_scenes.gd` 870（844）、`game/talk_screen.gd` 830（775）、`game/battle_screen/screen_input.gd` 802（792） | 点検と手札の画面と会話の画面に集まり、並べると conflict する | 中 | そのうち |
@@ -57,7 +57,7 @@
 
 ### 健康な所（変えないでよい所）
 
-- **キーボードの操作は 1 つの部品。** `game/key_nav.gd` が、根の下の押せる部品を見て選ぶ先を決める（足したボタンもそのまま選べる）。画面・窓は `KeyNav.new(root)` を 1 つ持ち、入力を渡すだけ（12 か所）。最初に選ぶものだけを `start` で渡す（4 か所）。札の選び（`game/card_keys.gd`）と盤のマス（上の 8）だけが別。
+- **キーボードの操作は 1 つの部品。** `game/key_nav.gd` が、根の下の押せる部品を見て選ぶ先を決める（足したボタンもそのまま選べる）。画面・窓は `KeyNav.new(root)` を 1 つ持ち、入力を渡すだけ（12 か所）。最初に選ぶものだけを `start` で渡す（4 か所）。札の選び（`game/card_keys.gd`）と盤のマス（`game/cell_keys.gd`。上の 8）だけが別。
 - **曲を選ぶ道は 1 本。** 場面へ入るときの曲は `SceneFlow.music_for`（`game/scene_flow.gd` 119 行）だけが決め、流れが渡すもの（会話・出撃準備・部隊編成への寄り道・対戦の 6 つのクラス）の `music()` を読む。曲の表は `sound_catalog.gd` と軍の表 `army_look.gd` の 2 つ。どの場面で何が鳴るかは、`test_sound.gd` が全部の話の全部の場面で見る。
 - **ルールと画面の境。** `rules/` から `game/` への参照は 0。
 - **出来事の読み手の見張り**（前と同じ）。出来事は 60（前 60）。
@@ -214,7 +214,7 @@ diff --git a/.github/workflows/full-check.yml b/.github/workflows/full-check.yml
 1. **（人間）長い検査を 2 つのジョブに分け、`CREDITS.txt` を成果物に入れる**（上の 1・2。差分は「人間に貼ってもらう差分」）。いちばん先に。スキルと `CLAUDE.md` の差分も、このとき一緒に。
 2. **（人間）BGM の組と編曲の版を畳むか作り直すかを決め、消す候補のブランチを開くかを決める**（上の 5・6・7）。
 3. **検査の取り込みの打ち切りを分ける**（上の 4。小）。`check.sh` の取り込みに、まとまりと別の長い打ち切りを持たせ、打ち切られたら `check:` の行で言う。PR ごとの検査が 1 分を越えたら、話を歩くテストを 1 つのまとまりにまとめるか、長い検査へ移す（上の 3）。
-4. **盤のマスの枠を 1 つの部品に**（上の 8。小）。
+4. ~~**盤のマスの枠を 1 つの部品に**（上の 8。小）~~ 済み（`game/cell_keys.gd`。#850）。
 5. ~~**曲を作る道具の確かめ方を README に**（上の 12。小）~~ 済み（`tools/classical_bgm/README.md` の「作り直せるかの確かめ方」）。
 6. **大きいファイルを分ける**（上の 11。中）。`board_checks.gd` と `deck_editor.gd`、`talk_screen.gd` から。
 7. **物語の直書きを減らす**（上の 14。小）、部品の写し（`_label`。小）。
