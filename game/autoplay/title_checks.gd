@@ -37,9 +37,15 @@ func _leave_battle(app: Node) -> void:
 	var stages: Node = app.current_scene()
 	await get_tree().process_frame
 	_expect(stages.card_fields() == VersusFields.ids(), "マップのカードが一覧と合わない")
+	# 段に収まらないカードは、乗せる（キーで選ぶ）と、段が送られて見えるところに来る（docs/map-select.md の「場面」）。
 	for field in VersusFields.ids():
 		var card: Control = stages.card_of(field)
-		_expect(card.get_global_rect().size.x > 0.0 and _on_screen(card), "マップのカードが画面からはみ出す: %s" % field)
+		stages.hover(field)
+		await get_tree().process_frame
+		# 乗せたカードは真ん中を軸に少し大きくなるので、大きくなる前の置き場所（段の中の場所）で見る。
+		var laid := (card.get_parent() as Control).get_global_transform() * Rect2(card.position, card.size)
+		_expect(laid.size.x > 0.0 and card.get_viewport().get_visible_rect().encloses(laid), "マップのカードが画面からはみ出す: %s" % field)
+	stages.hover(&"")
 	stages.hover(VersusFields.TWIN_SPRINGS)
 	_expect(stages.note_text().contains(VersusFields.title_of(VersusFields.TWIN_SPRINGS)), "カードに乗せても、説明が出ない")
 	# カードを通り過ぎただけ（乗せて、待たずに離れた）なら、背景の景色は替えない。
