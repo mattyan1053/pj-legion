@@ -81,6 +81,19 @@ func test_every_panel_and_label_kind_is_a_variation() -> void:
 		assert_eq(theme.get_type_variation_base(type), &"Label", type)
 
 
+## 窓と帯の中の色の付いた文（UiTheme.colored_label）: 字の大きさと色を決め、クリックは通す。輪郭は渡したときだけ決める。
+func test_colored_label_keeps_the_theme_outline_unless_given() -> void:
+	var plain := UiTheme.colored_label(15, Palette.ACCENT)
+	assert_eq(plain.get_theme_font_size("font_size"), 15)
+	assert_eq(plain.get_theme_color("font_color"), Palette.ACCENT)
+	assert_eq(plain.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_false(plain.has_theme_constant_override("outline_size"), "輪郭を渡さなければ、テーマのまま")
+	var outlined := UiTheme.colored_label(15, Palette.TEXT, 4)
+	assert_eq(outlined.get_theme_constant("outline_size"), 4)
+	plain.free()
+	outlined.free()
+
+
 func test_fonts_carry_japanese() -> void:
 	for font: Font in [UiTheme.FONT_BODY, UiTheme.FONT_BOLD, UiTheme.FONT_HEADING]:
 		for character: String in ["A", "あ", "カ", "編", "隊"]:

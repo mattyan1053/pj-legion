@@ -278,6 +278,36 @@ func test_the_discard_window_by_keys() -> void:
 	window.free()
 
 
+## 捨てる札の窓: 札を選ぶ・外すは、マウスでもキーでも、ボタンを押した道（pressed。押した音が鳴る。sound.gd）を通る。
+func test_the_discard_window_cards_go_through_pressed() -> void:
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 4:
+		cards.append(Card.all()[i % Card.all().size()])
+	window.open_with(cards, 1, 3)
+	await settle(window)
+	var slot: Button = null
+	for found: Node in window.find_children("*", "Button", true, false):
+		if (found as Button).has_meta(KeyNav.PRESS):
+			slot = found
+			break
+	var presses: Array[int] = []
+	slot.pressed.connect(func() -> void: presses.append(1))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = window.card_rect(0).get_center() - window.row_rect().position
+	window._on_row_input(click)
+	assert_eq(presses.size(), 1, "クリックで選ぶと pressed を通る")
+	assert_eq(window.picked_cards().size(), 1)
+	(slot.get_meta(KeyNav.PRESS) as Callable).call()
+	assert_eq(presses.size(), 2, "キーで外すと pressed を通る")
+	assert_eq(window.picked_cards().size(), 0)
+	window.free()
+
+
 ## 一覧の画面（card_picker.gd の use_nav）: カードから下へ行くと、カードの外のボタンも選べる。左右はカードどうし。
 func _list_screen(path: String) -> Node:
 	var context := AppContext.new()
@@ -496,6 +526,32 @@ func test_board_arrows_follow_the_camera() -> void:
 	assert_true(absi(up.x) + absi(up.y) == 1, "斜めから見ても、1 マスずつ")
 
 
+## 盤のマスの枠（game/cell_keys.gd）: 対戦の盤と初期位置の縮図が同じ部品を使う。矢印の向きと、盤の端で止まること。
+func test_the_cell_frame_stops_at_the_edge() -> void:
+	var CellKeys: GDScript = load("res://game/cell_keys.gd")
+	assert_eq(CellKeys.arrow(KEY_UP), Vector2i.UP)
+	assert_eq(CellKeys.arrow(KEY_RIGHT), Vector2i.RIGHT)
+	assert_eq(CellKeys.arrow(KEY_ENTER), Vector2i.ZERO, "矢印のほかは向きにならない")
+	var keys: RefCounted = CellKeys.new()
+	assert_false(keys.is_on(), "はじめは枠が無い")
+	assert_false(keys.clear(), "無い枠は消えない")
+	keys.place(Vector2i(0, 1))
+	assert_true(keys.move(Vector2i.UP, Vector2i(3, 3)), "盤の中へは動く")
+	assert_false(keys.move(Vector2i.UP, Vector2i(3, 3)), "盤の端で止まる（回らない）")
+	assert_false(keys.move(Vector2i.LEFT, Vector2i(3, 3)))
+	assert_eq(keys.cell, Vector2i(0, 0))
+	assert_true(keys.clear())
+	assert_false(keys.is_on())
+
+
+## 盤のマスの枠を、画面ごとに写しで持たない（game/cell_keys.gd を使う）。
+func test_board_cell_frames_use_one_part() -> void:
+	for path: String in ["res://game/battle_screen/screen_keys.gd", "res://game/deploy_map.gd"]:
+		var code := FileAccess.get_file_as_string(path)
+		assert_true(code.contains("CellKeys.new()"), "%s が盤のマスの枠に game/cell_keys.gd を使う" % path)
+		assert_false(code.contains("var _key_cell"), "%s が枠のマスを自分で持つ（写し）" % path)
+
+
 ## 初期位置の縮図をキーで動かしている間に、Tab でほかのボタンへ移る・マウスを動かすと、縮図を動かすのをやめる。
 func test_the_deploy_map_lets_go_on_tab_and_mouse() -> void:
 	var episode: RefCounted = null
@@ -543,3 +599,59 @@ func test_moving_the_choice_plays_the_move_sound() -> void:
 	assert_eq(moves[0], 3, "選ぶのをやめたときは鳴らさない")
 	KeyNav.moved_sound = before
 	root.free()
+
+
+## 山が 0 枚の窓: キーで操作していれば、開いたときに「再構築」を選んでおき、Enter がそのまま効く（Issue #46 の 12/4）。
+## 開いてすぐの Enter は受けない（前の操作の連打で、将が傷む選びが決まらないように）。マウスなら何も選ばず、Enter で決まらない。
+func test_the_pile_window_starts_on_rebuild_by_keys() -> void:
+	var InputKind := preload("res://game/input_kind.gd")
+	var was := InputKind.keys
+	for by_keys: bool in [false, true]:
+		InputKind.keys = by_keys
+		var window: Control = load("res://game/pile_choice_window.gd").new()
+		window.setup(OverlayStack.new())
+		await settle(window)
+		var chosen: Array = []
+		window.chosen.connect(func(rebuild: bool) -> void: chosen.append(rebuild))
+		window.open_for(4)
+		await settle(window)
+		var keys: KeyNav = window.keys()
+		if not by_keys:
+			assert_true(keys.current() == null, "マウスなら、何も選ばない")
+			window.get_viewport().push_input(_key(KEY_ENTER))
+			assert_eq(chosen, [], "マウスなら、何も選ばずの Enter では決まらない")
+		else:
+			assert_eq(keys.current(), window.rebuild_button(), "キーなら、開いたときに「再構築」を選んでおく")
+			window.get_viewport().push_input(_key(KEY_ENTER))
+			assert_eq(chosen, [], "開いてすぐの Enter は受けない")
+			window._opened_msec -= int(window.PRESS_GUARD * 1000.0) + 1
+			window.get_viewport().push_input(_key(KEY_ENTER))
+			assert_eq(chosen, [true], "少し待てば、Enter で「再構築」")
+		window.free()
+	InputKind.keys = was
+
+
+## 捨てる札の窓: キーで操作していれば、開いたときに最初の札を選んでおき、Enter で選ぶ。そろったら「決定」へ移り、続けて Enter で決まる。
+func test_the_discard_window_starts_on_the_first_card_by_keys() -> void:
+	var InputKind := preload("res://game/input_kind.gd")
+	var was := InputKind.keys
+	InputKind.keys = true
+	var window: Control = load("res://game/discard_window.gd").new()
+	window.setup(OverlayStack.new())
+	await settle(window)
+	var cards: Array[int] = []
+	for i in 4:
+		cards.append(Card.all()[i % Card.all().size()])
+	var decided: Array = []
+	window.decided.connect(func(chosen: Array[int]) -> void: decided.append(chosen))
+	window.open_with(cards, 1, 3)
+	await settle(window)
+	var keys: KeyNav = window.keys()
+	assert_true(keys.current() != null, "キーなら、開いたときに札を選んでおく")
+	window.get_viewport().push_input(_key(KEY_ENTER))
+	assert_eq(window.picked_cards(), [cards[0]] as Array[int], "Enter で最初の札を選ぶ")
+	assert_true(keys.current() is Button and (keys.current() as Button).text == Text.t("battle.discard.ok"), "そろったら「決定」へ移る")
+	window.get_viewport().push_input(_key(KEY_ENTER))
+	assert_eq(decided.size(), 1, "続けて Enter で決まる")
+	window.free()
+	InputKind.keys = was

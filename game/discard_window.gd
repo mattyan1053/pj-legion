@@ -3,6 +3,7 @@ extends "res://game/window_base.gd"
 ## 対戦の「ターン終了」で、手札が持っていられる枚数（Hand.KEEP。温存で増える）を超えていれば開く。
 ## 手札の札を、手札の帯と同じ縦長の札で 1 列に並べ（SLOTS 枚まで。多ければ重ねて詰める）、押すと捨てる札に入れる・外す（選んだ札は持ち上がり、赤い「破棄」の帯が付く）。
 ## ちょうど超えたぶんを選ぶと「決定」が押せ、決めると番を終える。「キャンセル」・右クリック・Esc で、番を終えずに閉じる。
+## キーで操作していれば、開いたときに最初の札を選んでおく（金の枠。Enter がそのまま効く）。キーで選んでちょうど超えたぶんがそろったら、「決定」へ移る。
 ## 下の枠に、乗せた札（無ければ最後に選んだ札、それも無ければ最初の札）の名前と効果の 1 文。窓・札を並べる所・説明の枠は決まった大きさ。
 
 const Text := preload("res://game/text.gd")
@@ -79,10 +80,14 @@ func setup(overlays: RefCounted) -> void:
 		var slot := Button.new()
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE  # 当たり判定は _card_at
-		# キーボードでは、札を選ぶと乗せたことにし、Enter で選ぶ・外す（key_nav.gd。マウスはこの札を通らない）。
+		# 選ぶ・外すは、ボタンを押した道（pressed）を通す。押した音（sound.gd の ui_click）が、ほかの札の窓と同じに鳴る。
+		# マウスは並べる所が受けて（_on_row_input）、キーボードでは札を選ぶと乗せたことにし、Enter で（key_nav.gd。マウスはこの札を通らない）。
+		slot.pressed.connect(toggle.bind(i))
 		slot.set_meta(KeyNav.PRESS, func() -> void:
 			if not slot.disabled:
-				toggle(i))
+				slot.pressed.emit()
+				if _picked.size() == _need and _picked.has(i):
+					keys().select(_ok))  # そろったら「決定」へ（Enter を続けて押せば決まる）
 		slot.mouse_entered.connect(func() -> void: _hover_card(i))
 		slot.mouse_exited.connect(func() -> void:
 			if _hover == i:
@@ -150,6 +155,7 @@ func open_with(cards: Array[int], need: int, keep: int) -> void:
 	_hover = -1
 	_refresh()
 	visible = true
+	select_if_keys(_slots[0] if not _cards.is_empty() else null)
 
 
 ## 手札の i 枚目を、捨てる札に入れる・外す（need 枚選んでいれば、ほかは入れない）。
@@ -234,7 +240,7 @@ func _on_row_input(event: InputEvent) -> void:
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		var hit := card_at(_row.get_global_transform() * button.position)
 		if hit >= 0 and not _slots[hit].disabled:
-			toggle(hit)
+			_slots[hit].pressed.emit()
 		_row.accept_event()
 
 

@@ -316,9 +316,4 @@ static func _duration(line: BattleCues.Line) -> float:
 
 
 func _label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_constant_override("outline_size", 4)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return UiTheme.colored_label(font_size, color, 4)

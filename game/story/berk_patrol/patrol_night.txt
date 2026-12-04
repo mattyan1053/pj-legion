@@ -109,6 +109,8 @@ music = talk_warden
 name = 黒い外套の一隊
 short = 黒外套
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 king = none
 # 長はパラディンの形。HP が半分を切ると、次の番の始めに 2x2 の夜の竜に変わる（docs/shifters.md）。
 unit = paladin, shift dragon 2
@@ -120,3 +122,7 @@ unit = bat
 deploy = 8,2  5,2  11,2  4,4  8,4  12,4
 # 長のほかは、ソーサラー 2（1 体はレベル 2）と大蝙蝠 3。パラディンを 2 体足した形（8 体）は人の側が 15% ほどしか勝てず、
 # 長・パラディン・ソーサラー・大蝙蝠 3 では 71%、長が変身しない同じ形では 92%（変身で 20 ポイントほど難しくなる）。数は docs/cpu-ai.md。
+
+[unlock]
+card = blast
+card = second_wave

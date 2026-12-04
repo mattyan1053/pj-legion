@@ -17,6 +17,7 @@ const ItemIcon := preload("res://game/item_icon.gd")
 const TraitIcon := preload("res://game/trait_icon.gd")
 const CostGems := preload("res://game/cost_gems.gd")
 const KeyMarks := preload("res://game/key_marks.gd")
+const InputKind := preload("res://game/input_kind.gd")
 const TextWrap := preload("res://game/text_wrap.gd")
 const Steady := preload("res://game/steady.gd")
 const EffectParts := preload("res://game/effect_parts.gd")
@@ -68,6 +69,9 @@ var _row: HBoxContainer
 var _pages: Array = []
 var _page := 0
 var _cards: Array[Control] = []
+var _hint: KeyMarks
+## 下の案内をキーの印で出しているか（最後に使った入力が替わったら出し直す）。
+var _guide_keys := false
 ## マウスを乗せて裏返している札（無ければ null）。
 var _flipped: Control
 
@@ -120,10 +124,21 @@ func setup(overlays: RefCounted, play_sound: Callable, instant := false) -> void
 	# 並びの幅は、PER_PAGE 枚ぶんで決める（枚数で、見出しと案内が動かない）。
 	_row.custom_minimum_size = Vector2(CARD_SIZE.x * PER_PAGE + CARD_GAP * (PER_PAGE - 1), CARD_SIZE.y)
 	column.add_child(_row)
-	var hint := KeyMarks.new()
-	hint.set_parts([KeyMarks.key(Text.t("common.key.click"), Text.t("talk.guide.next"))])
-	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(hint)
+	_hint = KeyMarks.new()
+	_hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(_hint)
+	_set_guide()
+
+
+## 下の案内（「クリック 次へ」）。最後に使った入力がキーなら「Enter 次へ」（input_kind.gd。会話の下の案内と同じ）。
+func _set_guide() -> void:
+	_guide_keys = InputKind.keys
+	_hint.set_parts([KeyMarks.key(Text.t("common.key.enter" if _guide_keys else "common.key.click"), Text.t("talk.guide.next"))])
+
+
+func _process(_delta: float) -> void:
+	if _hint != null and InputKind.keys != _guide_keys:
+		_set_guide()
 
 
 ## 知らせの行 lines を見せる（PER_PAGE 枚ずつの組にする）。
@@ -132,6 +147,7 @@ func open(lines: Array[TalkScene.Line]) -> void:
 	for at in range(0, lines.size(), PER_PAGE):
 		_pages.append(lines.slice(at, at + PER_PAGE))
 	_page = 0
+	_set_guide()
 	_root.visible = true
 	_overlays.open(self, true)
 	_show_page()
@@ -445,11 +461,7 @@ func _rule() -> Control:
 
 
 func _label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return UiTheme.colored_label(font_size, color)
 
 
 static func _measure(text: String, label: Label) -> float:

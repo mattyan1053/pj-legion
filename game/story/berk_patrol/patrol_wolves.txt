@@ -148,6 +148,8 @@ music = talk_berk_night
 name = 黒い外套の一隊
 short = 黒外套
 army = fantasy
+# 手札ありの話の敵の札（docs/story-hand.md）。
+cards = shove, pull, swap, retreat, snare, restock, disrupt
 king = none
 # 外套の騎士（パラディンの形）は手負いで夜の小魔に、外套の魔女（ソーサラーの形）は夜の狼に変わる（docs/shifters.md）。
 # ターン 3 に、野の左の端から夜の狼が 1 頭（変身しない獣）加わる（増援）。

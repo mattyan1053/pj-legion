@@ -149,6 +149,7 @@
   会話・カットシーン・盤のカットシーンのどれでも同じ所で、文や話し手で動かない（Issue #46 の 11/28「常に右上とかでいい」）。
   「ログ」は、対戦の上の帯の「ログ」と同じ所・同じ大きさ（`SystemMenu.BESIDE_SIZE`・`BESIDE_RIGHT`。対戦の途中の台詞の間も、そこにある。テストが帯と比べる）。
   **操作の案内（「クリック 次へ」「右クリック 戻る」「ホイール ログ」）は、文の枠の右下だけに置く**（Issue #46 の 11/29「操作ガイドは文の右下、ボタン系が右上」）。
+  最後に使った入力がキーなら「Enter 次へ」「L ログ」にする（キーで戻る道は無いので「戻る」は出さない。`docs/keyboard.md` の「操作の案内の札」）。解放の窓の「クリック 次へ」も同じ。
   対戦の途中の台詞も同じ区分で、送りの印（▼）は台詞の帯の右下、「ログ」「メニュー」は上の帯の右。
 - 「ログ」（ホイールを上へ・L でも）で、会話のログの窓を開く（下の「会話のログ」）。
 - 最後の文を送ると、次の場面へ（流れの `Run.NEXT`）。
@@ -701,7 +702,7 @@ attack レオ 骸骨 20
 | `game/episode/talk_line.gd` | `Kind` に足し、作る関数（`speech`・`narration` と同じ形）と、問う関数（`is_narration()` と同じ形） | — |
 | `game/episode/episode_talks.gd` | 行の読み方（頭の印。`>` が地の文） | 書いても台詞か書き間違い |
 | `game/talk_scene.gd` の `Line` と、`game/story.gd` の `talk_of` | 画面へ渡す欄（地の文は `side` の `NARRATION_SIDE`）。行に付くものを足すときも、ここで写す | **黙って漏れる**（写し忘れると、画面に届かない） |
-| `game/talk_screen.gd` の `_show_line`・`game/talk_screen/talk_base.gd` の `fold_line`（折り返しの字）・`game/talk_log.gd` の `_row` | 出し方（札・字・寄せ） | **黙って漏れる**（台詞として出る） |
+| `game/talk_screen/talk_lines.gd` の `_show_line`・`game/talk_screen/talk_base.gd` の `fold_line`（折り返しの字）・`game/talk_log.gd` の `_row` | 出し方（札・字・寄せ） | **黙って漏れる**（台詞として出る） |
 | `tools/story_script.gd` の `_talk`、`tools/voice_check.gd`、`tools/wrap_audit_lib.gd` | 台本の書き方、声の点検（話し手の口調を見るか）、折り返しの字と幅 | **黙って漏れる**（台詞として扱う） |
 | `game/battle_cues.gd` の `line_of` | 対戦の途中の台詞に使えるか | **黙って漏れる** |
 

@@ -126,6 +126,8 @@ const SCENES := {
 	"hand_brace": "手札の帯の「構え」を押し、捨てる札を選んで、構える兵を選んでいる（選べる味方のマスが塗られる）",
 	"hand_discard": "手札が 3 枚を超えたまま「ターン終了」を押し、捨てる札を選ぶ窓が出たところ（1 枚選んだ）",
 	"hand_pile": "自分の番の始めに山が 0 枚で、「再構築」か「引かない」かを選ぶ窓が出たところ",
+	"hand_pile_keys": "キーで操作しているときの、山が 0 枚の窓（開いたときに「再構築」に金の枠。Enter がそのまま効く）",
+	"hand_discard_keys": "キーで操作しているときの、捨てる札の窓（開いたときに最初の札に金の枠）",
 	"hand_foe": "手札が入の対戦で、相手（人）の番に替わったところ（番の人の手札が出る）",
 	"hand_special_confirm": "手札が入の対戦で、相手を選ばない必殺の札を 1 回押し、「もう一度押して使用」が出ている",
 	"hand_special": "手札が入の対戦で、ゲージがたまり、右下の必殺の札にマウスを乗せて効果を読んでいる",
@@ -268,6 +270,7 @@ const SCENES := {
 	"story_board_enter": "ストーリー: 盤のカットシーンで、本隊が画面の外（尾根の下）から歩いて入ってくる途中（台本の enter）",
 	"story_log_across": "ストーリー: 前の会話の場面を読み終えて次の場面で開いた会話のログ（前の場面の文が、場面の見出しのあとに並ぶ）",
 	"story_talk": "ストーリー: 話の一覧で選んで始まる、対戦の前の会話（敵の話し手が話している。右の姿が明るく大きく、左の人の軍の話し手は暗く小さい）",
+	"story_talk_keys": "ストーリー: キーで送っているときの対戦の前の会話（文の枠の右下の案内が「Enter 次へ・L ログ」）",
 	"story_talk_drill": "ストーリー: チュートリアルの最初の話の、出撃のあとの盤の前の会話（敵の話し手の教導隊員が話している。左は進化後のシールドトルーパーの曹長）",
 	"story_fantasy_talk": "ストーリー: FANTASY の物語の最初の話の前の会話（人の話し手「導師」。進化後のプリーストの姿）",
 	"story_talk_squad": "ストーリー: 部隊の中の人が話している対戦の前の会話（岩山の掃討。左の所の姿が、話した人に入れ替わる。右は敵の話し手）",
@@ -460,6 +463,7 @@ func _reset(seed: int) -> void:
 	if _app.quit_window.is_open():
 		_app.quit_window.close()  # 前の場面（window_close）の × の確かめを閉じる（開いたままだと時間が止まり、次の場面が進まない）
 	_app.context.settings.reset_all()
+	preload("res://game/input_kind.gd").keys = false  # 前の場面（story_talk_keys など）がキーにした、最後に使った入力を戻す
 	if OS.get_cmdline_user_args().has("--no-effects"):
 		_app.context.settings.set_value(&"screen_effects", false)  # tools/screenshots.sh の --no-effects（画面の効果を切って撮る）
 	for number in range(1, 4):

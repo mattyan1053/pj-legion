@@ -192,3 +192,36 @@ func test_story_piles_are_saved() -> void:
 	assert_eq(read.specials, [Card.Id.ASSAULT])
 	library.store.remove(DeckLibrary.STORE_NAME)
 	DirAccess.remove_absolute(dir)
+
+
+## 出撃準備: 手札ありの話は、敵の部隊と出撃する部隊の見出しの行の右に、札の 1 行（山札と必殺の札の枚数。話ごとに違う）。
+## 手札なしの話は出さない。1 行は決まった幅で、長ければ切る（枠の大きさを変えない）。Issue #46 の 12/4。
+func test_the_sortie_tells_the_cards_of_both_sides() -> void:
+	var StorySteps := preload("res://tests/support/story_steps.gd")
+	var Text := preload("res://game/text.gd")
+	var cases := {
+		&"ridge_path": "",
+		&"ridge_ambush": Text.t("sortie.cards.specials_only", {"specials": 3}),
+		&"ridge_hold": Text.t("sortie.cards", {"deck": Card.DECK_SIZE, "specials": 1}),
+	}
+	for id: StringName in cases:
+		var context := preload("res://game/app_context.gd").new()
+		context.story.choose_campaign(Story.military())
+		var episode := _episode(id)
+		context.run = context.story.run_now(episode)
+		StorySteps.to_sortie(context.run)
+		context.scene = Story.SORTIE
+		var sortie := preload("res://game/sortie_screen.gd").new()
+		sortie.context = context
+		var root := Node.new()
+		root.add_child(sortie)
+		sortie._ready()  # 木に入れずに組み立てる（root は SceneTree の外）
+		assert_eq(sortie.cards_line(Unit.Side.PLAYER2).text, cases[id], "敵の札の 1 行: %s" % id)
+		var mine: Label = sortie.cards_line(Unit.Side.PLAYER1)
+		if episode.hand:
+			assert_true(mine.text != "", "手札ありの話は、出撃する部隊にも札の 1 行: %s" % id)
+		else:
+			assert_eq(mine.text, "", "手札なしの話は、札の 1 行を出さない")
+		for line: Label in [mine, sortie.cards_line(Unit.Side.PLAYER2)]:
+			assert_true(line.clip_text and line.custom_minimum_size.x == sortie.CARDS_LINE_WIDTH, "札の 1 行は決まった幅で切る")
+		root.free()
