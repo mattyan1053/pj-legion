@@ -15,6 +15,8 @@ const CODE_DIRS := ["res://game/", "res://rules/"]
 const NOT_SHOWN := [
 	"res://game/autoplay.gd",  # 自動の対戦が、くい違いを知らせる文（開発用）
 	"res://game/autoplay/autoplay_base.gd",  # 同じく（自動の対戦を、確かめる画面ごとに分けたもの）
+	"res://game/autoplay/result_checks.gd",
+	"res://game/autoplay/action_checks.gd",
 	"res://game/autoplay/board_checks.gd",
 	"res://game/autoplay/unit_checks.gd",
 	"res://game/autoplay/setup_checks.gd",
