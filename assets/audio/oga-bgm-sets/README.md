@@ -14,9 +14,7 @@
 
 | ファイル | 役（`MUSIC`）か、組と役（`MUSIC_SETS`） | 元の曲（作者）— 配布元のページ | 元のファイル | 改変 |
 | --- | --- | --- | --- | --- |
-| `a_legend_will_rise.ogg` | 決まった: 物語の締めの戦い（`battle_last`）。もとは A のタイトル | A Legend Will Rise (Orchestral)（CodeManu）— https://opengameart.org/content/a-legend-will-rise-orchestral | `A Legend Will Rise.mp3`（1:10） | なし |
 | `the_last_horn.ogg` | 12/1 までタイトル（`title`。いまは「キエフの大門」。消す候補）。もとは B のタイトル | The Last Horn（redFireMeat）— https://opengameart.org/content/the-last-horn | `the_last_horn.mp3`（3:47） | 終わりの無音を 1 秒残して切った（3:46） |
-| `last_journey.ogg` | **使っていない（消す候補。12/1 に連邦の最終章を「冬」へ替えた。`docs/sound.md` の「物語ごとの曲の設計」）**。前は締めの 1 つ手前の戦い（`battle_eve`）。もとは C のタイトル | Last Journey（Crocdent）— https://opengameart.org/content/last-journey | `last_journey_0.mp3`（1:06） | 終わりの無音を 1 秒残して切った（1:03） |
 | `beautiful_forest.ogg` | A: 落ち着いた会話（`talk_calm`） | Beautiful Forest [Orchestra]（nene）— https://opengameart.org/content/beautiful-forest-orchestra | `beautiful_forest_16bit_44.1khz_1.wav`（1:10） | なし |
 | `prologue_theme.ogg` | B: 落ち着いた会話（`talk_calm`） | Prologue Theme（CleytonKauffman）— https://opengameart.org/content/prologue-theme | `Prologue Theme.zip` の `Prologue Theme.wav`（1:22） | なし |
 | `kings_feast_loop.ogg` | C: 軽い会話（`talk`） | Medieval: King's Feast（RandomMind）— https://opengameart.org/content/medieval-kings-feast | `Loop_Kings_Feast_0.wav`（ループ版。1:21） | なし |

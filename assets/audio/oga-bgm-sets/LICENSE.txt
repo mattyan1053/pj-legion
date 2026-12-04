@@ -2,12 +2,8 @@ Music collected from OpenGameArt.org for the "BGM set" option (listening compari
 Every track below is released under Creative Commons Zero (CC0 1.0 Universal) by its author:
 https://creativecommons.org/publicdomain/zero/1.0/
 
-  a_legend_will_rise.ogg        "A Legend Will Rise (Orchestral)" by CodeManu
-                                https://opengameart.org/content/a-legend-will-rise-orchestral
   the_last_horn.ogg             "The Last Horn" by redFireMeat
                                 https://opengameart.org/content/the-last-horn
-  last_journey.ogg              "Last Journey" by Crocdent
-                                https://opengameart.org/content/last-journey
   beautiful_forest.ogg          "Beautiful Forest [Orchestra]" by nene
                                 https://opengameart.org/content/beautiful-forest-orchestra
   prologue_theme.ogg            "Prologue Theme" by CleytonKauffman

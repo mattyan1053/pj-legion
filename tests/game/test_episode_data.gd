@@ -262,14 +262,14 @@ func test_fixed_squads_are_placed() -> void:
 
 ## 見本の話を読んだ中身が、書いたとおりになる（欄の読み方）。
 func test_the_probe_reads_every_field() -> void:
-	var episode: Episode = Episode.parse(PROBE.replace("look = stone_walls", "look = stone_walls\nhold_turns = 5\nwins = king_defeated, turns_held\nmusic = battle_tense"))
+	var episode: Episode = Episode.parse(PROBE.replace("look = stone_walls", "look = stone_walls\nhold_turns = 5\nwins = king_defeated, turns_held\nmusic = battle_lament"))
 	assert_eq(episode.problems, PackedStringArray())
 	assert_eq(episode.id, &"probe")
 	assert_eq(episode.title, "見本")
 	assert_eq(episode.map_title, "尾根の小道")
 	assert_eq(episode.hold_turns, 5)
 	assert_eq(episode.wins, [GameWonEvent.Reason.KING_DEFEATED, GameWonEvent.Reason.TURNS_HELD] as Array[GameWonEvent.Reason])
-	assert_eq(episode.music, &"battle_tense")
+	assert_eq(episode.music, &"battle_lament")
 	assert_eq(episode.unlock_kinds, [UnitKind.Id.COMMANDO] as Array[UnitKind.Id])
 	assert_eq(episode.unlock_items, [Equipment.Id.SPEED_BOOTS] as Array[Equipment.Id])
 	assert_eq(episode.budget_up, 2)

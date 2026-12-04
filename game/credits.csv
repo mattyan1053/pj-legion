@@ -12,8 +12,6 @@ board,KayKit Dungeon Remastered 1.0,Kay Lousberg,https://github.com/KayKit-Game-
 board,KayKit Medieval Hexagon Pack 1.0,Kay Lousberg,https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0,CC0 1.0,assets/kaykit/medieval-hexagon/LICENSE.txt
 board,LowPoly Steampunk Turrets,Quaternius,https://opengameart.org/content/lowpoly-steampunk-turrets,CC0 1.0,assets/quaternius/turrets/LICENSE.txt
 sound,The Last Horn,redFireMeat,https://opengameart.org/content/the-last-horn,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,A Legend Will Rise (Orchestral),CodeManu,https://opengameart.org/content/a-legend-will-rise-orchestral,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Last Journey,Crocdent,https://opengameart.org/content/last-journey,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
 sound,Beautiful Forest [Orchestra],nene,https://opengameart.org/content/beautiful-forest-orchestra,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
 sound,Prologue Theme,CleytonKauffman,https://opengameart.org/content/prologue-theme,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
 sound,Medieval: King's Feast,RandomMind,https://opengameart.org/content/medieval-kings-feast,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
@@ -31,34 +29,14 @@ sound,Lose Game Short Music Clip,Robin Lamb,https://opengameart.org/content/lose
 sound,Cynic Battle Loop,"Ferk, cynicmusic",https://opengameart.org/content/cynic-battle-loop,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Great Labyrinth,MintoDog,https://opengameart.org/content/great-labyrinthorchestral-dungeon-music,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Sigil,Kistol,https://opengameart.org/content/sigil,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
-sound,Determined Pursuit,Emma_MA,https://opengameart.org/content/determined-pursuit-epic-orchestra-loop,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,The Fire Dragon,Umplix,https://opengameart.org/content/the-fire-dragon,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
-sound,QaziJamJam,Emma_MA,https://opengameart.org/content/qazijamjam-orchestral-battle-theme,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
-sound,The March of Devils Dome,Eldritch Grim,https://opengameart.org/content/the-march-of-devils-dome,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Epic Boss Battle [Seamlessly Looping],Juhani Junkala (SubspaceAudio),https://opengameart.org/content/boss-battle-music,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Fantasy - Battlegrounds,doge,https://opengameart.org/content/fantasy-battlegrounds,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,The Battlefield,Umplix,https://opengameart.org/content/the-battlefield,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,A Knight's Challenge,Umplix,https://opengameart.org/content/a-knights-challenge,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Laments of the War,cethiel,https://opengameart.org/content/laments-of-the-war,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
-sound,The Final Battle,skrjablin,https://opengameart.org/content/the-final-battle,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Waiting II,Kistol,https://opengameart.org/content/waiting-ii,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,The Confrontation,Umplix,https://opengameart.org/content/the-confrontation,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Aftermath,indieteur,https://opengameart.org/content/aftermath,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Waiting III,Kistol,https://opengameart.org/content/waiting-iii,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,A New Town (RPG Theme),cynicmusic,https://opengameart.org/content/a-new-town-rpg-theme,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Wooden Inn,Indieteur,https://opengameart.org/content/wooden-inn,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,GrassLands Theme,DST,https://opengameart.org/content/grasslands-theme,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Fantasy: Rising Moon,RandomMind,https://opengameart.org/content/fantasy-rising-moon,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Forest Exploration,Tsorthan Grove,https://opengameart.org/content/forest-exploration,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,A Cold Wind,Umplix,https://opengameart.org/content/a-cold-wind,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Prepare your swords,Bojidar Marinov,https://opengameart.org/content/prepare-your-swords,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Ending Scene,nene,https://opengameart.org/content/ending-scene,CC0 1.0,assets/audio/oga-talk/LICENSE.txt
-sound,Medieval: Exploration,RandomMind,https://opengameart.org/content/medieval-exploration,CC0 1.0,assets/audio/randommind/LICENSE.txt
-sound,Medieval: Victory Theme,RandomMind,https://opengameart.org/content/medieval-victory-theme,CC0 1.0,assets/audio/randommind/LICENSE.txt
-sound,Medieval: Defeat Theme,RandomMind,https://opengameart.org/content/medieval-defeat-theme,CC0 1.0,assets/audio/randommind/LICENSE.txt
 sound,Medieval: The Old Tower Inn,RandomMind,https://opengameart.org/content/medieval-the-old-tower-inn,CC0 1.0,assets/audio/randommind/LICENSE.txt
-sound,Medieval: Rejoicing,RandomMind,https://opengameart.org/content/medieval-rejoicing,CC0 1.0,assets/audio/randommind/LICENSE.txt
-sound,Fantasy: Lament for a Warrior's Soul,RandomMind,https://opengameart.org/content/fantasy-lament-for-a-warriors-soul,CC0 1.0,assets/audio/randommind/LICENSE.txt
 sound,Interface Sounds,Kenney,https://opengameart.org/content/interface-sounds,CC0 1.0,assets/audio/kenney/LICENSE.txt
 sound,50 RPG sound effects,Kenney,https://opengameart.org/content/50-rpg-sound-effects,CC0 1.0,assets/audio/kenney/LICENSE-rpg.txt
 sound,80 CC0 RPG SFX,rubberduck,https://opengameart.org/content/80-cc0-rpg-sfx,CC0 1.0,assets/audio/rubberduck/LICENSE.txt
