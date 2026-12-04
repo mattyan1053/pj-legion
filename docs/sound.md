@@ -108,7 +108,7 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 
 ストーリーの話は、話のファイルの `music` で、相手の主題か物語の最終章だけの曲を選ぶ（下の「物語ごとの曲の設計」）。
 **物語の並びで隣り合う話は、主題のほかは同じ対戦の曲にしない**（主題は続いてよい。テストが確かめる）。
-`MUSIC` には、どの話にも当てていない対戦の曲（`battle_tense`・`battle_boss`・`battle_rout`・`battle_eve`・`battle_last`・`battle_undead`・`battle_final`）も残っている（下の「消す候補」）。
+`MUSIC` には、どの話にも当てていない対戦の曲 `battle_boss` も残っている（BGM の組が差し替える名前。下の「消す候補」）。
 
 **話ごとの曲のつながり**（人間の感想「ちょいちょい直前までの会話の雰囲気と戦闘の雰囲気ずれてるのあるような気がする」。Issue #46 の 12/1）:
 話の流れは「出撃準備の前の会話（その曲が出撃準備まで続く）→ 盤の前の会話（対戦の曲を小さく）→ 対戦 → 決着（ファンファーレか静か）→ あとの会話」。
@@ -269,7 +269,7 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
   締めのあとに戻りの 1 小節（もとの調の VI → V）を置いて、ループのつなぎ目をほかの小節の境目と区別できない程度にならした（`tools/classical_bgm/seam.py` で測る）。
   夏は、「夏」第 3 楽章を同じ作りで（転調なし）組んだ版。旧夏は前の「夏」（比べ用。強い所だけを切り出して全部 f）。
   聴き比べて外した版（山1・山2・山3・新重・暗重・重 など）は ogg を入れていない。作り直し方は `assets/audio/classical/README.md`。表記はクレジットの表（`game/credits.csv`）にある。
-  どれも `battle_climax`・`battle_boss`・`battle_eve`・`battle_last`・`battle_final` だけを差し替える。**いまは、どの名前も鳴る所が無いので、「編曲」の組と「編曲の版」を選んでも、鳴る曲は「いまの組」と同じ。**
+  どれも `battle_climax`・`battle_boss` だけを差し替える。**いまは、どの名前も鳴る所が無いので、「編曲」の組と「編曲の版」を選んでも、鳴る曲は「いまの組」と同じ。**
   「冬」山4 と「夏」は、組と関係なく、連邦の最終章の曲（`battle_berk_final`）と番人の主題（`battle_warden`）として鳴る。
   置き場（「BGM の組」が編曲のとき。版ごと）:
 
@@ -277,7 +277,6 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
   | --- | --- | --- | --- |
   | `battle_boss`（中ボス） | 夏 | 夏 | 旧夏 |
   | `battle_climax`（終盤の既定） | 冬 山4 | 夏 | 旧夏 |
-  | `battle_eve`・`battle_last`・`battle_final` | 冬 山4 | 夏 | 旧夏 |
 
 - 組に無い曲（「—」と、表に無い曲）は、いまの組のまま鳴る。ループかどうかは、差し替える前の曲と同じ（テストが確かめる）。
 - 組を替えると、いま鳴っている曲もその組の曲へフェードでつなぎ直す（決着の曲の間は替えない）。
@@ -285,8 +284,8 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 
 ### 消す候補（exe を軽くする）
 
-音は exe の中でいちばん大きい（`assets/audio/` の ogg 116 個、87.2 MB）。既定の組で、ゲームのどこからも鳴らない曲・音を数えた
-（全部の物語の全部の話の場面と、対戦モードの全部の軍 × 全部のマップ、タイトル・選ぶ画面・決着。MB は 1,048,576 バイト）。合わせて 50 個、61.7 MB。
+音は exe の中でいちばん大きい（`assets/audio/` の ogg 93 個、59.3 MB）。既定の組で、ゲームのどこからも鳴らない曲・音を数えた
+（全部の物語の全部の話の場面と、対戦モードの全部の軍 × 全部のマップ、タイトル・選ぶ画面・決着。MB は 1,048,576 バイト）。合わせて 27 個、33.8 MB。
 **消すかは人間が決める**（ここは一覧だけ。消すときは、ファイルと `sound_catalog.gd` の行と `assets/` の README・`game/credits.csv` の行を一緒に）。
 
 - **BGM の組の候補 A・B・C だけが使う曲（14 曲、14.7 MB）。** 既定の組では鳴らない。組を選んで鳴るのは決着の曲の 5 曲（1.1 MB）だけで、
@@ -309,31 +308,18 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
   | `victory_umplix.ogg` | 0.1 MB | A の `victory`（同じ） |
   | `lose_game_short.ogg` | 0.1 MB | C の `defeat`（同じ） |
 
-- **どの話にも当てていない対戦の曲（7 曲、9.6 MB）。** `MUSIC` に残っているが、話のファイルが選ばない。
-  `oga-battle/qazijamjam.ogg`（`battle_rout`、2.6 MB）・`oga-battle/the_march_of_devils_dome.ogg`（`battle_undead`、1.5 MB）・`oga-battle/the_final_battle.ogg`（`battle_final`、1.3 MB）・
-  `oga-battle/determined_pursuit_loop.ogg`（`battle_tense`、1.2 MB）・`oga-battle/the_fire_dragon_loop.ogg`（`battle_boss`、1.1 MB）・
-  `oga-bgm-sets/a_legend_will_rise.ogg`（`battle_last`、1.0 MB）・`oga-bgm-sets/last_journey.ogg`（`battle_eve`、0.9 MB）。
-  `battle_boss`・`battle_eve`・`battle_last`・`battle_final` は、BGM の組と「編曲」の組が差し替える名前でもある（差し替えても鳴らない）。
+- **どの話にも当てていない対戦の曲（1 曲、1.1 MB）。** `oga-battle/the_fire_dragon_loop.ogg`（`battle_boss`）。BGM の組と「編曲」の組が差し替える名前でもある（差し替えても鳴らない）。
 - **盤の見た目の曲と、終盤の既定の曲（8 曲、11.8 MB）。** どれも `oga-battle/`: `laments_of_the_war.ogg`（`battle_lament`、2.7 MB）・`sigil.ogg`（`battle_crystal`、2.4 MB）・
   `epic_boss_battle_loop.ogg`（`battle_climax`、1.5 MB）・`great_labyrinth.ogg`（`battle_ruins`、1.4 MB）・`fantasy_battlegrounds.ogg`（`battle_fields`、1.1 MB）・
   `battle_theme_a_loop.ogg`（`battle`、1.0 MB）・`the_battlefield.ogg`（`battle_march`、1.0 MB）・`a_knights_challenge.ogg`（`battle_knight`、0.6 MB）。
   表に無い軍・曲を書かない話の既定（上の「対戦モードの曲」と「終盤」）として表に残してある。消すなら、既定を物語の主題に替えてから（コードの変更）。
 - **会話の曲の既定と、酒場の曲（2 曲、1.6 MB）。** `oga-talk/waiting_ii.ogg`（`talk_calm`、1.0 MB。あとの会話の曲を書かない話・表に無い軍の決着のあとの既定）と、
   `randommind/medieval_the_old_tower_inn_loop.ogg`（`talk`、0.7 MB。話の一覧の曲と同じ曲集なので話に置かない）。どちらも、いまは鳴る所が無い。
-- **`MUSIC` から外した、CC0 の会話の曲（13 曲、14.7 MB）。** 会話の曲を物語ごとの曲（上の「会話の曲」）にしたので、表に無い。ファイルと README・クレジットの行は残してある。
-  `oga-talk/` の `rising_moon.ogg`（2.1 MB）・`wooden_inn.ogg`（2.1 MB）・`grasslands.ogg`（1.7 MB）・`ending_scene.ogg`（1.5 MB）・`aftermath.ogg`（1.3 MB）・
-  `forest_exploration_loop.ogg`（1.0 MB）・`prepare_your_swords.ogg`（0.8 MB）・`the_confrontation.ogg`（0.8 MB）・`a_new_town.ogg`（0.6 MB）・`waiting_iii_loop.ogg`（0.3 MB）・`a_cold_wind.ogg`（0.3 MB）、
-  `randommind/` の `fantasy_lament_for_a_warriors_soul.ogg`（1.6 MB）・`medieval_rejoicing_loop.ogg`（0.5 MB）。
-- **`MUSIC` から外した、前のタイトル・選ぶ画面・決着の曲（4 曲、8.0 MB）。** `oga-bgm-sets/the_last_horn.ogg`（前の `title`、3.4 MB。人間が聴いて選んだ曲。戻すなら `sound_catalog.gd` の `title` の `path` だけ）・
-  `randommind/medieval_exploration.ogg`（前の `menu`、3.6 MB）・`randommind/medieval_defeat_theme.ogg`（前の `defeat`、0.6 MB）・`randommind/medieval_victory_theme.ogg`（前の `victory`、0.4 MB）。
+- **`MUSIC` から外した、前のタイトルの曲（1 曲、3.4 MB）。** `oga-bgm-sets/the_last_horn.ogg`（前の `title`。人間が聴いて選んだ曲。戻すなら `sound_catalog.gd` の `title` の `path` だけ）。
 - **「編曲」の組の比べ用（1 曲、1.2 MB）。** `classical/summer_storm.ogg`（旧夏）。組を選んでも鳴らない（上の「BGM の組」）。`classical/` のほかの曲は、どれも鳴る。
-- **どこからも鳴らない効果音（1 つ、15 KB）。** `assets/audio/bmaczero/mechanical1.ogg`（機械の兵の動き出しの候補として入れた。表に無い）。
 
 **音のほかに exe を軽くできる所**（どれも消すかは人間が決める）:
 
-- 使っていない 3D の形（4 つ、1.3 MB）。どれも構想（機械の国・変身する種族）の候補として入れ、まだ使っていない（`assets/` の README に「まだ使っていない」とある）:
-  `assets/quaternius/cute/YellowDragon.fbx`・`YellowDragon_Texture.png`（1.0 MB）、`assets/quaternius/turrets/Upwards_1.fbx`（37 KB）、
-  `assets/kaykit/medieval-hexagon/building_lumbermill_yellow`・`building_watermill_yellow`（`.gltf`・`.bin`。0.3 MB）。
 - KayKit の人物（`assets/kaykit/adventurers/` の 5 つ、`skeletons/` の 4 つ）は、取り込んだ形が 1 つ 1.2〜1.8 MB（合わせて 13.7 MB）。大半は同梱の動きの数。
   使わない動きを取り込みの設定で外せば軽くなる見込み（どれだけ減るかは測っていない。見た目と動きに触るので、別の仕事）。
 - 絵（2.8 MB）とフォント（7 MB。3 つとも使っている）は小さいか、使っている。
@@ -455,14 +441,8 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 | `battle_march` | the_battlefield.ogg | -17.0 | -4.5 | -21.5 |
 | `battle_knight` | a_knights_challenge.ogg | -13.3 | -8.0 | -21.3 |
 | `battle_lament` | laments_of_the_war.ogg | -10.9 | -10.5 | -21.4 |
-| `battle_tense` | determined_pursuit_loop.ogg | -12.9 | -8.5 | -21.4 |
 | `battle_boss` | the_fire_dragon_loop.ogg | -13.4 | -8.0 | -21.4 |
-| `battle_rout` | qazijamjam.ogg | -12.9 | -8.5 | -21.4 |
-| `battle_last` | a_legend_will_rise.ogg | -10.2 | -11.5 | -21.7 |
-| `battle_eve` | last_journey.ogg | -12.9 | -8.5 | -21.4 |
-| `battle_undead` | the_march_of_devils_dome.ogg | -11.5 | -10.0 | -21.5 |
 | `battle_climax` | epic_boss_battle_loop.ogg | -6.9 | -14.5 | -21.4 |
-| `battle_final` | the_final_battle.ogg | -13.9 | -7.5 | -21.4 |
 | `talk` | medieval_the_old_tower_inn_loop.ogg | -17.5 | -2.5 | -20.0 |
 | `talk_calm` | waiting_ii.ogg | -19.1 | -1.0 | -20.1 |
 | `talk_berk_day` | talk_winter2.ogg | -16.0 | -4.0 | -20.0 |

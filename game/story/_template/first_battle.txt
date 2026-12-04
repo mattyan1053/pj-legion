@@ -21,9 +21,9 @@ after_music = talk_berk_bright
 # この話だけ、マップと別の景色にする（stage_look.gd の見た目の名前）。
 # look = stone_walls
 # 対戦の曲（書かなければ、マップの曲）。
-# music = battle_tense
+# music = battle_drill
 # 終盤の曲（どちらかの将の HP が半分を切ったら替わる）。書かなければ battle_climax。
-# climax_music = battle_final
+# climax_music = battle_berk_final
 # 勝ったときの調子。bright（明るい。ファンファーレのあと静かな曲）か quiet（静か。ファンファーレを鳴らさない）。書かなければ bright。
 # 弔いや敵討ちのあとなど、明るくない話は quiet。
 # victory_mood = quiet

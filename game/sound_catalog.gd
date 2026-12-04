@@ -41,22 +41,10 @@ const MUSIC := {
 	&"battle_knight": {"path": "res://assets/audio/oga-battle/a_knights_challenge.ogg", "loop": true, "volume_db": -8.0},
 	## 魔物（古戦場・縫い目の谷。合唱と太鼓の、戦の嘆きの曲。4 分近くあり、静かな所と山がある）。
 	&"battle_lament": {"path": "res://assets/audio/oga-battle/laments_of_the_war.ogg", "loop": true, "volume_db": -10.5},
-	## 守り切る戦い（弦の速い刻みと金管。時間に追われる曲）。話のファイルの music で選ぶ。
-	&"battle_tense": {"path": "res://assets/audio/oga-battle/determined_pursuit_loop.ogg", "loop": true, "volume_db": -8.5},
 	## 中ボスを倒す戦い（巨大な魔物に挑む曲）。
 	&"battle_boss": {"path": "res://assets/audio/oga-battle/the_fire_dragon_loop.ogg", "loop": true, "volume_db": -8.0},
-	## （使っていない。消す候補。12/1 まで連邦の「岩山の掃討」の曲。いまはセリスの主題 battle_celis）QaziJamJam。
-	&"battle_rout": {"path": "res://assets/audio/oga-battle/qazijamjam.ogg", "loop": true, "volume_db": -8.5},
-	## （使っていない。消す候補。12/1 まで騎士領の物語の最後の話の曲。いまは battle_ruel_final）A Legend Will Rise。
-	&"battle_last": {"path": BGM_SETS_DIR + "a_legend_will_rise.ogg", "loop": true, "volume_db": -11.5},
-	## （使っていない。消す候補。12/1 まで連邦の物語の最後の話の曲。いまは battle_berk_final。docs/sound.md の「物語ごとの曲の設計」）Last Journey。
-	&"battle_eve": {"path": BGM_SETS_DIR + "last_journey.ogg", "loop": true, "volume_db": -8.5},
-	## （使っていない。消す候補。12/1 まで亡者の話の曲。いまは亡者の主題 battle_dead）The March of Devils Dome。
-	&"battle_undead": {"path": "res://assets/audio/oga-battle/the_march_of_devils_dome.ogg", "loop": true, "volume_db": -10.0},
 	## 終盤（どちらかの将の HP が半分を切った）。対戦の途中で、この曲へフェードで替わる（CLIMAX_MUSIC）。
 	&"battle_climax": {"path": "res://assets/audio/oga-battle/epic_boss_battle_loop.ogg", "loop": true, "volume_db": -14.5},
-	## （使っていない。消す候補。12/1 まで騎士領の最後の話の終盤。いまは battle_ruel_final のまま替えない）The Final Battle。
-	&"battle_final": {"path": "res://assets/audio/oga-battle/the_final_battle.ogg", "loop": true, "volume_db": -7.5},
 	## ---- 物語ごとの曲（docs/sound.md の「物語ごとの曲の設計」。Issue #46 の 12/1）----
 	## 連邦（ベルク）の物語は、ヴィヴァルディ「四季」（バロック）から、「冬」「夏」と同じ編曲（tools/classical_bgm/）で作る。
 	## 大きさは、書き出しで -16 LUFS にそろえてあるので、対戦のねらい -21.5 LUFS との差 -5.5。
@@ -327,30 +315,21 @@ const ARRANGEMENT_SET := 4
 ## 層・音域・刻み・和音の厚さ・左右の広がりで山と谷を作り、2 回目のサビで調を半音上げた版（tools/classical_bgm/peak.py）。人間が聴いて既定に選んだ（Issue #46 の 12/1）。
 ## 夏: 「夏」第 3 楽章を、山4 と同じ作りで（転調なし）。旧夏: 前の「夏」（比べ用。強い所だけを切り出して全部 f）。
 ## 聴き比べて外した版（山1・山2・山3・新重・暗重・重 など）は、tools/classical_bgm/ で作り直せる（assets/audio/classical/README.md）。
-## 終盤・中ボス・物語の終わりの 2 話の戦い（と、締めの話の終盤）だけ。ほかは、いまの組のまま。
-## 山4 では、中ボス（battle_boss）は「夏」、物語の終わりの戦いと終盤は「冬」（Issue #46 の 11/30「夏が一番ボスっぽいかも」。置き場の表は docs/sound.md）。
+## 終盤と中ボスだけ。ほかは、いまの組のまま。
+## 山4 では、中ボス（battle_boss）は「夏」、終盤は「冬」（Issue #46 の 11/30「夏が一番ボスっぽいかも」。置き場の表は docs/sound.md）。
 ## 大きさは、書き出しで -16 LUFS にそろえてある（tools/classical_bgm/finish.py）ので、対戦のねらい -21.5 LUFS との差。
 const ARRANGEMENT_SETS: Array[Dictionary] = [
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_eve": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_last": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_final": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
 	},
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_eve": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_last": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_final": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
 	},
 	{
 		&"battle_climax": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
 		&"battle_boss": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_eve": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_last": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_final": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
 	},
 ]
 ## いまの BGM の組の番号（sound.gd の apply_settings が設定から入れる）。

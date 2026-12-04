@@ -4,30 +4,8 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
   waiting_ii.ogg          "Waiting II" by Kistol
                           https://opengameart.org/content/waiting-ii
-  the_confrontation.ogg   "The Confrontation" by Umplix
-                          https://opengameart.org/content/the-confrontation
-  aftermath.ogg           "Aftermath" by indieteur
-                          https://opengameart.org/content/aftermath
-  waiting_iii_loop.ogg    "Waiting III" (looped version) by Kistol
-                          https://opengameart.org/content/waiting-iii
-  a_new_town.ogg          "A New Town (RPG Theme)" by cynicmusic (The Cynic Project / pixelsphere.org / cynicmusic.com)
-                          https://opengameart.org/content/a-new-town-rpg-theme
-  wooden_inn.ogg          "Wooden Inn" by Indieteur
-                          https://opengameart.org/content/wooden-inn
-  grasslands.ogg          "GrassLands Theme" by DST
-                          https://opengameart.org/content/grasslands-theme
-  rising_moon.ogg         "Fantasy: Rising Moon" by RandomMind
-                          https://opengameart.org/content/fantasy-rising-moon
-  forest_exploration_loop.ogg  "Forest Exploration" (loop) by Tsorthan Grove
-                          https://opengameart.org/content/forest-exploration
-  a_cold_wind.ogg         "A Cold Wind" by Umplix
-                          https://opengameart.org/content/a-cold-wind
-  prepare_your_swords.ogg "Prepare your swords" by Bojidar Marinov (bojidar-bg)
-                          https://opengameart.org/content/prepare-your-swords
-  ending_scene.ogg        "Ending Scene" (orchestral version) by nene
-                          https://opengameart.org/content/ending-scene
 
-Each page above lists its license as CC0 (checked on 2026-11-21; the tracks from waiting_iii_loop.ogg down on 2026-12-01).
+Each page above lists its license as CC0 (checked on 2026-11-21).
 None of the tracks came with a separate license file.
 The files here were converted to Ogg Vorbis (quality 2, stereo, 44.1 kHz) with metadata removed,
-and the silence at the start/end was trimmed (see README.md). grasslands.ogg also got a 2-second fade-out at the end.
+and the silence at the start/end was trimmed (see README.md).
