@@ -72,6 +72,7 @@
 | スキルのダメージ | `Skills.deal_damage` | スキルが決めた量 → 受ける側の状態 |
 
 - **受ける側の状態**（バリア）は `Hit.resolve` の中にあり、どの原因にも同じに効く。
+- **変わる前の守り**（話の変身する敵。`Shift.holds`）も `Hit.resolve` の中にあり、バリアのあとに見る。残りの HP を越える量を、HP 1 が残るまでに減らす（`docs/shifters.md`）。
 - **攻撃する側の割り込み**（確定クリティカル）は、駒の攻撃だけのものなので `Combat.hit` が、`Hit.resolve` に渡す前の量に掛ける
   （`Combat.attack_power`。盾への攻撃も同じ値を使う）。
 - **予測と CPU** は、計算だけを呼ぶ（`Combat.damage`、`MapObject.blast_damage` は `Hit` の `amount`）か、
