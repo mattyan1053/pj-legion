@@ -131,14 +131,28 @@ func _mark_option(at: int) -> void:
 
 
 ## 下の案内を、選ぶ間のもの（「次へ」を出さない）と、ふだんのものに替える。
+## 最後に使った入力（input_kind.gd）に合わせて、マウスの印（クリック・右クリック・ホイール）か、キーの印（Enter・L）にする。
+## キーで戻る道は無いので、キーの案内に「戻る」は出さない。
 func _set_guide(asking: bool) -> void:
-	var parts := [
-		KeyMarks.key(Text.t("common.key.right_click"), Text.t("talk.guide.back")),
-		KeyMarks.key(Text.t("common.key.wheel"), Text.t("talk.guide.log")),
-	]
-	if not asking:
-		parts.push_front(KeyMarks.key(Text.t("common.key.click"), Text.t("talk.guide.next")))
+	_guide_asking = asking
+	_guide_keys = InputKind.keys
+	var parts := []
+	if _guide_keys:
+		parts.append(KeyMarks.key(Text.t("common.key.l"), Text.t("talk.guide.log")))
+		if not asking:
+			parts.push_front(KeyMarks.key(Text.t("common.key.enter"), Text.t("talk.guide.next")))
+	else:
+		parts.append(KeyMarks.key(Text.t("common.key.right_click"), Text.t("talk.guide.back")))
+		parts.append(KeyMarks.key(Text.t("common.key.wheel"), Text.t("talk.guide.log")))
+		if not asking:
+			parts.push_front(KeyMarks.key(Text.t("common.key.click"), Text.t("talk.guide.next")))
 	_hint.set_parts(parts)
+
+
+## 最後に使った入力が替わっていたら、下の案内を替える（毎コマ見る）。
+func _follow_input_kind() -> void:
+	if _hint != null and InputKind.keys != _guide_keys:
+		_set_guide(_guide_asking)
 
 
 ## 会話のログに並べる行: これまでに出した行（いまの行まで）。選んだ答えは、問いの行のあとに 1 行で残す。
