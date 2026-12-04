@@ -3,7 +3,7 @@
 コード: `game/campaign.gd`（話の `hand` を物語の並びから決める）、`game/episode.gd`（`[unlock]` の `card`）、`game/episode/episode_sides.gd`（`[enemy]` の `cards`・`specials`）、
 `game/episode/episode_base.gd`（`enemy_deck`。敵の山）、`game/story_parts/story_unlocks.gd`（`Unlocked.cards`、知らせの行、編成の決まりへ渡す）、`game/story_battle.gd`（`make_setup` が手札を入にする）、
 `rules/deck_rules.gd`（`allows_card`・`card_pool`・`special_pool`）、`rules/match_setup.gd`（`cards_of`・`specials_of`）、`rules/cpu/cpu_cards.gd`（`fill_within`）、`rules/deck.gd`（`exact_cards`）、
-`game/deck_screen/deck_editor.gd`・`game/card_pile_window.gd`（ストーリー用の部隊の山の欄と窓）、`game/unlock_window.gd`・`game/reward_marks.gd`（札の解放の見せ方）。
+`game/deck_screen/deck_choices.gd`・`game/card_pile_window.gd`（ストーリー用の部隊の山の欄と窓）、`game/unlock_window.gd`・`game/reward_marks.gd`（札の解放の見せ方）。
 テスト: `tests/game/test_story_hand.gd`。
 
 人間の言葉（Issue #47 の 12/1）: 「手札いい感じだからこれならストーリー側に導入しても良さそう」。対戦モードの手札（`docs/hand-cards.md`）を、ストーリーの「解放」（`docs/story.md` の「解放」）と同じ流れで入れる。
