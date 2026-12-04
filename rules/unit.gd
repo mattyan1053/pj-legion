@@ -27,6 +27,9 @@ var size := 1
 ## HP が半分を切っていれば、自分のフェーズの始めに変わる（Shift.start_phase）。変わったら戻らない。
 var shift_kind := -1
 var shift_size := 1
+## 変わる前の守り（Shift.holds）: 倒れるほどの被害を受けても HP 1 で残り、変身が先に起きる。
+## 変わる番の始めに、塞がれて変われなかったら外れる（Shift.start_phase）。
+var shift_hold := true
 
 ## レベル（1 から Growth.MAX_LEVEL まで）と、いまのレベルでためた経験値。docs/experience-levelup.md。
 var level := 1
@@ -170,6 +173,7 @@ func become(to: UnitKind.Id, to_size: int, at: Vector2i) -> void:
 	cell = at
 	shift_kind = -1
 	shift_size = 1
+	shift_hold = true
 	evolution = Evolution.Id.NONE
 	evolution_ready = false
 	equipment.clear()

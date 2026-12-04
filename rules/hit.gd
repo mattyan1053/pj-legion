@@ -8,6 +8,7 @@ extends RefCounted
 ##
 ## 解決に割り込むもの（駒の状態など）は、ここに段として足す。いまある段は、
 ##   1. 受ける側の状態: ダメージを 0 にする状態（バリア）があれば 0 にし、その状態は適用で外れる
+##   2. 変わる前の守り（Shift.holds。話の変身する敵）: 残りの HP を越える量は、HP 1 が残るまでに減らす（越えたぶんは捨てる）
 ## 攻撃する側の割り込み（確定クリティカル）は、駒の攻撃だけのものなので Combat.hit が、ここへ渡す前の量に掛ける。
 ## 後で足すもの（隣の味方の身代わり、当てて押し出すノックバック）の置き場所は docs/combat.md に書いてある。札の押し出し（rules/hand.gd）は Hit を通らない。
 
@@ -20,6 +21,8 @@ var cause: UnitDamagedEvent.Cause
 var amount := 0
 ## 受ける側の状態（バリア）に防がれる前の量（防がれなければ amount と同じ）。CPU の危険の見積もりが、バリアを別に数えるのに読む。
 var unblocked := 0
+## 変わる前の守り（Shift.holds）で、倒れるはずが HP 1 で残ったか（amount は減らしたあとの量）。
+var held := false
 ## 確定クリティカルの攻撃か。
 var critical := false
 ## 森の軽減が掛かったか（駒の攻撃だけ。amount は軽減したあとの量）。
@@ -53,6 +56,10 @@ static func resolve(source_unit: Unit, target_unit: Unit, base_amount: int, why:
 	if hit.blocked_by != -1:
 		hit.amount = 0
 		hit.hp_after = target_unit.hp
+	elif hit.hp_after == 0 and target_unit.hp > 0 and Shift.holds(target_unit):
+		hit.amount = target_unit.hp - 1
+		hit.hp_after = 1
+		hit.held = true
 	return hit
 
 

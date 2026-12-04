@@ -43,7 +43,7 @@ func _position_value(unit: Unit, cell: Vector2i, ignored_id: int, acting: bool) 
 	value += _wreck_value(unit, cell)
 	var threat := _threat_at(unit, cell, ignored_id)
 	value -= (_danger_weight if acting else _idle_danger_weight) * threat
-	if threat >= unit.hp:
+	if threat >= unit.hp and not Shift.holds(unit):  # 変わる前の守りがあれば倒れない（docs/shifters.md）
 		value -= _lethal_penalty
 	return value
 
