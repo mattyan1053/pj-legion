@@ -166,11 +166,22 @@ func test_labyrinth_is_a_grid_maze() -> void:
 	for map_seed in SEEDS:
 		var board := _board(BoardGenerator.Stage.LABYRINTH, map_seed)
 		var ratio := board.count_terrain(Terrain.Type.OBSTACLE) / 900.0
-		assert_between(ratio, 0.25, 0.40, "seed %d" % map_seed)
+		assert_between(ratio, 0.20, 0.40, "seed %d" % map_seed)
 		# 壁は偶数の列か行にしか立たない（奇数 x 奇数はいつも通路）。
 		for y in range(1, 30, 2):
 			for x in range(1, 30, 2):
 				assert_ne(board.terrain_at(Vector2i(x, y)), Terrain.Type.OBSTACLE, "seed %d (%d, %d)" % [map_seed, x, y])
+
+
+func test_labyrinth_center_is_an_open_plaza() -> void:
+	# 拠点の辺り（盤の真ん中の 6 x 6）は壁の無い広場。細い道の中の拠点は、騎士領が居座りやすかった（docs/map-objects.md の「拠点」）。
+	for map_seed in SEEDS:
+		var board := _board(BoardGenerator.Stage.LABYRINTH, map_seed)
+		for y in range(12, 18):
+			for x in range(12, 18):
+				assert_ne(board.terrain_at(Vector2i(x, y)), Terrain.Type.OBSTACLE, "seed %d (%d, %d)" % [map_seed, x, y])
+		var cell := Stronghold.choose_cell(board, map_seed)
+		assert_true(Rect2i(11, 11, 8, 8).has_point(cell), "拠点は広場か、その縁 seed %d %s" % [map_seed, cell])
 
 
 func test_twin_springs_center_is_walled() -> void:
