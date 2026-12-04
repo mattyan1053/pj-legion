@@ -13,9 +13,10 @@ extends "res://game/deck_screen/deck_list_actions.gd"
 ##   いちばん外の「戻る」は Run.NEXT（流れの次の場面 = 出撃準備・対戦設定へ戻る）。寄り道の間に取っておいた部隊を、戻った先で選ぶ。
 ##
 ## ここは、場面の入口（_ready、戻る、流れの中か）だけ。画面ごとのファイル（game/deck_screen/deck_*.gd）:
-## 駒の札と持ち物（deck_unit_card）、一覧の表示（deck_list）、組む画面（deck_editor）、一覧の組み立てと操作・軍の選択（deck_list_actions）。
+## 駒の札と持ち物（deck_unit_card）、一覧の表示（deck_list）、組む画面の軍略と誓い・手札の山の欄（deck_choices）、組む画面（deck_editor）、一覧の組み立てと操作・軍の選択（deck_list_actions）。
 ## 読み込み・調整値・部品の変数と部品を作る道具、確かめと名前の入力の窓は deck_base。ファイルは deck_base.gd からこの順に継いで積み重なり、
-## このファイルが最後（前のファイルは、後のファイルの関数を呼べない）。
+## このファイルが最後（前のファイルは、後のファイルの関数を呼べない。組む画面の組み直し _refresh_editor だけは、
+## deck_choices が空の関数を置き、deck_editor が上書きする）。
 
 
 const KeyNav := preload("res://game/key_nav.gd")

@@ -1,7 +1,7 @@
 # 軍略
 
 コード: `rules/traits.gd`（`Traits`）、`rules/armies.gd`（軍の表の `traits`・`cpu_traits`）。テスト: `tests/rules/test_traits.gd`、`tests/rules/test_cpu_danger.gd`（危険の読み）、`tests/rules/test_damage_order.gd`、`tests/game/test_armies.gd`・`tests/game/test_army_watch.gd`（軍の表）、`tests/game/test_unit_effects.gd`（効果の札）、`tests/game/test_forecast_matches.gd`（予測）、`tests/game/test_steady_frames.gd`（札の大きさ）、`tests/game/test_match_setup_panel.gd`（編成確認）、`tests/game/test_text.gd`（文）、`tests/game/test_deck_library.gd`（保存）。
-画面: `game/deck_screen/deck_editor.gd`（部隊編成の欄）、`game/deck_screen/deck_list.gd`（一覧の行）、`game/deck_preview.gd`（編成確認）、`game/battle_hud/hud_top_bar.gd`（上の帯の札と窓）、`game/unit_view.gd`（`set_trait_mark`）、`game/trait_icon.gd`（印）、`game/trait_tag.gd`（印と名前の札）、`game/trait_card.gd`（対戦中の軍略の窓）、`game/trait_text.gd`（文）、`game/trait_sentence.gd`（文の欄。効果の所だけ色を変える）、
+画面: `game/deck_screen/deck_choices.gd`（部隊編成の欄）、`game/deck_screen/deck_list.gd`（一覧の行）、`game/deck_preview.gd`（編成確認）、`game/battle_hud/hud_top_bar.gd`（上の帯の札と窓）、`game/unit_view.gd`（`set_trait_mark`）、`game/trait_icon.gd`（印）、`game/trait_tag.gd`（印と名前の札）、`game/trait_card.gd`（対戦中の軍略の窓）、`game/trait_text.gd`（文）、`game/trait_sentence.gd`（文の欄。効果の所だけ色を変える）、
 `game/trait_mark.gd`（盤の、頭の上の札）、`game/trait_pip.gd`（足元の小さな印）、`game/trait_links.gd` と `game/battle_screen/screen_rules_view.gd`（盤の輪、誓いの線、動かす先の印）、
 `game/battle_playback/playback_skills.gd`（効いたときの札）、`game/unit_effects.gd`（効果の札）、`game/forecast_text.gd`（予測の文）、`game/battle_log/log_fights.gd`（ログ）。
 
