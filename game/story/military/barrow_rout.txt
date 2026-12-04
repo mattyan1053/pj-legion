@@ -230,6 +230,8 @@ king = none
 unit = skeleton_caller
 unit = skeleton_caller
 unit = skeleton_brute
+unit = skeleton_brute
+unit = skeleton_archer
 unit = skeleton_archer
 unit = skeleton_archer
 unit = skeleton_archer
@@ -238,6 +240,7 @@ unit = skeleton
 unit = skeleton
 unit = skeleton
 unit = skeleton
+# 骸骨重兵と骸骨射手を 1 体ずつ、手札が入ってから足した（札のぶん、人の側が勝ちすぎた。docs/story-hand.md）。
 
 [unlock]
 item = jet_pack
