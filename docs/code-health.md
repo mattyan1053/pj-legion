@@ -29,10 +29,10 @@
 | 8 | 盤のマスの枠を、2 か所で別々に持つ（**済み**。`game/cell_keys.gd` 1 つに。`tests/game/test_key_nav.gd` の `test_board_cell_frames_use_one_part` が見張る） | キーで選ぶマスの枠: 対戦 `game/battle_screen/screen_keys.gd` の `_key_cell`（矢印 157〜163 行、Tab・Enter 41〜47 行）と、配置の盤 `game/deploy_map.gd` の `_key_cell`（93〜105 行）。ボタンの選び方は `game/key_nav.gd` 1 つに集まっている（12 か所が `KeyNav.new`、18 ファイルが使う） | マスの枠の動き方（端で止まる・回る、カメラを寄せる）を変えるとき、2 か所に手が要る | 小 | そのうち |
 | 9 | `rules/hand.gd` に札ごとの `match`（前の 5） | 740 行のまま。札 1 種で書き足す所は前と同じ | 札を足す `rules/` の仕事が、全部このファイルで conflict する | 中 | そのうち（札を大きく増やす前に） |
 | 10 | 札の CPU の使い方の書き忘れを、検査が拾わない（前の 4 の残り） | `rules/cpu/cpu_cards.gd` の `_choose`・`_choose_special`。並び `RANK` は `test_hand.gd` が見るが、使い方の枝は見ない | 新しい札が、CPU に使われないまま入る | 小 | 次の大きい機能の前（札を足す前） |
-| 11 | 大きいファイルが増え続ける（前の 7） | 600 行超はテストを除いて 14（前 14）、テストを入れて 18（前 17）。`game/autoplay/board_checks.gd` 998（前 942）、`game/deck_screen/deck_editor.gd` 917（908）、`tools/shots/battle_info_scenes.gd` 870（844）、`game/talk_screen.gd` 830（775）、`game/battle_screen/screen_input.gd` 802（792） | 点検と手札の画面と会話の画面に集まり、並べると conflict する | 中 | そのうち |
+| 11 | 大きいファイルが増え続ける（前の 7。**上の 3 つは分けた**: #852・#853・#854。12/4 の 600 行超はテストを除いて 11、テストを入れて 15） | 600 行超はテストを除いて 14（前 14）、テストを入れて 18（前 17）。`game/autoplay/board_checks.gd` 998（前 942）、`game/deck_screen/deck_editor.gd` 917（908）、`tools/shots/battle_info_scenes.gd` 870（844）、`game/talk_screen.gd` 830（775）、`game/battle_screen/screen_input.gd` 802（792） | 点検と手札の画面と会話の画面に集まり、並べると conflict する | 中 | そのうち |
 | 12 | 曲を作る道具が、検査の外で大きくなった（**手順は済み**。`tools/classical_bgm/README.md` の「作り直せるかの確かめ方」。12/4 に `summer_storm` を作り直し、戻した音が一致した。テストは無いまま） | `tools/classical_bgm/`（Python 4,020 行・ファイル 178。楽譜のデータが大半）。出来た ogg はコミットしてあり、道具は手で回す。テストは無い | 曲を作り直すときに道具が壊れていても、作り直す人が気付くまで分からない | 小 | そのうち（作り直す前に、1 曲を作り直せることを確かめる手順を README に） |
 | 13 | 話の一本道（前の 12） | 前と同じ（`game/story_parts/story_record.gd` 113 行の `_fill_earlier_clears`、385 行の `next_episode`） | 「答えで次の話が替わる」を入れるなら、全部を一緒に直す | 大 | 次の大きい機能の前（分かれを入れるなら） |
-| 14 | 自動の対戦と撮る道具の、物語の直書き（前の 13） | `Story.military()`・`fantasy()`・`campaigns()[`: 自動の対戦 34（前 40）、撮る道具 52（前 46）。軍の二択 `Army.MILITARY`/`FANTASY`: 自動の対戦 17、撮る道具 9 | 3 つ目の軍・物語を足しても、検査と撮る側は 2 つのまま | 小 | 次の大きい機能の前（3 つ目の軍） |
+| 14 | 自動の対戦と撮る道具の、物語の直書き（前の 13。12/4 に見たが、見本の物語として 1 つ目を選ぶ所がほとんどで、数だけ減らしても 3 つ目の物語は見張れない。3 つ目を足すときに、物語ごとに回す形にする） | `Story.military()`・`fantasy()`・`campaigns()[`: 自動の対戦 34（前 40）、撮る道具 52（前 46）。軍の二択 `Army.MILITARY`/`FANTASY`: 自動の対戦 17、撮る道具 9 | 3 つ目の軍・物語を足しても、検査と撮る側は 2 つのまま | 小 | 次の大きい機能の前（3 つ目の軍） |
 | 15 | 大きい魔物の「1 マス」の残りと、きっかけを読む所が 2 つ（前の 9・10） | 生の `Combat.distance(` は 37（前 37）。中立の縄張りは左上で測る（`rules/neutral.gd` 102 行）。きっかけは `episode_talks.gd` と `episode_joins.gd` | 前と同じ | 小〜中 | 前と同じ |
 
 ### 前の診断の「見つけたもの」のその後
@@ -216,8 +216,8 @@ diff --git a/.github/workflows/full-check.yml b/.github/workflows/full-check.yml
 3. **検査の取り込みの打ち切りを分ける**（上の 4。小）。`check.sh` の取り込みに、まとまりと別の長い打ち切りを持たせ、打ち切られたら `check:` の行で言う。PR ごとの検査が 1 分を越えたら、話を歩くテストを 1 つのまとまりにまとめるか、長い検査へ移す（上の 3）。
 4. ~~**盤のマスの枠を 1 つの部品に**（上の 8。小）~~ 済み（`game/cell_keys.gd`。#850）。
 5. ~~**曲を作る道具の確かめ方を README に**（上の 12。小）~~ 済み（`tools/classical_bgm/README.md` の「作り直せるかの確かめ方」）。
-6. **大きいファイルを分ける**（上の 11。中）。`board_checks.gd` と `deck_editor.gd`、`talk_screen.gd` から。
-7. **物語の直書きを減らす**（上の 14。小）、部品の写し（`_label`。小）。
+6. ~~**大きいファイルを分ける**（上の 11。中）。`board_checks.gd` と `deck_editor.gd`、`talk_screen.gd` から。~~ 済み（#852 `game/autoplay/result_checks.gd`・`action_checks.gd`、#853 `game/deck_screen/deck_choices.gd`、#854 `game/talk_screen/talk_lines.gd`）。
+7. **物語の直書きを減らす**（上の 14。小。3 つ目の物語を足すときに回す）、~~部品の写し（`_label`。小）~~ 中身の同じ 5 つは済み（#855 `UiTheme.colored_label`。ほかは中身が少しずつ違うので残した）。
 
 ### ふるまいを変える仕事
 
