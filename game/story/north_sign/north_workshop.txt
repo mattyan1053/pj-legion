@@ -54,7 +54,7 @@ music = talk_berk_day
 
 [talk 人のいない通り]
 place = workshop_town
-music = talk_warden
+music = battle_brass
 > 町の通り。家々の戸は開いたまま、窓に灯りは無い。通りの両側に、真鍮の人形が並んで止まっていた。
 ピップ: ……だれもいないっす。鍋も、椅子も、あるのに。
 ノエ: 机の上に、作りかけの手が並んでいます。指が、1 本ずつ。

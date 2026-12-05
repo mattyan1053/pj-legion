@@ -71,3 +71,11 @@
 
 物語のファイル: [east_forest/story.txt](east_forest/story.txt)
 
+
+## 番外　北の兆し（MILITARY）
+
+物語のファイル: [north_sign/story.txt](north_sign/story.txt)
+
+1. [裂ける空](north_sign/north_rift.txt)
+2. [人のいない工房](north_sign/north_workshop.txt)
+3. [だれの縫い目](north_sign/north_seam.txt)

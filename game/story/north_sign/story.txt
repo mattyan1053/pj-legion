@@ -11,7 +11,7 @@
 title = 番外　北の兆し
 army = military
 rules = north_sign
-budget = 24
+budget = 22
 order = 5
 side_of = military
 after = berk_patrol
