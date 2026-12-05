@@ -112,10 +112,7 @@ func _ready() -> void:
 	add_child(sound)
 	context.sound = sound
 	Sound.apply_settings(context.settings)
-	context.settings.changed.connect(func(key: StringName) -> void:
-		Sound.apply_settings(context.settings)
-		if key in [AppContext.Settings.MUSIC_SET, AppContext.Settings.ARRANGEMENT]:
-			sound.refresh_music())
+	context.settings.changed.connect(func(_key: StringName) -> void: Sound.apply_settings(context.settings))
 
 	var menu := SystemMenu.new()
 	add_child(menu)

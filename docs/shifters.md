@@ -4,7 +4,7 @@
 `rules/deck_entry.gd`・`rules/deployment.gd`・`rules/reinforcement.gd`（変身を持たせて置く）。変わる先の魔物は `rules/unit_kind.gd` の夜の竜（長が 2x2 に）・夜の狼・夜の小魔（兵が 1 マスのまま）。
 テスト: `tests/rules/test_shifters.gd`。画面は `game/battle_playback/playback_units.gd` の `_play_shifted`。自動の対戦の場面 `shift`（`game/autoplay/board_checks.gd`）。
 
-人間の言葉「種族によっては竜や魔人に変身できるとかあっても良さそう」（Issue #49 の 11/29）から。構想の案（`docs/concept-shifters-machines.md`）の「段 0」の試しに、「段 1」の兵の変身を試しとして足した。
+人間の言葉「種族によっては竜や魔人に変身できるとかあっても良さそう」（Issue #49 の 11/29）から。構想（`docs/concept-shifters-machines.md`）の「段 0」の試しに、「段 1」の兵の変身を試しとして足した。
 **話の敵だけ**が持つ。対戦モードの駒は変身を持たないので、何も変わらない。
 
 ## いまの仕様
