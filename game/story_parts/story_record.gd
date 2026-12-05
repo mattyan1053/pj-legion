@@ -348,6 +348,17 @@ func cleared_count(of_campaign: Campaign = null) -> int:
 	return at.episodes.filter(func(episode: Episode) -> bool: return cleared.has(String(episode.id))).size()
 
 
+## 物語 of_campaign を選べるか: 話があり（is_ready）、開く条件（物語のファイルの after）の物語の話を全部クリアしている。
+## 確かめ用に開いている間（open_all）は、条件を見ない。条件の物語が見つからなければ、開いている。
+func is_open(of_campaign: Campaign) -> bool:
+	if not is_ready(of_campaign):
+		return false
+	if open_all or of_campaign.after == &"":
+		return true
+	var before := campaign_by_id(of_campaign.after)
+	return before == null or cleared_count(before) == before.episodes.size()
+
+
 ## 遊べる物語を、どれも全部クリアしたか（タイトルの「ストーリー（クリア済み）」）。
 func all_cleared() -> bool:
 	for each: Campaign in campaigns():

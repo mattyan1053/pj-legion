@@ -66,3 +66,8 @@
 7. （演習）[白い縁の人形](berk_patrol/patrol_clockwork.txt)
 8. （演習）[月の無い野](berk_patrol/patrol_wolves.txt)
 9. （演習）[巻かれた大砲](berk_patrol/patrol_cannons.txt)
+
+## 番外　東の森（FANTASY）
+
+物語のファイル: [east_forest/story.txt](east_forest/story.txt)
+
