@@ -17,7 +17,7 @@ enum Kind { SLIDER, TOGGLE, CHOICE }
 
 ## save_store.gd で置くまとまりの名前と、中身の形の版（形を変えたら上げ、_migrate に読み替えを足す）。
 const STORE_NAME := "settings"
-const FORMAT_VERSION := 3
+const FORMAT_VERSION := 4
 
 const MOUSE_SENSITIVITY := &"mouse_sensitivity"
 const INVERT_VERTICAL_DRAG := &"invert_vertical_drag"
@@ -27,8 +27,6 @@ const MUSIC_VOLUME := &"music_volume"
 const EFFECTS_VOLUME := &"effects_volume"
 const MUSIC_MUTED := &"music_muted"
 const EFFECTS_MUTED := &"effects_muted"
-const MUSIC_SET := &"music_set"
-const ARRANGEMENT := &"arrangement"
 const SHOW_MINIMAP := &"show_minimap"
 const FULLSCREEN := &"fullscreen"
 const SCREEN_EFFECTS := &"screen_effects"
@@ -81,19 +79,6 @@ const ITEMS: Array[Dictionary] = [
 		# 効果音の音量の行の、消す・戻すのボタン（音量の値はそのまま）。
 		"key": EFFECTS_MUTED, "section": "settings.section.sound", "label": "settings.effects_volume",
 		"kind": Kind.TOGGLE, "default": false, "paired": true,
-	},
-	{
-		# 値は sound_catalog.gd の MUSIC_SETS の番号。聴き比べのための候補の曲（docs/sound.md の「BGM の組」）。
-		"key": MUSIC_SET, "section": "settings.section.sound", "label": "settings.music_set",
-		"note": "settings.music_set.note",
-		"kind": Kind.CHOICE, "choices": [[0, "settings.music_set.current"], [1, "settings.music_set.a"], [2, "settings.music_set.b"], [3, "settings.music_set.c"], [4, "settings.music_set.arrangement"]], "default": 0,
-	},
-	{
-		# 値は sound_catalog.gd の ARRANGEMENT_SETS の番号。BGM の組が「編曲」のときに鳴らす版（docs/sound.md の「BGM の組」）。
-		# 選択肢は 1 行に 7 つまでしか収まらないので、組とは別の行にした。
-		"key": ARRANGEMENT, "section": "settings.section.sound", "label": "settings.arrangement",
-		"note": "settings.arrangement.note",
-		"kind": Kind.CHOICE, "choices": [[0, "settings.arrangement.winter_peak4"], [1, "settings.arrangement.summer_peak"], [2, "settings.arrangement.summer_storm"]], "default": 0,
 	},
 	{
 		"key": FULLSCREEN, "section": "settings.section.screen", "label": "settings.fullscreen",
@@ -254,7 +239,9 @@ func save() -> bool:
 
 ## 版 version の中身を、いまの形に読み替える。
 ## - 版 1 → 2: 「音を消す」（mute。全体を消す）をやめ、BGM と効果音の行ごとの消す・戻すにした。mute がオンなら、両方を消した形にする。
-## - 版 2 → 3: 編曲の版から山3（0 番）を外した（Issue #46 の 12/1「山４いいんじゃない？これでいこう」）。山3 は山4 に、ほかは 1 つ前の番号に。
+## - 版 2 → 3: 編曲の版から山3（0 番）を外した（Issue #46 の 12/1「山４いいんじゃない？これでいこう」）。
+## - 版 3 → 4: オプションの「BGM の組」（music_set）と「編曲の版」（arrangement）をやめた（Issue #46 の 12/5。曲は決まった割り当てだけ）。
+##   古い版のファイルに残っていても読まない（やめた欄は捨てる。save_format.gd）。
 ## 新しい版（この版より後のもので書かれた）でも、知っている名前は読み、知らない名前は残す（from_dict）。
 static func _migrate(version: int, data: Dictionary) -> Dictionary:
 	var moved := data.duplicate()
@@ -263,7 +250,7 @@ static func _migrate(version: int, data: Dictionary) -> Dictionary:
 			moved[String(MUSIC_MUTED)] = true
 			moved[String(EFFECTS_MUTED)] = true
 		moved.erase("mute")
-	var arrangement: Variant = moved.get(String(ARRANGEMENT))
-	if version < 3 and (arrangement is int or arrangement is float):
-		moved[String(ARRANGEMENT)] = maxi(int(arrangement) - 1, 0)
+	if version < 4:
+		moved.erase("music_set")
+		moved.erase("arrangement")
 	return moved

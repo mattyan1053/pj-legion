@@ -1,34 +1,37 @@
-# BGM の組の候補と、そこから選んだ曲（OpenGameArt の CC0 の曲を、何人かから集めた）
+# BGM の組の候補から選んだ曲（OpenGameArt の CC0 の曲）
 
 クレジット（タイトルの「クレジット」の窓と、書き出しに添える CREDITS.txt）に出す名前・作者・出どころ・ライセンスは、`game/credits.csv` に 1 行ずつ置いてある（`docs/credits.md`）。ここの素材を足したら、そこにも足す。
 
-オプションの「BGM の組」（`game/sound_catalog.gd` の `MUSIC_SETS`）で、いまの曲と聴き比べるための曲。既定（いまの組）では鳴らない。
-タイトルの 3 曲は人間が聴いて役が決まり、いつも鳴る曲（`MUSIC`）になった（表の「役」）。
+もとは、オプションの「BGM の組」で、いまの曲と聴き比べるための曲を置いた所（2026-11-24 に 15 曲）。
+組は 12/5 にやめ（Issue #46 の 12/5「もうオプションからの選択肢もいらないかな」）、どこでも鳴らなくなった 14 曲は消した
+（作者・ページは下の「消した曲」。人間 12/4「鳴らない曲は消してよい」）。残っているのは、人間が聴いて選び、12/1 までタイトルで鳴っていた 1 曲。
 
 - 配布元: OpenGameArt（下の表のページ。どれも試聴できる）
-- ライセンス: どれも CC0 1.0（`LICENSE.txt`）。各曲のページの「License(s)」が CC0。ライセンスの文の入ったファイルは、どの曲にも付いていない
+- ライセンス: CC0 1.0（`LICENSE.txt`）。各曲のページの「License(s)」が CC0。ライセンスの文の入ったファイルは、どの曲にも付いていない
 - 取ってきた日・ライセンスを確かめた日: 2026-11-24（各ページを開いて確かめた）
-- 改変: Ogg Vorbis（品質 4、約 128 kbps、ステレオ、44.1 kHz）にし、メタデータを落とした（`some_militaristic_tune.ogg` だけは元のファイルのまま）。
-  音量は変えていない（大きさは `sound_catalog.gd` の `volume_db` でそろえる）。頭と終わりの無音を切ったもの、端にフェードを付けたものがある（表の「改変」）
-- 曲は聴いていない（タイトルの 3 曲は、人間が聴いた）。選んだ根拠は、作者の説明とタグ、スペクトルの見立て（生楽器ふうか）、つなぎ目の測り（下）
+- 改変: Ogg Vorbis（品質 4、約 128 kbps、ステレオ、44.1 kHz）にし、メタデータを落とした。音量は変えていない（表の「改変」）
+- The Last Horn は、人間が聴いて選んだ
 
-| ファイル | 役（`MUSIC`）か、組と役（`MUSIC_SETS`） | 元の曲（作者）— 配布元のページ | 元のファイル | 改変 |
+| ファイル | 役 | 元の曲（作者）— 配布元のページ | 元のファイル | 改変 |
 | --- | --- | --- | --- | --- |
 | `the_last_horn.ogg` | 12/1 までタイトル（`title`。いまは「キエフの大門」。消す候補）。もとは B のタイトル | The Last Horn（redFireMeat）— https://opengameart.org/content/the-last-horn | `the_last_horn.mp3`（3:47） | 終わりの無音を 1 秒残して切った（3:46） |
-| `beautiful_forest.ogg` | A: 落ち着いた会話（`talk_calm`） | Beautiful Forest [Orchestra]（nene）— https://opengameart.org/content/beautiful-forest-orchestra | `beautiful_forest_16bit_44.1khz_1.wav`（1:10） | なし |
-| `prologue_theme.ogg` | B: 落ち着いた会話（`talk_calm`） | Prologue Theme（CleytonKauffman）— https://opengameart.org/content/prologue-theme | `Prologue Theme.zip` の `Prologue Theme.wav`（1:22） | なし |
-| `kings_feast_loop.ogg` | C: 軽い会話（`talk`） | Medieval: King's Feast（RandomMind）— https://opengameart.org/content/medieval-kings-feast | `Loop_Kings_Feast_0.wav`（ループ版。1:21） | なし |
-| `hope_orchestral_battle.ogg` | A: 対戦・草原（`battle`） | Hope (Orchestral battle music)（MintoDog）— https://opengameart.org/content/hopeorchestral-battle-music | `hope_orchestral_battle_music_bpm165.flac`（1:10） | なし |
-| `some_militaristic_tune.ogg` | A: 対戦・尾根と採掘場（`battle_march`） | Some Militaristic Tune（Spring Spring）— https://opengameart.org/content/some-militaristic-tune | `march2_0.ogg`（3:56） | なし（元のファイルのまま） |
-| `final_stand.ogg` | B: 対戦・草原（`battle`） | Final Stand（iamoneabe）— https://opengameart.org/content/final-stand | `final_stand.wav`（1:04） | 頭と終わりに 0.03 秒のフェード（つなぎ目の段差を消す） |
-| `col_legno.ogg` | B: 対戦・尾根と採掘場（`battle_march`） | Col Legno（Vehicle）— https://opengameart.org/content/col-legno | `Vehicle - OGA - Col Legno.wav`（1:12） | 終わりに 0.03 秒のフェード |
-| `epic_endgame_cinematic.ogg` | A: 終盤・中ボス（`battle_climax`・`battle_boss`） | Epic Endgame Cinematic（cynicmusic）— https://opengameart.org/content/epic-endgame-cinematic | `ChoirChordsBassMaster.wav`（1:31） | なし |
-| `duel_of_the_dungeons.ogg` | B: 終盤・中ボス（`battle_climax`・`battle_boss`） | Duel of the Dungeons（Umplix）— https://opengameart.org/content/duel-of-the-dungeons | `duel_of_the_dungeons_0.wav`（1:18） | 頭に 0.03 秒、終わりに 2 秒のフェード（つなぎ目が合わないので、静まってから頭へ戻す） |
-| `victory_umplix.ogg` | A: 勝ち（`victory`） | Victory（Umplix）— https://opengameart.org/content/victory-4 | `victory_0.wav`（0:13） | 頭の無音を切り、終わりの無音を 0.5 秒残して切った（0:10） |
-| `victory_fanfare_short.ogg` | B: 勝ち（`victory`） | Victory Fanfare Short（cynicmusic）— https://opengameart.org/content/victory-fanfare-short | `Heavy_ConceptB.wav`（0:12） | 頭の無音を切った |
-| `game_over_kistol.ogg` | A: 負け（`defeat`） | Game Over（Kistol）— https://opengameart.org/content/game-over | `Game Over.flac`（0:15） | なし |
-| `bittersweet.ogg` | B: 負け（`defeat`） | Bittersweet（Emma_MA）— https://opengameart.org/content/bittersweet | `bittersweet_0.mp3`（0:34） | 頭の無音（1.6 秒）を切り、終わりの無音を 0.5 秒残して切った（0:31） |
-| `lose_game_short.ogg` | C: 負け（`defeat`） | Lose Game Short Music Clip（Robin Lamb。パブリックドメインの生楽器の音源 VSCO 2 CE・VCSL で作ったと作者が書いている）— https://opengameart.org/content/lose-game-short-music-clip | `losegamemusic.wav`（0:07） | 頭の無音を切った |
+
+## 消した曲（12/5。どれも CC0。組の候補だった）
+
+- Beautiful Forest [Orchestra]（nene）— https://opengameart.org/content/beautiful-forest-orchestra
+- Prologue Theme（CleytonKauffman）— https://opengameart.org/content/prologue-theme
+- Medieval: King's Feast（RandomMind）— https://opengameart.org/content/medieval-kings-feast
+- Hope (Orchestral battle music)（MintoDog）— https://opengameart.org/content/hopeorchestral-battle-music
+- Some Militaristic Tune（Spring Spring）— https://opengameart.org/content/some-militaristic-tune
+- Final Stand（iamoneabe）— https://opengameart.org/content/final-stand
+- Col Legno（Vehicle）— https://opengameart.org/content/col-legno
+- Epic Endgame Cinematic（cynicmusic）— https://opengameart.org/content/epic-endgame-cinematic
+- Duel of the Dungeons（Umplix）— https://opengameart.org/content/duel-of-the-dungeons
+- Victory（Umplix）— https://opengameart.org/content/victory-4
+- Victory Fanfare Short（cynicmusic）— https://opengameart.org/content/victory-fanfare-short
+- Game Over（Kistol）— https://opengameart.org/content/game-over
+- Bittersweet（Emma_MA）— https://opengameart.org/content/bittersweet
+- Lose Game Short Music Clip（Robin Lamb。パブリックドメインの生楽器の音源 VSCO 2 CE・VCSL で作ったと作者が書いている）— https://opengameart.org/content/lose-game-short-music-clip
 
 ## ループのつなぎ目（測り。耳では確かめていない）
 

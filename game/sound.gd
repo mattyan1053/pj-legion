@@ -40,8 +40,6 @@ var _active := 0
 var _fades: Array[Tween] = [null, null]
 ## いま鳴らしている（か、鳴らし終えた）曲の名前と、場面の曲の名前。
 var _track := &""
-## いま鳴らしている曲の素材（BGM の組を替えたら、同じ名前でも素材が替わる）。
-var _track_path := ""
 var _scene_track := &""
 ## いまの曲と場面の曲の、表の大きさからの差（dB。会話の場面で対戦の曲を小さくする。sound_catalog.gd の talk_offset_db）。
 var _offset_db := 0.0
@@ -95,7 +93,6 @@ func release() -> void:
 		player.stop()
 		player.stream = null
 	_track = &""
-	_track_path = ""
 	if is_inside_tree():
 		await get_tree().create_timer(RELEASE_WAIT, true, false, true).timeout
 
@@ -113,8 +110,6 @@ static func ensure_buses() -> void:
 ## 設定の音量を、バスに掛ける。
 static func apply_settings(settings: Settings) -> void:
 	ensure_buses()
-	Catalog.music_set = settings.value(Settings.MUSIC_SET)
-	Catalog.arrangement = settings.value(Settings.ARRANGEMENT)
 	_set_bus(BUS_MASTER, settings.value(Settings.MASTER_VOLUME), false)
 	_set_bus(BUS_MUSIC, settings.value(Settings.MUSIC_VOLUME), settings.value(Settings.MUSIC_MUTED))
 	_set_bus(BUS_EFFECTS, settings.value(Settings.EFFECTS_VOLUME), settings.value(Settings.EFFECTS_MUTED))
@@ -170,14 +165,13 @@ func pending_track() -> StringName:
 ## 同じ曲が鳴っていれば、鳴らし直さない（場面を行き来しても、曲を頭から鳴らし直さない）。大きさ（offset_db）が違えば、そこへフェードする。
 func play_music(track: StringName, offset_db := 0.0, sharp := false) -> void:
 	_then_track = &""
-	if track == _track and _path_of(track) == _track_path:
+	if track == _track:
 		if offset_db != _offset_db and track != &"":
 			_offset_db = offset_db
 			_fade(_active, _volume_of(track), false)
 		return
 	var stream := _music_stream(track)
 	_track = track if stream != null else &""
-	_track_path = _path_of(track) if stream != null else ""
 	_offset_db = offset_db
 	_fade(_active, SILENT_DB, true, JINGLE_FADE_TIME if sharp else FADE_TIME)
 	if stream == null:
@@ -205,14 +199,6 @@ func _path_of(track: StringName) -> String:
 	return Catalog.music_entry(track).get("path", "")
 
 
-## BGM の組を替えたあと、いまの曲が別の素材になったなら、その素材へフェードでつなぎ直す（オプションで替えて、すぐ聴き比べられるように）。
-## 1 回だけの曲（決着）を鳴らしている間は、そのまま（鳴り終えて続ける曲は、新しい組で鳴る）。
-func refresh_music() -> void:
-	if _track == &"" or _then_track != &"" or not Catalog.music_entry(_track).get("loop", false):
-		return
-	play_music(_track, _offset_db)
-
-
 ## いまの曲の、表の大きさからの差（dB）。検査用。
 func current_offset_db() -> float:
 	return _offset_db
@@ -228,7 +214,6 @@ func _on_music_finished(slot: int) -> void:
 	if slot != _active:
 		return
 	_track = &""
-	_track_path = ""
 	var following := _then_track
 	_then_track = &""
 	if following != &"":

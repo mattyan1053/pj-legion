@@ -12,20 +12,6 @@ board,KayKit Dungeon Remastered 1.0,Kay Lousberg,https://github.com/KayKit-Game-
 board,KayKit Medieval Hexagon Pack 1.0,Kay Lousberg,https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0,CC0 1.0,assets/kaykit/medieval-hexagon/LICENSE.txt
 board,LowPoly Steampunk Turrets,Quaternius,https://opengameart.org/content/lowpoly-steampunk-turrets,CC0 1.0,assets/quaternius/turrets/LICENSE.txt
 sound,The Last Horn,redFireMeat,https://opengameart.org/content/the-last-horn,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Beautiful Forest [Orchestra],nene,https://opengameart.org/content/beautiful-forest-orchestra,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Prologue Theme,CleytonKauffman,https://opengameart.org/content/prologue-theme,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Medieval: King's Feast,RandomMind,https://opengameart.org/content/medieval-kings-feast,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Hope (Orchestral battle music),MintoDog,https://opengameart.org/content/hopeorchestral-battle-music,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Some Militaristic Tune,Spring Spring,https://opengameart.org/content/some-militaristic-tune,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Final Stand,iamoneabe,https://opengameart.org/content/final-stand,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Col Legno,Vehicle,https://opengameart.org/content/col-legno,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Epic Endgame Cinematic,cynicmusic,https://opengameart.org/content/epic-endgame-cinematic,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Duel of the Dungeons,Umplix,https://opengameart.org/content/duel-of-the-dungeons,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Victory,Umplix,https://opengameart.org/content/victory-4,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Victory Fanfare Short,cynicmusic,https://opengameart.org/content/victory-fanfare-short,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Game Over,Kistol,https://opengameart.org/content/game-over,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Bittersweet,Emma_MA,https://opengameart.org/content/bittersweet,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
-sound,Lose Game Short Music Clip,Robin Lamb,https://opengameart.org/content/lose-game-short-music-clip,CC0 1.0,assets/audio/oga-bgm-sets/LICENSE.txt
 sound,Cynic Battle Loop,"Ferk, cynicmusic",https://opengameart.org/content/cynic-battle-loop,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Great Labyrinth,MintoDog,https://opengameart.org/content/great-labyrinthorchestral-dungeon-music,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
 sound,Sigil,Kistol,https://opengameart.org/content/sigil,CC0 1.0,assets/audio/oga-battle/LICENSE.txt
@@ -67,9 +53,9 @@ sound,"Schubert Erlkönig D. 328 - arrangement of the Mutopia Project score","Fr
 sound,"Tchaikovsky March of the Wooden Soldiers Op. 39 No. 5 - arrangement of the Mutopia Project score","Pyotr Ilyich Tchaikovsky (composer); score typeset by Anonymous for the Mutopia Project (Mutopia-2015/01/17-1806, public domain); rearranged, orchestrated and rendered by a script in this repository - the audio uses AVL Drumkits samples and is released under CC BY-SA 3.0",https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers,CC BY-SA 3.0 (score: Public Domain),assets/audio/classical/LICENSE.txt
 sound,"Mussorgsky Pictures at an Exhibition: The Great Gate of Kiev, Promenade, Catacombae (piano) - arrangements of the Mutopia Project score","Modest Mussorgsky (composer); score typeset by Knute Snortum for the Mutopia Project (Mutopia-2016/12/31-475, CC BY-SA 4.0); rearranged, orchestrated and rendered by a script in this repository - title, menu and result music, released under CC BY-SA 4.0",https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MussorgskyM/pictures-at-an-exhibition/pictures-at-an-exhibition-lys,CC BY-SA 4.0,assets/audio/classical/LICENSE.txt
 sound,FluidR3_GM SoundFont - instrument samples in the Vivaldi arrangements,Frank Wen,https://packages.ubuntu.com/fluid-soundfont-gm,MIT License,assets/audio/classical/LICENSE.txt
-sound,AVL Drumkits (Red Zeppelin kit) - drum samples in the classical arrangements (all but summer_storm) (sequenced and mixed),Glen MacArthur,https://github.com/x42/avldrums.lv2,CC BY-SA 3.0,assets/audio/classical/LICENSE.txt
-sound,MuseScore_General SoundFont - instrument samples in the classical arrangements (all but summer_storm),"S. Christian Collins, Michael Cowgill, Frank Wen and others",https://packages.ubuntu.com/musescore-general-soundfont-lossless,MIT License,assets/audio/classical/LICENSE.txt
-sound,VSCO 2 Community Edition - instrument samples in the classical arrangements (all but summer_storm),"Sam Gossner, Simon Dalzell, Elan Hickler (Versilian Studios)",https://github.com/sgossner/VSCO-2-CE,CC0 1.0,assets/audio/classical/LICENSE.txt
+sound,AVL Drumkits (Red Zeppelin kit) - drum samples in the classical arrangements (sequenced and mixed),Glen MacArthur,https://github.com/x42/avldrums.lv2,CC BY-SA 3.0,assets/audio/classical/LICENSE.txt
+sound,MuseScore_General SoundFont - instrument samples in the classical arrangements,"S. Christian Collins, Michael Cowgill, Frank Wen and others",https://packages.ubuntu.com/musescore-general-soundfont-lossless,MIT License,assets/audio/classical/LICENSE.txt
+sound,VSCO 2 Community Edition - instrument samples in the classical arrangements,"Sam Gossner, Simon Dalzell, Elan Hickler (Versilian Studios)",https://github.com/sgossner/VSCO-2-CE,CC0 1.0,assets/audio/classical/LICENSE.txt
 sound,Clock Wind Sounds,BMacZero,https://opengameart.org/content/clock-wind-sounds,CC0 1.0,assets/audio/bmaczero/LICENSE.txt
 sound,Mechanical Sounds,BMacZero,https://opengameart.org/content/mechanical-sounds,CC0 1.0,assets/audio/bmaczero/LICENSE.txt
 sound,Ticking Clock,AntumDeluge,https://opengameart.org/content/ticking-clock-0,CC0 1.0,assets/audio/antumdeluge/LICENSE.txt
