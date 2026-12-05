@@ -159,6 +159,26 @@ func _hud() -> BattleHud:
 
 
 ## ストーリーの陣営の呼び名（話のファイルの name と short）は、いちばん長いもの（STORY_NAME_MAX 字・STORY_SHORT_MAX 字）でも、上の帯の番の札と陣営の欄に収まる。
+## 右上の視点の動かし方の案内: 最後に使った入力（input_kind.gd）に合わせて、マウスの印とキーの印を替える。板の大きさは替えても同じ。
+func test_the_camera_guide_follows_the_last_input() -> void:
+	var InputKind := preload("res://game/input_kind.gd")
+	var was := InputKind.keys
+	InputKind.keys = false
+	var hud := _hud()
+	await settle(hud)
+	assert_false(hud.camera_guide_keys(), "マウスなのに、キーの印")
+	var size := hud.camera_guide_panel().size
+	InputKind.keys = true
+	await settle(hud)
+	assert_true(hud.camera_guide_keys(), "キーを使っても、マウスの印のまま")
+	assert_eq(hud.camera_guide_panel().size, size, "印を替えると、板の大きさが変わる")
+	InputKind.keys = false
+	await settle(hud)
+	assert_false(hud.camera_guide_keys())
+	InputKind.keys = was
+	hud.free()
+
+
 func test_the_longest_story_side_name_fits_the_top_band() -> void:
 	var hud := _hud()
 	await settle(hud)
@@ -565,8 +585,13 @@ func test_campaign_cards_hold_any_number_of_faces() -> void:
 		# 「部隊編成」の帯は、カードの下にすき間なくつながり、幅がそろう（カードの一部に見える）。中身ははみ出さない。
 		var card: Control = screen.card_of(campaign)
 		var tab: Control = screen.deck_tab_of(campaign)
-		assert_eq(tab.get_global_rect().position.y, card.get_global_rect().end.y, "%s: 帯がカードの下につながる" % campaign.title)
-		assert_eq(tab.size.x, card.size.x, "%s: 帯とカードの幅" % campaign.title)
+		if campaign.is_side():
+			# 番外の小さいカード: 帯はカードの右にすき間なくつながり、高さがそろう。
+			assert_eq(tab.get_global_rect().position.x, card.get_global_rect().end.x, "%s: 帯がカードの右につながる" % campaign.title)
+			assert_eq(tab.size.y, card.size.y, "%s: 帯とカードの高さ" % campaign.title)
+		else:
+			assert_eq(tab.get_global_rect().position.y, card.get_global_rect().end.y, "%s: 帯がカードの下につながる" % campaign.title)
+			assert_eq(tab.size.x, card.size.x, "%s: 帯とカードの幅" % campaign.title)
 		assert_eq(SteadyProbe.spill_of(tab), "", "%s: 帯の中身がはみ出す" % campaign.title)
 	screen.free()
 	var crowded: RefCounted = Story.military().get_script().new()

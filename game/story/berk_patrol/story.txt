@@ -12,6 +12,7 @@ army = military
 rules = berk_patrol
 budget = 22
 order = 3
+side_of = military
 intro = ベルク連邦の物語のあと、{hero}少尉の偵察隊として、縫い代を見回る。
 hero = ハーデン
 

@@ -45,6 +45,8 @@ func _process(_delta: float) -> void:
 	if _ult_button != null:
 		_ult_button.self_modulate = tint if not _ult_button.disabled else Color.WHITE
 	_update_menu_alpha()
+	if _camera_mouse_guide != null and InputKind.keys != _camera_guide_keys:
+		show_camera_guide(InputKind.keys)  # 最後に使った入力が替わった（右上の視点の案内）
 
 
 ## マウスがボタンやパネルの上にあるか（盤面のクリックと取り違えないため）。

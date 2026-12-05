@@ -120,14 +120,15 @@ func _story_campaign(app: Node, campaign: RefCounted, only: Array = []) -> void:
 	_expect(app.current_id() == SceneFlow.CAMPAIGNS, "セーブデータ選択でスロットを選んでも、物語を選ぶ場面へ進まない")
 	if app.current_id() != SceneFlow.CAMPAIGNS:
 		return
+	# 全部の話を開く（F5）のは、物語を選ぶ前に（開く条件のある番外も選べるように）。
+	if not app.context.story.open_all:
+		_autoplay._push_key(app, KEY_F5)
+		await app.scene_changed
 	app.current_scene().choose(campaign)
 	await app.scene_changed
 	_expect(app.current_id() == SceneFlow.EPISODES, "物語を選んでも、話の一覧へ進まない: %s" % campaign.title)
 	if app.current_id() != SceneFlow.EPISODES:
 		return
-	if not app.context.story.open_all:
-		_autoplay._push_key(app, KEY_F5)
-		await app.scene_changed
 	_expect(app.context.story.open_all, "F5 で、全部の話を開かない")
 	for i: int in campaign.episodes.size():
 		var episode: RefCounted = campaign.episodes[i]

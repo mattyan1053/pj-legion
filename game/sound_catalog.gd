@@ -20,9 +20,10 @@ const ArmyLook := preload("res://game/army_look.gd")
 ## クラシックの編曲の曲の置き場所。楽譜のデータから tools/classical_bgm/ で作った。
 const CLASSICAL_DIR := "res://assets/audio/classical/"
 const MUSIC := {
-	## タイトル（ゲームの顔）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」の「キエフの大門」を、戦いの曲と同じ作り・同じ楽器の組で
-	## （tools/classical_bgm/。docs/sound.md の「物語ごとの曲の設計」。12/1 の段 4 の 3 つ目。それまでは The Last Horn）。
-	&"title": {"path": CLASSICAL_DIR + "gate_peak.ogg", "loop": true, "volume_db": -3.5},
+	## タイトル（ゲームの顔）。幕が上がる前の序曲として、ドヴォルザーク「新世界より」第 2 楽章の頭（管のコラール → 「家路」の主題）を、
+	## 静かに始まってだんだん広がる作り・同じ楽器の組で（tools/classical_bgm/ の overture.py。docs/sound.md の「物語ごとの曲の設計」。
+	## Issue #46 の 12/5「もーちょい序曲っぽいのがあればいいなあ」。それまでは「キエフの大門」、12/1 までは The Last Horn）。
+	&"title": {"path": CLASSICAL_DIR + "title_largo.ogg", "loop": true, "volume_db": -3.5},
 	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。「展覧会の絵」の「プロムナード」を、会話の曲と同じ静かな作りで。
 	&"menu": {"path": CLASSICAL_DIR + "menu_promenade.ogg", "loop": true, "volume_db": -3.5},
 	## 対戦（草原。弦と金管の勇ましい戦いの曲）。盤の見た目が分からないときの対戦の曲も、これ。
@@ -129,12 +130,14 @@ const THEMES := {
 	&"battle_brass": &"brass_dolls",  # 真鍮の人形（番外。機械）
 }
 ## 物語ごとの会話の曲（物語の id（game/story/ のディレクトリの名前）-> 会話の曲）。話のファイルは、その物語の組と THEME_TALKS から選ぶ（テストが確かめる）。
-## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領は古典派。docs/sound.md の「会話の曲」。
+## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領と番外（東の森）は古典派。docs/sound.md の「会話の曲」。
 const BERK_TALKS: Array[StringName] = [&"talk_berk_day", &"talk_berk_night", &"talk_berk_bright", &"talk_berk_sad", &"talk_warden"]
+const RUEL_TALKS: Array[StringName] = [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"]
 const STORY_TALKS := {
 	&"military": BERK_TALKS,
 	&"berk_patrol": BERK_TALKS,
-	&"fantasy": [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"],
+	&"fantasy": RUEL_TALKS,
+	&"east_forest": RUEL_TALKS,
 }
 ## 相手の主題の静かな形（会話の曲 -> その主題の対戦の曲）。どの物語でも使う。主題の相手と戦う話は、出撃準備の前の会話をこの曲にして、
 ## 会話 → 出撃準備 → 対戦を同じ曲（同じ作曲家）でつなぐ（テストが確かめる）。
