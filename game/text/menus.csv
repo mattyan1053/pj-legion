@@ -19,18 +19,6 @@ settings.effects_volume,効果音の音量
 settings.effects_volume.note,スライダーを離すと試聴
 settings.mute,消す
 settings.unmute,戻す
-settings.music_set,BGM の組
-settings.music_set.note,C は軽い会話と負け。編曲はボス戦と最後の戦いだけ（版は下で選ぶ）
-settings.music_set.current,いま
-settings.music_set.a,A
-settings.music_set.b,B
-settings.music_set.c,C
-settings.music_set.arrangement,編曲
-settings.arrangement,編曲の版
-settings.arrangement.note,冬はサビが 2 回で、2 回目で調が上がる。夏は別の場面用
-settings.arrangement.winter_peak4,冬
-settings.arrangement.summer_peak,夏
-settings.arrangement.summer_storm,旧夏
 settings.section.screen,画面
 settings.fullscreen,全画面
 settings.fullscreen.note,オフ: ウィンドウ表示　Alt+Enter: 切り替え
