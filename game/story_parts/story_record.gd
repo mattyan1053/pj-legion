@@ -19,11 +19,12 @@ const STORE_NAME := "story"
 
 ## 版 3 で、物語ごとの記録に「answers」（選択肢で選んだ答え）を足した。版 4 で、「heroes」（主人公に付けた名前）を足した。
 ## 版 5 で、物語ごとの記録に「reading」（読み物の続き。{"episode": 話の id, "scene": 場面の番号}）を足した。
-const FORMAT_VERSION := 5
+## 版 6 で、物語ごとの記録に「seen_cards」（解放の窓で見せた札の鍵。まだ見せていない解放した札は、話の一覧で見せる）を足した。
+const FORMAT_VERSION := 6
 
 ## 記録の中身の、いまの版が知っている欄（ほかの欄は、新しい版の exe が書いたものとして残す）。
 const KNOWN_KEYS := ["campaigns", "campaign", "heroes"]
-const RECORD_KEYS := ["cleared", "squad", "answers", "reading"]
+const RECORD_KEYS := ["cleared", "squad", "answers", "reading", "seen_cards"]
 
 ## 取っておく先（null なら書かない。検査・自動の対戦・スクリーンショットでは null）。
 var store: RefCounted
@@ -155,8 +156,15 @@ static func _read_record(data: Dictionary, version: int) -> Dictionary:
 		bookmark = {"episode": String(saved_reading["episode"]), "scene": int(saved_reading["scene"])}
 		if typeof(saved_reading.get("part")) in [TYPE_STRING, TYPE_STRING_NAME] and String(saved_reading["part"]) != "":
 			bookmark["part"] = String(saved_reading["part"])  # 場面の名前（無い古いしおりは、番号だけで探す）
+	# 見せた札（版 5 までの記録には無い: 解放した札は、どれもまだ見せていない。手札が入る前にクリアした話の札も、話の一覧で見せる）。
+	var seen: Array[String] = []
+	var saved_seen: Variant = data.get("seen_cards")
+	if typeof(saved_seen) == TYPE_ARRAY:
+		for key: Variant in saved_seen:
+			if typeof(key) in [TYPE_STRING, TYPE_STRING_NAME] and String(key) != "" and not seen.has(String(key)):
+				seen.append(String(key))
 	return {"cleared": cleared, "squad": String(squad) if typeof(squad) in [TYPE_STRING, TYPE_STRING_NAME] else "", "answers": answers, "reading": bookmark,
-			"kept": SaveFormat.unknown(data, RECORD_KEYS, version, FORMAT_VERSION)}
+			"seen_cards": seen, "kept": SaveFormat.unknown(data, RECORD_KEYS, version, FORMAT_VERSION)}
 
 
 ## ファイルに書く中身: {"campaigns": {物語の id: {"cleared": [話の id, …], "squad": 部隊の id（既定の編成なら書かない）,
@@ -173,8 +181,11 @@ func to_data() -> Dictionary:
 			written["answers"] = (record["answers"] as Dictionary).duplicate()
 		if not (record.get("reading", {}) as Dictionary).is_empty():
 			written["reading"] = (record["reading"] as Dictionary).duplicate()
+		if not (record.get("seen_cards", []) as Array).is_empty():
+			written["seen_cards"] = (record["seen_cards"] as Array).duplicate()
 		var kept: Dictionary = record.get("kept", {})
-		if not (written["cleared"] as Array).is_empty() or written.has("squad") or written.has("answers") or written.has("reading") or not kept.is_empty():
+		if not (written["cleared"] as Array).is_empty() or written.has("squad") or written.has("answers") or written.has("reading") \
+				or written.has("seen_cards") or not kept.is_empty():
 			written_campaigns[id] = SaveFormat.with_unknown(written, kept)
 	var written_data := {"campaigns": written_campaigns}
 	if _last_campaign != "":
@@ -188,7 +199,7 @@ func to_data() -> Dictionary:
 func _record(of_campaign: Campaign) -> Dictionary:
 	var id := String(of_campaign.id)
 	if not _records.has(id):
-		_records[id] = {"cleared": [] as Array[String], "squad": "", "answers": {}, "reading": {}, "kept": {}}
+		_records[id] = {"cleared": [] as Array[String], "squad": "", "answers": {}, "reading": {}, "seen_cards": [] as Array[String], "kept": {}}
 	return _records[id]
 
 

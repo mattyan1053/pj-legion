@@ -65,14 +65,19 @@ class Unlocked:
 				lines.back().troop_trait = id
 		for card: int in episode.unlock_cards:
 			if not cards.has(card):
-				lines.append(_notice(Text.t("story.news.card", {"name": Names.card(card), "text": Names.card_summary(card)})))
-				lines.back().card = card
+				lines.append(card_notice(card))
 		var more := episode.budget_up
 		if more > 0:
 			lines.append(_notice(Text.t("story.news.budget", {"budget": budget + more})))
 			lines.back().budget = budget + more
 			lines.back().budget_up = more
 		return lines
+
+	## 札 card を手に入れた知らせの行。
+	static func card_notice(card: int) -> TalkScene.Line:
+		var line := _notice(Text.t("story.news.card", {"name": Names.card(card), "text": Names.card_summary(card)}))
+		line.card = card
+		return line
 
 	static func _notice(said: String) -> TalkScene.Line:
 		return TalkScene.Line.new(TalkScene.NOTICE_SIDE, Text.t("story.news.speaker"), said)
@@ -96,6 +101,31 @@ func _unlocked_in(of_campaign: Campaign, real := false) -> Unlocked:
 		if cleared.has(String(episode.id)) or (open_all and not real):
 			result.add(episode)
 	return result
+
+
+## いまの物語で、解放したのに、まだ解放の窓で見せていない札の知らせの行（記録どおりの進み具合から。無ければ空）。
+## 手札が入る前にクリアした話の札（版 5 までの記録）や、勝ったあとの会話を読まずにやめた話の札。話の一覧に入ったときに、まとめて窓で見せる。
+func unseen_card_news() -> Array[TalkScene.Line]:
+	var lines: Array[TalkScene.Line] = []
+	var seen: Array = _record(campaign)["seen_cards"]
+	for card: int in _unlocked_in(campaign, true).cards:
+		if not seen.has(String(Card.key(card))):
+			lines.append(Unlocked.card_notice(card))
+	return lines
+
+
+## 知らせの行 lines の札を、解放の窓で見せたと覚える（いまの物語に）。確かめ用に開いている間は、記録に触らない。
+func mark_seen(lines: Array) -> void:
+	if open_all:
+		return
+	var seen: Array = _record(campaign)["seen_cards"]
+	var added := false
+	for line: TalkScene.Line in lines:
+		if line.card >= 0 and not seen.has(String(Card.key(line.card))):
+			seen.append(String(Card.key(line.card)))
+			added = true
+	if added:
+		_save()
 
 
 ## いまの物語の、いまの進み具合の、編成の決まり。
