@@ -225,3 +225,44 @@ func test_the_sortie_tells_the_cards_of_both_sides() -> void:
 		for line: Label in [mine, sortie.cards_line(Unit.Side.PLAYER2)]:
 			assert_true(line.clip_text and line.custom_minimum_size.x == sortie.CARDS_LINE_WIDTH, "札の 1 行は決まった幅で切る")
 		root.free()
+
+
+## ストーリー用の部隊の山の窓: 解放した札だけを並べる（まだの札は出さない。Issue #46 の 12/5）。
+## 取っておいた山に入っている、まだの札は外せるように出す。札が減っても、列の見出しと下の枠は動かない（対戦用の窓と同じ所）。
+func test_the_story_pile_window_shows_only_unlocked_cards() -> void:
+	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
+	preload("res://game/ui_theme.gd").install()
+	var given: RefCounted = Story.unlocked_before(_episode(&"ridge_ambush"))
+	var deck := Story.default_deck(given)
+	deck.cards = []
+	deck.specials = []
+	var window: Control = CardPileWindow.new()
+	window.setup(null)
+	window.open_for(deck)
+	await settle(window)
+	var shown: Array[int] = window.usable_cards()
+	shown.sort()
+	var unlocked: Array[int] = []
+	unlocked.assign(deck.rules.card_pool(deck.army) + deck.rules.special_pool(deck.army))
+	unlocked.sort()
+	assert_eq(shown, unlocked, "解放した札だけが並ぶ")
+	var story_places := _places(window)
+	deck.cards = [Card.Id.SNARE]  # まだの札（手で書き換えた山など）
+	window.open_for(deck)
+	await settle(window)
+	assert_true(window.usable_cards().has(Card.Id.SNARE), "山に入っている、まだの札を外せない")
+	var versus := CpuDeck.build(deck.army)
+	window.open_for(versus)
+	await settle(window)
+	assert_eq(_places(window), story_places, "札が減ると、見出しか下の枠が動く")
+	window.free()
+
+
+## 窓の板の中の、並びの部品の位置（見出し・列・下の枠・ボタン）。
+func _places(window: Control) -> Array:
+	var column: Control = window.window_panel().get_child(0)
+	var places := []
+	for child: Node in column.find_children("*", "Control", true, false):
+		if child is Label or child is PanelContainer:
+			places.append((child as Control).position)
+	return places
