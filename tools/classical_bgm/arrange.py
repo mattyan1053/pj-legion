@@ -30,6 +30,8 @@ import sys
 import mido
 
 PARTS = ["solo", "violinone", "violintwo", "viola", "cello"]
+# 管弦楽の総譜から作る版（overture.py）だけが読む層。無くてもよい（旋律の楽器・管の合奏・コントラバス）。
+EXTRA_PARTS = ["bass", "winds", "flute", "horn", "trumpet"]
 OUT_TPB = 480
 DRUM_CH = 9
 
@@ -101,6 +103,13 @@ PIECES = {
     "promenade": {"beats": 11},
     # 第 8 曲「カタコンベ」（ロ短調、3/4）。
     "catacombae": {"beats": 3},
+    # ---- タイトルの序曲の候補（overture.py）。ドヴォルザーク 交響曲第 9 番「新世界より」（管弦楽の総譜。newworld/）----
+    # 第 2 楽章 Largo（変ニ長調、4/4）。頭の 4 小節は管のコラール、7 小節目からイングリッシュホルンの主題。
+    "nw_largo": {"beats": 4},
+    # 第 1 楽章。Adagio の序奏（ホ短調、4/8 を原稿が 4/4 に書き直したもの）23 小節と、Allegro molto（2/4。2 小節を 1 つの小節として扱う）。
+    "nw_adagio": {"beats": 4},
+    # 第 4 楽章 Allegro con fuoco（ホ短調、4/4）。
+    "nw_finale": {"beats": 4},
 }
 
 
@@ -360,6 +369,24 @@ VERSIONS.update({
                      "mix": PEAK_MIX, "tone": "blend", "thick": True, "tonic": 3, "major": True, "ogg_quality": 3, "once": True,
                      "motif": "scale", "motif_bars": (102, 103)},
 })
+# タイトルの序曲の候補（Issue #46 の 12/5「もーちょい序曲っぽいのがあればいいなあ」。overture.py）。どれもドヴォルザーク「新世界より」
+# （ロマン派。どの物語の作曲家・時代とも違う「額縁」。選ぶ画面と決着のムソルグスキーと同じロマン派）。小節は 0 始まり。
+OVERTURE = {"peak_arrangement": False, "overture_arrangement": True, "tone": "blend", "ogg_quality": 3}
+VERSIONS.update({
+    # A: 第 2 楽章。管のコラール（0〜3。ホ長調から変ニ長調へ、弱く始まって膨らみ、また静まる）で幕を開け、
+    #   「家路」の主題（6〜17）を薄く → 厚く → いちばん厚く。終わりの変ニ長調の和音を伸ばして、頭のコラールへ戻る。♩=56。
+    "title_largo": dict(OVERTURE, piece="nw_largo", tempo=56,
+                        form=[(0, 4, "chorale"), (6, 10, "thin"), (10, 14, "full"), (14, 18, "grand"), (17, 18, "turn")]),
+    # B: 第 1 楽章。序奏のチェロの主題（0〜3）とフルートの答え（5〜7）を薄く、Allegro のホルンの主題（23〜26）を厚く、
+    #   総奏の主題（30〜33）をいちばん厚く。Allegro も序奏と同じ速さ（♩=66）なので、主題は原曲の倍の長さで、広がって聞こえる。
+    "title_adagio": dict(OVERTURE, piece="nw_adagio", tempo=66,
+                         form=[(0, 4, "thin", "cello"), (5, 8, "thin", "flute"), (23, 27, "full", "horn"), (30, 34, "grand", "violinone"),
+                               (34, 35, "turn")]),
+    # C: 第 4 楽章の頭。弦の半音の動機がだんだん速く高くなる序（0〜8）を薄く、トランペットとホルンの主題（9〜16）を厚く、
+    #   総奏の主題（17〜24）をいちばん厚く。原曲（♩=152）より遅い ♩=104。
+    "title_finale": dict(OVERTURE, piece="nw_finale", tempo=104,
+                         form=[(0, 9, "thin", "violinone"), (9, 17, "full"), (17, 25, "grand"), (24, 25, "turn")]),
+})
 # 選ぶ画面（物語・話の一覧・出撃準備・部隊編成・対戦設定。menu）: 「プロムナード」を、会話の曲と同じ静かな作りで（薄い 1 回目と、厚い 2 回目）。
 # 負け（1 回だけ）: 「カタコンベ」の頭の重い和音（0〜3）を、合唱で。
 VERSIONS.update({
@@ -452,7 +479,7 @@ def read_parts(path):
     parts = {}
     for track in mid.tracks:
         name = track.name.rstrip(":")
-        if name not in PARTS:
+        if name not in PARTS + EXTRA_PARTS:
             continue
         now, sounding, notes = 0, {}, []
         for msg in track:
@@ -639,6 +666,10 @@ def arrange(parts, version):
     if spec.get("wave"):
         from swell import arrange_wave
         score, total, sections = arrange_wave(parts, spec, beats)
+        return score, total, spec["tempo"], beats, sections
+    if spec.get("overture_arrangement"):
+        from overture import arrange_overture
+        score, total, sections = arrange_overture(parts, spec, beats)
         return score, total, spec["tempo"], beats, sections
     if spec.get("quiet_arrangement"):
         from quiet import arrange_quiet

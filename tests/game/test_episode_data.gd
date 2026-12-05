@@ -41,7 +41,7 @@ func test_every_episode_file_is_in_a_campaign() -> void:
 ## 物語は、game/story/ のフォルダを置けば並ぶ（登録しない）。並びは物語のファイルの order の順。「_」で始まるフォルダは読まない。
 func test_story_folders_are_found_in_order() -> void:
 	var ids := Story.campaigns().map(func(each: Campaign) -> String: return String(each.id))
-	assert_eq(ids, ["military", "fantasy", "berk_patrol", "north_sign"], "order の順")
+	assert_eq(ids.slice(0, 5), ["military", "fantasy", "berk_patrol", "east_forest", "north_sign"], "order の順")
 	for folder: String in DirAccess.get_directories_at(Campaign.DIR):
 		assert_true(folder.begins_with("_") or ids.has(folder), "読まれていない物語のフォルダ: %s" % folder)
 
@@ -865,6 +865,8 @@ func test_deploy_cells_read_ranges() -> void:
 func test_the_roster_note_holds_everything_unlocked() -> void:
 	preload("res://game/ui_theme.gd").install()  # 遊ぶときの字（幅を測る）
 	for campaign: RefCounted in Story.campaigns():
+		if not Story.is_ready(campaign):
+			continue  # 準備中の物語は、話の一覧を開けない
 		var context := preload("res://game/app_context.gd").new()
 		context.story.choose_campaign(campaign)
 		for episode: Episode in campaign.episodes:

@@ -1,7 +1,8 @@
 # ストーリーの物語「番外　北の兆し」（MILITARY の番外の物語）。
 #
 # 連邦の側の番外（docs/concept-shifters-machines.md の「5. 物語の置き場」。Issue #49 の 12/5）。
-# 本編 15 話と、番外「縫い代の見回り」のあと。ハーデン少尉の偵察隊が北の白地へ出て、天裂を見る。
+# 本編 15 話と、番外「縫い代の見回り」のあと。縫い代の見回りをクリアすると開く（after。縫い代の見回りは、連邦の本編のクリアで開く）。
+# ハーデン少尉の偵察隊が北の白地へ出て、天裂を見る。
 # 着いたのは、人のいない工房の土地（トルク。連邦の隊は名を知らない）。だれの縫い目か、で次へ続く（敵対へも和解へも進める）。
 # 世界は docs/world.md、筋は docs/story-outline.md の「番外　北の兆し」、登場人物は docs/story.md の「世界と登場人物」。書き方は docs/story.md の「物語のファイル」。
 # 新しい種類の兵・素材は使わない（機械の兵は docs/machines.md、北の見張りは騎士領の兵）。新しいのは、マップ「工房の町」（game/maps/workshop_town.txt）だけ。
@@ -11,8 +12,10 @@ title = 番外　北の兆し
 army = military
 rules = north_sign
 budget = 24
-order = 4
-intro = {hero}少尉の偵察隊として、北の白地で空が裂けるのを見る。
+order = 5
+side_of = military
+after = berk_patrol
+intro = 見回りのあと、{hero}少尉の偵察隊として、北の白地の兆しを見張る。
 hero = ハーデン
 
 [start]
