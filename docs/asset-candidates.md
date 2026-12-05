@@ -1,6 +1,6 @@
 # 素材の候補（変身する種族と、機械の国）
 
-構想の案 `docs/concept-shifters-machines.md` の「3. 素材」が「足りない」とした姿と音を、探して並べた表。
+構想 `docs/concept-shifters-machines.md` の「3. 素材」が「足りない」とした姿と音を、探して並べた表。
 **人間が「使う」「使わない」を決めるためのカタログ**で、ここに書いたものはまだ画面のどこにも出ていない（入れたものも、使うのは次の仕事）。
 案が決まったら、使うものは機能の文書と `assets/` の README に移し、この文書は消す。
 
@@ -38,6 +38,21 @@
 | GreenDemon（同じパック） | 同上 | Demon の緑で角の短い版 | 同上 | なし | 候補（Demon の色替えで足りる） |
 
 **見つからなかったもの**: CC0 で、角と翼のある**人型**の魔人（動きつき）。Quaternius の「Ultimate Monsters」などにあるかもしれないが、配り元（quaternius.com・poly.pizza）に届かず確かめていない。
+
+**探し直した（2026-12-05）**: 魔人の代役（小魔・狼）を置き換えるために探し直したが、**合うものが無く、入れていない**。いまも代役のまま。
+届いたのは opengameart.org と github.com の git だけ（quaternius.com・poly.pizza・kaylousberg.itch.io・Google Drive は名前が引けず、kenney.nl は 403）。
+
+| 見た候補 | 出どころ | 合わなかった訳 |
+| --- | --- | --- |
+| Demon・BlueDemon（Quaternius「Ultimate Monsters」の写し） | 第三者の github のリポジトリ（`511action/descent-3d-assets`）。ライセンスの文が無く、説明に「public domain」とだけ | 絵柄は合いそうだが、**配り元のページでライセンスを確かめられない**（配り元に届かない）。まとめた人と作者が違うので入れない。配り元に届けば、いちばんの候補 |
+| Glutton Demon | opengameart（Teh_Bucket。FreeDoom 向け） | 写実の魔物で 9,000 三角形。法線の絵つき。2 頭身の駒から浮く |
+| Fat Demon・Exploding Spider-Demon | opengameart（Lucian Pavel） | 骨が無い（動かない）。人型でない |
+| Demon Statue | opengameart（yd） | 像（`.blend`）。骨も動きも無い |
+| Low Spec Burger Demon | opengameart（pistachio） | 冗談のモデル（266 三角形）。骨が無い |
+| Gargoyle Statue（Grab3D） | 第三者の github のまとめ（`oosawak/cc0-monsters`）。CC0 | 台に座った像で骨が無い。PBR の絵 2048px で絵柄が違う。作りに AI の道具を使っている（リグ付きの体は Meshy の自動の骨） |
+| KayKit Halloween Bits | github（KayKit。CC0） | 墓・かぼちゃなどの小物だけで、体が無い |
+
+次に探すなら: 配り元に届く環境で Quaternius の「Ultimate Monsters」（Demon）を確かめる。それまでは上の「代用の案」（KayKit の人形に、角と翼をコードで組んで付ける）が、素材を足さずに魔人へ寄せる道。
 
 代用の案:
 - **人の姿の長のまま魔人にする。** KayKit の Knight か Mage の体を黒と深い赤に塗り、角（円錐 2 つ）と翼（大蝙蝠の翼の形の板、または面を 2 枚）をコードで組んで頭と背の骨に付ける（骸骨旗手の旗・糸針をコードで組んだのと同じ道）。

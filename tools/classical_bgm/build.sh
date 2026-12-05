@@ -44,7 +44,7 @@ done
 for piece in fate:fate1 kleine:kleine1 nobm:nobm1 quartet18:q18 \
 		op3:op3 k421:k421 k525:k525-2 k525:k525-3 moonlight:moonlight pathetique:pathetique \
 		mountainking:mountainking erlkonig:erlkonig woodensoldiers:woodensoldiers coriolan:coriolan \
-		pictures:gate pictures:promenade pictures:catacombae; do
+		pictures:gate pictures:promenade pictures:catacombae newworld:nw_largo newworld:nw_adagio newworld:nw_finale; do
 	dir="${piece%%:*}"; name="${piece##*:}"
 	mkdir -p "$work/$dir"
 	cp -r "$here/$dir"/. "$work/$dir"/
@@ -78,11 +78,11 @@ render() {
 #    会話の静かな編曲（talk_*。quiet.py）は、ogg の品質を下げる（.quality。曲が静かで、低い品質でも崩れにくい。exe を軽くする）。
 TALK_VERSIONS="talk_winter2:winter2 talk_autumn2:autumn2 talk_summer2:summer2 talk_spring3:spring3 talk_op3:op3 \
 	talk_romanze:k525-2 talk_menuetto:k525-3 talk_k421:k421 talk_moonlight:moonlight talk_pathetique:pathetique talk_dawn:nobm1"
-for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1 hunt_peak:autumn3 quartet_peak:q18 mountain_peak:mountainking erlking_peak:erlkonig soldiers_peak:woodensoldiers coriolan_peak:coriolan gate_peak:gate victory_gate:gate menu_promenade:promenade defeat_catacombae:catacombae $TALK_VERSIONS}; do
+for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1 hunt_peak:autumn3 quartet_peak:q18 mountain_peak:mountainking erlking_peak:erlkonig soldiers_peak:woodensoldiers coriolan_peak:coriolan title_largo:nw_largo victory_gate:gate menu_promenade:promenade defeat_catacombae:catacombae $TALK_VERSIONS}; do
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"
-	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak|hunt_peak|quartet_peak|mountain_peak|erlking_peak|soldiers_peak|coriolan_peak|gate_peak|victory_gate|menu_promenade|defeat_catacombae|talk_*) mode="limit";; esac
+	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak|hunt_peak|quartet_peak|mountain_peak|erlking_peak|soldiers_peak|coriolan_peak|gate_peak|victory_gate|menu_promenade|defeat_catacombae|title_*|talk_*) mode="limit";; esac
 	[ -f "$work/$version.mid.once" ] && mode="$mode once"
 	quality=4; [ -f "$work/$version.mid.quality" ] && quality="$(cat "$work/$version.mid.quality")"
 	OGG_QUALITY="$quality" python3 "$here/finish.py" "$work/$version.wav" "$(cat "$work/$version.mid.loop")" "$out/$version.ogg" $mode

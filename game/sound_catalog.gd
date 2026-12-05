@@ -17,14 +17,13 @@ extends RefCounted
 ##   対戦の曲を差し替えるときは、path を替えるだけ（次点の曲は assets/audio/oga-battle/README.md）。
 const StageLook := preload("res://game/stage_look.gd")
 const ArmyLook := preload("res://game/army_look.gd")
-## 聴き比べの候補の曲の置き場所（MUSIC_SETS）。選ばれた曲も、ここに置いたまま鳴らす。
-const BGM_SETS_DIR := "res://assets/audio/oga-bgm-sets/"
-## クラシックの編曲の曲の置き場所（ARRANGEMENT_SETS）。楽譜のデータから tools/classical_bgm/ で作った。
+## クラシックの編曲の曲の置き場所。楽譜のデータから tools/classical_bgm/ で作った。
 const CLASSICAL_DIR := "res://assets/audio/classical/"
 const MUSIC := {
-	## タイトル（ゲームの顔）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」の「キエフの大門」を、戦いの曲と同じ作り・同じ楽器の組で
-	## （tools/classical_bgm/。docs/sound.md の「物語ごとの曲の設計」。12/1 の段 4 の 3 つ目。それまでは The Last Horn）。
-	&"title": {"path": CLASSICAL_DIR + "gate_peak.ogg", "loop": true, "volume_db": -3.5},
+	## タイトル（ゲームの顔）。幕が上がる前の序曲として、ドヴォルザーク「新世界より」第 2 楽章の頭（管のコラール → 「家路」の主題）を、
+	## 静かに始まってだんだん広がる作り・同じ楽器の組で（tools/classical_bgm/ の overture.py。docs/sound.md の「物語ごとの曲の設計」。
+	## Issue #46 の 12/5「もーちょい序曲っぽいのがあればいいなあ」。それまでは「キエフの大門」、12/1 までは The Last Horn）。
+	&"title": {"path": CLASSICAL_DIR + "title_largo.ogg", "loop": true, "volume_db": -3.5},
 	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。「展覧会の絵」の「プロムナード」を、会話の曲と同じ静かな作りで。
 	&"menu": {"path": CLASSICAL_DIR + "menu_promenade.ogg", "loop": true, "volume_db": -3.5},
 	## 対戦（草原。弦と金管の勇ましい戦いの曲）。盤の見た目が分からないときの対戦の曲も、これ。
@@ -131,12 +130,14 @@ const THEMES := {
 	&"battle_brass": &"brass_dolls",  # 真鍮の人形（番外。機械）
 }
 ## 物語ごとの会話の曲（物語の id（game/story/ のディレクトリの名前）-> 会話の曲）。話のファイルは、その物語の組と THEME_TALKS から選ぶ（テストが確かめる）。
-## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領は古典派。docs/sound.md の「会話の曲」。
+## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領と番外（東の森）は古典派。docs/sound.md の「会話の曲」。
 const BERK_TALKS: Array[StringName] = [&"talk_berk_day", &"talk_berk_night", &"talk_berk_bright", &"talk_berk_sad", &"talk_warden"]
+const RUEL_TALKS: Array[StringName] = [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"]
 const STORY_TALKS := {
 	&"military": BERK_TALKS,
 	&"berk_patrol": BERK_TALKS,
-	&"fantasy": [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"],
+	&"fantasy": RUEL_TALKS,
+	&"east_forest": RUEL_TALKS,
 }
 ## 相手の主題の静かな形（会話の曲 -> その主題の対戦の曲）。どの物語でも使う。主題の相手と戦う話は、出撃準備の前の会話をこの曲にして、
 ## 会話 → 出撃準備 → 対戦を同じ曲（同じ作曲家）でつなぐ（テストが確かめる）。
@@ -272,71 +273,6 @@ const EFFECTS := {
 }
 
 
-## BGM の組（オプションの「BGM の組」。settings.gd の MUSIC_SET の値が番号）。聴き比べのための候補の曲。
-## タイトルは候補 B に決まったので、組に無い（MUSIC の title）。
-## 組は「曲の名前 -> 差し替える曲（MUSIC と同じ形）」。組に無い曲は、いまの組（MUSIC）のまま鳴る。0 番がいまの組（何も差し替えない。既定）。
-## 候補の曲は assets/audio/oga-bgm-sets/（どれも CC0。聴いていない）。大きさは MUSIC と同じねらい（LUFS）にそろえた
-## （会話 -20、対戦・終盤 -21.5、勝ち・負け -19.5。Lose Game Short は頭打ちのため -22 のまま）。
-const MUSIC_SETS: Array[Dictionary] = [
-	{},
-	## 候補 A
-	{
-		&"talk_calm": {"path": BGM_SETS_DIR + "beautiful_forest.ogg", "loop": true, "volume_db": -5.0},
-		&"battle": {"path": BGM_SETS_DIR + "hope_orchestral_battle.ogg", "loop": true, "volume_db": -11.5},
-		&"battle_march": {"path": BGM_SETS_DIR + "some_militaristic_tune.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_climax": {"path": BGM_SETS_DIR + "epic_endgame_cinematic.ogg", "loop": true, "volume_db": -8.5},
-		&"battle_boss": {"path": BGM_SETS_DIR + "epic_endgame_cinematic.ogg", "loop": true, "volume_db": -8.5},
-		&"victory": {"path": BGM_SETS_DIR + "victory_umplix.ogg", "loop": false, "volume_db": -8.5},
-		&"defeat": {"path": BGM_SETS_DIR + "game_over_kistol.ogg", "loop": false, "volume_db": -1.0},
-	},
-	## 候補 B
-	{
-		&"talk_calm": {"path": BGM_SETS_DIR + "prologue_theme.ogg", "loop": true, "volume_db": -0.5},
-		&"battle": {"path": BGM_SETS_DIR + "final_stand.ogg", "loop": true, "volume_db": -7.0},
-		&"battle_march": {"path": BGM_SETS_DIR + "col_legno.ogg", "loop": true, "volume_db": -7.5},
-		&"battle_climax": {"path": BGM_SETS_DIR + "duel_of_the_dungeons.ogg", "loop": true, "volume_db": -9.0},
-		&"battle_boss": {"path": BGM_SETS_DIR + "duel_of_the_dungeons.ogg", "loop": true, "volume_db": -9.0},
-		&"victory": {"path": BGM_SETS_DIR + "victory_fanfare_short.ogg", "loop": false, "volume_db": -8.5},
-		&"defeat": {"path": BGM_SETS_DIR + "bittersweet.ogg", "loop": false, "volume_db": 1.5},
-	},
-	## 候補 C（3 曲目のある役だけ。ほかは、いまの組のまま）
-	{
-		&"talk": {"path": BGM_SETS_DIR + "kings_feast_loop.ogg", "loop": true, "volume_db": 1.0},
-		&"defeat": {"path": BGM_SETS_DIR + "lose_game_short.ogg", "loop": false, "volume_db": 0.0},
-	},
-	## 編曲（ヴィヴァルディの編曲。どの版を鳴らすかは ARRANGEMENT_SETS と、オプションの「編曲の版」）。
-	{},
-]
-## BGM の組の「編曲」の番号（MUSIC_SETS の中で、ARRANGEMENT_SETS から中身を取る組）。
-const ARRANGEMENT_SET := 4
-## 編曲の版（オプションの「編曲の版」。settings.gd の ARRANGEMENT の値が番号）。BGM の組が「編曲」のときだけ鳴る。
-## ヴィヴァルディの編曲（assets/audio/classical/README.md）。並びは 山4（既定）・夏・旧夏。
-## 山4: 「冬」第 1 楽章を、1 周「入り → 独奏 → 溜め → サビ（動機）→ 抜き → 溜め → 2 回目のサビ → 締め → 戻り」の型に並べ、
-## 層・音域・刻み・和音の厚さ・左右の広がりで山と谷を作り、2 回目のサビで調を半音上げた版（tools/classical_bgm/peak.py）。人間が聴いて既定に選んだ（Issue #46 の 12/1）。
-## 夏: 「夏」第 3 楽章を、山4 と同じ作りで（転調なし）。旧夏: 前の「夏」（比べ用。強い所だけを切り出して全部 f）。
-## 聴き比べて外した版（山1・山2・山3・新重・暗重・重 など）は、tools/classical_bgm/ で作り直せる（assets/audio/classical/README.md）。
-## 終盤と中ボスだけ。ほかは、いまの組のまま。
-## 山4 では、中ボス（battle_boss）は「夏」、終盤は「冬」（Issue #46 の 11/30「夏が一番ボスっぽいかも」。置き場の表は docs/sound.md）。
-## 大きさは、書き出しで -16 LUFS にそろえてある（tools/classical_bgm/finish.py）ので、対戦のねらい -21.5 LUFS との差。
-const ARRANGEMENT_SETS: Array[Dictionary] = [
-	{
-		&"battle_climax": {"path": CLASSICAL_DIR + "winter_peak4.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-	},
-	{
-		&"battle_climax": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "summer_peak.ogg", "loop": true, "volume_db": -5.5},
-	},
-	{
-		&"battle_climax": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
-		&"battle_boss": {"path": CLASSICAL_DIR + "summer_storm.ogg", "loop": true, "volume_db": -5.5},
-	},
-]
-## いまの BGM の組の番号（sound.gd の apply_settings が設定から入れる）。
-static var music_set := 0
-## いまの編曲の版の番号（同じく）。
-static var arrangement := 0
-
 ## 対戦モードの曲（段 4 の 4 つ目。docs/sound.md の「対戦モードの曲」）: 人の軍（人どうしならプレイヤー 1 の軍）ごとの組は、軍の表（army_look.gd の
 ## battles・climax・after_result）。組はマップの並びの番号で順に回す（対戦モードの並びで隣り合うマップは違う曲）。
 
@@ -405,12 +341,9 @@ static func has_music(track: StringName) -> bool:
 	return MUSIC.has(track)
 
 
-## 曲 track の、いまの BGM の組（music_set）での中身（path・loop・volume_db）。組が差し替えていなければ MUSIC のまま。
+## 曲 track の中身（path・loop・volume_db）。表に無ければ空。
 static func music_entry(track: StringName) -> Dictionary:
-	var of_set: Dictionary = MUSIC_SETS[music_set] if music_set >= 0 and music_set < MUSIC_SETS.size() else {}
-	if music_set == ARRANGEMENT_SET:
-		of_set = ARRANGEMENT_SETS[arrangement] if arrangement >= 0 and arrangement < ARRANGEMENT_SETS.size() else {}
-	return of_set.get(track, MUSIC.get(track, {}))
+	return MUSIC.get(track, {})
 
 
 static func has_effect(name: StringName) -> bool:
@@ -420,7 +353,7 @@ static func has_effect(name: StringName) -> bool:
 ## 表の曲・効果音のうち、素材のファイルが無いもの（res:// の道）。検査用。
 static func missing_files() -> Array[String]:
 	var missing: Array[String] = []
-	for table: Dictionary in [MUSIC, EFFECTS] + MUSIC_SETS + ARRANGEMENT_SETS:
+	for table: Dictionary in [MUSIC, EFFECTS]:
 		for entry: Dictionary in table.values():
 			if not ResourceLoader.exists(entry["path"]):
 				missing.append(entry["path"])

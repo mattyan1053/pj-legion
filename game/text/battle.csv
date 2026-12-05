@@ -184,6 +184,7 @@ battle.hud.log.tooltip,ターンごとの出来事
 battle.hud.camera.turn,回転
 battle.hud.camera.zoom,拡大
 battle.hud.camera.pan,移動
+battle.hud.camera.tilt,角度
 battle.hud.pin,範囲を表示したまま
 battle.hud.threat,敵の攻撃範囲
 battle.hud.threat.tooltip,敵の次の番の攻撃が届くマス（赤い斜線）

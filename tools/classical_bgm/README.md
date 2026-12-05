@@ -30,6 +30,8 @@
    `k525/`（K.525 第 2・第 3 楽章）、`moonlight/`（「月光」第 1 楽章）、`pathetique/`（「悲愴」第 2 楽章））も同じ。原稿に別の `\score` があるもの（「月光」「悲愴」）は、
    トラックの名前に `solo` のある MIDI（こちらの `\score`）を選ぶ。
    タイトル・選ぶ画面・決着の楽譜（`pictures/`「展覧会の絵」の「キエフの大門」「プロムナード」「カタコンベ」。CC BY-SA 4.0）も同じ。原稿の古い `MarkEvent` を作業用の写しで直す。
+   タイトルの序曲の楽譜（`newworld/` ドヴォルザーク「新世界より」の管弦楽の総譜。第 1・第 2・第 4 楽章。CC BY-SA 3.0）も同じ。`nw_*-midi.ly` が、弦の 5 つの層のほかに、
+   旋律の楽器（`flute`・`horn`）・管の合奏（`winds`）・コントラバス（`bass`）の層も書く（`arrange.py` の `EXTRA_PARTS`。読むのは `overture.py` だけ）。
    決着の曲は `"once"`（`finish.py` の `once`: ループにせず、残響の尾まで残して終わりを消えていくように）。
    段 4 の 2 つ目の主題の楽譜（`coriolan/`「コリオラン」序曲、`mountainking/`「山の魔王の宮殿にて」、`erlkonig/`「魔王」、`woodensoldiers/`「木の兵隊の行進」）も同じ。
    ほかの楽譜（`fate/` ベートーヴェン「運命」第 1 楽章、`kleine/` モーツァルト「アイネ・クライネ・ナハトムジーク」第 1 楽章、`nobm/` ムソルグスキー「禿山の一夜」ピアノ編、`quartet18/` ベートーヴェン 弦楽四重奏曲 作品 18-4 第 1 楽章）は、
@@ -37,6 +39,8 @@
    （独奏には第 1 ヴァイオリンを、ピアノ編は右手を上の 3 つ・左手を下の 2 つに）。「運命」は 2/4 の 2 小節を、「秋」第 3 楽章（`autumn/` の `autumn3`）は 3/8 の 2 小節を 1 小節として扱う。
    弱起のある楽譜（「春」）は、`arrange.py` が音を後ろへずらして、小節 1 を最初の小節にする（`PIECES` の `pickup`、`shift_pickup`）。
 3. `arrange.py` が版ごとに編曲する（`VERSIONS`）。作りは 5 つある:
+   - **タイトルの序曲**（`"overture_arrangement": True`。中身は `overture.py`。`title_*`）: 静かに始まって、だんだん広がる。区切りの役は chorale（管のコラールを、ホルン・トロンボーン・チューバで）/
+     thin / full / grand（旋律の 1 オクターブ上の弦と合唱、金管の和音、チューバ、小節の頭のティンパニを足す）/ turn。ドラムキットとシンセは使わない。form の 4 つ目で、区切りごとに旋律の層を選べる。
    - **会話の静かな編曲**（`"quiet_arrangement": True`。中身は `quiet.py`。`talk_*`）: 話の会話の後ろで鳴らす曲。戦いの曲と同じ音色の組（`blend`。ピッツィカートの弦 `pizz` だけ足した）から、
      独奏・弦・チェロ・コントラバス・ホルン（か合唱）・パッドを選び、楽譜の長さのまま遅く鳴らす（太鼓なし。緊迫の曲だけティンパニを小節の頭にごく弱く）。
      区切りの役は thin（薄い）/ full（コントラバスと、旋律の 1 オクターブ下のホルンを足す）/ turn（和音を伸ばすだけ）。ループは、頭の和音へ戻れる小節（主和音か属和音）で切る。
@@ -98,11 +102,12 @@
 ## 作り直せるかの確かめ方
 
 道具にテストは無く、検査（`tools/check.sh`）も回さない。曲を作り直す・版を足す前に、いまの道具で 1 曲を作り直し、コミットしてある ogg と同じ音が出来ることを確かめる。
-音色の組の音源が要らない版（`summer_storm`。FluidR3_GM だけで鳴らす）を使う。
+音色の組の音源が要らない版（`summer_storm`。FluidR3_GM だけで鳴らす）を使う。12/5 に ogg を消したので、比べる元はコミット 0cf0f18 から取る。
 
     O=$(mktemp -d)
     VERSIONS="summer_storm:summer3" WORK=$O/work tools/classical_bgm/build.sh $O/out
-    for f in assets/audio/classical/summer_storm.ogg $O/out/summer_storm.ogg; do ffmpeg -v error -i $f -f s16le - | sha256sum; done
+    git show 0cf0f18:assets/audio/classical/summer_storm.ogg > $O/committed.ogg
+    for f in $O/committed.ogg $O/out/summer_storm.ogg; do ffmpeg -v error -i $f -f s16le - | sha256sum; done
 
 2 行のハッシュが同じなら、道具は壊れていない（ogg のファイルそのものは、ストリームの通し番号が違うので `cmp` では比べない）。
 12/4 に確かめた: LilyPond 2.24.3・FluidSynth 2.3.4・apt の fluid-soundfont-gm で、2 分ほどで同じ音が出来た。

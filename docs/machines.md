@@ -4,7 +4,7 @@
 `rules/field_effect.gd`（`FieldEffect.Type.WRECK`）、`rules/events/wreck_placed_event.gd`、種類は `rules/unit_kind.gd` の歯車兵・杭打ち・巻き手・歯車砲（撃てるかは `Monsters.is_unwound`）。
 テスト: `tests/rules/test_machines.gd`。自動の対戦の場面 `monster_falls`（`game/autoplay/board_checks.gd`）で残骸を再生する。
 
-人間の言葉「機械人間の国とかね」（Issue #49 の 11/29）から。構想の案（`docs/concept-shifters-machines.md`）の「機械のルール」のおすすめ（残骸と修理）を、試しとして入れた。
+人間の言葉「機械人間の国とかね」（Issue #49 の 11/29）から。構想（`docs/concept-shifters-machines.md`）の「機械のルール」のおすすめ（残骸と修理）を、試しとして入れた。
 機械の兵は魔物なので、**話の敵だけ**（`docs/unit-roster.md` の「魔物」）。対戦モードには出ない。人の側（`[ally]`・味方の増援）にも置けない（魔物は人の部隊に入らない）。
 
 ## いまの仕様

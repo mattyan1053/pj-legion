@@ -44,6 +44,10 @@ var starting_budget := 0
 var starting_traits: Array[int] = []
 ## 物語の一覧での並びの順（小さいほうが先。[campaign] の order。書かなければ ORDER_LAST）。
 var order := ORDER_LAST
+## 番外なら、その本編の物語の id（[campaign] の side_of。本編なら空）。物語を選ぶ場面で、本編のカードの横に小さく並ぶ。
+var side_of := &""
+## 開く条件: この id の物語の話を全部クリアしたら開く（[campaign] の after。空なら最初から開いている）。
+var after := &""
 ## 話の並び（一本道）。
 var episodes: Array[Episode] = []
 var path := ""
@@ -76,11 +80,35 @@ static func load_all(dir := DIR) -> Dictionary:
 				campaign.problems.append("%s: 話「%s」は、物語「%s」にもある（話の id は、物語をまたいで重ねない）" % [campaign.path, episode.id, episode_ids[episode.id]])
 			episode_ids[episode.id] = campaign.id
 		found.append(campaign)
+	_check_links(found)
 	found.sort_custom(func(a: RefCounted, b: RefCounted) -> bool:
 		return a.order < b.order if a.order != b.order else String(a.id) < String(b.id))
 	if found.is_empty():
 		found_problems.append("%s: 物語が 1 つも無い（物語のフォルダに %s を置く）" % [dir, STORY_FILE])
 	return {"campaigns": found, "problems": found_problems}
+
+
+## 番外の本編（side_of）と開く条件（after）が、ほかの物語を指しているか。本編は番外でないこと。
+static func _check_links(found: Array) -> void:
+	var by_id := {}
+	for campaign: RefCounted in found:
+		by_id[campaign.id] = campaign
+	for campaign: RefCounted in found:
+		for key: String in ["side_of", "after"]:
+			var target: StringName = campaign.get(key)
+			if target == &"":
+				continue
+			if target == campaign.id or not by_id.has(target):
+				campaign.problems.append("%s: %s の「%s」は、ほかの物語の id（フォルダの名前）" % [campaign.path, key, target])
+				campaign.set(key, &"")
+			elif key == "side_of" and by_id[target].side_of != &"":
+				campaign.problems.append("%s: side_of の「%s」は番外。本編の物語を書く" % [campaign.path, target])
+				campaign.side_of = &""
+
+
+## 番外か（side_of のある物語）。
+func is_side() -> bool:
+	return side_of != &""
 
 
 static func load_file(file_path: String) -> RefCounted:
@@ -119,7 +147,7 @@ func _read(file: RefCounted) -> void:
 	if not file.has("campaign"):
 		file.problem(1, "[campaign] の節が無い")
 	var at: int = file.line_of("campaign")
-	var values: Dictionary = file.values("campaign", ["title", "army", "rules", "budget", "order", "intro", "hero"])
+	var values: Dictionary = file.values("campaign", ["title", "army", "rules", "budget", "order", "intro", "hero", "side_of", "after"])
 	for key: String in ["title", "army", "rules", "budget"]:
 		if file.has("campaign") and not values.has(key):
 			file.problem(at, "[campaign] に「%s」が無い" % key)
@@ -136,6 +164,10 @@ func _read(file: RefCounted) -> void:
 			army = found as UnitKind.Army
 	if values.has("order"):
 		order = file.integer(values["order"][0])
+	if values.has("side_of"):
+		side_of = StringName(values["side_of"][0]["value"])
+	if values.has("after"):
+		after = StringName(values["after"][0]["value"])
 	if values.has("intro"):
 		var entry: Dictionary = values["intro"][0]
 		intro = entry["value"]

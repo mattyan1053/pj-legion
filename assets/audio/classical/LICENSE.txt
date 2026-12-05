@@ -1,15 +1,15 @@
-Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg,
+Music in this directory (winter_peak4.ogg, summer_peak.ogg, spring_peak.ogg, autumn_peak.ogg,
 fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg, hunt_peak.ogg, quartet_peak.ogg,
 talk_winter2.ogg, talk_autumn2.ogg, talk_summer2.ogg, talk_spring3.ogg, talk_op3.ogg, talk_romanze.ogg, talk_menuetto.ogg,
 talk_k421.ogg, talk_moonlight.ogg, talk_pathetique.ogg, talk_dawn.ogg - the talk_* files are described at the end of this file,
-coriolan_peak.ogg, mountain_peak.ogg, erlking_peak.ogg, soldiers_peak.ogg, gate_peak.ogg, menu_promenade.ogg, victory_gate.ogg,
-defeat_catacombae.ogg - also at the end; the last four are CC BY-SA 4.0)
+coriolan_peak.ogg, mountain_peak.ogg, erlking_peak.ogg, soldiers_peak.ogg, menu_promenade.ogg, victory_gate.ogg,
+defeat_catacombae.ogg, title_largo.ogg - also at the end; menu_promenade, victory_gate and defeat_catacombae are CC BY-SA 4.0)
 
 fate_peak.ogg, kleine_peak.ogg and nobm_peak.ogg are described at the end of this file (different score sources and licences).
 
 winter_peak4.ogg is an arrangement of
 Antonio Vivaldi, "L'Inverno" (Winter), Concerto Op. 8 No. 4, RV 297, 1st movement (Allegro non molto).
-summer_peak.ogg and summer_storm.ogg are arrangements of Antonio Vivaldi, "L'Estate" (Summer), Concerto Op. 8 No. 2, RV 315,
+summer_peak.ogg is an arrangement of Antonio Vivaldi, "L'Estate" (Summer), Concerto Op. 8 No. 2, RV 315,
 3rd movement (Presto).
 hunt_peak.ogg is an arrangement of Antonio Vivaldi, "L'Autunno" (Autumn), Concerto Op. 8 No. 3, RV 293, 3rd movement (Allegro, "La caccia"),
 from the same Mutopia engraving as autumn_peak.ogg (Mutopia-2010/02/08-350).
@@ -565,15 +565,25 @@ soldiers_peak.ogg: Pyotr Ilyich Tchaikovsky, "March of the Wooden Soldiers", Op.
   https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers
 
 ------------------------------------------------------------------------------
-gate_peak.ogg (title), menu_promenade.ogg (menus), victory_gate.ogg and defeat_catacombae.ogg (result jingles) are arrangements of
+menu_promenade.ogg (menus), victory_gate.ogg and defeat_catacombae.ogg (result jingles) are arrangements of
 Modest Mussorgsky, "Pictures at an Exhibition" (1874): No. 10 "The Great Gate of Kiev" (Allegro section and the close),
 "Promenade" (the opening) and No. 8 "Catacombae", made from the Mutopia Project engraving, reference Mutopia-2016/12/31-475,
 typeset by Knute Snortum, source: Pavel Lamm.
   https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/MussorgskyM/pictures-at-an-exhibition/pictures-at-an-exhibition-lys
 The engraving is licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0):
   https://creativecommons.org/licenses/by-sa/4.0/legalcode
-so these four files are released under **CC BY-SA 4.0** (the AVL Drumkits samples (CC BY-SA 3.0) in gate_peak.ogg and
+so these three files are released under **CC BY-SA 4.0** (the AVL Drumkits samples (CC BY-SA 3.0) in
 victory_gate.ogg allow a later version with the same licence elements). Attribution: Mussorgsky; engraving by Knute Snortum for the
 Mutopia Project; arranged and rendered by a script in this repository. Changes: bars selected, reordered and looped (the
 jingles play once and fade out); re-orchestrated with the same instruments and samples as the other arrangements; tempo changed;
 loudness normalised.
+
+------------------------------------------------------------------------------
+title_largo.ogg (title) is an arrangement of Antonin Dvorak, Symphony No. 9 in E minor "From the New World", Op. 95 (1893),
+2nd movement (Largo), bars 1-18 (the wind chorale and the "Going Home" theme), made from the Mutopia Project engraving,
+reference Mutopia-2011/10/03-1793, typeset by Keith OHara, source: N. Simrock GmbH (1894).
+  https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/DvorakA/O95/Sym9/Sym9-lys
+The composition is in the public domain. The engraving is licensed under CC BY-SA 3.0 Unported (the legal code is above),
+so this file is released under **CC BY-SA 3.0**. Attribution: Dvorak; engraving by Keith OHara for the Mutopia Project;
+arranged and rendered by a script in this repository (tools/classical_bgm/overture.py). Changes: bars selected and looped;
+re-orchestrated with the same instruments and samples as the other arrangements (no drum kit); tempo changed; loudness normalised.
