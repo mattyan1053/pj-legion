@@ -40,5 +40,5 @@ CC BY・CC BY-SA など、クレジットの表記を求めるライセンスの
 - exe の中: 表（`game/credits.csv`）と、`assets/` の下のライセンスの文（`LICENSE*`）を入れる（`export_presets.cfg` の `include_filter`）。窓はこれを読む。
 - exe の隣: 書き出すと、`addons/credits_export/` の書き出しの手（`EditorExportPlugin`。`project.godot` の `editor_plugins` で有効）が、
   書き出した先のフォルダに `CREDITS.txt`（表から作った一覧）と `licenses/`（表に出てくるライセンスの文）を書く。
-- CI の成果物（`pj-legion-windows`）に入れるには、ワークフロー（`.github/workflows/build.yml`）の `upload-artifact` の `path` を
-  `build/pj-legion.exe` から `build/` にする必要がある（ワークフローは作業のセッションでは変えないので、人間に頼む）。
+- CI の成果物（`pj-legion-windows`）は exe だけで、`CREDITS.txt` と `licenses/` は入らない（ワークフローは変えない）。
+  同じ中身は exe の中にあり、タイトルの「クレジット」で読める。
