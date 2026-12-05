@@ -226,6 +226,7 @@ func _ready() -> void:
 	_unlock.setup(context.overlays, context.play_sound, context.checking != &"")
 	_unlock.finished.connect(_after_news)
 	_unlock.back_requested.connect(_back_from_news)
+	_unlock.page_shown.connect(context.story.mark_seen)  # 見せた組の札を覚える（まだ見せていない札だけを、話の一覧で見せる）
 
 	if on_board:
 		_go_to_line(0)

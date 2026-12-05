@@ -28,6 +28,7 @@ const HP_WRITERS := {
 	"res://rules/hit.gd": {"apply": ["-="]},
 	"res://rules/unit.gd": {"_init": ["="], "become": ["="], "follow_max_hp": ["+=", "="]},
 	"res://rules/hand.gd": {"_join": ["="]},  # 帰還の札で、盤に置いたばかりの兵を HP 半分で立たせる
+	"res://rules/reinforcement.gd": {"start_phase": ["="]},  # 手負いで加わる増援の兵を、盤に置いたばかりのところで手負いにする
 }
 
 ## 「hp」へ書く形（hp = / hp += / hp -= / hp *= など。前に「何か.」が付いてもよい）。比べる形（==・<=・>=・!=）は拾わない。

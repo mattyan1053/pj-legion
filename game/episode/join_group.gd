@@ -21,6 +21,8 @@ class Member:
 	## 変身の先の種類と大きさ（docs/shifters.md）。変身しなければ -1 と 1。
 	var shift_kind := -1
 	var shift_size := 1
+	## 加わるときの HP（最大 HP に対する割合。100 なら満ちたまま。話のファイルの「hp 40」）。
+	var hp_percent := 100
 
 	## 変身の [先の種類, 大きさ]（額の部品が受け取る形）。
 	func shift() -> Array:

@@ -61,9 +61,10 @@ func _read_join(file: RefCounted, section: String) -> void:
 		member.level = growth[0]
 		member.experience = growth[1]
 		member.size = size
-		var shift := _shift_of(file, entry, row[0], join.side)
+		var shift := _shift_of(file, entry, row[0], join.side, true)
 		member.shift_kind = shift[0]
 		member.shift_size = shift[1]
+		member.hp_percent = _hp_of(file, entry)
 		join.members.append(member)
 	if join.members.size() > JOIN_UNITS_MAX:
 		file.problem(at, "増援の兵は 1 組 %d 体まで（いま %d 体）" % [JOIN_UNITS_MAX, join.members.size()])
@@ -168,6 +169,6 @@ func reinforcements() -> Array[Reinforcement]:
 		group.acted = join.acted
 		for i in mini(join.members.size(), join.cells.size()):
 			var m := join.members[i]
-			group.add(m.kind, join.cells[i], m.items, m.level, m.experience, m.size, m.shift_kind, m.shift_size)
+			group.add(m.kind, join.cells[i], m.items, m.level, m.experience, m.size, m.shift_kind, m.shift_size, m.hp_percent)
 		result.append(group)
 	return result

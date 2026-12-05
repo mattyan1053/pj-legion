@@ -11,6 +11,8 @@ extends Node
 ## - 下の欄に、いま雇える駒・持ち物・コストの上限（クリアした話から求める）。
 ## - 「部隊編成」で、この物語のストーリー用の部隊を組む（寄り道。戻るとここ）。
 ## - 「物語を選び直す」（右クリック・Esc でも）で &"back"（物語を選ぶ場面へ）。
+## - 解放したのに、まだ解放の窓で見せていない札（手札が入る前にクリアした話の札など。story_unlocks.gd の unseen_card_news）があれば、
+##   開いたときに解放の窓（unlock_window.gd）でまとめて見せる。
 
 const Text := preload("res://game/text.gd")
 const Steady := preload("res://game/steady.gd")
@@ -38,6 +40,7 @@ const RewardMarks := preload("res://game/reward_marks.gd")
 const App := preload("res://game/app.gd")
 const HeroNameWindow := preload("res://game/hero_name_window.gd")
 const ScreenSize := preload("res://game/screen_size.gd")
+const UnlockWindow := preload("res://game/unlock_window.gd")
 
 signal finished(outcome: StringName)
 
@@ -86,6 +89,8 @@ var _keys: CardPicker
 ## 主人公の名前を付ける窓と、主な人物の欄の主人公の名前の字。
 var _hero_window: HeroNameWindow
 var _hero_label: Label
+## まだ見せていない札を見せる解放の窓。
+var _unlock: UnlockWindow
 
 
 func _ready() -> void:
@@ -214,6 +219,28 @@ func _ready() -> void:
 	_keys.back = press_back
 	_keys.use_nav(root, func() -> Array:
 		return context.story.campaign.episodes.map(func(e: Episode) -> Control: return _cards[e]))
+	_unlock = UnlockWindow.new()
+	add_child(_unlock)
+	_unlock.setup(context.overlays, context.play_sound, context.checking != &"")
+	_unlock.back_requested.connect(func() -> void: context.play_sound(&"ui_back"))
+	_unlock.page_shown.connect(context.story.mark_seen)  # 見せた組の札だけを覚える（右クリックで途中で閉じたら、残りは次に開いたとき）
+	# 検査とスクリーンショットは、クリアを手で書いて画面を組むので、窓を勝手に開かない（撮る道具が show_unseen を呼ぶ）。
+	if context.checking == &"":
+		show_unseen()
+
+
+## まだ見せていない解放した札があれば、解放の窓で見せる（見せた組ごとに覚える）。開いたか。
+func show_unseen() -> bool:
+	var news := context.story.unseen_card_news()
+	if news.is_empty():
+		return false
+	_unlock.open(news)
+	return true
+
+
+## 解放の窓（検査用）。
+func unlock_window() -> UnlockWindow:
+	return _unlock
 
 
 func resume_label() -> String:

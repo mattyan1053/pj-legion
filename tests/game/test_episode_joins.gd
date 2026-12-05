@@ -150,3 +150,20 @@ func test_the_big_crab_joins_whole_in_the_vale() -> void:
 	for cell: Vector2i in crab.cells():
 		assert_eq(battle.unit_at(cell), crab)
 	assert_true(Movement.reachable(battle, crab).size() > 1, "加わったマスから動ける")
+
+
+## 味方の増援は、1 マスのまま変身でき（shift）、手負いで加われる（hp）。大きくなる変身と、人の部隊の手負いは弾く。
+func test_an_ally_join_can_shift_and_come_wounded() -> void:
+	var episode: Episode = Episode.parse(_probe(JOIN.replace("unit = sniper, level 2", "unit = sniper, shift wolf, hp 30")))
+	assert_eq(episode.problems, PackedStringArray())
+	var member: Episode.JoinGroup.Member = episode.joins[0].members[1]
+	assert_eq(member.shift(), [UnitKind.Id.WOLF, 1])
+	assert_eq(member.hp_percent, 30)
+	assert_eq(episode.joins[0].members[0].hp_percent, 100, "書かなければ満ちたまま")
+	assert_eq(StoryBattle.scenario_of(episode).reinforcements[0].units[1]["hp_percent"], 30)
+	var grown: Episode = Episode.parse(_probe(JOIN.replace("unit = sniper, level 2", "unit = sniper, shift dragon 2")))
+	assert_eq(grown.problems.size(), 1, "味方の増援は大きくならない: %s" % grown.problems)
+	var bad_hp: Episode = Episode.parse(_probe(JOIN.replace("unit = sniper, level 2", "unit = sniper, hp 100")))
+	assert_eq(bad_hp.problems.size(), 1, "hp は 1 から 99: %s" % bad_hp.problems)
+	var deck: Episode = Episode.parse(Data.PROBE.replace("unit = priest", "unit = priest, hp 50"))
+	assert_eq(deck.problems.size(), 1, "部隊の兵は手負いにできない: %s" % deck.problems)

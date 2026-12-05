@@ -11,12 +11,18 @@ func _patrol_battle(number: int) -> bool:
 	return true
 
 
-## 番外の物語（berk_patrol）の number 番目の話の出撃準備を、画面に出す。
-func _patrol_sortie(number: int) -> bool:
+## 番外の物語（berk_patrol。of で別の物語）の number 番目の話の出撃準備を、画面に出す。
+## 開く条件のある物語（east_forest）は、その条件の物語を全部クリアしてから選ぶ。
+func _patrol_sortie(number: int, of := &"berk_patrol") -> bool:
 	var patrol: RefCounted = null
 	for campaign: RefCounted in Story.campaigns():
-		if campaign.id == &"berk_patrol":
+		if campaign.id == of:
 			patrol = campaign
+	if patrol != null and patrol.after != &"":
+		var before: RefCounted = Story.campaign_by_id(patrol.after)
+		_app.context.story.choose_campaign(before)
+		for episode: RefCounted in before.episodes:
+			_app.context.story.clear(episode.id)
 	if patrol == null:
 		return false
 	_app.context.story.choose_campaign(patrol)  # クリアは、いま選んでいる物語の記録に書く
@@ -31,6 +37,11 @@ func _patrol_sortie(number: int) -> bool:
 	_app.current_scene().choose(patrol.episodes[number])
 	await _app.scene_changed
 	return await _skip_to_sortie()
+
+
+## 番外「東の森」の「にじみの縁」の出撃準備（味方の増援の額に、手負いで加わって姿を変える夜騎士）。
+func _scene_story_east_sortie() -> bool:
+	return await _patrol_sortie(1, &"east_forest")
 
 
 ## 「針の峠」の出撃準備（敵の額の 2x2 の骨の大男に「2×2」、縮図では占めるマス全体の札）。

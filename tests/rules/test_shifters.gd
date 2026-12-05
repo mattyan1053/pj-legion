@@ -306,3 +306,39 @@ func test_a_blocked_shifter_loses_its_hold() -> void:
 	assert_eq(_shifts(battle.apply(EndPhaseAction.new()).events).size(), 0, "塞がれて変われない")
 	Hit.resolve(null, chief, 999, UnitDamagedEvent.Cause.SKILL).apply()
 	assert_eq(chief.hp, 0, "変わり損ねたら、守りは解ける（塞いだ側が倒しきれる）")
+
+
+## 手負いで加わる味方の増援（話の [join] の「hp 30」）: 半分を切って加わり、次の自分の番の始めに変わる（番外「東の森」の 2 話目）。
+func test_a_wounded_ally_reinforcement_shifts_on_its_next_phase() -> void:
+	var battle := _battle()
+	var group := Reinforcement.new(P1, Moment.Kind.TURN, 1).add(UnitKind.Id.PALADIN, Vector2i(2, 4), [], 1, 0, 1, UnitKind.Id.DEMON, 1, 30)
+	battle.reinforcements.append(group)
+	battle.phase = P2
+	var joined: Array = battle.apply(EndPhaseAction.new()).events.filter(func(event: BattleEvent) -> bool: return event is UnitJoinedEvent)
+	assert_eq(joined.size(), 1)
+	var knight := battle.unit_by_id((joined[0] as UnitJoinedEvent).unit_id)
+	assert_eq(knight.hp, ceili(knight.max_hp() * 0.3), "最大 HP の 3 割で加わる")
+	assert_eq((joined[0] as UnitJoinedEvent).hp, knight.hp, "出来事も手負いの HP を載せる")
+	assert_eq(knight.kind, UnitKind.Id.PALADIN, "加わった番には、まだ変わらない（変わるのは増援より先）")
+	battle.apply(EndPhaseAction.new())
+	assert_eq(_shifts(battle.apply(EndPhaseAction.new()).events).size(), 1, "次の自分の番の始めに変わる")
+	assert_eq(knight.kind, UnitKind.Id.DEMON)
+
+
+
+## 手負いで加わった変身する増援の兵は、加わった番に半分より上まで治されても、次の自分の番の始めに変わる（兆しが残る）。
+func test_a_wounded_ally_reinforcement_shifts_even_if_healed() -> void:
+	var battle := _battle()
+	var group := Reinforcement.new(P1, Moment.Kind.TURN, 1).add(UnitKind.Id.PALADIN, Vector2i(2, 4), [], 1, 0, 1, UnitKind.Id.DEMON, 1, 30)
+	battle.reinforcements.append(group)
+	battle.phase = P2
+	var joined: Array = battle.apply(EndPhaseAction.new()).events.filter(func(event: BattleEvent) -> bool: return event is UnitJoinedEvent)
+	var knight := battle.unit_by_id((joined[0] as UnitJoinedEvent).unit_id)
+	Mend.give(knight, knight.max_hp(), SpringHealedEvent.new(knight.cell))
+	assert_eq(knight.hp, knight.max_hp())
+	assert_true(Shift.is_due(knight), "治されても兆しが残る")
+	assert_true(knight.copy().shift_omen, "写しも兆しを持つ（先読みと脅威範囲）")
+	battle.apply(EndPhaseAction.new())
+	assert_eq(_shifts(battle.apply(EndPhaseAction.new()).events).size(), 1, "次の自分の番の始めに変わる")
+	assert_eq(knight.kind, UnitKind.Id.DEMON)
+	assert_false(knight.shift_omen, "変わったら兆しは消える")

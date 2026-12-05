@@ -9,7 +9,7 @@
 title = 番外　東の森
 army = fantasy
 rules = east_forest
-budget = 22
+budget = 16
 order = 4
 side_of = fantasy
 after = fantasy
@@ -39,3 +39,6 @@ trait = vengeance
 セリス = spellblade seris, 雇われの影刃
 
 [episodes]
+east_dark_wood
+east_seam_dead
+east_envoy

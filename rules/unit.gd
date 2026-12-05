@@ -30,6 +30,8 @@ var shift_size := 1
 ## 変わる前の守り（Shift.holds）: 倒れるほどの被害を受けても HP 1 で残り、変身が先に起きる。
 ## 変わる番の始めに、塞がれて変われなかったら外れる（Shift.start_phase）。
 var shift_hold := true
+## 兆しを持ち続ける（Shift.is_due）: 手負いで加わった変身する増援の兵（Reinforcement）は、治されても次の自分のフェーズの始めに変わる。
+var shift_omen := false
 
 ## レベル（1 から Growth.MAX_LEVEL まで）と、いまのレベルでためた経験値。docs/experience-levelup.md。
 var level := 1
@@ -174,6 +176,7 @@ func become(to: UnitKind.Id, to_size: int, at: Vector2i) -> void:
 	shift_kind = -1
 	shift_size = 1
 	shift_hold = true
+	shift_omen = false
 	evolution = Evolution.Id.NONE
 	evolution_ready = false
 	equipment.clear()
