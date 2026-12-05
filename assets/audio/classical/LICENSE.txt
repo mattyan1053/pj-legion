@@ -1,4 +1,4 @@
-Music in this directory (winter_peak4.ogg, summer_peak.ogg, summer_storm.ogg, spring_peak.ogg, autumn_peak.ogg,
+Music in this directory (winter_peak4.ogg, summer_peak.ogg, spring_peak.ogg, autumn_peak.ogg,
 fate_peak.ogg, kleine_peak.ogg, nobm_peak.ogg, hunt_peak.ogg, quartet_peak.ogg,
 talk_winter2.ogg, talk_autumn2.ogg, talk_summer2.ogg, talk_spring3.ogg, talk_op3.ogg, talk_romanze.ogg, talk_menuetto.ogg,
 talk_k421.ogg, talk_moonlight.ogg, talk_pathetique.ogg, talk_dawn.ogg - the talk_* files are described at the end of this file,
@@ -9,7 +9,7 @@ fate_peak.ogg, kleine_peak.ogg and nobm_peak.ogg are described at the end of thi
 
 winter_peak4.ogg is an arrangement of
 Antonio Vivaldi, "L'Inverno" (Winter), Concerto Op. 8 No. 4, RV 297, 1st movement (Allegro non molto).
-summer_peak.ogg and summer_storm.ogg are arrangements of Antonio Vivaldi, "L'Estate" (Summer), Concerto Op. 8 No. 2, RV 315,
+summer_peak.ogg is an arrangement of Antonio Vivaldi, "L'Estate" (Summer), Concerto Op. 8 No. 2, RV 315,
 3rd movement (Presto).
 hunt_peak.ogg is an arrangement of Antonio Vivaldi, "L'Autunno" (Autumn), Concerto Op. 8 No. 3, RV 293, 3rd movement (Allegro, "La caccia"),
 from the same Mutopia engraving as autumn_peak.ogg (Mutopia-2010/02/08-350).

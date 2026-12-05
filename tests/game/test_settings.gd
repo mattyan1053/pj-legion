@@ -145,20 +145,19 @@ func test_bad_values_in_a_readable_file_fall_back() -> void:
 	_clean(store)
 
 
-## 版 2 → 3: 編曲の版から山3（0 番）を外した。山3 は山4（新しい 0 番）に、ほかは 1 つ前の番号に読み替える。
-func test_arrangement_moves_down_when_winter_peak3_is_dropped() -> void:
+## 版 3 → 4: 「BGM の組」と「編曲の版」をやめた。古い版のファイルに残っていても、ほかの項目は読め、やめた欄は書き戻さない。
+func test_dropped_music_choices_in_old_files_are_ignored() -> void:
 	var store := _store()
-	for pair: Array in [[0, 0], [1, 0], [2, 1], [3, 2]]:
-		_write_raw(store, JSON.stringify({"version": 2, "data": {"arrangement": pair[0]}}))
+	for version: int in [2, 3]:
+		_write_raw(store, JSON.stringify({"version": version, "data": {"music_set": 4, "arrangement": 3, "music_volume": 40}}))
 		var settings := Settings.new()
 		settings.store = store
 		settings.load_saved()
-		assert_eq(settings.value(Settings.ARRANGEMENT), pair[1], "版 2 の編曲の版 %d" % pair[0])
-	_write_raw(store, JSON.stringify({"version": 3, "data": {"arrangement": 1}}))
-	var current := Settings.new()
-	current.store = store
-	current.load_saved()
-	assert_eq(current.value(Settings.ARRANGEMENT), 1, "いまの版のファイルは読み替えない")
+		assert_eq(settings.value(Settings.MUSIC_VOLUME), 40, "版 %d のほかの項目は読む" % version)
+		assert_false(settings.to_dict().has("music_set"), "版 %d の BGM の組は捨てる" % version)
+		assert_false(settings.to_dict().has("arrangement"), "版 %d の編曲の版は捨てる" % version)
+		assert_true(settings.save())
+		assert_eq(store.read(Settings.STORE_NAME)["version"], Settings.FORMAT_VERSION, "いまの版で書き直す")
 	_clean(store)
 
 

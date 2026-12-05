@@ -98,11 +98,12 @@
 ## 作り直せるかの確かめ方
 
 道具にテストは無く、検査（`tools/check.sh`）も回さない。曲を作り直す・版を足す前に、いまの道具で 1 曲を作り直し、コミットしてある ogg と同じ音が出来ることを確かめる。
-音色の組の音源が要らない版（`summer_storm`。FluidR3_GM だけで鳴らす）を使う。
+音色の組の音源が要らない版（`summer_storm`。FluidR3_GM だけで鳴らす）を使う。12/5 に ogg を消したので、比べる元はコミット 0cf0f18 から取る。
 
     O=$(mktemp -d)
     VERSIONS="summer_storm:summer3" WORK=$O/work tools/classical_bgm/build.sh $O/out
-    for f in assets/audio/classical/summer_storm.ogg $O/out/summer_storm.ogg; do ffmpeg -v error -i $f -f s16le - | sha256sum; done
+    git show 0cf0f18:assets/audio/classical/summer_storm.ogg > $O/committed.ogg
+    for f in $O/committed.ogg $O/out/summer_storm.ogg; do ffmpeg -v error -i $f -f s16le - | sha256sum; done
 
 2 行のハッシュが同じなら、道具は壊れていない（ogg のファイルそのものは、ストリームの通し番号が違うので `cmp` では比べない）。
 12/4 に確かめた: LilyPond 2.24.3・FluidSynth 2.3.4・apt の fluid-soundfont-gm で、2 分ほどで同じ音が出来た。
