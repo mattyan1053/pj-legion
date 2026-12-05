@@ -44,7 +44,7 @@ done
 for piece in fate:fate1 kleine:kleine1 nobm:nobm1 quartet18:q18 \
 		op3:op3 k421:k421 k525:k525-2 k525:k525-3 moonlight:moonlight pathetique:pathetique \
 		mountainking:mountainking erlkonig:erlkonig woodensoldiers:woodensoldiers coriolan:coriolan \
-		pictures:gate pictures:promenade pictures:catacombae; do
+		pictures:gate pictures:promenade pictures:catacombae newworld:nw_largo newworld:nw_adagio newworld:nw_finale; do
 	dir="${piece%%:*}"; name="${piece##*:}"
 	mkdir -p "$work/$dir"
 	cp -r "$here/$dir"/. "$work/$dir"/
@@ -82,7 +82,7 @@ for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:su
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"
-	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak|hunt_peak|quartet_peak|mountain_peak|erlking_peak|soldiers_peak|coriolan_peak|gate_peak|victory_gate|menu_promenade|defeat_catacombae|talk_*) mode="limit";; esac
+	mode=""; case "$version" in winter_wave_*|winter_dark_*|winter_peak*|spring_peak|autumn_peak|fate_peak|kleine_peak|nobm_peak|hunt_peak|quartet_peak|mountain_peak|erlking_peak|soldiers_peak|coriolan_peak|gate_peak|victory_gate|menu_promenade|defeat_catacombae|title_*|talk_*) mode="limit";; esac
 	[ -f "$work/$version.mid.once" ] && mode="$mode once"
 	quality=4; [ -f "$work/$version.mid.quality" ] && quality="$(cat "$work/$version.mid.quality")"
 	OGG_QUALITY="$quality" python3 "$here/finish.py" "$work/$version.wav" "$(cat "$work/$version.mid.loop")" "$out/$version.ogg" $mode
