@@ -243,7 +243,7 @@ CanvasLayer の窓（システムメニュー）と、画面の中の窓（部�
 - 景色の上に直に置く見出し（`LABEL_HEADING`）は、縁取りを太くする（`outline_size` 10）。
 - タイトルは、題字（ロゴ）とメニューを、板に載せずに景色の上へ直に置く。
   ロゴは 2 段: 上に、小さく字の間を広げた語（生成り）を左右の細い線で挟み、下に大きな主の語（`LABEL_TITLE`。明朝、太い縁取り）、その下に金の飾りの線。
-  主の語の金は、字の上から下への移ろいと細い照り返し（`game/title_gold.gdshader`。色は `Palette` から渡す）。**読みのかなは添えない。** 語は `game/text/menus.csv` の `title.logo.*`。
+  主の語の金は、字の上から下への移ろいと細い照り返し（`game/title_gold.gdshader`。色は `Palette` から渡す）。**読みのかなは添えない。** 語は `game/text/menus.csv` の `title.logo.*`（上が「PATCHWORK SKIES」、主が題の「継ぎはぎの空」。`docs/world.md` の「題」）。
 - 飾りの線（`game/ui_ornament.gd`。真ん中に菱形、左右へ細くなる線）は、題字や見出しの下に置く。色は `Palette` から（既定は `BORDER_BRIGHT`）。
 - 対戦の上の帯と下の帯は `UiTheme.band_box(上か)` の形（角を丸めず、内側の辺にだけ縁）。
 
