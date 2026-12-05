@@ -534,7 +534,7 @@ func test_music_has_no_options() -> void:
 		assert_false(String(entry["key"]) in ["music_set", "arrangement"], "曲を選ぶ項目は無い（%s）" % entry["key"])
 	assert_eq(Catalog.music_entry(&"menu"), Catalog.MUSIC[&"menu"], "曲の中身は表のまま")
 	assert_true(Catalog.music_entry(&"no_such_track").is_empty(), "表に無い曲は空")
-	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.CLASSICAL_DIR + "gate_peak.ogg", "タイトルは「キエフの大門」（どの物語にも寄らない額縁。docs/sound.md）")
+	assert_eq(Catalog.MUSIC[&"title"]["path"], Catalog.CLASSICAL_DIR + "title_largo.ogg", "タイトルは「新世界より」第 2 楽章の序曲（どの物語にも寄らない額縁。docs/sound.md）")
 	# 物語の最終章は、物語ごとの最終章だけの曲（連邦は「冬」、騎士領は「運命」。docs/sound.md の「物語ごとの曲の設計」）。
 	assert_eq(Catalog.MUSIC[&"battle_berk_final"]["path"], Catalog.CLASSICAL_DIR + "winter_peak4.ogg", "連邦の最終章は「冬」の山4（Issue #46 の 12/1）")
 	assert_eq(StoryBattle.new(Story.military().find_episode(&"quarry_blast"), null).music(), &"battle_berk_final")

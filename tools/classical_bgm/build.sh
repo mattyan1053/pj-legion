@@ -78,7 +78,7 @@ render() {
 #    会話の静かな編曲（talk_*。quiet.py）は、ogg の品質を下げる（.quality。曲が静かで、低い品質でも崩れにくい。exe を軽くする）。
 TALK_VERSIONS="talk_winter2:winter2 talk_autumn2:autumn2 talk_summer2:summer2 talk_spring3:spring3 talk_op3:op3 \
 	talk_romanze:k525-2 talk_menuetto:k525-3 talk_k421:k421 talk_moonlight:moonlight talk_pathetique:pathetique talk_dawn:nobm1"
-for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 summer_storm:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1 hunt_peak:autumn3 quartet_peak:q18 mountain_peak:mountainking erlking_peak:erlkonig soldiers_peak:woodensoldiers coriolan_peak:coriolan gate_peak:gate victory_gate:gate menu_promenade:promenade defeat_catacombae:catacombae $TALK_VERSIONS}; do
+for pair in ${VERSIONS:-winter_peak4:winter1 summer_peak:summer3 spring_peak:spring1 autumn_peak:autumn1 fate_peak:fate1 kleine_peak:kleine1 nobm_peak:nobm1 hunt_peak:autumn3 quartet_peak:q18 mountain_peak:mountainking erlking_peak:erlkonig soldiers_peak:woodensoldiers coriolan_peak:coriolan title_largo:nw_largo victory_gate:gate menu_promenade:promenade defeat_catacombae:catacombae $TALK_VERSIONS}; do
 	version="${pair%%:*}"; score="${pair##*:}"
 	python3 "$here/arrange.py" "$work/$score.mid" "$version" "$work/$version.mid"
 	render "$work/$version.mid" "$work/$version.wav"

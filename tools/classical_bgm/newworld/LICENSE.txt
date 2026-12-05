@@ -1,7 +1,7 @@
 The files header.ily, woods.notesA.ily, woods.notesL.ily, woods.notesF.ily, brass.notesA.ily, brass.notesL.ily, brass.notesF.ily,
 strings.notesA.ily, strings.notesL.ily, strings.notesF.ily, percussion.notesA.ily, percussion.notesL.ily and percussion.notesF.ily
 are from the Mutopia Project (Symphony No. 9 in E minor "From the New World", Op. 95, by Antonin Dvorak, Mutopia-2011/10/03-1793,
-typeset by Keith OHara; source: N. Simrock GmbH (1894)), unchanged (only the files for movements I, II and IV):
+typeset by Keith OHara; source: N. Simrock GmbH (1894)), unchanged except that line endings were converted from CRLF to LF (only the files for movements I, II and IV):
 https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0/ftp/DvorakA/O95/Sym9/Sym9-lys
 They are licensed under CC BY-SA 3.0 Unported (header: copyright = "Creative Commons Attribution-ShareAlike 3.0").
 The composition is in the public domain.
