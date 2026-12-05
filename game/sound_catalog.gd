@@ -20,9 +20,10 @@ const ArmyLook := preload("res://game/army_look.gd")
 ## クラシックの編曲の曲の置き場所。楽譜のデータから tools/classical_bgm/ で作った。
 const CLASSICAL_DIR := "res://assets/audio/classical/"
 const MUSIC := {
-	## タイトル（ゲームの顔）。どの物語にも寄らない「額縁」として、ムソルグスキー「展覧会の絵」の「キエフの大門」を、戦いの曲と同じ作り・同じ楽器の組で
-	## （tools/classical_bgm/。docs/sound.md の「物語ごとの曲の設計」。12/1 の段 4 の 3 つ目。それまでは The Last Horn）。
-	&"title": {"path": CLASSICAL_DIR + "gate_peak.ogg", "loop": true, "volume_db": -3.5},
+	## タイトル（ゲームの顔）。幕が上がる前の序曲として、ドヴォルザーク「新世界より」第 2 楽章の頭（管のコラール → 「家路」の主題）を、
+	## 静かに始まってだんだん広がる作り・同じ楽器の組で（tools/classical_bgm/ の overture.py。docs/sound.md の「物語ごとの曲の設計」。
+	## Issue #46 の 12/5「もーちょい序曲っぽいのがあればいいなあ」。それまでは「キエフの大門」、12/1 までは The Last Horn）。
+	&"title": {"path": CLASSICAL_DIR + "title_largo.ogg", "loop": true, "volume_db": -3.5},
 	## 選んでいる間（セーブデータ選択・物語選択・話の一覧・出撃準備・部隊編成・マップ選択・対戦設定）。「展覧会の絵」の「プロムナード」を、会話の曲と同じ静かな作りで。
 	&"menu": {"path": CLASSICAL_DIR + "menu_promenade.ogg", "loop": true, "volume_db": -3.5},
 	## 対戦（草原。弦と金管の勇ましい戦いの曲）。盤の見た目が分からないときの対戦の曲も、これ。
