@@ -74,3 +74,11 @@
 1. （演習）[夜騎士の森](east_forest/east_dark_wood.txt)
 2. （演習）[にじみの縁](east_forest/east_seam_dead.txt)
 3. （演習）[夜伯の名代](east_forest/east_envoy.txt)
+
+## 番外　北の兆し（MILITARY）
+
+物語のファイル: [north_sign/story.txt](north_sign/story.txt)
+
+1. [裂ける空](north_sign/north_rift.txt)
+2. [人のいない工房](north_sign/north_workshop.txt)
+3. [だれの縫い目](north_sign/north_seam.txt)

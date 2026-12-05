@@ -4,7 +4,7 @@ story.campaigns.heading,ストーリー
 story.campaigns.resume,物語選択へ戻る
 story.campaigns.preparing,準備中
 story.campaigns.locked_main,未解放: 本編のクリアで開く
-story.campaigns.locked,未解放: {title}のクリアで開く
+story.campaigns.locked,未解放: {title}のあと
 story.campaigns.total,全 {total} 話
 story.campaigns.all_cleared,全 {total} 話クリア
 story.campaigns.cleared,{cleared} / {total} 話クリア

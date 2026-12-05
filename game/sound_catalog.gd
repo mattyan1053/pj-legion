@@ -130,12 +130,13 @@ const THEMES := {
 	&"battle_brass": &"brass_dolls",  # 真鍮の人形（番外。機械）
 }
 ## 物語ごとの会話の曲（物語の id（game/story/ のディレクトリの名前）-> 会話の曲）。話のファイルは、その物語の組と THEME_TALKS から選ぶ（テストが確かめる）。
-## 連邦と番外（連邦の見回り）はヴィヴァルディ、騎士領と番外（東の森）は古典派。docs/sound.md の「会話の曲」。
+## 連邦と連邦の側の番外（縫い代の見回り・北の兆し）はヴィヴァルディ、騎士領と番外（東の森）は古典派。docs/sound.md の「会話の曲」。
 const BERK_TALKS: Array[StringName] = [&"talk_berk_day", &"talk_berk_night", &"talk_berk_bright", &"talk_berk_sad", &"talk_warden"]
 const RUEL_TALKS: Array[StringName] = [&"talk_ruel_day", &"talk_ruel_night", &"talk_ruel_bright", &"talk_ruel_tense", &"talk_ruel_sad"]
 const STORY_TALKS := {
 	&"military": BERK_TALKS,
 	&"berk_patrol": BERK_TALKS,
+	&"north_sign": BERK_TALKS,
 	&"fantasy": RUEL_TALKS,
 	&"east_forest": RUEL_TALKS,
 }
