@@ -7,10 +7,10 @@
 
 ## 全体の診断
 
-1. **いちばん危ないのは、いまも長い検査。** CI の `full-check` は 12/1 に 1 回、いちばん長いまとまりが打ち切り（480 秒）に当たって落ちた。直近でも 408 秒（85%）。2 つのジョブに分ける差分（下の「人間に貼ってもらう差分」）は、いまの main にもそのまま当たる。人間が貼るまで、話・マップ・撮る場面を足すたびに落ちやすくなる。
+1. **いちばん危ないのは、いまも長い検査。** CI の `full-check` は 12/1 に 1 回、いちばん長いまとまりが打ち切り（480 秒）に当たって落ちた。直近でも 408 秒（85%）。ワークフローは変えない（ジョブは分けない）ので、話・マップ・撮る場面を足すたびに落ちやすくなる。縮めるのは `check.sh` の側（下の「ワークフローを変えずに抱えること」）。
 2. **PR ごとの検査は、#847 で 1 分の内側に戻った**（CI の `check` の段で 78 → 50〜58 秒）。余りは少なく、全部の話を歩くテストが伸びる元。作業ツリーを 2 つ並べると、いちばん長いまとまりが打ち切り（120 秒）の 84% に来る。新しい作業ツリーの最初の検査は、取り込みが打ち切りに当たって、何も言わずに落ちる。
-3. **exe が 163 MB に増えた（前 140 MB）。** 取り込んだ資源の 117 MB のうち音が 90 MB。既定の組でどこからも鳴らない ogg が 50 個・62 MB あり、そのうち 23 個（28 MB）と使っていない 3D の形 4 つ（1.3 MB）を消すブランチを作った（人間の返事待ち）。
-4. **オプションの「BGM の組」「編曲の版」が、決着の曲のほかは効いていない。** 組が差し替える曲の名前を、いまの話と軍がどれも使わない。画面の注（「編曲はボス戦と最後の戦いだけ」）とも合わない。畳むか作り直すかは人間が決める。
+3. **exe が 163 MB に増えた（前 140 MB）。** 取り込んだ資源の 117 MB のうち音が 90 MB。既定の組でどこからも鳴らない ogg が 50 個・62 MB あり、そのうち 23 個（28 MB）と使っていない 3D の形 4 つ（1.3 MB）は #865 で消した。
+4. **オプションの「BGM の組」「編曲の版」が、決着の曲のほかは効いていない。** 組が差し替える曲の名前を、いまの話と軍がどれも使わない。画面の注（「編曲はボス戦と最後の戦いだけ」）とも合わない。聴き比べは外すと決まり（12/5）、別のセッションが作業中。
 5. **増えた 80 本の作りは、おおむね健康。** キーボードの操作は 1 つの部品（`game/key_nav.gd`）を 12 か所が使い、画面ごとの写しは盤のマスの枠の 2 つだけ。曲を選ぶ道も 1 本（`SceneFlow.music_for`）。撮る道具は全部の場面（325）が作れる。
 
 ## 見つけたもの
@@ -19,19 +19,19 @@
 
 | # | 何が | どこに | 放っておくと | 手間 | 急ぎ |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 長い検査のまとまりが、打ち切りの際（前の 1。1 回落ちた） | CI の `full-check`（12/1 16:26〜21:43 の成功 10 回と失敗 1 回）: いちばん長いまとまりは、どれも `tests_long_story_others` で 255〜445 秒。失敗の 1 回（18:25、`2c0f2fb`）は、そのまとまりが 480 秒で打ち切られた（`tools/check.sh` の `RUN_TIMEOUT`）。12/2 の `a41e11b` は 408 秒。手元（4 コア）は全体 351 秒・いちばん長い 348 秒（前 312 / 308） | 遅い機械に当たるたびに落ちる。話・マップ・撮る場面のどれを足しても伸びる | 小（人間が差分を貼る） | いますぐ（下の「人間に貼ってもらう差分」） |
-| 2 | main の長い検査の 8 割が取り消される（前の 2） | 12/1 16:26〜21:43 の 60 回のうち、取り消し 49・失敗 1・成功 10（`full-check.yml` の `concurrency` の `cancel-in-progress: true`） | 続けてマージすると、どのコミットで壊れたかが分からない | 小（人間が差分を貼る） | いますぐ（1 と同じ差分） |
+| 1 | 長い検査のまとまりが、打ち切りの際（前の 1。1 回落ちた） | CI の `full-check`（12/1 16:26〜21:43 の成功 10 回と失敗 1 回）: いちばん長いまとまりは、どれも `tests_long_story_others` で 255〜445 秒。失敗の 1 回（18:25、`2c0f2fb`）は、そのまとまりが 480 秒で打ち切られた（`tools/check.sh` の `RUN_TIMEOUT`）。12/2 の `a41e11b` は 408 秒。手元（4 コア）は全体 351 秒・いちばん長い 348 秒（前 312 / 308） | 遅い機械に当たるたびに落ちる。話・マップ・撮る場面のどれを足しても伸びる | 中（毎回回すものを代表に絞る） | いますぐ（下の「ワークフローを変えずに抱えること」） |
+| 2 | main の長い検査の 8 割が取り消される（前の 2） | 12/1 16:26〜21:43 の 60 回のうち、取り消し 49・失敗 1・成功 10（`full-check.yml` の `concurrency` の `cancel-in-progress: true`） | 続けてマージすると、どのコミットで壊れたかが分からない | 小（落ちたら手元の `--full` で確かめる） | 受けるだけ（ワークフローは変えない） |
 | 3 | PR ごとの検査の余りが少ない | #847 の前は CI の `check` の段 47〜86 秒（中ほど 78 秒、12/1 の 20 回）、ジョブ 63〜110 秒（中ほど 95 秒）。#847 のあと 50〜58 秒（3 回）、ジョブ 63〜79 秒。手元 61 → 55 秒。重いのは、全部の話を歩くテスト（`test_episode_data.gd` 10.7 秒、`test_story.gd` 8.1、`test_sound.gd` 7.4）、`test_steady_frames.gd` 10.4、`test_log_opens_at_latest.gd` 10.6（どれも手元のファイルの合計） | 話を足すと、話を歩くテストが伸びて、また 1 分を越える | 小 | そのうち（越えたら、下の「直す順」の 3） |
 | 4 | 作業ツリーを並べたときの検査の打ち切り | `check.sh` の `RUN_TIMEOUT` は PR ごとの検査で 120 秒で、取り込みにも同じ秒数を使う。作業ツリー 2 つで同時に回すと、いちばん長いまとまりが 101 秒（`tests_b`）。新しい作業ツリーの最初の検査は、取り込みが 120 秒を越えて打ち切られ、`check:` の行を 1 つも出さずに落ちる（取り込みのログを出すだけ。12/2 に手元で起きた） | 作業のセッションが「検査が通らない」理由を取り違える。3 つ並べれば打ち切りに当たる | 小 | 次の大きい機能の前 |
-| 5 | BGM の組・編曲の版が、ほとんど効かない | `game/sound_catalog.gd` の `MUSIC_SETS`・`ARRANGEMENT_SETS` が差し替える名前（`talk_calm`・`talk`・`battle`・`battle_march`・`battle_climax`・`battle_boss` など）を、いまの話と軍がどれも鳴らさない（効くのは `victory`・`defeat` だけ）。画面の注 `game/text/menus.csv` の `settings.music_set.note` と食い違う | オプションを替えても何も変わらず、壊れていると見える | 小（畳むなら）〜中 | いますぐ（人間が決める） |
+| 5 | BGM の組・編曲の版が、ほとんど効かない | `game/sound_catalog.gd` の `MUSIC_SETS`・`ARRANGEMENT_SETS` が差し替える名前（`talk_calm`・`talk`・`battle`・`battle_march`・`battle_climax`・`battle_boss` など）を、いまの話と軍がどれも鳴らさない（効くのは `victory`・`defeat` だけ）。画面の注 `game/text/menus.csv` の `settings.music_set.note` と食い違う | オプションを替えても何も変わらず、壊れていると見える | 小（畳むなら）〜中 | 作業中（人間の 12/5「オプションからの選択肢もいらない」。別のセッションが聴き比べを外している） |
 | 6 | 鳴らない既定の曲を、検査が見張り続ける | 盤の見た目の曲 `LOOK_MUSIC`（8 曲）、`CLIMAX_MUSIC`、`AFTER_RESULT_MUSIC`・`AFTER_TALK_MUSIC`（`talk_calm`）は、表に無い軍・曲を書かない話の既定で、いまはどれも鳴らない。`tests/game/test_sound.gd` の `test_each_look_has_its_battle_music` などが見張る | 鳴らない曲が exe に残り続ける（11.8 MB ほど）。消すには既定を物語の主題に替えるコードの変更が要る | 小 | そのうち（5 と一緒に） |
-| 7 | exe が大きくなった（前の 15） | CI の成果物 `pj-legion-windows`（zip）163.2 MB（前 139.5 MB）。取り込んだ資源 117 MB の内わけ: 音 90.3 MB（`.oggvorbisstr`）、3D の形 16.2 MB（`.scn`）、フォント 6.6 MB、絵 4.1 MB。`assets/audio/` は ogg 116 個・87.2 MB で、既定の組で鳴らないのは 50 個・61.7 MB（`docs/sound.md` の「消す候補」） | 曲を足すたびに増える | 小 | そのうち（消す候補のブランチは作った。下の「消す候補の差分」） |
+| 7 | exe が大きくなった（前の 15） | CI の成果物 `pj-legion-windows`（zip）163.2 MB（前 139.5 MB）。取り込んだ資源 117 MB の内わけ: 音 90.3 MB（`.oggvorbisstr`）、3D の形 16.2 MB（`.scn`）、フォント 6.6 MB、絵 4.1 MB。`assets/audio/` は ogg 116 個・87.2 MB で、既定の組で鳴らないのは 50 個・61.7 MB（`docs/sound.md` の「消す候補」） | 曲を足すたびに増える | 小 | 済みの分あり（#865 で鳴らない音 23 個・27.9 MB と 3D の形 4 つを消した） |
 | 8 | 盤のマスの枠を、2 か所で別々に持つ（**済み**。`game/cell_keys.gd` 1 つに。`tests/game/test_key_nav.gd` の `test_board_cell_frames_use_one_part` が見張る） | キーで選ぶマスの枠: 対戦 `game/battle_screen/screen_keys.gd` の `_key_cell`（矢印 157〜163 行、Tab・Enter 41〜47 行）と、配置の盤 `game/deploy_map.gd` の `_key_cell`（93〜105 行）。ボタンの選び方は `game/key_nav.gd` 1 つに集まっている（12 か所が `KeyNav.new`、18 ファイルが使う） | マスの枠の動き方（端で止まる・回る、カメラを寄せる）を変えるとき、2 か所に手が要る | 小 | そのうち |
 | 9 | `rules/hand.gd` に札ごとの `match`（前の 5） | 740 行のまま。札 1 種で書き足す所は前と同じ | 札を足す `rules/` の仕事が、全部このファイルで conflict する | 中 | そのうち（札を大きく増やす前に） |
 | 10 | 札の CPU の使い方の書き忘れを、検査が拾わない（前の 4 の残り） | `rules/cpu/cpu_cards.gd` の `_choose`・`_choose_special`。並び `RANK` は `test_hand.gd` が見るが、使い方の枝は見ない | 新しい札が、CPU に使われないまま入る | 小 | 次の大きい機能の前（札を足す前） |
 | 11 | 大きいファイルが増え続ける（前の 7。**上の 3 つは分けた**: #852・#853・#854。12/4 の 600 行超はテストを除いて 11、テストを入れて 15） | 600 行超はテストを除いて 14（前 14）、テストを入れて 18（前 17）。`game/autoplay/board_checks.gd` 998（前 942）、`game/deck_screen/deck_editor.gd` 917（908）、`tools/shots/battle_info_scenes.gd` 870（844）、`game/talk_screen.gd` 830（775）、`game/battle_screen/screen_input.gd` 802（792） | 点検と手札の画面と会話の画面に集まり、並べると conflict する | 中 | そのうち |
 | 12 | 曲を作る道具が、検査の外で大きくなった（**手順は済み**。`tools/classical_bgm/README.md` の「作り直せるかの確かめ方」。12/4 に `summer_storm` を作り直し、戻した音が一致した。テストは無いまま） | `tools/classical_bgm/`（Python 4,020 行・ファイル 178。楽譜のデータが大半）。出来た ogg はコミットしてあり、道具は手で回す。テストは無い | 曲を作り直すときに道具が壊れていても、作り直す人が気付くまで分からない | 小 | そのうち（作り直す前に、1 曲を作り直せることを確かめる手順を README に） |
-| 13 | 話の一本道（前の 12） | 前と同じ（`game/story_parts/story_record.gd` 113 行の `_fill_earlier_clears`、385 行の `next_episode`） | 「答えで次の話が替わる」を入れるなら、全部を一緒に直す | 大 | 次の大きい機能の前（分かれを入れるなら） |
+| 13 | 話の一本道（前の 12） | 前と同じ（`game/story_parts/story_record.gd` 113 行の `_fill_earlier_clears`、385 行の `next_episode`） | 「答えで次の話が替わる」を入れるなら、全部を一緒に直す | 大 | 要らない（一本道のままと決まった。12/5） |
 | 14 | 自動の対戦と撮る道具の、物語の直書き（前の 13。12/4 に見たが、見本の物語として 1 つ目を選ぶ所がほとんどで、数だけ減らしても 3 つ目の物語は見張れない。3 つ目を足すときに、物語ごとに回す形にする） | `Story.military()`・`fantasy()`・`campaigns()[`: 自動の対戦 34（前 40）、撮る道具 52（前 46）。軍の二択 `Army.MILITARY`/`FANTASY`: 自動の対戦 17、撮る道具 9 | 3 つ目の軍・物語を足しても、検査と撮る側は 2 つのまま | 小 | 次の大きい機能の前（3 つ目の軍） |
 | 15 | 大きい魔物の「1 マス」の残りと、きっかけを読む所が 2 つ（前の 9・10） | 生の `Combat.distance(` は 37（前 37）。中立の縄張りは左上で測る（`rules/neutral.gd` 102 行）。きっかけは `episode_talks.gd` と `episode_joins.gd` | 前と同じ | 小〜中 | 前と同じ |
 
@@ -73,7 +73,7 @@
 
 ### 1. 話・マップ・撮る場面をさらに足す
 
-- 長い検査が先に限界に来る（上の 1）。まず 2 つのジョブに分ける差分を入れる。
+- 長い検査が先に限界に来る（上の 1）。ジョブは分けないので、毎回回すものを代表に絞る。
 - PR ごとの検査は、話を歩くテストが伸びる（上の 3）。
 
 ### 2. 札をストーリーに入れる（続き）
@@ -82,7 +82,7 @@
 
 ### 3. 音
 
-- BGM の組を畳むか作り直すか（上の 5）を人間が決めたら、鳴らない既定（上の 6）も一緒に片付けると、exe はさらに 12 MB ほど減る。
+- BGM の組の聴き比べは外すと決まった（人間の 12/5。上の 5。別のセッションが作業中）。鳴らない既定（上の 6）も一緒に片付けると、exe はさらに 12 MB ほど減る。
 
 ## 検査の時間
 
@@ -95,115 +95,13 @@
 
 - 長い検査は、4 コアに 14 のまとまりを並べているので、全体の時間はまとまりの CPU の時間の合計 ÷ 4 で決まる（前と同じ）。縮めるにはジョブを分ける。
 
-## 人間に貼ってもらう差分
+## ワークフローを変えずに抱えること
 
-### ワークフロー（前の回と同じもの。いまの main `a41e11b` に `git apply` で当たることを確かめた）
+ワークフロー（`.github/workflows/`）は人間も作業のセッションも変えない（人間の 12/5「code-health に人間を組み込むのはなし」）。そのままで困ることと、作業の側での受け方:
 
-- `full-check.yml`: 長い検査を 2 つのジョブに分け（`check.sh` の `--part=sweeps|rest`）、`concurrency:` のブロックを消す（上の 1・2）。
-- `build.yml`: 成果物（`pj-legion-windows`）に、exe の隣に書かれる `CREDITS.txt` と `licenses/` も入れる。
-
-```diff
-diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
---- a/.github/workflows/build.yml
-+++ b/.github/workflows/build.yml
-@@ -72,5 +72,5 @@ jobs:
-       - uses: actions/upload-artifact@v4
-         with:
-           name: pj-legion-windows
--          path: build/pj-legion.exe
-+          path: build/
-           retention-days: 14
-diff --git a/.github/workflows/full-check.yml b/.github/workflows/full-check.yml
---- a/.github/workflows/full-check.yml
-+++ b/.github/workflows/full-check.yml
-@@ -8,10 +8,6 @@ on:
-     branches: [main]
-   workflow_dispatch:
- 
--concurrency:
--  group: full-check-${{ github.ref }}
--  cancel-in-progress: true
--
- permissions:
-   contents: read
- 
-@@ -19,6 +15,11 @@ jobs:
-   full:
-     runs-on: ubuntu-latest
-     timeout-minutes: 10
-+    strategy:
-+      fail-fast: false
-+      matrix:
-+        part: [sweeps, rest]
-+    name: full (${{ matrix.part }})
-     env:
-       GODOT_VERSION: 4.7.2-stable
-     steps:
-@@ -39,5 +40,5 @@ jobs:
-             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-           unzip -q /tmp/godot.zip -d ~/godot
- 
--      - name: Check project (full)
--        run: tools/check.sh --full ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
-+      - name: Check project (full, ${{ matrix.part }})
-+        run: tools/check.sh --full --part=${{ matrix.part }} ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
-```
-
-- 取り消しを残したいなら、`concurrency:` の 4 行は消さずに残してよい（分けるだけでも打ち切りの心配は消える）。
-- `CREDITS.txt` が CI の書き出しで書かれることは、書き出しのテンプレートがコンテナに無いので確かめていない。
-
-### スキルと `CLAUDE.md`（いまの運用と合わない所）
-
-作業のセッションは `.claude/` と `CLAUDE.md` を触らないので、案だけ置く。いまの運用の事実は `docs/README.md` の「いまの運用」（作業のセッションは GitHub に書き込めず、PR の本文を `screenshots` ブランチの `pr-body/` に置き、メインの見張りが PR を開いてマージする）。
-
-`CLAUDE.md` の「Git」（「進め方」「素材」ではないが、マージの決まりなので人間に）:
-
-```diff
--- **自分で開いた PR は、自分でマージしてよい。** 条件は、CI（`check` と `windows`）が緑で、
--  Codex のレビューの指摘に対応し終えていること。マージ方法は merge commit。
-+- **PR は、メインのセッションの見張りが開いて、マージする。** 条件は、CI（`check` と `windows`）が緑で、
-+  Codex のレビューの指摘に対応し終えていること。マージ方法は merge commit。
-+  作業のセッションは GitHub に書き込まない（PR の渡し方は `docs/README.md` の「いまの運用」）。
-```
-
-`.claude/skills/work/SKILL.md`:
-
-```diff
--- **GitHub への書き込み（PR、コメント、マージ、Issue）は MCP の道具で行う。** `gh api` で書き込まない。
-+- **GitHub には書き込まない**（PR、コメント、マージ、Issue）。読むのは `gh api`（REST）。PR の渡し方は `docs/README.md` の「いまの運用」。
-@@ 終わりの条件
--- ブランチを切って PR を開く。タイトルと本文は日本語、コミットは gitmoji + 英語の命令形。
--- CI（`check` と `windows`）が緑で、PR を開いたときに付く Codex のレビューの指摘に対応し終えたら、merge commit で自分でマージする。
--  **再レビューは頼まない。**
-+- ブランチを push し、PR の本文（1 行目は `title: <題>`）を `screenshots` ブランチの `pr-body/<ブランチ名の / を _ に>.md` に置く。
-+  タイトルと本文は日本語、コミットは gitmoji + 英語の命令形。メインの見張りが PR を開き、CI が緑で Codex のレビューが済んだらマージする。
-+- Codex の指摘（`gh api repos/<owner>/<repo>/pulls/<番号>/comments`）は全部直してから同じブランチに push する。**再レビューは頼まない。**
-+- マージを確かめてから、次のブランチを main の上に切る。
-```
-
-`.claude/skills/measure-balance/SKILL.md`（#759 の局数と種の決まり。`docs/cpu-ai.md`）:
-
-```diff
--- 軍の勝率 45〜55%（部隊を変えて、盤ごとに 400 局ほど。`docs/cpu-ai.md` の「部隊を変えた集計」）。決まった編成どうしの数字は、めやすに当てない。
-+- 軍の勝率・先手・札ごと 45〜55%（部隊を変えて、全体で 2016 局 = 6 盤 × 336 局。盤 1 つで言うなら、その盤で 1008 局。`docs/cpu-ai.md`）。決まった編成どうしの数字は、めやすに当てない。
-+- **種は盤ごとに別の範囲から取る**（`--squads=random` の部隊は種で決まるので、盤どうしで同じ範囲を使うと、同じ部隊の組を何度も数える。#759）。
-```
-
-`.claude/skills/playtest-sweep/SKILL.md`（撮る道具の入口）:
-
-```diff
- - 場面は `tools/screenshots.sh godot <出力> <場面,…>` で撮る。無い場面は `tools/screenshots.gd` の `SCENES` と、`tools/shots/` の画面ごとのファイルに足す。
-+- 撮る場面が全部まだ作れるかは `tools/shots_dry_all.sh godot`（撮らずに作るだけ。4 コアで 8 分ほど。`docs/screenshots.md`）。
-```
-
-## 消す候補の差分
-
-ブランチ `claude/prune-unused-assets`（PR は開いていない。人間の「消してよい」を待つ）。既定の組でどこからも鳴らない曲と、使っていない 3D の形を消す。
-
-- 消すもの: 音 23 個・27.9 MB（`oga-talk/` の会話の曲 11、`randommind/` の前の選ぶ画面・決着・会話の曲 5、`oga-battle/` の話に当てていない対戦の曲 4、`oga-bgm-sets/` の `a_legend_will_rise`・`last_journey`、効果音 `mechanical1`）と、3D の形 4 つ・1.3 MB（`YellowDragon`、`Upwards_1`、水車小屋・製材所）。`sound_catalog.gd` の `battle_tense`・`battle_rout`・`battle_undead`・`battle_eve`・`battle_last`・`battle_final` の行も。
-- 残すもの: BGM の組の聴き比べの 14 曲、`the_last_horn.ogg`（人間が選んだ曲）、`summer_storm.ogg`（編曲の比べ用）、表に既定として残る曲（上の 6）。
-- クレジット: `game/credits.csv` の曲の行を 22 消した（`mechanical1` の行「Mechanical Sounds」は、同じパックの `clank1` が使うので残す。3D の形はパックのほかの形を使うので、行は残す）。`assets/` の README と `LICENSE.txt` の行も消した。
-- 消したあと: `assets/audio/` は ogg 93 個・59.3 MB。exe は取り込んだ音のぶん 29 MB ほど減る見込み（成果物の zip では測っていない）。
+- **長い検査は 1 つのジョブのまま**（まとまりごとの打ち切り 480 秒、ジョブの打ち切り 10 分）。分けられないので、いちばん長いまとまりが 400 秒を越えたら、`tools/check.sh` の側で縮める（毎回回すものを代表のマップ・話に絞り、全部を回す入口を別に分ける。`docs/README.md` の「マップや話が増えると伸びるもの」）。
+- **main の長い検査は、続けてマージすると取り消される**（`cancel-in-progress`）。落ちたときは、どのコミットからかを手元の `tools/check.sh --full` で確かめる。
+- **CI の成果物は exe だけ**（`CREDITS.txt` と `licenses/` は入らない）。クレジットとライセンスの文は exe の中にあり、タイトルの「クレジット」で読める（`docs/credits.md`）。
 
 ## 直す順のおすすめ
 
@@ -211,8 +109,8 @@ diff --git a/.github/workflows/full-check.yml b/.github/workflows/full-check.yml
 
 ### ふるまいを変えない仕事
 
-1. **（人間）長い検査を 2 つのジョブに分け、`CREDITS.txt` を成果物に入れる**（上の 1・2。差分は「人間に貼ってもらう差分」）。いちばん先に。スキルと `CLAUDE.md` の差分も、このとき一緒に。
-2. **（人間）BGM の組と編曲の版を畳むか作り直すかを決め、消す候補のブランチを開くかを決める**（上の 5・6・7）。
+1. **長い検査で毎回回すものを代表のマップ・話に絞る**（上の 1。中）。全部を回す入口は別に残す（`tools/sweep.sh` のように手で回す）。いちばん先に。
+2. ~~BGM の組と編曲の版を畳むか作り直すかを決め、消す候補のブランチを開くかを決める（上の 5・6・7）~~ 決まった（消す候補は #865 で消した。聴き比べは外す。12/5。別のセッションが作業中）。
 3. **検査の取り込みの打ち切りを分ける**（上の 4。小）。`check.sh` の取り込みに、まとまりと別の長い打ち切りを持たせ、打ち切られたら `check:` の行で言う。PR ごとの検査が 1 分を越えたら、話を歩くテストを 1 つのまとまりにまとめるか、長い検査へ移す（上の 3）。
 4. ~~**盤のマスの枠を 1 つの部品に**（上の 8。小）~~ 済み（`game/cell_keys.gd`。#850）。
 5. ~~**曲を作る道具の確かめ方を README に**（上の 12。小）~~ 済み（`tools/classical_bgm/README.md` の「作り直せるかの確かめ方」）。
@@ -224,7 +122,7 @@ diff --git a/.github/workflows/full-check.yml b/.github/workflows/full-check.yml
 8. **鳴らない既定の曲を、物語の主題に替える**（上の 6。小。2 を決めたあと）。
 9. **（`rules/`）CPU の `_choose` の見張り**（上の 10。小）と **`rules/hand.gd` を札ごとの表に**（上の 9。中）。札をストーリーに入れる仕事のあと。
 10. **（`rules/`）中立の縄張りを大きさで測る**（上の 15。小）。直したら番外の話の釣り合いを測り直す。
-11. **話の分かれを入れるなら**、一本道の前提を先に（上の 13。大）。入れるかどうかは人間に。
+11. ~~話の分かれを入れるなら、一本道の前提を先に（上の 13。大）~~ 一本道のままと決まった（12/5。`docs/story-outline.md`）。
 
 ## 次の健康診断で見るもの・測る数字
 
