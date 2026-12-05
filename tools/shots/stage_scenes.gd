@@ -13,6 +13,7 @@ func _scene_wide() -> bool:
 
 func _scene_board_edge() -> bool:
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	# 盤の左上の角の近くに立って、角の外へ向く。
 	_look_at(Vector3(1.5, 0.0, 1.5))
 	_aim(26.0, -40.0, 35.0)
@@ -65,6 +66,7 @@ func _stage_look(stage: BoardGenerator.Stage, view: StringName) -> bool:
 	_field = VersusFields.field_of_stage(stage)
 	_new_battle()
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	var middle := Vector3(_battle.board.size.x / 2.0, 0.0, _battle.board.size.y / 2.0)
 	match view:
 		&"wide":
@@ -122,6 +124,7 @@ func _scene_look_boulder_crag() -> bool:
 	_field = VersusFields.BOULDER_PASS
 	_new_battle()
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	_look_at(Vector3(_battle.board.size.x / 2.0, 0.0, _battle.board.size.y / 2.0))
 	_aim(20.0, 140.0, 42.0)
 	return true
@@ -140,6 +143,7 @@ func _close_look(stage: BoardGenerator.Stage, cells: Callable) -> bool:
 	_field = VersusFields.field_of_stage(stage)
 	_new_battle()
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	var found: Array = cells.call(_battle.board)
 	if found.is_empty():
 		return false
@@ -212,6 +216,7 @@ func _scene_stronghold_hover() -> bool:
 	_field = VersusFields.PLAIN
 	_new_battle([OptionalRules.STRONGHOLD])
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	var cell := _battle.board.stronghold_cell
 	if cell == Board.NO_CELL:
 		return false
@@ -238,6 +243,7 @@ func _scene_stronghold_three() -> bool:
 	_field = VersusFields.LABYRINTH
 	_new_battle([OptionalRules.STRONGHOLD])
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	_scene.focus_camera(_battle.board.stronghold_cell)
 	_scene.show_stronghold_sample([3, 2] as Array[int], [0, -1, 1] as Array[int])
 	return _scene.stronghold_sample_owners().size() == 3
@@ -326,6 +332,7 @@ func _stage_overview(stage: BoardGenerator.Stage) -> bool:
 	_field = VersusFields.field_of_stage(stage)
 	_new_battle()
 	_show()
+	_scene.hide_notice()  # 対戦の始めの「対戦ルール」の札を閉じる（盤の真ん中を隠すので。scape. の場面と同じ）
 	_look_at(Vector3(_battle.board.size.x / 2.0, 0.0, _battle.board.size.y / 2.0 + 1.0))
 	_aim(45.0, 0.0, 68.0)
 	return true
