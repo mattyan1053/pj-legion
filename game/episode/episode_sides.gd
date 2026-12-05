@@ -43,6 +43,8 @@ func _read_side(file: RefCounted, section: String, side: int) -> void:
 		if not row.is_empty():
 			rows.append(row)
 			grown.append(_growth_of(file, entry, row[0]))
+			if _hp_of(file, entry) != 100:
+				file.problem(entry["line"], "手負い（hp）は増援の兵だけ")
 			var size := _size_of(file, entry, row[0])
 			if size > 1 and side == 0:
 				file.problem(entry["line"], "大きい魔物（size）は敵の側だけ")
@@ -197,6 +199,21 @@ func _unit_row(file: RefCounted, entry: Dictionary) -> Array:
 	return [kind, items]
 
 
+## 駒の行の「,」のあとの「hp 40」（増援の兵が手負いで加わる。最大 HP に対する割合）。無ければ 100。1 から 99。
+func _hp_of(file: RefCounted, entry: Dictionary) -> int:
+	var parts := (entry["value"] as String).split(",")
+	for i in range(1, parts.size()):
+		var words := parts[i].strip_edges().split(" ", false)
+		if words.size() != 2 or words[0] != "hp":
+			continue
+		var percent := words[1].to_int() if words[1].is_valid_int() else 0
+		if percent < 1 or percent > 99:
+			file.problem(entry["line"], "hp は 1 から 99（最大 HP に対する割合）: %s" % words[1])
+			return 100
+		return percent
+	return 100
+
+
 ## 駒の行の「,」のあとの「size 2」「size 3」（大きい魔物。docs/big-monsters.md）。無ければ 1。魔物だけが書ける（陣営は呼ぶ側が確かめる）。
 func _size_of(file: RefCounted, entry: Dictionary, kind: int) -> int:
 	var parts := (entry["value"] as String).split(",")
@@ -216,15 +233,16 @@ func _size_of(file: RefCounted, entry: Dictionary, kind: int) -> int:
 
 
 ## 駒の行の「,」のあとの「shift 種類」「shift 種類 大きさ」（変身。docs/shifters.md）を [変わる先の種類, 大きさ] に。無ければ [-1, 1]。
-## 敵の側だけ。変わる先は魔物、変わる駒は将でも中立でもないこと（Shift.can_shift）。
-func _shift_of(file: RefCounted, entry: Dictionary, kind: int, side: int) -> Array:
+## 敵の側と、味方の増援（joined。1 マスのまま変わるものだけ）。変わる先は魔物、変わる駒は将でも中立でもないこと（Shift.can_shift）。
+## 人の部隊（[ally]）には書けない（人が組む部隊は、決まった兵でない）。
+func _shift_of(file: RefCounted, entry: Dictionary, kind: int, side: int, joined := false) -> Array:
 	var parts := (entry["value"] as String).split(",")
 	for i in range(1, parts.size()):
 		var words := parts[i].strip_edges().split(" ", false)
 		if words.is_empty() or words[0] != "shift":
 			continue
-		if side == 0:
-			file.problem(entry["line"], "変身（shift）は敵の側だけ")
+		if side == 0 and not joined:
+			file.problem(entry["line"], "変身（shift）は敵の側と、味方の増援だけ")
 			return [-1, 1]
 		if words.size() < 2 or words.size() > 3:
 			file.problem(entry["line"], "shift は「shift 種類」か「shift 種類 大きさ」: %s" % parts[i].strip_edges())
@@ -236,6 +254,9 @@ func _shift_of(file: RefCounted, entry: Dictionary, kind: int, side: int) -> Arr
 			return [-1, 1]
 		if not Shift.can_shift(kind as UnitKind.Id, into, size):
 			file.problem(entry["line"], "変身できない（大きさは 1 から %d）: %s" % [Footprint.MAX_SIZE, parts[i].strip_edges()])
+			return [-1, 1]
+		if side == 0 and size != 1:
+			file.problem(entry["line"], "味方の増援の変身は 1 マスのまま（大きくなるのは敵の側だけ）: %s" % parts[i].strip_edges())
 			return [-1, 1]
 		return [into, size]
 	return [-1, 1]
@@ -252,9 +273,11 @@ func _growth_of(file: RefCounted, entry: Dictionary, kind: int) -> Array:
 			continue  # 大きさは _size_of が読む
 		if not words.is_empty() and words[0] == "shift":
 			continue  # 変身は _shift_of が読む
+		if words.size() == 2 and words[0] == "hp":
+			continue  # 手負い（増援だけ）は _hp_of が読む
 		var at := ["level", "exp"].find(words[0] if words.size() == 2 else "")
 		if at < 0 or not words[1].is_valid_int():
-			file.problem(entry["line"], "駒の行の「,」のあとは「level 数」「exp 数」「size 数」「shift 種類 [大きさ]」のどれか: %s" % parts[i].strip_edges())
+			file.problem(entry["line"], "駒の行の「,」のあとは「level 数」「exp 数」「size 数」「shift 種類 [大きさ]」「hp 割合」（増援だけ）のどれか: %s" % parts[i].strip_edges())
 			continue
 		result[at] = words[1].to_int()
 	if result == [1, 0]:

@@ -660,7 +660,7 @@ func test_a_shifting_enemy_reads_into_the_deck() -> void:
 	var entry: DeckEntry = episode.enemy_deck().entries.filter(func(e: DeckEntry) -> bool: return e.kind == UnitKind.Id.PRIEST)[0]
 	assert_eq([entry.shift_kind, entry.shift_size], [UnitKind.Id.DRAGON, 2])
 	var ally: Episode = Episode.parse(PROBE.replace("[enemy]", "[ally]\nunit = sniper, shift dragon\n\n[enemy]"))
-	assert_eq(ally.problems.size(), 1, "人の側は変身しない")
+	assert_eq(ally.problems.size(), 1, "人の部隊は変身しない（味方の増援は書ける。test_episode_joins.gd）")
 
 
 ## わざと壊した話を、書き間違いの行で弾くこと。[壊し方の名前] = [見本の中の文, 置き換える文, 弾く行]。

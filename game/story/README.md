@@ -71,3 +71,6 @@
 
 物語のファイル: [east_forest/story.txt](east_forest/story.txt)
 
+1. （演習）[夜騎士の森](east_forest/east_dark_wood.txt)
+2. （演習）[にじみの縁](east_forest/east_seam_dead.txt)
+3. （演習）[夜伯の名代](east_forest/east_envoy.txt)

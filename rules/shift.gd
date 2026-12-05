@@ -42,8 +42,9 @@ static func pending(unit: Unit) -> bool:
 
 
 ## unit に兆しがあるか（変身する駒で、HP が半分を切っている。次の自分のフェーズの始めに変わる）。
+## 手負いで加わった増援の兵（Unit.shift_omen）は、治されて半分に戻っても兆しが残る（加わったときの姿の変わり目を、話が必ず見せるため）。
 static func is_due(unit: Unit) -> bool:
-	return pending(unit) and unit.hp > 0 and unit.hp * 2 < unit.max_hp()
+	return pending(unit) and unit.hp > 0 and (unit.shift_omen or unit.hp * 2 < unit.max_hp())
 
 
 ## unit が変わる前の守りを持つか（倒れるほどの被害でも HP 1 で残る。Hit.resolve が読む）。
