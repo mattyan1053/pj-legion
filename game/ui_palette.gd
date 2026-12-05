@@ -81,7 +81,7 @@ const TEAM_NEUTRAL := Color("e0b83a")
 
 # ---- 国（物語のカードの帯と紋。タイトルの空の左右の色と同じ向き） ----
 
-## 機械の国ベルク連邦（MILITARY）の琥珀と、魔法の国リュエル騎士領（FANTASY）の菫。
+## 鉄と炉の国ベルク連邦（MILITARY）の琥珀と、魔法の国リュエル騎士領（FANTASY）の菫。
 const NATION_MILITARY := Color("d9a05a")
 const NATION_FANTASY := Color("a98cf0")
 ## 魔物の決まり（骸骨旗手の奮起、ほつれの結び目）の光と文字。縫い目の糸の、青白い色。

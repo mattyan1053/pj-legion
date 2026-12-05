@@ -108,7 +108,7 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 
 ストーリーの話は、話のファイルの `music` で、相手の主題か物語の最終章だけの曲を選ぶ（下の「物語ごとの曲の設計」）。
 **物語の並びで隣り合う話は、主題のほかは同じ対戦の曲にしない**（主題は続いてよい。テストが確かめる）。
-`MUSIC` には、どの話にも当てていない対戦の曲 `battle_boss` も残っている（BGM の組が差し替える名前。下の「消す候補」）。
+`MUSIC` には、どの話にも当てていない対戦の曲 `battle_boss` も残っている（下の「消す候補」）。
 
 **話ごとの曲のつながり**（人間の感想「ちょいちょい直前までの会話の雰囲気と戦闘の雰囲気ずれてるのあるような気がする」。Issue #46 の 12/1）:
 話の流れは「出撃準備の前の会話（その曲が出撃準備まで続く）→ 盤の前の会話（対戦の曲を小さく）→ 対戦 → 決着（ファンファーレか静か）→ あとの会話」。
@@ -241,74 +241,18 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 | 決着（勝ち・負け） | 「展覧会の絵」の「キエフの大門」の終わり・「カタコンベ」（どの物語でも同じ。下の表） | 同じ | 同じ |
 | タイトル・選ぶ画面 | 「キエフの大門」・「プロムナード」（どの物語にも寄らない額縁） | 同じ | 同じ |
 
-### BGM の組（聴き比べ）
-
-オプションの「BGM の組」で、曲を候補の組に差し替えられる（`sound_catalog.gd` の `MUSIC_SETS`。既定は「いまの組」で、上の表のまま）。
-候補の曲は人間が耳で選ぶためのもの（どれも CC0、`assets/audio/oga-bgm-sets/`）。聴いて決まったら、選んだ曲を `MUSIC` へ移し、組は畳む。
-タイトルは `MUSIC` の `title` で、組では替わらない。
-
-**いま、組を替えて鳴る曲が替わるのは、決着の曲（`victory`・`defeat`）だけ。** 組が差し替えるほかの名前（`talk_calm`・`talk`・`battle`・`battle_march`・`battle_climax`・`battle_boss`）は、
-いまの軍と話では、どの組でも鳴る所が無い（会話と対戦の曲は、物語ごとの曲。上の「対戦モードの曲」と「物語ごとの曲の設計」）。
-
-| 曲の名前（鳴る場面） | 候補 A | 候補 B | 候補 C |
-| --- | --- | --- | --- |
-| `talk_calm`（あとの会話の既定、表に無い軍の決着のあと。いまは鳴らない） | Beautiful Forest（nene） | Prologue Theme（CleytonKauffman） | — |
-| `talk`（話に置かない。いまは鳴らない） | — | — | King's Feast（RandomMind） |
-| `battle`（盤の見た目の曲: 草原。いまは鳴らない） | Hope（MintoDog） | Final Stand（iamoneabe） | — |
-| `battle_march`（盤の見た目の曲: 尾根・採掘場。いまは鳴らない） | Some Militaristic Tune（Spring Spring） | Col Legno（Vehicle） | — |
-| `battle_climax`・`battle_boss`（終盤の既定、中ボス。いまは鳴らない） | Epic Endgame Cinematic（cynicmusic） | Duel of the Dungeons（Umplix） | — |
-| `victory`（勝ち） | Victory（Umplix） | Victory Fanfare Short（cynicmusic） | — |
-| `defeat`（負け） | Game Over（Kistol） | Bittersweet（Emma_MA） | Lose Game Short Music Clip（Robin Lamb） |
-
-- 「編曲」の組は、ヴィヴァルディの「冬」第 1 楽章と「夏」第 3 楽章を楽譜のデータから編曲した曲（`assets/audio/classical/`。CC BY-SA 3.0。作り方は `tools/classical_bgm/`）。
-  版はオプションの「編曲の版」で選ぶ（`sound_catalog.gd` の `ARRANGEMENT_SETS`。選択肢は短く書く）:
-  **山4（既定。選択肢の名前は「冬」）** は、「冬」を暗く重く（伸ばす音の揺れ、旋律を 1 オクターブ下のシンセ、合奏の動機を全部の層のユニゾンで 1 音ずつ区切って打つ。♩=88）組み、
-  1 周をゲーム音楽の型（入り → 独奏 → 溜め → サビ = 合奏の動機 → 抜き → 溜め → 2 回目のサビ → 締め → 戻り）に並べて、
-  層・音域・刻み・和音の厚さ・左右の広がりで山と谷を作り、2 回目のサビで調を半音上げた版（`tools/classical_bgm/peak.py`。楽器ごとの音源は `tones.py`）。
-  人間が聴いて既定に決めた（Issue #46 の 12/1「山４いいんじゃない？これでいこう」）。転調の無い山3 は聴き比べの組に無い（ogg を入れていない。前の設定で山3 を選んでいたら山4 に読み替える。`settings.gd` の `_migrate`）。
-  締めのあとに戻りの 1 小節（もとの調の VI → V）を置いて、ループのつなぎ目をほかの小節の境目と区別できない程度にならした（`tools/classical_bgm/seam.py` で測る）。
-  夏は、「夏」第 3 楽章を同じ作りで（転調なし）組んだ版。旧夏は前の「夏」（比べ用。強い所だけを切り出して全部 f）。
-  聴き比べて外した版（山1・山2・山3・新重・暗重・重 など）は ogg を入れていない。作り直し方は `assets/audio/classical/README.md`。表記はクレジットの表（`game/credits.csv`）にある。
-  どれも `battle_climax`・`battle_boss` だけを差し替える。**いまは、どの名前も鳴る所が無いので、「編曲」の組と「編曲の版」を選んでも、鳴る曲は「いまの組」と同じ。**
-  「冬」山4 と「夏」は、組と関係なく、連邦の最終章の曲（`battle_berk_final`）と番人の主題（`battle_warden`）として鳴る。
-  置き場（「BGM の組」が編曲のとき。版ごと）:
-
-  | 役 | 冬（山4。既定） | 夏 | 旧夏 |
-  | --- | --- | --- | --- |
-  | `battle_boss`（中ボス） | 夏 | 夏 | 旧夏 |
-  | `battle_climax`（終盤の既定） | 冬 山4 | 夏 | 旧夏 |
-
-- 組に無い曲（「—」と、表に無い曲）は、いまの組のまま鳴る。ループかどうかは、差し替える前の曲と同じ（テストが確かめる）。
-- 組を替えると、いま鳴っている曲もその組の曲へフェードでつなぎ直す（決着の曲の間は替えない）。
-- 大きさは、上と同じねらいの積分ラウドネスにそろえた（`volume_db`）。
+曲は場面ごとに決まった割り当てだけで鳴る（オプションで選ばない）。前は、オプションの「BGM の組」「編曲の版」で、候補の曲に差し替えて聴き比べられたが、
+人間が聴いて決まったので 12/5 にやめた（Issue #46 の 12/5「もうオプションからの選択肢もいらないかな」。「冬」は山4 に決まった。12/1「山４いいんじゃない？これでいこう」）。
+候補だけが使っていた 14 曲（`assets/audio/oga-bgm-sets/`）と、編曲の比べ用の旧夏（`classical/summer_storm.ogg`）は消した（作者とページは各 README に残した）。
+古い設定のファイルに残った選びは読み捨てる（`settings.gd` の `_migrate`。版 3 → 4）。
 
 ### 消す候補（exe を軽くする）
 
-音は exe の中でいちばん大きい（`assets/audio/` の ogg 93 個、59.3 MB）。既定の組で、ゲームのどこからも鳴らない曲・音を数えた
-（全部の物語の全部の話の場面と、対戦モードの全部の軍 × 全部のマップ、タイトル・選ぶ画面・決着。MB は 1,048,576 バイト）。合わせて 27 個、33.8 MB。
+音は exe の中でいちばん大きい（`assets/audio/` の ogg 78 個、43.3 MB。12/5 に聴き比べの 15 曲を消す前は 93 個、59.3 MB）。ゲームのどこからも鳴らない曲・音を数えた
+（全部の物語の全部の話の場面と、対戦モードの全部の軍 × 全部のマップ、タイトル・選ぶ画面・決着。MB は 1,048,576 バイト）。合わせて 12 個、17.9 MB。
 **消すかは人間が決める**（ここは一覧だけ。消すときは、ファイルと `sound_catalog.gd` の行と `assets/` の README・`game/credits.csv` の行を一緒に）。
 
-- **BGM の組の候補 A・B・C だけが使う曲（14 曲、14.7 MB）。** 既定の組では鳴らない。組を選んで鳴るのは決着の曲の 5 曲（1.1 MB）だけで、
-  ほかの 9 曲（13.6 MB）は、どの組でも鳴らない（上の「BGM の組」）。どれも `assets/audio/oga-bgm-sets/`。
-
-  | ファイル | 大きさ | 組 |
-  | --- | --- | --- |
-  | `some_militaristic_tune.ogg` | 4.4 MB | A の `battle_march` |
-  | `epic_endgame_cinematic.ogg` | 1.3 MB | A の `battle_climax`・`battle_boss` |
-  | `kings_feast_loop.ogg` | 1.2 MB | C の `talk` |
-  | `beautiful_forest.ogg` | 1.2 MB | A の `talk_calm` |
-  | `prologue_theme.ogg` | 1.2 MB | B の `talk_calm` |
-  | `final_stand.ogg` | 1.2 MB | B の `battle` |
-  | `duel_of_the_dungeons.ogg` | 1.1 MB | B の `battle_climax`・`battle_boss` |
-  | `hope_orchestral_battle.ogg` | 1.1 MB | A の `battle` |
-  | `col_legno.ogg` | 1.0 MB | B の `battle_march` |
-  | `bittersweet.ogg` | 0.5 MB | B の `defeat`（組を選べば鳴る） |
-  | `game_over_kistol.ogg` | 0.2 MB | A の `defeat`（同じ） |
-  | `victory_fanfare_short.ogg` | 0.2 MB | B の `victory`（同じ） |
-  | `victory_umplix.ogg` | 0.1 MB | A の `victory`（同じ） |
-  | `lose_game_short.ogg` | 0.1 MB | C の `defeat`（同じ） |
-
-- **どの話にも当てていない対戦の曲（1 曲、1.1 MB）。** `oga-battle/the_fire_dragon_loop.ogg`（`battle_boss`）。BGM の組と「編曲」の組が差し替える名前でもある（差し替えても鳴らない）。
+- **どの話にも当てていない対戦の曲（1 曲、1.1 MB）。** `oga-battle/the_fire_dragon_loop.ogg`（`battle_boss`）。
 - **盤の見た目の曲と、終盤の既定の曲（8 曲、11.8 MB）。** どれも `oga-battle/`: `laments_of_the_war.ogg`（`battle_lament`、2.7 MB）・`sigil.ogg`（`battle_crystal`、2.4 MB）・
   `epic_boss_battle_loop.ogg`（`battle_climax`、1.5 MB）・`great_labyrinth.ogg`（`battle_ruins`、1.4 MB）・`fantasy_battlegrounds.ogg`（`battle_fields`、1.1 MB）・
   `battle_theme_a_loop.ogg`（`battle`、1.0 MB）・`the_battlefield.ogg`（`battle_march`、1.0 MB）・`a_knights_challenge.ogg`（`battle_knight`、0.6 MB）。
@@ -316,7 +260,6 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 - **会話の曲の既定と、酒場の曲（2 曲、1.6 MB）。** `oga-talk/waiting_ii.ogg`（`talk_calm`、1.0 MB。あとの会話の曲を書かない話・表に無い軍の決着のあとの既定）と、
   `randommind/medieval_the_old_tower_inn_loop.ogg`（`talk`、0.7 MB。話の一覧の曲と同じ曲集なので話に置かない）。どちらも、いまは鳴る所が無い。
 - **`MUSIC` から外した、前のタイトルの曲（1 曲、3.4 MB）。** `oga-bgm-sets/the_last_horn.ogg`（前の `title`。人間が聴いて選んだ曲。戻すなら `sound_catalog.gd` の `title` の `path` だけ）。
-- **「編曲」の組の比べ用（1 曲、1.2 MB）。** `classical/summer_storm.ogg`（旧夏）。組を選んでも鳴らない（上の「BGM の組」）。`classical/` のほかの曲は、どれも鳴る。
 
 **音のほかに exe を軽くできる所**（どれも消すかは人間が決める）:
 
@@ -462,25 +405,8 @@ Issue #46 の 12/1 の方針「アレンジはゲーム全体で似た楽器」�
 | `battle_brass` | soldiers_peak.ogg | -16.0 | -5.5 | -21.5 |
 | `victory` | victory_gate.ogg | -16.0 | -3.5 | -19.5 |
 | `defeat` | defeat_catacombae.ogg | -16.0 | -3.5 | -19.5 |
-| `talk_calm`（組） | beautiful_forest.ogg | -15.1 | -5.0 | -20.1 |
-| `battle`（組） | hope_orchestral_battle.ogg | -10.0 | -11.5 | -21.5 |
-| `battle_march`（組） | some_militaristic_tune.ogg | -16.0 | -5.5 | -21.5 |
-| `battle_climax`（組） | epic_endgame_cinematic.ogg | -12.9 | -8.5 | -21.4 |
-| `battle_boss`（組） | epic_endgame_cinematic.ogg | -12.9 | -8.5 | -21.4 |
-| `victory`（組） | victory_umplix.ogg | -11.0 | -8.5 | -19.5 |
-| `defeat`（組） | game_over_kistol.ogg | -18.4 | -1.0 | -19.4 |
-| `talk_calm`（組） | prologue_theme.ogg | -19.3 | -0.5 | -19.8 |
-| `battle`（組） | final_stand.ogg | -14.6 | -7.0 | -21.6 |
-| `battle_march`（組） | col_legno.ogg | -13.8 | -7.5 | -21.3 |
-| `battle_climax`（組） | duel_of_the_dungeons.ogg | -12.6 | -9.0 | -21.6 |
-| `battle_boss`（組） | duel_of_the_dungeons.ogg | -12.6 | -9.0 | -21.6 |
-| `victory`（組） | victory_fanfare_short.ogg | -10.9 | -8.5 | -19.4 |
-| `defeat`（組） | bittersweet.ogg | -21.2 | +1.5 | -19.7 |
-| `talk`（組） | kings_feast_loop.ogg | -20.8 | +1.0 | -19.8 |
-| `defeat`（組） | lose_game_short.ogg | -21.9 | +0.0 | -21.9 |
-| 編曲（終盤・中ボスなど） | summer_peak.ogg | -16.0 | -5.5 | -21.5 |
-| 編曲（終盤・中ボスなど） | winter_peak4.ogg | -16.0 | -5.5 | -21.5 |
-| 編曲（終盤・中ボスなど） | summer_storm.ogg | -16.0 | -5.5 | -21.5 |
+| `battle_warden` | summer_peak.ogg | -16.0 | -5.5 | -21.5 |
+| `battle_berk_final` | winter_peak4.ogg | -16.0 | -5.5 | -21.5 |
 
 | 音 | 測った値（dB） | `volume_db` | 鳴る大きさ（dB） | ピーク（dBFS。`volume_db` を足したもの） | 長さ（秒） | 素材 |
 | --- | --- | --- | --- | --- | --- | --- |
