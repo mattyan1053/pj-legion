@@ -603,6 +603,22 @@ func _scene_story_card_unlock_detail() -> bool:
 	return true
 
 
+## 手札が入る前に、札を解放する話までクリアしていた記録で、話の一覧に入ったところ: まだ見せていない札を、解放の窓でまとめて見せる。
+func _scene_story_list_unseen_cards() -> bool:
+	var episode := _first_card_episode()
+	if episode == null:
+		return false
+	_app.context.story.choose_campaign(Story.military())
+	for each: RefCounted in Story.military().episodes:
+		_app.context.story.clear(each.id)
+		if each == episode:
+			break
+	if not await _scene_story_list():
+		return false
+	var screen: Node = _app.current_scene()
+	return screen.show_unseen() and screen.unlock_window().is_open()
+
+
 ## MILITARY の物語で、札を最初に解放する話。
 func _first_card_episode() -> RefCounted:
 	for each: RefCounted in Story.military().episodes:

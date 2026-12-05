@@ -9,6 +9,8 @@ const DeckLibrary := preload("res://game/deck_library.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const UnlockWindow := preload("res://game/unlock_window.gd")
 const RewardMarks := preload("res://game/reward_marks.gd")
+const TalkScene := preload("res://game/talk_scene.gd")
+const AppContext := preload("res://game/app_context.gd")
 
 const ENEMY_PROBE := """[episode]
 title = 見本
@@ -225,3 +227,70 @@ func test_the_sortie_tells_the_cards_of_both_sides() -> void:
 		for line: Label in [mine, sortie.cards_line(Unit.Side.PLAYER2)]:
 			assert_true(line.clip_text and line.custom_minimum_size.x == sortie.CARDS_LINE_WIDTH, "札の 1 行は決まった幅で切る")
 		root.free()
+
+
+## まっさらの記録で本編の 1 話目をクリアする流れ: 最後（カットシーンのあとに足す、知らせだけの会話の場面）に、札の知らせが並ぶ。
+## 見せたら覚え、話の一覧ではもう見せない。
+func test_the_first_clear_shows_the_cards() -> void:
+	var story := Story.new()
+	var episode := _episode(&"ridge_path")
+	story.choose_campaign(Story.campaign_of(episode))
+	for earlier: Episode in story.campaign.episodes:
+		if earlier == episode:
+			break
+		story.clear(earlier.id)
+	assert_eq(story.unseen_card_news().size(), 0, "札を解放する前は、見せる札が無い")
+	var run: RefCounted = story.run_now(episode)
+	var talks: Array = run.all_data().filter(func(data: Variant) -> bool: return data is TalkScene)
+	var last: TalkScene = talks.back()
+	var cards := last.lines.filter(func(line: TalkScene.Line) -> bool: return line.card >= 0)
+	assert_eq(cards.size(), episode.unlock_cards.size(), "クリアのあとの会話に、札の知らせが無い")
+	story.clear(episode.id)
+	assert_eq(story.unseen_card_news().size(), episode.unlock_cards.size(), "勝って、まだ窓を見ていなければ、見せる札が残る")
+	story.mark_seen(last.lines)
+	assert_eq(story.unseen_card_news().size(), 0, "窓で見せた札を、また見せる")
+
+
+## 手札が入る前に 1 話目をクリアしていた記録（版 5。見せた札の欄が無い）: 解放した札を、話の一覧で 1 度だけ窓で見せる。
+## 見せたことは記録に書き、読み直しても、もう見せない。ほかの欄は壊さない。
+func test_old_clears_show_their_cards_once() -> void:
+	var story := Story.new()
+	story.load_data({"campaign": "military", "campaigns": {"military": {"cleared": ["ridge_path"], "squad": "s1"}}}, 5)
+	story.choose_campaign(Story.military())
+	var news := story.unseen_card_news()
+	assert_eq(news.map(func(line: TalkScene.Line) -> int: return line.card), _episode(&"ridge_path").unlock_cards)
+	story.mark_seen(news)
+	assert_eq(story.unseen_card_news().size(), 0)
+	var written := story.to_data()
+	assert_eq(written["campaigns"]["military"]["cleared"].has("ridge_path"), true)
+	assert_eq(written["campaigns"]["military"]["squad"], "s1")
+	assert_eq(written["campaigns"]["military"]["seen_cards"].size(), news.size())
+	var again := Story.new()
+	again.load_data(written, Story.FORMAT_VERSION)
+	again.choose_campaign(Story.military())
+	assert_eq(again.unseen_card_news().size(), 0, "読み直したら、見せた札をまた見せる")
+	# 物語ごとに別: 騎士領の物語は、まだ何も解放していない。
+	again.choose_campaign(Story.campaign_of_army(UnitKind.Army.FANTASY))
+	assert_eq(again.unseen_card_news().size(), 0)
+
+
+## 話の一覧: まだ見せていない札があれば、開いたときに解放の窓で見せる。閉じたら、次に開いても出ない。
+func test_the_episode_list_shows_unseen_cards() -> void:
+	var context := AppContext.new()
+	context.story.load_data({"campaigns": {"military": {"cleared": ["ridge_path"]}}}, 5)
+	context.story.choose_campaign(Story.military())
+	var list: Node = preload("res://game/episode_list_screen.gd").new()
+	list.context = context
+	await settle(list)
+	var window: UnlockWindow = list.unlock_window()
+	assert_true(window.is_open() and context.overlays.is_open(), "まだ見せていない札の窓が開かない")
+	assert_eq(window.page_count(), ceili(_episode(&"ridge_path").unlock_cards.size() / float(UnlockWindow.PER_PAGE)))
+	while window.is_open():
+		window.press_next()
+	assert_true(not context.overlays.is_open())
+	list.free()
+	var again: Node = preload("res://game/episode_list_screen.gd").new()
+	again.context = context
+	await settle(again)
+	assert_true(not again.unlock_window().is_open(), "見せた札の窓が、また開く")
+	again.free()

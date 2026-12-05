@@ -109,6 +109,7 @@
 - 部隊の版 2 で、部隊 1 つの記録に `cards`（手札の山。札の鍵の並び。`docs/deck-screen.md` の「手札の山」）を足した。版 1 の部隊は、山が空なだけで、そのまま読む。
 - 話の記録の版 4 で、一番上に `heroes`（主人公に付けた名前。既定の名前 → 付けた名前。`docs/story.md` の「主人公の名前」）を足した。
 - 話の記録の版 5 で、物語ごとの記録に `reading`（読み物の続き。`{"episode", "scene", "part"}`。上の「保存する所」）を足した。形の悪いしおりは読み捨てる。
+- 話の記録の版 6 で、物語ごとの記録に `seen_cards`（解放の窓で見せた札の鍵。`docs/story.md` の「解放」）を足した。版 5 までの記録は、欄が無いだけで、そのまま読む（解放した札を話の一覧で 1 度見せる）。
 - 古い版のまとまりは、新しい exe が**版の番号で**読み替える（形で見分けない）。話の記録の版 1（物語が 1 つだったころ）は、MILITARY の物語の記録として読む（`Story._migrate`）。
 - 知らないまとまり（`sections` の中の、知らない名前）も、そのまま残す。
 - テスト: `tests/game/test_save_slots.gd` の `test_a_newer_section_keeps_its_unknown_fields_and_version_when_saved_again`・`test_an_old_story_section_is_read_by_its_version`、`tests/game/test_settings.gd`。
