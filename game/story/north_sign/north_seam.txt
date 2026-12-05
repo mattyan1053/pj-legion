@@ -164,17 +164,8 @@ army = fantasy
 cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = vengeance
 # 指揮を執る騎士と、盾・術士・祈り手の 4 人。影刃（スペルブレード）を入れた 5 人では、人の側が 6 割台に下がった。
-# 4 人のまま術士をレベル 1 で始めると易しく、レベル 2 から始めて、番外の最後の話らしい難しさに寄せた（数は docs/cpu-ai.md）。
-unit = paladin + iron_shield
+# 4 人のまま盾と術士をレベル 1 で始めると易しく、2 人ともレベル 2 から始めて、番外の最後の話らしい難しさに寄せた（数は docs/cpu-ai.md）。
+# 術士をもう 1 人足すと、めやすを大きく下回る。
+unit = paladin + iron_shield, level 2
 unit = sorcerer, level 2
 unit = priest
-
-[unlock]
-card = spotter
-card = bombard
-card = supply
-card = resupply
-card = blast
-card = second_wave
-card = suppress
-card = blockade
