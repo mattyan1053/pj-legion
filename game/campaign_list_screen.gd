@@ -217,7 +217,8 @@ func status_text(campaign: Campaign) -> String:
 		var before := Story.campaign_by_id(campaign.after)
 		if campaign.after == campaign.side_of:
 			return Text.t("story.campaigns.locked_main")
-		return Text.t("story.campaigns.locked", {"title": before.title})
+		# 番外のあとの番外は、前の番外の名前から「番外」を外す（小さいカードの幅に収める。全角の空白で区切った最後の語）。
+		return Text.t("story.campaigns.locked", {"title": before.title.get_slice("\u3000", before.title.get_slice_count("\u3000") - 1)})
 	var total: int = campaign.episodes.size()
 	var cleared: int = context.story.cleared_count(campaign)
 	if cleared == 0:
