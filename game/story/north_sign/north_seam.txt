@@ -163,9 +163,10 @@ army = fantasy
 # 手札ありの話の敵の札（docs/story-hand.md）。
 cards = shove, pull, swap, retreat, snare, restock, disrupt
 trait = vengeance
-# 指揮を執る騎士と、盾・術士・祈り手の 4 人。影刃（スペルブレード）を入れた 5 人では、人の側が 6 割台に下がった（数は docs/cpu-ai.md）。
+# 指揮を執る騎士と、盾・術士・祈り手の 4 人。影刃（スペルブレード）を入れた 5 人では、人の側が 6 割台に下がった。
+# 4 人のまま術士をレベル 1 で始めると易しく、レベル 2 から始めて、番外の最後の話らしい難しさに寄せた（数は docs/cpu-ai.md）。
 unit = paladin + iron_shield
-unit = sorcerer
+unit = sorcerer, level 2
 unit = priest
 
 [unlock]
