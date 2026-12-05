@@ -37,6 +37,7 @@ const InfoCard := preload("res://game/info_card.gd")
 const UnitSheet := preload("res://game/unit_sheet.gd")
 const UnitEffects := preload("res://game/unit_effects.gd")
 const KeyNav := preload("res://game/key_nav.gd")
+const InputKind := preload("res://game/input_kind.gd")
 
 
 signal menu_pressed(id: StringName)
@@ -272,6 +273,10 @@ var _char_widths := {}
 var _banner: BannerBand
 var _result: ResultScreen
 var _guide_panel: PanelContainer
+## 右上の、視点の動かし方の案内（マウスの印とキーの印。見せないほうは透明）と、いまキーの印を見せているか。
+var _camera_mouse_guide: KeyMarks
+var _camera_key_guide: KeyMarks
+var _camera_guide_keys := false
 var _minimap: Minimap
 ## ミニマップを出すか（設定の「ミニマップ」）。
 var _minimap_wanted := true

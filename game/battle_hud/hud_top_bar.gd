@@ -537,6 +537,7 @@ func _build_top_bar() -> void:
 	Steady.mark(_trait_note, "battle.trait_note")
 
 	# 視点の動かし方（マウスに割り当てていない平行移動を含む）。キーの印と一語を、小さく 1 行だけ。
+	# 最後に使った入力に合わせる（input_kind.gd。マウスならドラッグ・ホイール、キーなら Q・E・R。WASD はどちらも）。
 	var help_panel := _panel()
 	_guide_panel = help_panel
 	(help_panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(4.0)
@@ -547,10 +548,40 @@ func _build_top_bar() -> void:
 	help_panel.offset_top = TOP_BAR_HEIGHT + 4.0
 	help_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(help_panel)
-	var help := KeyMarks.new()
-	help.set_parts([
+	# 2 つの案内を重ねて置き、見せないほうは透明にする（板の幅は長いほうで決まり、入力を替えても動かない）。
+	var stack := MarginContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	help_panel.add_child(stack)
+	_camera_mouse_guide = KeyMarks.new()
+	_camera_mouse_guide.set_parts([
 		KeyMarks.key(Text.t("common.key.drag"), Text.t("battle.hud.camera.turn")),
 		KeyMarks.key(Text.t("common.key.wheel"), Text.t("battle.hud.camera.zoom")),
 		KeyMarks.key(Text.t("common.key.wasd"), Text.t("battle.hud.camera.pan")),
 	])
-	help_panel.add_child(help)
+	_camera_key_guide = KeyMarks.new()
+	_camera_key_guide.set_parts([
+		KeyMarks.key(Text.t("common.key.qe"), Text.t("battle.hud.camera.turn")),
+		KeyMarks.key(Text.t("common.key.r"), Text.t("battle.hud.camera.tilt")),
+		KeyMarks.key(Text.t("common.key.wasd"), Text.t("battle.hud.camera.pan")),
+	])
+	for guide: KeyMarks in [_camera_mouse_guide, _camera_key_guide]:
+		guide.size_flags_horizontal = Control.SIZE_SHRINK_END
+		stack.add_child(guide)
+	show_camera_guide(InputKind.keys)
+
+
+## 視点の動かし方の案内を、キーの印（keys が真。Q・E・R・WASD）か、マウスの印（ドラッグ・ホイール・WASD）にする。
+func show_camera_guide(keys: bool) -> void:
+	_camera_guide_keys = keys
+	_camera_mouse_guide.modulate.a = 0.0 if keys else 1.0
+	_camera_key_guide.modulate.a = 1.0 if keys else 0.0
+
+
+## 視点の動かし方の案内が、キーの印か（検査用）。
+func camera_guide_keys() -> bool:
+	return _camera_guide_keys
+
+
+## 視点の動かし方の案内の板（検査用）。
+func camera_guide_panel() -> Control:
+	return _guide_panel

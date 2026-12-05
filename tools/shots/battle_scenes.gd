@@ -45,6 +45,15 @@ func _scene_start() -> bool:
 	return true
 
 
+## 対戦の始めで、最後に使った入力がキーのとき: 右上の視点の動かし方が、キーの印（Q・E 回転、R 角度、WASD 移動）になる。
+func _scene_start_keys() -> bool:
+	_show()
+	_scene.hide_notice()  # 対戦ルールの札を閉じて、上の帯と右上を見せる
+	preload("res://game/input_kind.gd").keys = true
+	await get_tree().process_frame
+	return true
+
+
 func _scene_minimap_pointed() -> bool:
 	if not _advance(func() -> bool: return _battle.turn >= 3 and _battle.phase == Unit.Side.PLAYER1):
 		return false
