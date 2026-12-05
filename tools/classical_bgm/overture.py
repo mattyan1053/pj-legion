@@ -10,7 +10,7 @@ form の要素は (始めの小節, 終わりの小節（含まない）, 役, �
 
 区切りの役（だんだん厚くする。どの役も、音は楽譜の長さのまま。区切りの終わりで切る）:
 - chorale: 管のコラール。管の合奏（winds）の音を、高い所はホルン、低い所はトロンボーンとチューバで、そのまま伸ばす。弦は鳴らさない。
-- thin: 薄い所。旋律（独奏ヴァイオリン）+ 内声の弦を弱く + チェロ + パッド。
+- thin: 薄い所。旋律（独奏ヴァイオリン）+ 内声の弦を弱く + チェロ + パッド。旋律が休む小節は、管の合奏の音を弱く伸ばす（ホルンとトロンボーン）。
 - full: 厚い所。thin に、旋律の 1 オクターブ下のホルンと、コントラバス（楽譜のコントラバスの層。無ければチェロの 1 オクターブ下）を足す。
 - grand: いちばん厚い所。full に、旋律の 1 オクターブ上の弦（violin_hi）と合唱の旋律、金管の和音（2 拍ごと）、チューバの根音、
   小節の頭のティンパニを足す。区切りの頭の 1 打は強く。
@@ -91,6 +91,10 @@ def arrange_overture(parts, spec, beats):
                     if mode == "grand":
                         put("violin_hi", out + off, length, into_range(p + 12, 72, 96), level["violin_hi"])
                         put("choir_lead", out + off, length, into_range(p, 60, 79), level["choir_lead"])
+                # 旋律が休む小節は、管の合奏の音を弱く伸ばす（序奏の間で、曲が途切れて聞こえないように）
+                if not held_notes(src, melody, bar, end) and "winds" in src.parts:
+                    for (off, length, pitch) in held_notes(src, "winds", bar, end):
+                        put("horns" if pitch >= 52 else "trombone", out + off, length, pitch, level["horns"] - 10)
                 # 内声
                 for (part, layer) in INNER:
                     if part == melody:
