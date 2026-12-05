@@ -31,8 +31,8 @@ func _visit_story(app: Node) -> void:
 	var campaigns: Node = app.current_scene()
 	_expect(campaigns.campaigns() == Story.campaigns(), "物語を選ぶ場面に、全部の物語が並んでいない")
 	for each: RefCounted in Story.campaigns():
-		_expect(campaigns.is_card_enabled(each) == Story.is_ready(each)
-				and (campaigns.status_text(each) == "準備中") == not Story.is_ready(each), "話の無い物語を選べる（か、ある物語を選べない）: %s" % each.title)
+		_expect(campaigns.is_card_enabled(each) == story.is_open(each)
+				and (campaigns.status_text(each) == "準備中") == not Story.is_ready(each), "話の無い・未解放の物語を選べる（か、選べる物語を選べない）: %s" % each.title)
 	# 物語選択の「部隊編成」（物語ごと）: その物語のストーリー用の部隊編成へ。戻ると物語選択。
 	campaigns.press_edit_decks(Story.campaigns()[1])
 	await app.scene_changed

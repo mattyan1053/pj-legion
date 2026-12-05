@@ -1,0 +1,41 @@
+# ストーリーの物語「番外　東の森」（FANTASY の番外の物語）。
+#
+# 本編（リュエル騎士領の物語）の外の、短い寄り道。騎士長イェルダの隊が、東の境の森で夜の民（ヨルガ夜伯領）に会う。
+# 本編の筋は動かさない（ここで知ったことを、本編の人物は口にしない）。騎士領の本編をクリアすると開く（after）。
+# 骨組みは docs/concept-shifters-machines.md の「5. 物語の置き場」、世界は docs/world.md、筋は docs/story-outline.md の「番外　東の森」。
+# 書き方は docs/story.md の「物語のファイル」。
+
+[campaign]
+title = 番外　東の森
+army = fantasy
+rules = east_forest
+budget = 22
+order = 4
+side_of = fantasy
+after = fantasy
+intro = 騎士長{hero}として、夜のにじむ東の森の境を見回る。
+hero = イェルダ
+
+[start]
+unit = paladin
+unit = sorcerer
+unit = priest
+unit = spellblade
+item = iron_shield
+item = speed_boots
+item = regen_charm
+item = trail_map
+item = dragon_scale
+item = shadow_cloak
+item = long_scope
+trait = guard
+trait = oath
+trait = vengeance
+
+[cast]
+イェルダ = paladin evolved crown yelda, 騎士長
+ウル = priest evolved ul, 老導師
+ティオ = sorcerer tio, 若い術士
+セリス = spellblade seris, 雇われの影刃
+
+[episodes]
