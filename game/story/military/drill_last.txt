@@ -94,6 +94,7 @@ music = talk_warden
 place = shrine_hollow
 music = talk_warden
 偵察隊は砦を出て、採掘場へ急いだ。
+本隊の下りた尾根の道は避け、練兵場のふもとを東へ回った。
 教導隊が追い付いたのは、番人狩りを教わった、あの祠だった。
 
 [sortie]

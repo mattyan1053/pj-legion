@@ -217,7 +217,6 @@ func _show_news(index: int) -> void:
 	news.assign(_lines.slice(first, last + 1))
 	_bottom.visible = false  # 窓を見せる間は、文の枠を下げる（窓と重ねない）
 	_unlock.open(news)
-	context.story.mark_seen(news)  # 札は見せたと覚える（まだ見せていない札だけを、話の一覧で見せる）
 
 
 ## 解放の窓を見終えた: 次の文へ（無ければ、会話を終える）。

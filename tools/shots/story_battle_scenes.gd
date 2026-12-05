@@ -627,7 +627,7 @@ func _first_card_episode() -> RefCounted:
 	return null
 
 
-## 札を解放したあとのストーリー用の部隊編成で、山の窓を開いたところ（まだ解放していない札は沈む。docs/story-hand.md）。
+## 札を解放したあとのストーリー用の部隊編成で、山の窓を開いたところ（解放した札だけが並ぶ。docs/story-hand.md）。
 func _scene_decks_story_pile() -> bool:
 	var campaign: RefCounted = Story.military()
 	_app.context.story.choose_campaign(campaign)
@@ -645,7 +645,7 @@ func _scene_decks_story_pile() -> bool:
 	screen.press_pile()
 	var pile: Control = screen.pile_window()
 	pile.press_auto()
-	pile.hover(Card.Id.SNARE)  # まだ解放していない札
+	pile.hover(Card.Id.SANDBAG)  # 解放した、軍の札
 	return pile.visible and screen.pile_texts().size() == 2
 
 

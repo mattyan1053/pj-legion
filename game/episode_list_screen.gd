@@ -223,18 +223,18 @@ func _ready() -> void:
 	add_child(_unlock)
 	_unlock.setup(context.overlays, context.play_sound, context.checking != &"")
 	_unlock.back_requested.connect(func() -> void: context.play_sound(&"ui_back"))
+	_unlock.page_shown.connect(context.story.mark_seen)  # 見せた組の札だけを覚える（右クリックで途中で閉じたら、残りは次に開いたとき）
 	# 検査とスクリーンショットは、クリアを手で書いて画面を組むので、窓を勝手に開かない（撮る道具が show_unseen を呼ぶ）。
 	if context.checking == &"":
 		show_unseen()
 
 
-## まだ見せていない解放した札があれば、解放の窓で見せ、見せたと覚える。開いたか。
+## まだ見せていない解放した札があれば、解放の窓で見せる（見せた組ごとに覚える）。開いたか。
 func show_unseen() -> bool:
 	var news := context.story.unseen_card_news()
 	if news.is_empty():
 		return false
 	_unlock.open(news)
-	context.story.mark_seen(news)
 	return true
 
 

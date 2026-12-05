@@ -3,7 +3,8 @@ extends "res://game/window_base.gd"
 ## 部隊の軍の札を、縦長の札で 3 段（共通 7・軍 7・必殺 7。Card.kind_of）に並べ、押すと入れる・外す（山は共通と軍から 7 枚、必殺は 3 枚まで。各 1 枚）。
 ## 札に乗せると、下の枠に名前と効果の 1 文。上に選んだ枚数（「山 4 / 7　必殺 2 / 3」）。
 ## 「おまかせ」で CPU の決め方（CpuCards.choose_cards・choose_specials）、「決定」で閉じる。
-## 札のボタンは両方の軍のぶんを作っておき、開いた部隊の軍のものだけを見せる。
+## 札のボタンは両方の軍のぶんを作っておき、開いた部隊の軍のものだけを見せる。ストーリー用の部隊は、解放した札だけを見せる（docs/story-hand.md）。
+## 列の高さは札が無くても変えない（札の数が減っても、見出しと下の枠が動かない）。札は列の真ん中に寄せて並べる。
 ## 窓・札・説明の枠は、決まった大きさ（docs/ui-theme.md の「枠の大きさ」）。
 
 const Text := preload("res://game/text.gd")
@@ -35,6 +36,8 @@ var _note_title: Label
 var _note_body: Label
 var _hover := -1
 var _captions: Dictionary[int, Label] = {}
+## 開いた部隊の軍の札（Card.pool と必殺の札）。
+var _own: Array[int] = []
 
 
 func setup(overlays: RefCounted) -> void:
@@ -70,6 +73,7 @@ func setup(overlays: RefCounted) -> void:
 		var lane := HBoxContainer.new()
 		lane.add_theme_constant_override("separation", CARD_GAP)
 		lane.alignment = BoxContainer.ALIGNMENT_CENTER
+		lane.custom_minimum_size = Vector2(0.0, CARD_SIZE.y)  # 見せる札が無くても、列の高さは同じ
 		grid.add_child(lane)
 		for id: int in Card.all():
 			if Card.kind_of(id) != kind:
@@ -118,9 +122,7 @@ func setup(overlays: RefCounted) -> void:
 func open_for(deck: Deck) -> void:
 	_deck = deck
 	_hover = -1
-	var own := Card.pool(deck.army) + Card.specials_of(deck.army)
-	for id: int in _buttons:
-		_buttons[id].visible = own.has(id)
+	_own.assign(Card.pool(deck.army) + Card.specials_of(deck.army))
 	_captions[Card.Kind.ARMY].add_theme_color_override("font_color", CardLooks.kind_color(Card.Kind.ARMY, deck.army))
 	_refresh()
 	visible = true
@@ -176,10 +178,10 @@ func _refresh() -> void:
 		var button := _buttons[id]
 		var special := Card.is_special(id)
 		var held := (_deck.specials if special else _deck.cards).has(id)
-		var locked := not _deck.rules.allows_card(id)  # ストーリーで、まだ解放していない札（docs/story-hand.md）
+		# ストーリーで、まだ解放していない札は出さない（docs/story-hand.md）。取っておいた山に入っていれば、外せるように出す。
+		button.visible = _own.has(id) and (held or _deck.rules.allows_card(id))
 		button.set_pressed_no_signal(held)
-		button.disabled = ((full_specials if special else full) or locked) and not held
-		button.tooltip_text = Text.t("deck.pile.locked") if locked and not held else ""
+		button.disabled = (full_specials if special else full) and not held
 		_faces[id].show_card(id, true, id == _hover and not button.disabled, held)
 		_faces[id].modulate.a = 1.0 if held else (0.6 if not button.disabled else 0.3)  # 山に入れた札だけを明るく
 	_show_note()

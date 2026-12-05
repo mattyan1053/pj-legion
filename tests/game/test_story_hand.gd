@@ -285,12 +285,62 @@ func test_the_episode_list_shows_unseen_cards() -> void:
 	var window: UnlockWindow = list.unlock_window()
 	assert_true(window.is_open() and context.overlays.is_open(), "まだ見せていない札の窓が開かない")
 	assert_eq(window.page_count(), ceili(_episode(&"ridge_path").unlock_cards.size() / float(UnlockWindow.PER_PAGE)))
+	# 最初の組だけ見て右クリックで閉じた: 残りの組の札は、次に開いたときに見せる。
+	window.press_back()
+	assert_true(not context.overlays.is_open())
+	assert_eq(context.story.unseen_card_news().size(), _episode(&"ridge_path").unlock_cards.size() - UnlockWindow.PER_PAGE, "見ていない組の札まで、見せたことになる")
+	list.free()
+	var rest: Node = preload("res://game/episode_list_screen.gd").new()
+	rest.context = context
+	await settle(rest)
+	window = rest.unlock_window()
+	assert_true(window.is_open(), "見ていない組の札の窓が開かない")
 	while window.is_open():
 		window.press_next()
-	assert_true(not context.overlays.is_open())
-	list.free()
+	rest.free()
 	var again: Node = preload("res://game/episode_list_screen.gd").new()
 	again.context = context
 	await settle(again)
 	assert_true(not again.unlock_window().is_open(), "見せた札の窓が、また開く")
 	again.free()
+
+
+## ストーリー用の部隊の山の窓: 解放した札だけを並べる（まだの札は出さない。Issue #46 の 12/5）。
+## 取っておいた山に入っている、まだの札は外せるように出す。札が減っても、列の見出しと下の枠は動かない（対戦用の窓と同じ所）。
+func test_the_story_pile_window_shows_only_unlocked_cards() -> void:
+	var CardPileWindow: GDScript = load("res://game/card_pile_window.gd")
+	preload("res://game/ui_theme.gd").install()
+	var given: RefCounted = Story.unlocked_before(_episode(&"ridge_ambush"))
+	var deck := Story.default_deck(given)
+	deck.cards = []
+	deck.specials = []
+	var window: Control = CardPileWindow.new()
+	window.setup(null)
+	window.open_for(deck)
+	await settle(window)
+	var shown: Array[int] = window.usable_cards()
+	shown.sort()
+	var unlocked: Array[int] = []
+	unlocked.assign(deck.rules.card_pool(deck.army) + deck.rules.special_pool(deck.army))
+	unlocked.sort()
+	assert_eq(shown, unlocked, "解放した札だけが並ぶ")
+	var story_places := _places(window)
+	deck.cards = [Card.Id.SNARE]  # まだの札（手で書き換えた山など）
+	window.open_for(deck)
+	await settle(window)
+	assert_true(window.usable_cards().has(Card.Id.SNARE), "山に入っている、まだの札を外せない")
+	var versus := CpuDeck.build(deck.army)
+	window.open_for(versus)
+	await settle(window)
+	assert_eq(_places(window), story_places, "札が減ると、見出しか下の枠が動く")
+	window.free()
+
+
+## 窓の板の中の、並びの部品の位置（見出し・列・下の枠・ボタン）。
+func _places(window: Control) -> Array:
+	var column: Control = window.window_panel().get_child(0)
+	var places := []
+	for child: Node in column.find_children("*", "Control", true, false):
+		if child is Label or child is PanelContainer:
+			places.append((child as Control).position)
+	return places

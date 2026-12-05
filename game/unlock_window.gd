@@ -36,6 +36,8 @@ const CARD_POINTS := {
 signal finished
 ## 右クリック: 閉じて、1 つ前の文へ戻ってほしい。
 signal back_requested
+## 組 lines（知らせの行）を画面に並べた（開いたときと、次の組へ送ったとき）。見せた札を覚えるのに使う（story_unlocks.gd の mark_seen）。
+signal page_shown(lines: Array)
 
 ## 会話の窓（20 のシステムメニュー）より下、会話の文（talk_screen の層）より上。
 const LAYER := 12
@@ -235,6 +237,7 @@ func _on_input(event: InputEvent) -> void:
 
 func _show_page() -> void:
 	_flipped = null
+	page_shown.emit(_pages[_page])
 	for card in _cards:
 		_row.remove_child(card)
 		card.queue_free()
