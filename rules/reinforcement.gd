@@ -69,6 +69,8 @@ static func start_phase(battle: Battle, joining: Unit.Side) -> Array[BattleEvent
 			var percent: int = entry.get("hp_percent", 100)
 			if percent < 100:
 				unit.hp = clampi(ceili(unit.max_hp() * percent / 100.0), 1, unit.max_hp())
+				# 半分を切って加わった変身する兵は、治されても兆しが残る（次の自分のフェーズの始めに必ず変わる）。
+				unit.shift_omen = Shift.is_due(unit)
 			unit.acted = group.acted
 			events.append(UnitJoinedEvent.new(unit, index, entry.cell))
 	return events
