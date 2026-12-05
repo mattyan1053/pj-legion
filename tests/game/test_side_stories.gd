@@ -60,6 +60,36 @@ func test_an_old_save_without_side_records_still_reads() -> void:
 	DirAccess.remove_absolute(_dir)
 
 
+## 番外「縫い代の見回り」は、連邦の本編をクリアすると開く（本編 15 話のあとの話）。
+## 開く条件を足す前に番外を進めていたセーブは、進みを残したまま未解放になり、本編をクリアすると続きから遊べる。
+func test_the_patrol_opens_after_the_military_story_and_keeps_old_progress() -> void:
+	_dir = "user://test_side_stories_%d" % (Time.get_ticks_usec() + randi())
+	var patrol := Story.campaign_by_id(&"berk_patrol")
+	var military := Story.military()
+	assert_true(patrol.side_of == military.id and patrol.after == military.id)
+	var story := Story.new()
+	story.store = SaveStore.new(_dir)
+	story.load_saved()
+	story.choose_campaign(patrol)  # 開く条件を足す前のセーブ: 本編より先に、番外を 2 話進めた
+	story.clear(patrol.episodes[0].id)
+	story.clear(patrol.episodes[1].id)
+	var again := Story.new()
+	again.store = SaveStore.new(_dir)
+	again.load_saved()
+	assert_false(again.is_open(patrol), "本編をクリアする前は、番外は未解放")
+	assert_eq(again.cleared_count(patrol), 2, "未解放でも、番外の進みは残る")
+	again.choose_campaign(military)
+	for episode: RefCounted in military.episodes:
+		again.clear(episode.id)
+	var later := Story.new()
+	later.store = SaveStore.new(_dir)
+	later.load_saved()
+	assert_true(later.is_open(patrol), "本編をクリアしたら開く")
+	assert_eq(later.cleared_count(patrol), 2, "続きから遊べる")
+	later.store.remove(Story.STORE_NAME)
+	DirAccess.remove_absolute(_dir)
+
+
 ## 物語のファイルの side_of と after は、ほかの物語の id。番外の番外は書けない。
 func test_side_links_name_other_campaigns() -> void:
 	var dir := "user://test_side_links_%d" % randi()
